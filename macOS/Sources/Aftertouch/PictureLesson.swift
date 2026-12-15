@@ -317,21 +317,11 @@ struct PictureCard: View {
           .accessibilityIdentifier(key.id + ".number")
       }
       .accessibilityHidden(true)
-      Slider(
-        value: Binding(
-          get: { Double(lesson.value(key)) },
-          set: { value in
-            studio.touchPicture()
-            lesson.move(key, to: Int(value.rounded()))
-          }),
-        in: -Double(key.limit)...Double(key.limit), step: 1,
-        onEditingChanged: { active in if active { studio.touchPicture() } }
+      PictureSlider(
+        studio: studio, lesson: lesson, key: key,
+        tint: selected ? accent : .white.opacity(0.68), highlighted: selected
       )
-      .accessibilityLabel(key.rawValue)
-      .accessibilityValue(String(value))
-      .accessibilityIdentifier(key.id)
-      .accessibilityHint(selected ? "Highlighted by Tandem." : "Adjust the practice picture.")
-      .tint(selected ? accent : .white.opacity(0.68))
+      .frame(maxWidth: .infinity, minHeight: 21)
     }
     .padding(.horizontal, 9)
     .frame(width: CGFloat(PictureControl.width), height: CGFloat(PictureControl.row))

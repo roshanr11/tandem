@@ -353,3 +353,53 @@ async def test_stopping_during_a_followup_clears_the_original_request(monkeypatc
         await s.stop("stop")
         assert (await request).status == "stopped"
         assert not s.step and not r.events and s.gate.paused and not r.overlay.mark
+
+
+@pytest.mark.parametrize("question", ["Show me Saturation", "How do I make it brighter?"])
+@pytest.mark.parametrize("native,teaching", [(True, True), (False, True), (True, False)])
+async def test_only_disarmed_native_questions_can_wait_for_the_next_current_read(
+    native, teaching, question
+):
+    r = Rig()
+    r.native = native
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant(control=not teaching)], teaching=teaching)
+        fresh = s.obs.fresh
+        checks = []
+
+        async def sample(*, after_ns=-1, timeout=1.2, max_age_ms=140):
+            checks.append((timeout, max_age_ms, after_ns > 0))
+            return await fresh(after_ns=after_ns, timeout=timeout, max_age_ms=max_age_ms)
+
+        s.obs.fresh = sample
+        await s.command(question)
+        wait = 2.7 if native and teaching else 1.2
+        assert checks == [(wait, 140, False), (wait, 140, True)]
+        assert r.overlay.mark and not r.events
+
+
+async def test_new_native_observation_cannot_reinstate_teaching_after_stop():
+    r = Rig()
+    r.native = True
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant(control=False)], teaching=True)
+        fresh = s.obs.fresh
+        pending = asyncio.Event()
+
+        async def sample(**kwargs):
+            frame = await fresh(**kwargs)
+            if kwargs.get("after_ns", -1) > 0:
+                pending.set()
+                try:
+                    await asyncio.Future()
+                except asyncio.CancelledError:
+                    # A native read completed even though it was cancelled.
+                    return frame
+            return frame
+
+        s.obs.fresh = sample
+        question = asyncio.create_task(s.command("Show me Saturation"))
+        await asyncio.wait_for(pending.wait(), 2)
+        await s.stop("takeover")
+        await asyncio.wait_for(question, 2)
+        assert s.gate.paused and not r.events and not r.overlay.mark

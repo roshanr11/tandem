@@ -261,7 +261,8 @@ struct Tree {
 final class Inspection {
   private let target: Choice
   private let text: Bool
-  private let app: AXUIElement
+  private let observationApp: AXUIElement
+  private let preflightApp: AXUIElement
   private var bound: AXUIElement?
   private var document: String?
   private var identifier = UUID().uuidString
@@ -289,8 +290,13 @@ final class Inspection {
     // Plain insertion is restricted to named, local document editors.
     text =
       !choice.builtIn && !choice.labelsOnly && allowText && Self.textApps.contains(choice.bundle)
-    app = AXUIElementCreateApplication(choice.pid)
-    AXUIElementSetMessagingTimeout(app, 0.04)
+    // Two references to the same process. The AX timeout belongs to the
+    // local object. A slow window list may use the same allowance as the
+    // front-window picker. Never lend that time to input preparation.
+    observationApp = AXUIElementCreateApplication(choice.pid)
+    preflightApp = AXUIElementCreateApplication(choice.pid)
+    AXUIElementSetMessagingTimeout(observationApp, 0.12)
+    AXUIElementSetMessagingTimeout(preflightApp, 0.04)
   }
 
   static let textApps: Set<String> = ["com.apple.TextEdit", "com.coteditor.CotEditor"]
@@ -401,7 +407,7 @@ final class Inspection {
       && settable.boolValue
   }
 
-  private func bind() throws -> (AXUIElement, String) {
+  private func bind(_ app: AXUIElement) throws -> (AXUIElement, String) {
     try target.current()
     let roots = try Self.attribute(app, "AXWindows", [AXUIElement].self) ?? []
     guard roots.count <= 128 else { throw FlowError.unavailable }
@@ -525,8 +531,10 @@ final class Inspection {
     return result
   }
 
-  func inspect() throws -> Tree {
-    let (window, path) = try bind()
+  func inspect() throws -> Tree { try inspect(using: observationApp) }
+
+  private func inspect(using app: AXUIElement) throws -> Tree {
+    let (window, path) = try bind(app)
     let focus = try Self.attributes(app, ["AXFocusedWindow", "AXFrontmost"])
     let focused =
       focus["AXFrontmost"] as? Bool == true
@@ -579,7 +587,7 @@ final class Inspection {
       stage = .window
     #endif
     guard !target.builtIn, !target.labelsOnly else { throw FlowError.refused }
-    let fresh = try inspect()
+    let fresh = try inspect(using: preflightApp)
     guard CFEqual(seen.window, fresh.window), seen.document == fresh.document,
       seen.identity == fresh.identity
     else { throw FlowError.stale }

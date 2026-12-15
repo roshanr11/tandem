@@ -169,8 +169,27 @@ extension FirstRunTests {
     XCTAssertEqual(studio.guide?.token, "")
     XCTAssertEqual(lesson.highlighted, .warmth)
     XCTAssertEqual(lesson.revision, 0)
-    studio.touchPicture()
-    lesson.move(.warmth, to: 12)
+    // Drive only the real view instance. Never post a global key event.
+    @MainActor func track(_ view: NSView, _ key: PictureControl) -> PictureTrack? {
+      if let found = view as? PictureTrack, found.parameter == key { return found }
+      for child in view.subviews {
+        if let found = track(child, key) { return found }
+      }
+      return nil
+    }
+    let surface = try XCTUnwrap(panels.window.contentView)
+    let heat = try XCTUnwrap(track(surface, .warmth))
+    let arrow = try XCTUnwrap(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [.numericPad, .function],
+        timestamp: ProcessInfo.processInfo.systemUptime,
+        windowNumber: panels.window.windowNumber, context: nil, characters: "\u{f703}",
+        charactersIgnoringModifiers: "\u{f703}", isARepeat: false, keyCode: 124))
+    for step in 1...12 {
+      heat.keyDown(with: arrow)
+      XCTAssertEqual(lesson.value(.warmth), step)
+    }
+    print("Mac check | 12 arrow presses in the picture moved Warmth one unit each")
     try await until { studio.guide?.reading.contains("0 to 12") == true && lesson.complete }
     try checkImage(Grade(warmth: 12))
     print("Mac check | local picture taught Warmth and rendered a manual change")
@@ -287,8 +306,9 @@ extension FirstRunTests {
     let proposedLight = try example()
     try checkImage(Grade(saturation: 2, warmth: 12))
     XCTAssertEqual(lesson.revision, settled + 1)
-    studio.touchPicture()
-    lesson.move(.saturation, to: 5)
+    let color = try XCTUnwrap(track(surface, .saturation))
+    color.doubleValue = 4.8
+    color.adjust()
     studio.comparePicture(light)
     studio.applyStep(skipped)
     XCTAssertNil(lesson.comparison)
@@ -324,6 +344,8 @@ extension FirstRunTests {
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertNil(studio.lesson)
     lesson.move(.exposure, to: 1)
+    XCTAssertFalse(heat.accessibilityPerformIncrement())
+    heat.keyDown(with: arrow)
     XCTAssertEqual(lesson.revision, settled + 2)
     XCTAssertEqual(before.0, AXIsProcessTrusted())
     XCTAssertEqual(before.1, CGPreflightScreenCaptureAccess())

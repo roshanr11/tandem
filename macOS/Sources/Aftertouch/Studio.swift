@@ -174,7 +174,8 @@ struct Destination {
     enum Handshake: String {
       case setup, launch, ready, welcome, bind, capture, observed, timedOut, scopeLost, refused,
         hostClosed, held, noFrame, observationPaused, optionRetired, optionChanged,
-        optionFence, controlChanged, controlMoved, focusLost, controlUnmatched
+        optionFence, controlChanged, controlMoved, focusLost, controlUnmatched, slowPreflight,
+        missingFence, changedControl, expiredTask, movedWindow
     }
     private(set) var progress = Handshake.setup
     private(set) var frameCount = 0
@@ -814,6 +815,12 @@ struct Destination {
             // Only a fixed category can reach the test report.
             switch text {
             case "No recent frame": progress = .noFrame
+            case "The window is updating slowly. Check the result before continuing.":
+              progress = .slowPreflight
+            case "Wait for a fresh window image": progress = .missingFence
+            case "The target changed. Please point it out again.": progress = .changedControl
+            case "Stopped or expired": progress = .expiredTask
+            case "Window changed. Select it again.": progress = .movedWindow
             case "Observation paused": progress = .observationPaused
             case "Choose a current topic or ask for a new guide.": progress = .optionRetired
             case "This choice changed or expired. Ask for a new guide.": progress = .optionChanged
@@ -976,7 +983,13 @@ struct Destination {
               boundary = .capture(error as? FlowError)
             }
           #endif
-          disconnect("Window or permission changed. Choose it again.")
+          if let busy = error as? Inspection.ReadFailure,
+            busy.status == AXError.cannotComplete.rawValue
+          {
+            disconnect("The app didn’t answer. Check for a partial edit before reconnecting.")
+          } else {
+            disconnect("Window or permission changed. Choose it again.")
+          }
         }
       }
     case "host.input":

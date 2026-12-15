@@ -1886,7 +1886,7 @@ class Session:
         # The latest in-flight capture might precede a change made while
         # the planner was working. Require both controls and pixels to be
         # observed after the answer. Dispatch has its own final checks.
-        latest = await self.obs.fresh(after_ns=self.clock.now())
+        latest = await self._question_read(self.clock.now())
         self.actions._check(ticket)
         if p.op == Op.OBSERVE:
             names = ", ".join(c.name for c in latest.controls if c.name)[:240]
@@ -2098,10 +2098,12 @@ class Session:
         if self.step and self.step.edit and self.step.edit.token == token:
             self._set_step(replace(self.step, edit=None))
 
-    async def _tour_read(self, after_ns: int) -> Frame:
-        # Native read-only tours can wait for one discarded image and a
-        # fresh one. No increase to frame age, ticket or input deadlines.
-        if getattr(self.desktop, "native", False):
+    async def _question_read(self, after_ns: int = -1, *, tour: bool = False) -> Frame:
+        # A tour or a disarmed native guide can wait for a discarded image
+        # and a fresh one. Never extend frame age, ticket or input deadlines.
+        if (tour or (self.teaching and not self.gate.enabled)) and getattr(
+            self.desktop, "native", False
+        ):
             return await self.obs.fresh(after_ns=after_ns, timeout=2.7)
         return await self.obs.fresh(after_ns=after_ns)
 
@@ -2125,7 +2127,7 @@ class Session:
         if options:
             options.check(observed, self.clock.now())
         before = tour.find(observed, guide.index)
-        latest = await self._tour_read(observed.ns)
+        latest = await self._question_read(observed.ns, tour=True)
         self.actions._check(ticket)
         if options:
             options.check(latest, self.clock.now())
@@ -2182,7 +2184,7 @@ class Session:
         )
         proposal = await self._plan(request, ticket.epoch)
         self.actions._check(ticket)
-        latest = await self.obs.fresh(after_ns=self.clock.now())
+        latest = await self._question_read(self.clock.now())
         self.actions._check(ticket)
         if not latest.focused:
             raise Refused("Focus your selected window and ask again.")
@@ -2688,9 +2690,9 @@ class Session:
             # Tours describe a current value or location. Both readings
             # must postdate the request, including a manual check again.
             if guide and guide.tour:
-                frame = await self._tour_read(self.clock.now())
+                frame = await self._question_read(self.clock.now(), tour=True)
             else:
-                frame = await self.obs.fresh()
+                frame = await self._question_read()
             self.actions._check(ticket)
             if guide and guide.tour:
                 if _menu_id is not None and ticket.fence != options.fence:

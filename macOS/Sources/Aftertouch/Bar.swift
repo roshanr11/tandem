@@ -800,11 +800,14 @@ struct Bar: View {
       } else {
         permissions
       }
-      Text(studio.detail)
+      let status =
+        studio.spokenQuestion?.stage == .review
+        ? "Press Command Return to ask for a hint. You make the change." : studio.detail
+      Text(status)
         .foregroundStyle(studio.held || studio.phase == .paused ? Color.honey : subdued)
         .font(.system(size: font, weight: .medium))
         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-        .accessibilityLabel("Status, \(studio.detail)")
+        .accessibilityLabel("Status, \(status)")
         .accessibilityIdentifier("session.status")
       if studio.lesson == nil && studio.ready && studio.showRest && !studio.showingOptions {
         Divider()

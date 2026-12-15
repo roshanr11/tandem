@@ -35,6 +35,10 @@ In the [next check](https://github.com/roshanr11/tandem/actions/runs/49616795954
 
 [The voice review test](../macOS/Tests/FirstRunTests/QuestionFlowTests.swift) cancels before the first system request and injects a failure before the second. It then supplies a recognition result, corrects “cooler” to “warmer,” asks twice with the same review ID and checks that the guide runs once. The highlighted control must be Warmth with no picture edit. A stopped draft must do nothing. This tests the guide and review UI with a supplied transcript. On hardware, also speak the example under [Ask by voice](../macOS/README.md#ask-by-voice-and-review-the-words), decline permission, try a long silence and stop while the draft is visible.
 
+### Native slider access
+
+In the signed app exercise the test driver uses the standard Accessibility **increment** and **decrement** actions on Warmth. The only acceptable readings are 0 → 1 → 0. The in-process [picture test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) delivers twelve arrow events directly to the displayed control, checks each unit and renders the result. It also tries a detached slider after disconnect. No key events go to the desktop. These checks do not exercise a physical switch.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.

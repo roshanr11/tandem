@@ -5,8 +5,9 @@ import XCTest
 
 @testable import Aftertouch
 
-/// Closed list of button presses in our own freshly launched app. No
-/// global input, grant prompts, model calls, edits, or microphone activation.
+/// Closed list of controls in our own freshly launched app. The only edit
+/// is a reversible, in-memory exercise with a built-in picture. No global
+/// input, grant prompts, external document or microphone activation.
 private enum ReleaseButton: String, CaseIterable {
   case preview = "voice.preview"
   case end = "voice.cancel"
@@ -46,7 +47,11 @@ private enum ReleaseButton: String, CaseIterable {
         !name.isEmpty
       {
         // Controls have to be unambiguous even during window transitions.
-        if ReleaseButton(rawValue: name) != nil && result[name] != nil { return [:] }
+        if (ReleaseButton(rawValue: name) != nil || name == PictureControl.warmth.id)
+          && result[name] != nil
+        {
+          return [:]
+        }
         result[name] = node
       }
       if let children = try? Inspection.attribute(node, "AXChildren", [AXUIElement].self) {
@@ -80,6 +85,20 @@ private enum ReleaseButton: String, CaseIterable {
     print(
       "Mac check | waiting for \(action.rawValue) | phase \(phase) | status \(problem) | available \(buttons)"
     )
+  }
+
+  /// Accept only the built-in Warmth control while its value is exactly
+  /// what this exercise expects. All access stays inside the signed app.
+  func warmth(at expected: Double) -> AXUIElement? {
+    let nodes = view()
+    guard nodes[ReleaseButton.tour.rawValue] != nil, nodes["question.start"] != nil,
+      let node = nodes[PictureControl.warmth.id], owned(node),
+      (try? Inspection.attribute(node, "AXRole", String.self)) == "AXSlider",
+      (try? Inspection.attribute(node, "AXEnabled", Bool.self)) == true,
+      let value = try? Inspection.attribute(node, "AXValue", NSNumber.self),
+      value.doubleValue == expected
+    else { return nil }
+    return node
   }
 
   func button(_ action: ReleaseButton) -> AXUIElement? {
@@ -146,6 +165,18 @@ extension FirstRunTests {
     try await press(.close)
     let before = ui.view()
     try await press(.lesson)
+    for (expected, move) in [(0.0, kAXIncrementAction), (1.0, kAXDecrementAction)] {
+      var slider: AXUIElement?
+      try await until {
+        slider = ui.warmth(at: expected)
+        return slider != nil
+      }
+      guard let slider, ui.owned(slider),
+        AXUIElementPerformAction(slider, move as CFString) == .success
+      else { throw FlowError.refused }
+    }
+    try await until { ui.warmth(at: 0) != nil }
+    print("Mac check | signed app Accessibility adjusted Warmth 0 to 1 to 0 in teaching")
     try await press(.tour)
     try await press(.next)
     try await until { ui.view()["tour.next.2"] != nil }
