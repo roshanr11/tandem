@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Install a separate, inference-only environment without optional GPU training tools.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ "$(uname -s)-$(uname -m)" != Linux-x86_64 ]]; then
+  echo 'This pinned environment is for Linux on x86-64.' >&2
+  exit 2
+fi
+envdir="${AFTERTOUCH_DEXTER_ENV:-$PWD/.venv-dexter}"
+if [[ -e "$envdir" ]]; then echo 'Choose a new AFTERTOUCH_DEXTER_ENV.' >&2; exit 2; fi
+rev=959f53a545d23359ad28ee374ba9b7fcd1718692
+repo=https://github.com/Steelman-Labs/dexter.git
+uv venv --python 3.13 "$envdir"
+py="$envdir/bin/python"
+uv pip install --python "$py" --no-deps --index-url https://download.pytorch.org/whl/cpu \
+    'torch==2.10.0+cpu' 'torchvision==0.25.0+cpu'
+uv pip install --python "$py" --no-deps -r extras/dexter/linux-cpu.txt
+uv pip install --python "$py" --no-deps \
+    "dexter-interfaces @ git+$repo@$rev#subdirectory=interfaces" \
+    "dexter-server @ git+$repo@$rev#subdirectory=server"
+"$py" -I -c 'import dexter_server.server, dexter_server.session, vla_protocol.messages, torch; print(torch.__version__)'
+printf 'Set AFTERTOUCH_DEXTER_PYTHON to %s\n' "$py"

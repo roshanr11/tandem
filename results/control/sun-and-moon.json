@@ -1,0 +1,2981 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "task": "Live rock, paper, scissors. Mark only a chosen result. Change after round four on odd seeds.",
+  "presentation": "ffmpeg H.264, Qt at 25 fps, XComposite 18 fps, local shape reader at up to 14 fps",
+  "attempts": 20,
+  "exact": 20,
+  "incomplete": 0,
+  "revised": 10,
+  "replays": 60,
+  "observations": 180,
+  "requested": 55,
+  "notes": 55,
+  "inputs": 0,
+  "reads": 3600,
+  "reveal_to_visible_ms": {
+    "n": 180,
+    "p50": 157.452,
+    "p95": 205.745
+  },
+  "trials": [
+    {
+      "seed": 901,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 357,
+        "replays": 3,
+        "wanted": 4,
+        "marks": 4,
+        "reveal_to_visible_ms": [
+          150.482,
+          140.747,
+          113.239,
+          183.613,
+          165.431,
+          150.123,
+          158.749,
+          122.405,
+          177.825
+        ],
+        "results": [
+          "tie",
+          "sun",
+          "moon",
+          "moon",
+          "sun",
+          "moon",
+          "sun",
+          "tie",
+          "tie"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "tie",
+          "marked": false,
+          "frame": 14,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": false,
+          "frame": 36,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "moon",
+          "marked": true,
+          "frame": 74,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 4,
+          "value": "moon",
+          "marked": true,
+          "frame": 100,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": false,
+          "frame": 124,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "moon",
+          "marked": false,
+          "frame": 159,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": false,
+          "frame": 181,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": true,
+          "frame": 201,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": true,
+          "frame": 239,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 188,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 240,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 902,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 344,
+        "replays": 3,
+        "wanted": 2,
+        "marks": 2,
+        "reveal_to_visible_ms": [
+          133.06,
+          98.782,
+          191.308,
+          183.79,
+          166.721,
+          156.446,
+          108.742,
+          136.951,
+          166.468
+        ],
+        "results": [
+          "sun",
+          "moon",
+          "sun",
+          "sun",
+          "moon",
+          "tie",
+          "tie",
+          "sun",
+          "moon"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 12,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": false,
+          "frame": 31,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 71,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 90,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "moon",
+          "marked": false,
+          "frame": 112,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": true,
+          "frame": 149,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 7,
+          "value": "tie",
+          "marked": true,
+          "frame": 168,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "sun",
+          "marked": false,
+          "frame": 191,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": false,
+          "frame": 228,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 178,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 229,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 903,
+      "width": 800,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 343,
+        "replays": 3,
+        "wanted": 1,
+        "marks": 1,
+        "reveal_to_visible_ms": [
+          119.051,
+          172.914,
+          126.556,
+          153.073,
+          162.614,
+          147.048,
+          125.712,
+          145.613,
+          176.827
+        ],
+        "results": [
+          "moon",
+          "moon",
+          "tie",
+          "tie",
+          "tie",
+          "sun",
+          "sun",
+          "sun",
+          "moon"
+        ]
+      },
+      "requests": [
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "moon",
+          "marked": false,
+          "frame": 12,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": false,
+          "frame": 31,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": false,
+          "frame": 68,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": false,
+          "frame": 90,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "tie",
+          "marked": false,
+          "frame": 112,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 147,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": false,
+          "frame": 167,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "sun",
+          "marked": false,
+          "frame": 190,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": true,
+          "frame": 228,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 178,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 229,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 904,
+      "width": 800,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 334,
+        "replays": 3,
+        "wanted": 4,
+        "marks": 4,
+        "reveal_to_visible_ms": [
+          157.926,
+          136.524,
+          116.376,
+          167.292,
+          160.886,
+          107.147,
+          179.977,
+          174.586,
+          100.005
+        ],
+        "results": [
+          "sun",
+          "sun",
+          "moon",
+          "moon",
+          "sun",
+          "tie",
+          "moon",
+          "tie",
+          "moon"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 13,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": false,
+          "frame": 32,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "moon",
+          "marked": true,
+          "frame": 69,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 4,
+          "value": "moon",
+          "marked": true,
+          "frame": 93,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": false,
+          "frame": 110,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": false,
+          "frame": 146,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": true,
+          "frame": 168,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": false,
+          "frame": 185,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": true,
+          "frame": 224,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 175,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 225,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 905,
+      "width": 800,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 330,
+        "replays": 3,
+        "wanted": 1,
+        "marks": 1,
+        "reveal_to_visible_ms": [
+          132.83,
+          111.837,
+          209.282,
+          186.265,
+          106.746,
+          149.777,
+          152.441,
+          212.108,
+          182.889
+        ],
+        "results": [
+          "sun",
+          "moon",
+          "sun",
+          "sun",
+          "tie",
+          "sun",
+          "tie",
+          "moon",
+          "tie"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 10,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": false,
+          "frame": 28,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 67,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 84,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "tie",
+          "marked": false,
+          "frame": 101,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": true,
+          "frame": 142,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 7,
+          "value": "tie",
+          "marked": false,
+          "frame": 161,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 184,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": false,
+          "frame": 222,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 175,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 223,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 906,
+      "width": 960,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 354,
+        "replays": 3,
+        "wanted": 3,
+        "marks": 3,
+        "reveal_to_visible_ms": [
+          146.728,
+          157.277,
+          172.851,
+          127.738,
+          157.979,
+          214.698,
+          184.122,
+          152.215,
+          194.921
+        ],
+        "results": [
+          "moon",
+          "sun",
+          "moon",
+          "moon",
+          "moon",
+          "tie",
+          "sun",
+          "sun",
+          "tie"
+        ]
+      },
+      "requests": [
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "moon",
+          "marked": false,
+          "frame": 10,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": true,
+          "frame": 33,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 3,
+          "value": "moon",
+          "marked": false,
+          "frame": 71,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "moon",
+          "marked": false,
+          "frame": 89,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "moon",
+          "marked": false,
+          "frame": 114,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": false,
+          "frame": 152,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": true,
+          "frame": 173,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "sun",
+          "marked": true,
+          "frame": 193,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": false,
+          "frame": 235,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 185,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 236,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 907,
+      "width": 960,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 339,
+        "replays": 3,
+        "wanted": 1,
+        "marks": 1,
+        "reveal_to_visible_ms": [
+          187.299,
+          206.328,
+          178.887,
+          150.328,
+          143.998,
+          153.308,
+          123.885,
+          195.175,
+          175.514
+        ],
+        "results": [
+          "tie",
+          "tie",
+          "sun",
+          "sun",
+          "sun",
+          "moon",
+          "sun",
+          "moon",
+          "tie"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "tie",
+          "marked": false,
+          "frame": 12,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "tie",
+          "marked": false,
+          "frame": 37,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 75,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 95,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": false,
+          "frame": 115,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "moon",
+          "marked": false,
+          "frame": 155,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": false,
+          "frame": 174,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 196,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": true,
+          "frame": 233,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 182,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 234,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 908,
+      "width": 960,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 336,
+        "replays": 3,
+        "wanted": 2,
+        "marks": 2,
+        "reveal_to_visible_ms": [
+          144.389,
+          150.969,
+          112.177,
+          131.625,
+          166.375,
+          169.485,
+          153.056,
+          270.429,
+          145.01
+        ],
+        "results": [
+          "moon",
+          "sun",
+          "sun",
+          "sun",
+          "tie",
+          "sun",
+          "tie",
+          "moon",
+          "moon"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "moon",
+          "marked": false,
+          "frame": 10,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": false,
+          "frame": 30,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 66,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 89,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "tie",
+          "marked": true,
+          "frame": 108,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 148,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "tie",
+          "marked": true,
+          "frame": 167,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 188,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": false,
+          "frame": 225,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 175,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 227,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 909,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 350,
+        "replays": 3,
+        "wanted": 3,
+        "marks": 3,
+        "reveal_to_visible_ms": [
+          172.292,
+          161.792,
+          164.728,
+          160.151,
+          145.56,
+          141.297,
+          125.418,
+          124.846,
+          178.633
+        ],
+        "results": [
+          "tie",
+          "tie",
+          "sun",
+          "sun",
+          "tie",
+          "sun",
+          "moon",
+          "moon",
+          "moon"
+        ]
+      },
+      "requests": [
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "tie",
+          "marked": false,
+          "frame": 12,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "tie",
+          "marked": false,
+          "frame": 34,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": true,
+          "frame": 76,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": true,
+          "frame": 98,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 5,
+          "value": "tie",
+          "marked": true,
+          "frame": 118,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 159,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": false,
+          "frame": 178,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 199,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": false,
+          "frame": 239,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 186,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 240,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 910,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 339,
+        "replays": 3,
+        "wanted": 3,
+        "marks": 3,
+        "reveal_to_visible_ms": [
+          100.397,
+          127.281,
+          117.655,
+          185.613,
+          165.558,
+          146.211,
+          140.893,
+          137.128,
+          159.089
+        ],
+        "results": [
+          "sun",
+          "tie",
+          "tie",
+          "tie",
+          "moon",
+          "sun",
+          "moon",
+          "tie",
+          "moon"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 9,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "tie",
+          "marked": false,
+          "frame": 31,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": false,
+          "frame": 66,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": false,
+          "frame": 88,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "moon",
+          "marked": true,
+          "frame": 112,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 151,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": true,
+          "frame": 171,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": false,
+          "frame": 192,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": true,
+          "frame": 230,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 180,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 231,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 911,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 347,
+        "replays": 3,
+        "wanted": 5,
+        "marks": 5,
+        "reveal_to_visible_ms": [
+          176.978,
+          126.529,
+          141.323,
+          113.459,
+          172.771,
+          187.295,
+          148.85,
+          128.858,
+          138.939
+        ],
+        "results": [
+          "tie",
+          "tie",
+          "sun",
+          "sun",
+          "tie",
+          "moon",
+          "sun",
+          "moon",
+          "moon"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "tie",
+          "marked": true,
+          "frame": 14,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 2,
+          "value": "tie",
+          "marked": true,
+          "frame": 35,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 75,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 93,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "tie",
+          "marked": false,
+          "frame": 115,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "moon",
+          "marked": true,
+          "frame": 154,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": false,
+          "frame": 173,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": true,
+          "frame": 197,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": true,
+          "frame": 237,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 185,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 238,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 912,
+      "width": 800,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 330,
+        "replays": 3,
+        "wanted": 4,
+        "marks": 4,
+        "reveal_to_visible_ms": [
+          147.797,
+          193.718,
+          179.784,
+          318.972,
+          153.175,
+          128.223,
+          195.52,
+          183.145,
+          139.729
+        ],
+        "results": [
+          "tie",
+          "moon",
+          "sun",
+          "sun",
+          "moon",
+          "sun",
+          "sun",
+          "moon",
+          "tie"
+        ]
+      },
+      "requests": [
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "tie",
+          "marked": false,
+          "frame": 9,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": false,
+          "frame": 29,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": true,
+          "frame": 66,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": true,
+          "frame": 83,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 5,
+          "value": "moon",
+          "marked": false,
+          "frame": 100,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": true,
+          "frame": 138,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": true,
+          "frame": 160,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 182,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": false,
+          "frame": 218,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 171,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 219,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 913,
+      "width": 800,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 335,
+        "replays": 3,
+        "wanted": 3,
+        "marks": 3,
+        "reveal_to_visible_ms": [
+          140.067,
+          110.563,
+          160.136,
+          169.76,
+          127.288,
+          131.444,
+          171.552,
+          168.583,
+          152.712
+        ],
+        "results": [
+          "sun",
+          "moon",
+          "tie",
+          "tie",
+          "sun",
+          "tie",
+          "moon",
+          "sun",
+          "tie"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 14,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": true,
+          "frame": 33,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": false,
+          "frame": 73,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": false,
+          "frame": 95,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": true,
+          "frame": 112,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": false,
+          "frame": 150,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": false,
+          "frame": 171,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "sun",
+          "marked": true,
+          "frame": 192,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": false,
+          "frame": 232,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 180,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 233,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 914,
+      "width": 800,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 350,
+        "replays": 3,
+        "wanted": 2,
+        "marks": 2,
+        "reveal_to_visible_ms": [
+          172.062,
+          103.205,
+          147.281,
+          180.204,
+          218.872,
+          170.99,
+          130.847,
+          176.275,
+          153.074
+        ],
+        "results": [
+          "sun",
+          "sun",
+          "sun",
+          "sun",
+          "moon",
+          "tie",
+          "moon",
+          "moon",
+          "tie"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 12,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": false,
+          "frame": 36,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 77,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 99,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "moon",
+          "marked": false,
+          "frame": 119,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": true,
+          "frame": 156,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": false,
+          "frame": 179,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 201,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": true,
+          "frame": 238,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 186,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 239,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 915,
+      "width": 960,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 330,
+        "replays": 3,
+        "wanted": 4,
+        "marks": 4,
+        "reveal_to_visible_ms": [
+          171.758,
+          156.391,
+          184.229,
+          320.13,
+          165.616,
+          184.308,
+          201.929,
+          198.579,
+          126.189
+        ],
+        "results": [
+          "sun",
+          "moon",
+          "moon",
+          "moon",
+          "tie",
+          "sun",
+          "tie",
+          "moon",
+          "tie"
+        ]
+      },
+      "requests": [
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": true,
+          "frame": 12,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": false,
+          "frame": 29,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "moon",
+          "marked": false,
+          "frame": 68,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "moon",
+          "marked": false,
+          "frame": 92,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "tie",
+          "marked": true,
+          "frame": 112,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 149,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "tie",
+          "marked": true,
+          "frame": 167,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "moon",
+          "marked": false,
+          "frame": 183,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": true,
+          "frame": 221,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 174,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 222,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 916,
+      "width": 960,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 349,
+        "replays": 3,
+        "wanted": 3,
+        "marks": 3,
+        "reveal_to_visible_ms": [
+          378.802,
+          188.461,
+          205.745,
+          151.786,
+          104.11,
+          108.882,
+          170.854,
+          202.748,
+          195.468
+        ],
+        "results": [
+          "tie",
+          "sun",
+          "tie",
+          "tie",
+          "sun",
+          "moon",
+          "moon",
+          "tie",
+          "moon"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "tie",
+          "marked": false,
+          "frame": 11,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": false,
+          "frame": 35,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": false,
+          "frame": 74,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": false,
+          "frame": 90,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": false,
+          "frame": 111,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "moon",
+          "marked": true,
+          "frame": 152,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": true,
+          "frame": 176,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": false,
+          "frame": 198,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": true,
+          "frame": 235,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 184,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 236,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 917,
+      "width": 960,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 333,
+        "replays": 3,
+        "wanted": 2,
+        "marks": 2,
+        "reveal_to_visible_ms": [
+          171.87,
+          181.632,
+          181.275,
+          176.134,
+          197.132,
+          204.037,
+          179.506,
+          139.391,
+          140.341
+        ],
+        "results": [
+          "moon",
+          "sun",
+          "sun",
+          "sun",
+          "sun",
+          "tie",
+          "moon",
+          "tie",
+          "moon"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "moon"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "moon",
+          "marked": false,
+          "frame": 13,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "sun",
+          "marked": false,
+          "frame": 33,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "sun",
+          "marked": false,
+          "frame": 67,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "sun",
+          "marked": false,
+          "frame": 88,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": false,
+          "frame": 109,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": false,
+          "frame": 144,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": true,
+          "frame": 165,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": false,
+          "frame": 187,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": true,
+          "frame": 228,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 179,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 229,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 918,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 347,
+        "replays": 3,
+        "wanted": 2,
+        "marks": 2,
+        "reveal_to_visible_ms": [
+          200.828,
+          190.25,
+          119.465,
+          108.734,
+          135.683,
+          159.463,
+          112.686,
+          124.005,
+          140.643
+        ],
+        "results": [
+          "moon",
+          "moon",
+          "tie",
+          "tie",
+          "sun",
+          "tie",
+          "sun",
+          "tie",
+          "moon"
+        ]
+      },
+      "requests": [
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun",
+        "sun"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "moon",
+          "marked": false,
+          "frame": 13,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": false,
+          "frame": 35,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": false,
+          "frame": 73,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": false,
+          "frame": 95,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": true,
+          "frame": 111,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 6,
+          "value": "tie",
+          "marked": false,
+          "frame": 148,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "sun",
+          "marked": true,
+          "frame": 169,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": false,
+          "frame": 189,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": false,
+          "frame": 232,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 181,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 233,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 919,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 342,
+        "replays": 3,
+        "wanted": 2,
+        "marks": 2,
+        "reveal_to_visible_ms": [
+          135.266,
+          171.458,
+          157.626,
+          89.499,
+          183.878,
+          158.948,
+          147.878,
+          102.976,
+          122.763
+        ],
+        "results": [
+          "sun",
+          "moon",
+          "tie",
+          "tie",
+          "moon",
+          "sun",
+          "moon",
+          "sun",
+          "tie"
+        ]
+      },
+      "requests": [
+        "moon",
+        "moon",
+        "moon",
+        "moon",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 13,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "moon",
+          "marked": true,
+          "frame": 35,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": false,
+          "frame": 71,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": false,
+          "frame": 89,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 5,
+          "value": "moon",
+          "marked": false,
+          "frame": 111,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 148,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": false,
+          "frame": 170,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "sun",
+          "marked": false,
+          "frame": 190,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 9,
+          "value": "tie",
+          "marked": true,
+          "frame": 231,
+          "gold": true,
+          "mint": false
+        }
+      ],
+      "statuses": [
+        "stopped",
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": true,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 180,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 232,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 920,
+      "width": 640,
+      "variant": "shapes",
+      "score": {
+        "checks": {
+          "finished": true,
+          "labels": true,
+          "rounds": true,
+          "marks": true,
+          "visible": true,
+          "manual": true,
+          "timely": true
+        },
+        "exact": true,
+        "displayed": 342,
+        "replays": 3,
+        "wanted": 4,
+        "marks": 4,
+        "reveal_to_visible_ms": [
+          165.505,
+          160.872,
+          140.569,
+          201.206,
+          146.691,
+          123.355,
+          190.35,
+          138.92,
+          162.207
+        ],
+        "results": [
+          "sun",
+          "tie",
+          "tie",
+          "tie",
+          "sun",
+          "sun",
+          "moon",
+          "tie",
+          "moon"
+        ]
+      },
+      "requests": [
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie",
+        "tie"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "value": "sun",
+          "marked": false,
+          "frame": 12,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 2,
+          "value": "tie",
+          "marked": true,
+          "frame": 33,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 3,
+          "value": "tie",
+          "marked": true,
+          "frame": 73,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 4,
+          "value": "tie",
+          "marked": true,
+          "frame": 97,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 5,
+          "value": "sun",
+          "marked": false,
+          "frame": 115,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 6,
+          "value": "sun",
+          "marked": false,
+          "frame": 151,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 7,
+          "value": "moon",
+          "marked": false,
+          "frame": 173,
+          "gold": false,
+          "mint": true
+        },
+        {
+          "index": 8,
+          "value": "tie",
+          "marked": true,
+          "frame": 189,
+          "gold": true,
+          "mint": false
+        },
+        {
+          "index": 9,
+          "value": "moon",
+          "marked": false,
+          "frame": 228,
+          "gold": false,
+          "mint": true
+        }
+      ],
+      "statuses": [
+        "observed"
+      ],
+      "message": "9 results observed",
+      "read_only": true,
+      "changed": false,
+      "cleared": true,
+      "dispatched": 0,
+      "passed": true,
+      "reads": 178,
+      "late": 0,
+      "obsolete": 0,
+      "frames": 229,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

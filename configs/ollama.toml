@@ -1,0 +1,17 @@
+[planner]
+adapter = "ollama"
+model = "qwen3-vl:4b-instruct"
+
+[planner.options]
+port = 11434
+side = 896
+timeout = 115
+threads = 3
+
+[session]
+local_only = true
+early = false
+lease_seconds = 140
+planner_seconds = 118
+request_budget = 40
+pace = 0.18

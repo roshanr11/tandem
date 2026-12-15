@@ -1,0 +1,14 @@
+[planner]
+adapter = "rules"
+
+[pointer]
+adapter = "dexter"
+device = "cpu"
+threads = 3
+
+[session]
+route = "dexter"
+local_only = true
+early = false
+lease_seconds = 18
+pace = 0.25

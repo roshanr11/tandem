@@ -1,0 +1,245 @@
+"""Headless SDK client, local server and non-invasive permission checks."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import importlib.util
+import json
+import os
+import shutil
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+from . import protocol
+from .config import load
+from .ipc import serve
+from .policy import Grant
+from .sdk import Client
+from .service import Service
+from .types import Refused, Route
+
+
+def _private():
+    return (
+        os.environ.get("AFTERTOUCH_LAB") == "private"
+        and os.environ.get("DISPLAY", "").startswith(":")
+        and bool(os.environ.get("XAUTHORITY"))
+    )
+
+
+def doctor(args):
+    profile = load(args.config)
+    planner = profile.planner.create()
+    report = {
+        "host": sys.platform,
+        "python": sys.version.split()[0],
+        "protocol": 1,
+        "connected": False,
+        "microphone": "off",
+        "capture": "off",
+        "control": "off",
+        "local_only": profile.settings().local_only,
+        "planner": asdict(planner.capabilities),
+        "optional_modules": {
+            m: bool(importlib.util.find_spec(m))
+            for m in ("Xlib", "jeepney", "PySide6", "vosk", "sounddevice")
+        },
+        "tools": {
+            m: bool(shutil.which(m))
+            for m in ("Xvfb", "xauth", "dbus-run-session", "tesseract", "ffmpeg", "espeak-ng")
+        },
+        "private_desktop": _private(),
+        "instructions": "Check Screen Recording, Accessibility, Microphone and Speech Recognition separately in the Mac bar."
+        if sys.platform == "darwin"
+        else "Use scripts/isolated on Linux. This command does not request permissions.",
+    }
+    if _private() and report["optional_modules"]["Xlib"]:
+        from Xlib import display
+
+        conn = display.Display()
+        try:
+            report["x11"] = {
+                ext: conn.has_extension(ext) for ext in ("RECORD", "Composite", "XTEST", "SHAPE")
+            }
+        finally:
+            conn.close()
+    print(json.dumps(report, indent=2))
+    asyncio.run(planner.close())
+
+
+def available():
+    if not _private():
+        raise Refused("Run inside scripts/isolated on a disposable desktop")
+    from .desktop.x11 import windows
+
+    return windows()
+
+
+def _launch(args):
+    profile = load(args.config)
+    aliases = {}
+    for item in args.alias:
+        key, sep, value = item.partition("=")
+        if not sep or key in aliases or key == "rules":
+            raise Refused("Use unique profile aliases")
+        aliases[key] = load(Path(value)).planner
+    if args.native_pipe:
+        if args.window or args.allow or sys.platform != "darwin":
+            raise Refused("Use the native application on macOS")
+        return lambda send: Service(send, profile, native_pipe=args.native_pipe, aliases=aliases)
+    seen = {win.window: win for win in available()}
+    if not args.window or len(args.window) > 6 or any(w not in seen for w in args.window):
+        raise Refused("Choose existing private windows with --window")
+    from .desktop.x11 import XDesktop
+
+    surfaces = [seen[k] for k in args.window]
+    allow = set(args.allow)
+    desk = XDesktop(
+        surfaces,
+        pixel_only=profile.settings().route == Route.PIXEL,
+        text_windows=tuple(surfaces) if "text" in allow else (),
+    )
+    grants = tuple(
+        Grant(
+            w,
+            control=bool(allow),
+            sliders="sliders" in allow,
+            editable="text" in allow,
+            focus="focus" in allow,
+            navigation="scroll" in allow,
+            disposable=True,
+            shortcuts=frozenset({("ctrl", "end")}) if "text" in allow else frozenset(),
+        )
+        for w in surfaces
+    )
+    return lambda send: Service(send, profile, desktop=desk, grants=grants, aliases=aliases)
+
+
+async def shell(args):
+    options = []
+    for opt, key in (
+        ("--config", [args.config] if args.config else []),
+        ("--allow", args.allow),
+        ("--window", args.window),
+        ("--alias", args.alias),
+    ):
+        for v in key:
+            options.extend((opt, str(v)))
+    async with await Client.launch(*options) as client:
+        initial = await client.connect(
+            consent=args.consent,
+            control=bool(args.allow),
+            sliders="sliders" in args.allow,
+            text="text" in args.allow,
+            focus="focus" in args.allow,
+            navigation="scroll" in args.allow,
+        )
+        print(
+            f"Window {initial['window']} • {initial['provider']['name']} • {initial['phase']}",
+            flush=True,
+        )
+        print("Type instructions, /status, /enable, /pause, /resume or /disconnect.", flush=True)
+        tasks = set()
+
+        async def submit(line):
+            try:
+                if line in ("/pause", "/cancel", "/stop"):
+                    response = await client.halt(line[1:])
+                elif line == "/enable":
+                    response = await client.send(protocol.Control(enabled=True))
+                elif line in ("/status", "/resume", "/clear", "/handoff", "/correct"):
+                    response = await client.send(protocol.Simple(type=line[1:]))
+                else:
+                    response = await client.command(line)
+                print(response.get("message", json.dumps(response)), flush=True)
+            except (Refused, ConnectionError) as err:
+                print(str(err), flush=True)
+
+        async def updates():
+            async for m in client.events():
+                if m.event == "state" and m.data["phase"] in ("paused", "disconnected"):
+                    print(m.data["message"], flush=True)
+
+        reader = asyncio.StreamReader(limit=8192)
+        transport, _ = await asyncio.get_running_loop().connect_read_pipe(
+            lambda: asyncio.StreamReaderProtocol(reader), sys.stdin
+        )
+        observer = asyncio.create_task(updates())
+        try:
+            while not client.closed:
+                receive = asyncio.create_task(reader.readline())
+                done, _ = await asyncio.wait(
+                    (receive, observer), return_when=asyncio.FIRST_COMPLETED
+                )
+                if observer in done:
+                    receive.cancel()
+                    break
+                raw = receive.result()
+                line = raw.decode("utf-8").rstrip("\r\n")
+                if not raw or line == "/disconnect":
+                    break
+                if line:
+                    t = asyncio.create_task(submit(line))
+                    tasks.add(t)
+                    t.add_done_callback(tasks.discard)
+        finally:
+            transport.close()
+            await client.close()
+            await observer
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="tandem", description=__doc__)
+    commands = parser.add_subparsers(dest="name", required=True)
+    diag = commands.add_parser(
+        "doctor", help="Check optional dependencies without requesting permissions"
+    )
+    diag.add_argument("--config", type=Path)
+    commands.add_parser("schema", help="Print v1 control schemas")
+    commands.add_parser("windows", help="List visible windows on the private lab display")
+    for name in ("serve", "shell"):
+        ap = commands.add_parser(
+            name, help="Local stdio protocol" if name == "serve" else "Keyboard client"
+        )
+        ap.add_argument("--config", type=Path)
+        ap.add_argument("--alias", action="append", default=[], metavar="NAME=PROFILE")
+        ap.add_argument(
+            "--window", action="append", default=[], help="Selected window id from windows"
+        )
+        ap.add_argument(
+            "--allow", action="append", choices=("text", "sliders", "focus", "scroll"), default=[]
+        )
+        if name == "serve":
+            ap.add_argument("--native-pipe", type=Path)
+        else:
+            ap.add_argument("--consent", help="Exact destination from doctor for a remote profile")
+    args = parser.parse_args()
+    try:
+        if args.name == "doctor":
+            doctor(args)
+        if args.name == "schema":
+            print(
+                json.dumps(
+                    {
+                        cls.__name__: cls.model_json_schema()
+                        for cls in (protocol.Packet, protocol.Notice, protocol.Reply)
+                    },
+                    indent=2,
+                )
+            )
+        if args.name == "windows":
+            print(json.dumps([asdict(w) for w in available()], indent=2))
+        if args.name == "serve":
+            asyncio.run(serve(_launch(args)))
+        if args.name == "shell":
+            asyncio.run(shell(args))
+    except Refused as error:
+        parser.exit(2, f"{error}\n")
+    except (ValueError, ImportError, OSError, ConnectionError):
+        parser.exit(2, "Check the local profile, dependencies and selected host.\n")
+    except KeyboardInterrupt:
+        parser.exit(130)

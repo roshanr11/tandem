@@ -1,0 +1,1650 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "early": {
+      "n": 5,
+      "exact": 1,
+      "missing": 0,
+      "wrong": 0,
+      "repeated": 0,
+      "early_posts": 0,
+      "obsolete": 0,
+      "requests": 10,
+      "frames": 62,
+      "sent": 10,
+      "early_cues": 4,
+      "changed_cue": 0,
+      "wrong_early": 1,
+      "reused": 0,
+      "dropped_drafts": 0,
+      "frames_during_speech": 39,
+      "reaction_ms": {
+        "n": 0
+      },
+      "end_ms": {
+        "n": 0
+      },
+      "onset_ms": {
+        "n": 0
+      },
+      "early_ms": {
+        "n": 1,
+        "p50": 253.97
+      },
+      "verified_ms": {
+        "n": 0
+      },
+      "by_condition": {
+        "still": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "moving": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "correction": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "duplicate": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "late": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        }
+      }
+    },
+    "direct": {
+      "n": 5,
+      "exact": 4,
+      "missing": 0,
+      "wrong": 0,
+      "repeated": 0,
+      "early_posts": 0,
+      "obsolete": 0,
+      "requests": 9,
+      "frames": 62,
+      "sent": 9,
+      "early_cues": 4,
+      "changed_cue": 1,
+      "wrong_early": 1,
+      "reused": 1,
+      "dropped_drafts": 2,
+      "frames_during_speech": 40,
+      "reaction_ms": {
+        "n": 3,
+        "p50": 817.958
+      },
+      "end_ms": {
+        "n": 3,
+        "p50": 259.141
+      },
+      "onset_ms": {
+        "n": 3,
+        "p50": 906.09
+      },
+      "early_ms": {
+        "n": 4,
+        "p50": 254.839
+      },
+      "verified_ms": {
+        "n": 3,
+        "p50": 920.156
+      },
+      "by_condition": {
+        "still": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 1,
+            "p50": 23.733
+          }
+        },
+        "moving": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 1,
+            "p50": 260.582
+          }
+        },
+        "correction": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 1,
+            "p50": 259.141
+          }
+        },
+        "duplicate": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "late": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        }
+      }
+    },
+    "prepared": {
+      "n": 5,
+      "exact": 1,
+      "missing": 0,
+      "wrong": 0,
+      "repeated": 0,
+      "early_posts": 0,
+      "obsolete": 0,
+      "requests": 9,
+      "frames": 63,
+      "sent": 9,
+      "early_cues": 4,
+      "changed_cue": 1,
+      "wrong_early": 1,
+      "reused": 1,
+      "dropped_drafts": 2,
+      "frames_during_speech": 40,
+      "reaction_ms": {
+        "n": 0
+      },
+      "end_ms": {
+        "n": 0
+      },
+      "onset_ms": {
+        "n": 0
+      },
+      "early_ms": {
+        "n": 1,
+        "p50": 252.571
+      },
+      "verified_ms": {
+        "n": 0
+      },
+      "by_condition": {
+        "still": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "moving": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "correction": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "duplicate": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "late": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        }
+      }
+    },
+    "concurrent": {
+      "n": 5,
+      "exact": 1,
+      "missing": 0,
+      "wrong": 0,
+      "repeated": 0,
+      "early_posts": 0,
+      "obsolete": 0,
+      "requests": 5,
+      "frames": 63,
+      "sent": 5,
+      "early_cues": 0,
+      "changed_cue": 0,
+      "wrong_early": 0,
+      "reused": 0,
+      "dropped_drafts": 0,
+      "frames_during_speech": 40,
+      "reaction_ms": {
+        "n": 0
+      },
+      "end_ms": {
+        "n": 0
+      },
+      "onset_ms": {
+        "n": 0
+      },
+      "early_ms": {
+        "n": 0
+      },
+      "verified_ms": {
+        "n": 0
+      },
+      "by_condition": {
+        "still": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "moving": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "correction": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "duplicate": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "late": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        }
+      }
+    },
+    "serial": {
+      "n": 5,
+      "exact": 1,
+      "missing": 0,
+      "wrong": 0,
+      "repeated": 0,
+      "early_posts": 0,
+      "obsolete": 0,
+      "requests": 5,
+      "frames": 17,
+      "sent": 5,
+      "early_cues": 0,
+      "changed_cue": 0,
+      "wrong_early": 0,
+      "reused": 0,
+      "dropped_drafts": 0,
+      "frames_during_speech": 0,
+      "reaction_ms": {
+        "n": 0
+      },
+      "end_ms": {
+        "n": 0
+      },
+      "onset_ms": {
+        "n": 0
+      },
+      "early_ms": {
+        "n": 0
+      },
+      "verified_ms": {
+        "n": 0
+      },
+      "by_condition": {
+        "still": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "moving": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "correction": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "duplicate": {
+          "n": 1,
+          "exact": 1,
+          "end_ms": {
+            "n": 0
+          }
+        },
+        "late": {
+          "n": 1,
+          "exact": 0,
+          "end_ms": {
+            "n": 0
+          }
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "variant": "early",
+      "seed": 768,
+      "situation": "moving",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": false,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9879311809717,
+        "reflow_ns": 9879310707060,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "held",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9879280525885,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 255.638531,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 7,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 255.638531,
+      "speech_end_to_cue_ms": -343.76901,
+      "exact": false
+    },
+    {
+      "variant": "direct",
+      "seed": 768,
+      "situation": "duplicate",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9880648814042,
+        "reflow_ns": 9880643422148,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "question",
+      "passed": true,
+      "requests": 2,
+      "cue_ns": 9880774853705,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 253.803474,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 1,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 253.803474,
+      "speech_end_to_cue_ms": -393.068993,
+      "exact": true
+    },
+    {
+      "variant": "direct",
+      "seed": 768,
+      "situation": "still",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 1,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": 9882304530848,
+        "visible_ns": 9881486572612,
+        "reflow_ns": null,
+        "visible_to_selection_ms": 817.958236,
+        "final_to_selection_ms": 23.732979,
+        "onset_to_selection_ms": 670.422146,
+        "saved_ns": 9882304995887
+      },
+      "status": "verified",
+      "passed": true,
+      "requests": 1,
+      "cue_ns": 9882280797869,
+      "verified_ms": 682.046026,
+      "reaction_ms": 817.958236,
+      "end_ms": 23.732979,
+      "onset_ms": 670.422146,
+      "early_ms": 255.875127,
+      "proposals": 0,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 3,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 1,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 1,
+      "cue_ms": 255.875127,
+      "speech_end_to_cue_ms": -390.81404,
+      "exact": true
+    },
+    {
+      "variant": "early",
+      "seed": 768,
+      "situation": "correction",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9882848995329,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9883649373244,
+      "verified_ms": 907.623195,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 255.603308,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 1,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 255.603308,
+      "speech_end_to_cue_ms": -391.141223,
+      "exact": false
+    },
+    {
+      "variant": "direct",
+      "seed": 768,
+      "situation": "late",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9885335755808,
+        "reflow_ns": 9885334539650,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "held",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9885229987025,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "prepared",
+      "seed": 768,
+      "situation": "late",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9886854547424,
+        "reflow_ns": 9886852733143,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "held",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9886742490796,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "direct",
+      "seed": 768,
+      "situation": "moving",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 1,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": 9888701291280,
+        "visible_ns": 9888312647763,
+        "reflow_ns": 9888310612424,
+        "visible_to_selection_ms": 388.643517,
+        "final_to_selection_ms": 260.582321,
+        "onset_to_selection_ms": 907.712505,
+        "saved_ns": 9888701738873
+      },
+      "status": "verified",
+      "passed": true,
+      "requests": 2,
+      "cue_ns": 9888440708959,
+      "verified_ms": 922.254611,
+      "reaction_ms": 388.643517,
+      "end_ms": 260.582321,
+      "onset_ms": 907.712505,
+      "early_ms": 253.334192,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 3,
+      "changed_cue": 1,
+      "dropped_drafts": 1,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 253.334192,
+      "speech_end_to_cue_ms": -393.795992,
+      "exact": true
+    },
+    {
+      "variant": "concurrent",
+      "seed": 768,
+      "situation": "still",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9889312651190,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9890108195874,
+      "verified_ms": 931.682214,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "direct",
+      "seed": 768,
+      "situation": "correction",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 1,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": 9891994381102,
+        "visible_ns": 9890937150622,
+        "reflow_ns": null,
+        "visible_to_selection_ms": 1057.23048,
+        "final_to_selection_ms": 259.14127,
+        "onset_to_selection_ms": 906.090257,
+        "saved_ns": 9891995035566
+      },
+      "status": "verified",
+      "passed": true,
+      "requests": 2,
+      "cue_ns": 9891735239832,
+      "verified_ms": 920.156357,
+      "reaction_ms": 1057.23048,
+      "end_ms": 259.14127,
+      "onset_ms": 906.090257,
+      "early_ms": 261.806437,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 3,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 1,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 261.806437,
+      "speech_end_to_cue_ms": -385.14255,
+      "exact": true
+    },
+    {
+      "variant": "early",
+      "seed": 768,
+      "situation": "duplicate",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9893208940427,
+        "reflow_ns": 9893207530588,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "question",
+      "passed": true,
+      "requests": 2,
+      "cue_ns": 9893352435293,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 253.969683,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 253.969683,
+      "speech_end_to_cue_ms": -401.374286,
+      "exact": true
+    },
+    {
+      "variant": "early",
+      "seed": 768,
+      "situation": "still",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9894084862337,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9894882886017,
+      "verified_ms": 913.561826,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 254.567516,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 254.567516,
+      "speech_end_to_cue_ms": -391.808043,
+      "exact": false
+    },
+    {
+      "variant": "serial",
+      "seed": 768,
+      "situation": "duplicate",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9896449567678,
+        "reflow_ns": 9896447993236,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "question",
+      "passed": true,
+      "requests": 1,
+      "cue_ns": 9896577841083,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 0,
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "variant": "serial",
+      "seed": 768,
+      "situation": "moving",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9897988550326,
+        "reflow_ns": 9897985989067,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9898120674910,
+      "verified_ms": 963.802601,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 0,
+      "obsolete": 0,
+      "frames": 4,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "prepared",
+      "seed": 768,
+      "situation": "duplicate",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9899603270299,
+        "reflow_ns": 9899601891106,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "question",
+      "passed": true,
+      "requests": 2,
+      "cue_ns": 9899738646455,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 252.570726,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 1,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 252.570726,
+      "speech_end_to_cue_ms": -394.679014,
+      "exact": true
+    },
+    {
+      "variant": "prepared",
+      "seed": 768,
+      "situation": "moving",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9901135706012,
+        "reflow_ns": 9901134775403,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9901270222861,
+      "verified_ms": 908.67302,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 268.07936,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 1,
+      "dropped_drafts": 1,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 268.07936,
+      "speech_end_to_cue_ms": -378.741634,
+      "exact": false
+    },
+    {
+      "variant": "concurrent",
+      "seed": 768,
+      "situation": "moving",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9902627548458,
+        "reflow_ns": 9902626097677,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9902762268078,
+      "verified_ms": 906.016623,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "serial",
+      "seed": 768,
+      "situation": "still",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9903492205964,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9904298346802,
+      "verified_ms": 984.733661,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 0,
+      "obsolete": 0,
+      "frames": 4,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "prepared",
+      "seed": 768,
+      "situation": "correction",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9905118284472,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9905919085003,
+      "verified_ms": 911.048684,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 251.869662,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 1,
+      "wrong_early": 1,
+      "prefetch": 1,
+      "reused": 0,
+      "cue_ms": 251.869662,
+      "speech_end_to_cue_ms": -394.958571,
+      "exact": false
+    },
+    {
+      "variant": "serial",
+      "seed": 768,
+      "situation": "late",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9907549986480,
+        "reflow_ns": 9907549057785,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "held",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9907445315075,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 0,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "prepared",
+      "seed": 768,
+      "situation": "still",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9908213135445,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9909014952764,
+      "verified_ms": 679.529425,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": 270.957451,
+      "proposals": 0,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 1,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 1,
+      "cue_ms": 270.957451,
+      "speech_end_to_cue_ms": -376.697635,
+      "exact": false
+    },
+    {
+      "variant": "concurrent",
+      "seed": 768,
+      "situation": "correction",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9909514048759,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9910314181852,
+      "verified_ms": 913.737907,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "concurrent",
+      "seed": 768,
+      "situation": "late",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9912065918581,
+        "reflow_ns": 9912064547407,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "held",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9911959743788,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "early",
+      "seed": 768,
+      "situation": "late",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9913565143543,
+        "reflow_ns": 9913563615000,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "held",
+      "passed": false,
+      "requests": 2,
+      "cue_ns": 9913461114786,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 1,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "variant": "concurrent",
+      "seed": 768,
+      "situation": "duplicate",
+      "document": {
+        "passed": true,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": true,
+          "document": true
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9914817161475,
+        "reflow_ns": 9914815395211,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "question",
+      "passed": true,
+      "requests": 1,
+      "cue_ns": 9914952313640,
+      "verified_ms": null,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 0,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 8,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "variant": "serial",
+      "seed": 768,
+      "situation": "correction",
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 9915656700955,
+        "reflow_ns": null,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "status": "verified",
+      "passed": false,
+      "requests": 1,
+      "cue_ns": 9916456770708,
+      "verified_ms": 946.47727,
+      "reaction_ms": null,
+      "end_ms": null,
+      "onset_ms": null,
+      "early_ms": null,
+      "proposals": 1,
+      "model_delay_ms": 247.89425829766748,
+      "posts": 1,
+      "changed_cue": 0,
+      "dropped_drafts": 0,
+      "early_posts": 0,
+      "frames_during_speech": 0,
+      "obsolete": 0,
+      "frames": 4,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    }
+  ]
+}

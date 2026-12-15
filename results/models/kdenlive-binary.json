@@ -1,0 +1,409 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "application": "kdenlive 24.12.3",
+  "mode": "qwen3-vl-2b",
+  "task": "Find a balloon. Refine the request to a pair. Kdenlive Clip Monitor, RGB and XRecord audit.",
+  "attempts": 2,
+  "exact": 0,
+  "missing": 0,
+  "obsolete": 0,
+  "button_down": 19,
+  "wrong_verified": 0,
+  "first_ms": {
+    "n": 0
+  },
+  "revised_ms": {
+    "n": 0
+  },
+  "frame_age_ms": {
+    "n": 19,
+    "p50": 87.842
+  },
+  "observe_effect_ms": {
+    "n": 19,
+    "p50": 129.579
+  },
+  "planner_ms": {
+    "n": 23,
+    "p50": 4746.73,
+    "p95": 14311.715
+  },
+  "trials": [
+    {
+      "seed": 610,
+      "variant": "qwen3-vl-2b",
+      "subject": "pink",
+      "companion": "yellow",
+      "window": [
+        15,
+        31,
+        2004,
+        1082
+      ],
+      "steps": [
+        0,
+        0
+      ],
+      "checks": {
+        "status": false,
+        "handoff": true,
+        "film": false,
+        "inputs": false,
+        "actions": false
+      },
+      "statuses": [
+        "held",
+        "held"
+      ],
+      "messages": [
+        "I couldn't verify that destination. Please check the view.",
+        "I couldn't verify that destination. Please check the view."
+      ],
+      "button_down": 6,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 14274.730056,
+          "request_bytes": 14250,
+          "response_bytes": 636,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 14173.255
+        },
+        {
+          "frame": 92,
+          "elapsed_ms": 25939.701181,
+          "request_bytes": 14186,
+          "response_bytes": 637,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 25893.565
+        },
+        {
+          "frame": 249,
+          "elapsed_ms": 11966.15375,
+          "request_bytes": 15398,
+          "response_bytes": 638,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 11955.809
+        },
+        {
+          "frame": 322,
+          "elapsed_ms": 871.284742,
+          "request_bytes": 15445,
+          "response_bytes": 618,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 858.781
+        },
+        {
+          "frame": 331,
+          "elapsed_ms": 7629.057273,
+          "request_bytes": 15469,
+          "response_bytes": 635,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 7620.909
+        },
+        {
+          "frame": 378,
+          "elapsed_ms": 7117.064249,
+          "request_bytes": 15929,
+          "response_bytes": 636,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 7105.077
+        },
+        {
+          "frame": 423,
+          "elapsed_ms": 5105.965861,
+          "request_bytes": 16081,
+          "response_bytes": 634,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 5080.165999999999
+        },
+        {
+          "frame": 457,
+          "elapsed_ms": 4697.894263,
+          "request_bytes": 16493,
+          "response_bytes": 636,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4686.117
+        }
+      ],
+      "shots": {
+        "frames": 330,
+        "checks": [
+          {
+            "wanted": 2,
+            "observed": 1,
+            "frame": 36,
+            "rmse": 3.661,
+            "settled_frame": 36,
+            "cursor": true,
+            "still": true,
+            "exact": false
+          },
+          {
+            "wanted": 7,
+            "observed": 3,
+            "frame": 108,
+            "rmse": 4.026,
+            "settled_frame": 108,
+            "cursor": true,
+            "still": true,
+            "exact": false
+          }
+        ],
+        "exact": false
+      },
+      "elapsed_ms": [
+        53598.492,
+        26821.51
+      ],
+      "session_ms": 81188.889074,
+      "passed": false,
+      "obsolete": 0,
+      "frames": 487,
+      "sent": 8,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 611,
+      "variant": "qwen3-vl-2b",
+      "subject": "pink",
+      "companion": "blue",
+      "window": [
+        16,
+        32,
+        1982,
+        1064
+      ],
+      "steps": [
+        0,
+        9
+      ],
+      "checks": {
+        "status": false,
+        "handoff": true,
+        "film": false,
+        "inputs": false,
+        "actions": false
+      },
+      "statuses": [
+        "held",
+        "verified"
+      ],
+      "messages": [
+        "I couldn't verify that destination. Please check the view.",
+        "Found and checked the requested view"
+      ],
+      "button_down": 13,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 4454.33731,
+          "request_bytes": 14486,
+          "response_bytes": 636,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 4405.165
+        },
+        {
+          "frame": 34,
+          "elapsed_ms": 4151.707577,
+          "request_bytes": 14378,
+          "response_bytes": 625,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 4135.028
+        },
+        {
+          "frame": 63,
+          "elapsed_ms": 4130.086058,
+          "request_bytes": 15554,
+          "response_bytes": 636,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 4121.962
+        },
+        {
+          "frame": 92,
+          "elapsed_ms": 4009.641496,
+          "request_bytes": 15634,
+          "response_bytes": 633,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 3991.5739999999996
+        },
+        {
+          "frame": 121,
+          "elapsed_ms": 4447.205545,
+          "request_bytes": 15462,
+          "response_bytes": 635,
+          "input_tokens": 116,
+          "output_tokens": 4,
+          "server_ms": 4434.267
+        },
+        {
+          "frame": 149,
+          "elapsed_ms": 678.932321,
+          "request_bytes": 15507,
+          "response_bytes": 625,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 669.779
+        },
+        {
+          "frame": 157,
+          "elapsed_ms": 4071.861213,
+          "request_bytes": 15279,
+          "response_bytes": 635,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4064.314
+        },
+        {
+          "frame": 185,
+          "elapsed_ms": 4453.552094,
+          "request_bytes": 15727,
+          "response_bytes": 634,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4445.054
+        },
+        {
+          "frame": 215,
+          "elapsed_ms": 4919.974863,
+          "request_bytes": 15383,
+          "response_bytes": 637,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4911.487
+        },
+        {
+          "frame": 248,
+          "elapsed_ms": 5012.87554,
+          "request_bytes": 15239,
+          "response_bytes": 624,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 5004.095
+        },
+        {
+          "frame": 282,
+          "elapsed_ms": 5321.046163,
+          "request_bytes": 15583,
+          "response_bytes": 623,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 5311.808
+        },
+        {
+          "frame": 318,
+          "elapsed_ms": 4746.166083,
+          "request_bytes": 15499,
+          "response_bytes": 623,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4736.536
+        },
+        {
+          "frame": 349,
+          "elapsed_ms": 4607.172262,
+          "request_bytes": 14947,
+          "response_bytes": 625,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4599.273999999999
+        },
+        {
+          "frame": 380,
+          "elapsed_ms": 4884.769844,
+          "request_bytes": 14931,
+          "response_bytes": 636,
+          "input_tokens": 126,
+          "output_tokens": 4,
+          "server_ms": 4876.765
+        },
+        {
+          "frame": 413,
+          "elapsed_ms": 5167.470386,
+          "request_bytes": 16603,
+          "response_bytes": 637,
+          "input_tokens": 126,
+          "output_tokens": 8,
+          "server_ms": 5139.432
+        }
+      ],
+      "shots": {
+        "frames": 326,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 2,
+            "frame": 72,
+            "rmse": 3.46,
+            "settled_frame": 72,
+            "cursor": true,
+            "still": true,
+            "exact": false
+          },
+          {
+            "wanted": 7,
+            "observed": 7,
+            "frame": 234,
+            "rmse": 4.222,
+            "settled_frame": 234,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": false
+      },
+      "elapsed_ms": [
+        22423.027,
+        46327.97
+      ],
+      "session_ms": 69518.920519,
+      "passed": false,
+      "obsolete": 0,
+      "frames": 446,
+      "sent": 15,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    }
+  ],
+  "server": {
+    "model": "Qwen3-VL-2B-Instruct-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "threads": 2,
+    "cpu_only": true,
+    "max_image_tokens": 256,
+    "startup_ms": 16926.458,
+    "server_task_wall_ms": 188384.708,
+    "server_cpu_seconds": 212.7194,
+    "server_peak_rss_kib": 3135244,
+    "exit": 0
+  }
+}

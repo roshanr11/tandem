@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Linux test launcher. Deny new IP sockets before executing the entire command tree.
+
+Keep AF_UNIX for X, the accessibility bus and local inference. Not a sandbox
+against malicious programs or a proxy on an already trusted Unix socket.
+"""
+
+import ctypes as c
+import errno
+import os
+import socket
+import sys
+
+if len(sys.argv) < 2 or sys.platform != "linux":
+    raise SystemExit("Use scripts/offline COMMAND [ARGS] on Linux with libseccomp2")
+
+
+class Comparison(c.Structure):
+    _fields_ = [("arg", c.c_uint32), ("op", c.c_int), ("a", c.c_uint64), ("b", c.c_uint64)]
+
+
+lib = c.CDLL("libseccomp.so.2")
+lib.seccomp_init.argtypes = [c.c_uint32]
+lib.seccomp_init.restype = c.c_void_p
+lib.seccomp_syscall_resolve_name.argtypes = [c.c_char_p]
+lib.seccomp_rule_add_array.argtypes = [
+    c.c_void_p,
+    c.c_uint32,
+    c.c_int,
+    c.c_uint,
+    c.POINTER(Comparison),
+]
+lib.seccomp_load.argtypes = [c.c_void_p]
+lib.seccomp_release.argtypes = [c.c_void_p]
+allow = 0x7FFF0000
+deny = 0x00050000 | errno.EPERM
+ctx = lib.seccomp_init(allow)
+if not ctx:
+    raise SystemExit("Could not initialize IP filter")
+try:
+    for family in (socket.AF_INET, socket.AF_INET6):
+        rule = Comparison(0, 4, family, 0)  # SCMP_CMP_EQ
+        number = lib.seccomp_syscall_resolve_name(b"socket")
+        if number < 0 or lib.seccomp_rule_add_array(ctx, deny, number, 1, c.byref(rule)):
+            raise SystemExit("Could not create IP filter")
+    if lib.seccomp_load(ctx):
+        raise SystemExit("IP filter unavailable")
+finally:
+    lib.seccomp_release(ctx)
+for family in (socket.AF_INET, socket.AF_INET6):
+    try:
+        socket.socket(family).close()
+    except PermissionError:
+        continue
+    raise SystemExit("IP filter verification failed")
+os.environ["AFTERTOUCH_IP_BLOCKED"] = "1"
+os.execvp(sys.argv[1], sys.argv[1:])

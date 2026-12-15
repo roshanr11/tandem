@@ -1,0 +1,130 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "host": "Kdenlive, Breeze Dark, 1410x741 window, private Xvfb, pixels only",
+  "planner": "Rules",
+  "speech": null,
+  "scoring": "XRecord, separate preview, bracketed optical cue, fresh process and every RGB frame against independent MLT render",
+  "attempts": 1,
+  "verified": 0,
+  "exact": 0,
+  "corrections": 0,
+  "obsolete": 0,
+  "wrong_early": 0,
+  "rendered": 300,
+  "metrics": {
+    "onset_to_hold_ms": {
+      "n": 0
+    },
+    "onset_to_detection_ms": {
+      "n": 1,
+      "p50": 0.276
+    },
+    "detection_to_block_ms": {
+      "n": 1,
+      "p50": 0.221
+    },
+    "session_ms": {
+      "n": 1,
+      "p50": 2845.702
+    },
+    "trial_ms": {
+      "n": 1,
+      "p50": 53765.361
+    }
+  },
+  "rows": [
+    {
+      "compact": true,
+      "seed": 6301,
+      "variant": "typed",
+      "voice": null,
+      "stage": "scored",
+      "passed": false,
+      "delay": 0.283,
+      "pace": 0.242,
+      "start_ns": 34083061100689,
+      "onset_ns": 34083894525796,
+      "held": {
+        "name": "Saturation",
+        "cue": 1.15,
+        "brake": 1.15,
+        "settled": 1.15,
+        "cue_age_ms": 0.966688,
+        "detected_ms": 0.220602,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": null,
+        "next_age_ms": null
+      },
+      "handoff_ns": 34085638615566,
+      "session_ms": 2845.701738,
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 57,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false,
+      "at_cue": {
+        "before": 1.15,
+        "after": 1.15,
+        "age_ms": 3.473793,
+        "next_ms": 1.977858,
+        "certain": true
+      },
+      "onset_to_detection_ms": 0.275854,
+      "detection_to_block_ms": 0.220602,
+      "inputs": {
+        "wheels": 3,
+        "corrections": 0,
+        "events": 26,
+        "exact": true,
+        "value": 1.15
+      },
+      "opened": 1.1,
+      "output": {
+        "values": {
+          "contrast": 1.0,
+          "saturation": 1.15,
+          "exposure": 0.0
+        },
+        "expected": {
+          "saturation": 1.15,
+          "exposure": 0.0,
+          "contrast": 1
+        },
+        "matches": 300,
+        "saved": "19e4533d590df5e034fcede720b233f07f229ffc80586fb10aaa98caee35ee77",
+        "intended": "19e4533d590df5e034fcede720b233f07f229ffc80586fb10aaa98caee35ee77",
+        "complete": true
+      },
+      "preview": {
+        "saturation_effect": 3.8201,
+        "exposure_effect": 77.7707,
+        "brightness": 77.76779156153631,
+        "restore_error": 0.0,
+        "reopen_error": 0.0068
+      },
+      "document": {
+        "cue_exact": true
+      },
+      "trial_ms": 53765.361388
+    }
+  ]
+}

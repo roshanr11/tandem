@@ -1,0 +1,785 @@
+"""The physical mic is optional. No decoder package or device needed here."""
+
+from types import SimpleNamespace
+
+import pytest
+
+from aftertouch.speech import VoiceInput
+from aftertouch.steering import Address, Channel
+from aftertouch.timing import MS, Timeline, VirtualClock, Words
+
+
+def test_revise_interval_once_only():
+    clock = VirtualClock(1234 * MS)
+    t = Timeline(clock)
+    assert t.revise(Words("i", 1, "make it", 10, 50, False))
+    assert t.revise(Words("i", 2, "no", 10, 650, False))
+    assert not t.revise(Words("i", 3, "new", 11, 900, False))
+    assert t.revise(Words("i", 4, "only the heading", 10, 1000, True))
+    assert not t.revise(Words("i", 5, "both", 10, 2000, True))
+    assert list(t.words) == ["i"] and t.words["i"].text == "only the heading"
+    clock.advance(31)
+    assert not t.revise(Words("old", 1, "more", 10, 700, True))
+    t.prune()
+    assert not t.words
+
+
+def test_addressing():
+    assert Channel().address("Aftertouch raise exposure", True)[0] == Address.AMBIENT
+    channel = Channel(armed=True)
+    assert channel.address("raise exposure", True)[0] == Address.AMBIENT
+    assert channel.address("Aftertouch, stop", True)[0] == Address.COMMAND
+    assert channel.address("there", True)[0] == Address.COMMAND
+    assert channel.address("there", False)[0] == Address.AMBIENT
+    assert channel.address("unmute", True)[0] == Address.AMBIENT
+    content = Channel(armed=True, narrating=True)
+    assert content.address("send it", False)[0] == Address.NARRATION
+    assert content.address("Aftertouch, send it", False)[0] == Address.COMMAND
+    assert content.address("stop", True)[0] == Address.COMMAND
+
+
+async def test_noise_holds_only_once_per_utterance():
+    held = []
+    s = SimpleNamespace(muted=False, voice_onset=held.append)
+    decoder = SimpleNamespace(onset=1200, interval="noise", feed=lambda *_: None)
+    voice = VoiceInput(s, decoder, Channel(armed=True))
+    for n in range(10):
+        voice.feed(1200 + n, b"")
+    decoder.interval = "next"
+    decoder.onset = 2400
+    voice.feed(2400, b"")
+    assert held == [1200, 2400]
+
+
+async def test_keyword_brakes_sync_and_revised_final_does_not_reenable():
+    import asyncio
+
+    receipts = []
+    seals = []
+
+    async def finish(receipt):
+        assert receipt.epoch == 4
+        return SimpleNamespace(status="stopped")
+
+    s = SimpleNamespace(
+        muted=False,
+        actions=SimpleNamespace(moving=True),
+        gate=SimpleNamespace(suspended=False),
+        brake_now=lambda reason, **_: receipts.append(reason) or SimpleNamespace(epoch=4),
+        clock=VirtualClock(500),
+        trace=SimpleNamespace(add=lambda *_args, **_kwargs: None),
+        _emit=lambda *_args, **_kwargs: None,
+        finish_brake=finish,
+        _seal=seals.append,
+    )
+    voice = VoiceInput(s, None, Channel(armed=True, hands_free=True))
+    voice.handle(Words("w", 1, "there", 2, 20, False))
+    assert receipts == ["there"] and not seals
+    voice.handle(Words("w", 2, "keep going", 2, 50, True))
+    interval, _ = await asyncio.wait_for(voice.answers.get(), 1)
+    assert interval == "w"
+    assert receipts == ["there"] and seals == ["w"]
+
+
+def test_unaddressed_single_word_never_rearms_hands_free():
+    c = Channel(True, True)
+    assert c.address("Resume", False)[0] == Address.AMBIENT
+    for text in ("Resume now", "resume control", "Aftertouch, resume"):
+        assert c.address(text, False)[0] == Address.COMMAND
+    for word in ("stop", "there", "pause", "disconnect"):
+        assert c.address(word, True)[0] == Address.COMMAND
+
+
+async def test_compound_cue_is_revisable_only_while_motion_is_blocked():
+    import asyncio
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session, Settings
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules(), Settings(pace=0.24)) as session:
+        await session.connect([r.grant()])
+        session.mic(True)
+        task = asyncio.create_task(session.command("raise saturation slowly"))
+        await asyncio.sleep(0.13)
+        assert session.actions.moving
+        now = time.monotonic_ns()
+        assert session.voice_onset(now)
+        count = len(r.events)
+        stream = VoiceInput(session, None, Channel(True, True))
+        stream.handle(Words("i", 1, "right there", now, now, False))
+        await asyncio.sleep(0.28)
+        assert session.gate.suspended and len(r.events) == count
+        assert stream.answers.empty()
+        stream.handle(Words("i", 2, "right", now, time.monotonic_ns(), True))
+        _, out = await asyncio.wait_for(stream.answers.get(), 2)
+        assert out.status in ("question", "held") and session.actions.moving is None
+        assert len(r.events) == count
+        assert (await task).status == "stopped"
+        stream.close()
+
+
+class Device:
+    """A controllable callback source. No device access or microphone permission."""
+
+    def __init__(self, *, activate=True, **options):
+        self.callback = options["callback"]
+        self.ready = activate
+        self.closed = self.started = 0
+
+    def start(self):
+        self.started += 1
+        if self.ready:
+            self.quiet()
+
+    def quiet(self):
+        self.callback(bytes(640), 320, None, False)
+
+    def close(self):
+        self.closed += 1
+
+
+def quiet_input(s, feed=lambda *_: None):
+    decoder = SimpleNamespace(onset=None, interval="audio", feed=feed)
+    voice = VoiceInput(s, decoder, Channel(True))
+    voice.packet_timeout = 0.15
+    return voice
+
+
+async def test_silence_is_a_working_microphone_until_the_callbacks_end():
+    import asyncio
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        source = quiet_input(s)
+        await source.start(stream_factory=Device)
+        device = source.device
+        for _ in range(7):
+            device.quiet()
+            await asyncio.sleep(0.04)
+        assert not s.muted and not s.gate.paused and source.level == 0
+        await asyncio.sleep(0.25)
+        assert s.muted and s.gate.paused and source.terminated and device.closed == 1
+        assert "stopped arriving" in source.failure
+        await s.resume()
+        device.callback(b"", 0, None, True)
+        assert not s.gate.paused
+        assert not r.events
+
+
+async def test_no_startup_audio_means_no_listening():
+    from functools import partial
+
+    import pytest
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+    from aftertouch.types import Refused
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        source = quiet_input(s)
+        with pytest.raises(Refused, match="No audio samples"):
+            await source.start(stream_factory=partial(Device, activate=False), timeout=0.10)
+        assert s.muted and source.terminated
+        assert not any(
+            e.kind == "phase" and e.data["phase"] == "listening" for e in s.trace.snapshot()
+        )
+
+
+async def test_mute_switch_and_disconnect_close_a_real_stream_owner_once():
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        for action in ("mute", "switch", "end"):
+            source = quiet_input(s)
+            await source.start(stream_factory=Device)
+            device = source.device
+            if action == "mute":
+                s.mic(False)
+            elif action == "switch":
+                await s.switch(Rules())
+                await s.resume()
+            else:
+                await s.disconnect()
+            source.close()
+            assert device.closed == 1 and s.muted and source.terminated
+
+
+async def test_late_open_cannot_turn_on_device_after_disconnect():
+    import asyncio
+    import threading
+
+    import pytest
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+    from aftertouch.types import Refused
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        source = quiet_input(s)
+        entered = threading.Event()
+        proceed = threading.Event()
+        seen = []
+
+        def make(**options):
+            entered.set()
+            proceed.wait(1)
+            seen.append(Device(**options))
+            return seen[0]
+
+        opening = asyncio.create_task(source.start(stream_factory=make))
+        assert await asyncio.to_thread(entered.wait, 1)
+        await s.disconnect()
+        proceed.set()
+        with pytest.raises(Refused):
+            await opening
+        await asyncio.sleep(0)
+        assert seen[0].closed == 1 and not seen[0].started and s.muted
+
+
+async def test_hung_decoder_cannot_keep_control_or_dispatch_late():
+    import asyncio
+    import threading
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        entered = threading.Event()
+        proceed = threading.Event()
+
+        def hang(ns, _):
+            entered.set()
+            proceed.wait(1)
+            return Words("old", 1, "Aftertouch raise saturation", ns, time.monotonic_ns(), True)
+
+        source = quiet_input(s, hang)
+        await source.start(stream_factory=Device)
+        device = source.device
+        device.quiet()
+        assert await asyncio.to_thread(entered.wait, 1)
+        for _ in range(31):
+            device.quiet()
+        assert s.gate.paused
+        await asyncio.sleep(0.025)
+        assert s.muted and device.closed == 1
+        await s.resume()
+        s.mic(True)
+        proceed.set()
+        await asyncio.to_thread(source.worker.join, 1)
+        await asyncio.sleep(0.10)
+        assert not r.events and not s.gate.paused
+
+
+def test_hands_free_requires_a_phrase_for_authority():
+    c = Channel(True, True)
+    for token in ("more", "less", "up", "raise", "faster", "undo", "down", "lower"):
+        assert c.address(token, True) == (Address.REPEAT, "")
+        assert c.address("Aftertouch, " + token, True) == (Address.COMMAND, token)
+    for phrase in ("go faster", "raise exposure", "a bit more", "restore exposure"):
+        assert c.address(phrase, True) == (Address.COMMAND, phrase)
+    for brake in ("pause", "mute", "cancel", "there", "disconnect", "end session"):
+        assert c.address(brake, True)[0] == Address.COMMAND
+        assert Channel(True).address(brake, True)[0] == Address.COMMAND
+    for body in ("down", "less", "exposure"):
+        assert Channel(True, dictating=True).address(body, False) == (Address.DICTATION, body)
+
+
+async def test_retracted_cue_or_unqualified_direction_cannot_restore_motion():
+    import asyncio
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session, Settings
+
+    from .rig import Rig
+
+    for partial, final in (
+        ("right there", "keep going"),
+        ("right there", "lower exposure"),
+        ("", "more"),
+        ("", "less"),
+    ):
+        r = Rig()
+        async with Session(r, Rules(), Settings(pace=0.24)) as s:
+            await s.connect([r.grant()])
+            s.mic(True)
+            posted = asyncio.Event()
+            r.on_post = lambda stroke, event=posted: event.set()
+            task = asyncio.create_task(s.command("raise saturation slowly"))
+            await asyncio.wait_for(posted.wait(), 1)
+            now = time.monotonic_ns()
+            assert s.voice_onset(now)
+            count = len(r.events)
+            stream = VoiceInput(s, None, Channel(True, True))
+            if partial:
+                stream.handle(Words("i", 1, partial, now, now, False))
+            stream.handle(Words("i", 2, final, now, time.monotonic_ns(), True))
+            _, out = await asyncio.wait_for(stream.answers.get(), 2)
+            assert out.status == "question"
+            assert s.gate.paused and not s.actions.moving
+            assert (await task).status == "stopped" and len(r.events) == count
+            stream.close()
+
+
+async def test_audio_callback_beats_slow_decoder_during_a_gesture():
+    import asyncio
+    import threading
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session, Settings
+
+    from .rig import Rig
+
+    active = threading.Event()
+    release = threading.Event()
+
+    class Slow:
+        onset = None
+        interval = "stalled"
+
+        def feed(self, ns, pcm):
+            active.set()
+            release.wait(timeout=1.0)
+            return None
+
+    r = Rig()
+    async with Session(r, Rules(), Settings(pace=0.12)) as s:
+        await s.connect([r.grant()])
+        voice = VoiceInput(s, Slow(), Channel(True, True))
+        await voice.start(stream_factory=Device)
+        posted = asyncio.Event()
+        r.on_post = lambda stroke: posted.set()
+        task = asyncio.create_task(s.command("raise saturation slowly"))
+        try:
+            await asyncio.wait_for(posted.wait(), 1)
+            count = len(r.events)
+            voice.device.callback(b"\0\0" * 320, 320, None, None)
+            assert await asyncio.to_thread(active.wait, 0.5)
+            assert not s.gate.suspended
+            voice.device.callback(b"\0\x10" * 320, 320, None, None)
+            await asyncio.sleep(0.21)
+            assert s.gate.suspended and len(r.events) == count
+        finally:
+            release.set()
+            await s.stop("cancel")
+            await task
+            voice.close()
+
+
+async def test_speech_onset_while_one_shot_is_planning():
+    import asyncio
+    import time
+
+    from aftertouch.adapters.rules import Fault, Simulator
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Simulator([Fault(0.15), Fault()])) as s:
+        await s.connect([r.grant()])
+        s.mic(True)
+        task = asyncio.create_task(s.command("raise exposure by one"))
+        await asyncio.sleep(0.06)
+        start = time.monotonic_ns()
+        s.voice_onset(start)
+        await task
+        assert not r.events
+        result = await s.hear(
+            Words("c", 1, "actually raise saturation", start, time.monotonic_ns(), True)
+        )
+        assert result.verified and len(r.events) == 1
+        assert r.items[0].value == 1 and r.items[1].value == 0
+
+
+def test_short_unaddressed_directions_need_context():
+    c = Channel(True, True)
+    for text in ("less please", "please raise it", "make it bigger", "increase it", "turn it up"):
+        assert c.address(text, True)[0] == Address.REPEAT
+        assert c.address("Aftertouch, " + text, True)[0] == Address.COMMAND
+    for text in (
+        "lift saturation",
+        "a bit more",
+        "turn it up slowly",
+        "raise it by one",
+        "lower that one",
+    ):
+        assert c.address(text, True)[0] == Address.COMMAND
+
+
+def test_second_listen_can_only_recover_a_veto_and_has_no_pcm_afterwards():
+    import json
+
+    from aftertouch.speech import VoskStream
+
+    class Decode:
+        def __init__(self, text):
+            self.text = text
+
+        def AcceptWaveform(self, pcm):
+            return False
+
+        def FinalResult(self):
+            return json.dumps({"text": self.text})
+
+    for phrase in (
+        "go faster",
+        "keep going",
+        "resume now",
+        "raise exposure",
+        "disconnect",
+        "there",
+        "stop",
+        "pause",
+        "cancel",
+    ):
+        decoder = object.__new__(VoskStream)
+        decoder._candidate = bytearray(640)
+        decoder.revision = 0
+        decoder._decoder = lambda p=phrase: Decode(p)
+        expected = phrase if phrase in ("there", "stop", "pause", "cancel") else ""
+        assert decoder._veto_only() == expected
+        assert decoder._candidate is None
+
+
+async def test_veto_only_can_never_edit_or_resume_even_with_a_bad_result():
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        s.mic(True)
+
+        def recovered(text):
+            now = time.monotonic_ns()
+            return Words(text, 1, text, now, now, True, veto_only=True)
+
+        out = await s.hear(recovered("raise exposure"))
+        assert not out.verified and not r.events
+        await s.stop()
+        await s.hear(recovered("resume now"))
+        assert s.gate.paused and not r.events
+
+
+async def test_old_or_recovered_cue_cannot_apply_automatic_correction():
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.executor import Change
+    from aftertouch.session import Session, Settings
+
+    from .rig import Rig
+
+    for stale in (False, True):
+        r = Rig()
+        async with Session(r, Rules(), Settings(autocorrect=True)) as s:
+            original = r.items[0]
+            r.replace(original, value=4)
+            await s.connect([r.grant()])
+            s.mic(True)
+            cue = time.monotonic_ns()
+            change = Change(
+                r.surface, original, 0, 4, s.gate.epoch, origin_ns=cue + (1 if stale else -1)
+            )
+            change.rendered.extend([(cue - 6 * MS, 2), (cue + MS, 2), (cue + 15 * MS, 4)])
+            s.actions.moving = change
+            s.actions.history.append(change)
+            s.actions.expected = 4
+            result = await s.hear(
+                Words("a", 1, "there", cue, time.monotonic_ns(), True, veto_only=not stale)
+            )
+            assert not result.verified and not r.events and r.items[0].value == 4
+            if stale:
+                assert s.gate.paused
+            else:
+                assert (await s.command("back to cue")).verified and r.items[0].value == 2
+
+
+def test_recognizer_completions_are_not_unaddressed_edits():
+    c = Channel(True, True)
+    for phrase in ("go back", "roll back", "please undo", "more slowly", "a bit less quickly"):
+        assert c.address(phrase, True)[0] == Address.REPEAT
+        assert c.address("Aftertouch " + phrase, True)[0] == Address.COMMAND
+    for phrase in ("undo exposure", "undo just that", "go slower", "a bit more"):
+        assert c.address(phrase, True)[0] == Address.COMMAND
+
+
+async def test_comparative_speed_cannot_increase_the_slider():
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+    from aftertouch.steering import slider_directive
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        assert (await s.command("show me saturation")).status == "shown"
+        for phrase, slower in [
+            ("more slowly", True),
+            ("less slowly", False),
+            ("a little more quickly", False),
+            ("less quickly please", True),
+        ]:
+            before = s.actions.pace
+            assert not slider_directive(phrase, "Saturation", restoring=False)
+            assert (await s.command(phrase)).status == "pace"
+            assert (s.actions.pace > before) is slower
+            assert not r.events
+
+
+def test_uncertainty_lasts_through_final_but_not_next_interval():
+    from aftertouch.speech import VoskStream
+
+    class Decoder:
+        def __init__(self):
+            self.packet = 0
+
+        def AcceptWaveform(self, pcm):
+            self.packet += 1
+            return self.packet >= 2
+
+        def PartialResult(self):
+            return '{"partial":"[unk]"}'
+
+        def Result(self):
+            return '{"text":"reduce saturation"}'
+
+        def SetWords(self, enabled):
+            pass
+
+    stream = object.__new__(VoskStream)
+    stream.grammar = ("test",)
+    stream._decoder = Decoder
+    stream.reset()
+    pcm = bytes([0, 32]) * 320
+    partial = stream.feed(1, pcm)
+    final = stream.feed(20 * MS + 1, pcm)
+    later = stream.feed(40 * MS + 1, pcm)
+    assert partial.uncertain and final.uncertain and not later.uncertain
+    assert final.interval == partial.interval != later.interval
+    assert final.text == later.text == "reduce saturation"
+
+
+def test_unknown_speech_cannot_become_a_task_or_suppress_a_stop():
+    for c in (Channel(True, True), Channel(True), Channel(True, dictating=True)):
+        for text in ("there", "stop", "cancel", "pause", "mute", "disconnect"):
+            assert c.address(text, True, uncertain=True)[0] == Address.COMMAND
+        for text in ("lower that", "Aftertouch, lower that", "resume now", "go faster"):
+            assert c.address(text, True, uncertain=True)[0] in (Address.AMBIENT, Address.REPEAT)
+    assert Channel(True).address("hello", True, uncertain=True)[0] == Address.AMBIENT
+
+
+async def test_uncertain_interval_is_correctable_without_even_drafting():
+    import asyncio
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as session:
+        await session.connect([r.grant()])
+        session.mic(True)
+        start = time.monotonic_ns()
+        partial = Words("q", 1, "lower that", start, start, False, uncertain=True)
+        assert (await session.hear(partial, stable=True)).status == "listening"
+        await asyncio.sleep(0.04)
+        final = Words("q", 2, "reduce saturation", start, time.monotonic_ns(), True, uncertain=True)
+        assert (await session.hear(final)).status == "question"
+        assert not r.events and not any(e.kind == "plan" for e in session.trace.events)
+        assert session.timeline.words["q"].text == "reduce saturation"
+        assert (await session.command("raise saturation by one")).verified
+        assert len(r.events) == 1
+
+
+@pytest.mark.parametrize(
+    "partial, final, uncertain",
+    [
+        ("reduce raise", "reduce saturation", True),
+        ("raise", "lower saturation", True),
+        ("raise", "actually lower saturation", False),
+        ("raise", "raise saturation actually lower saturation", False),
+        ("raise", "actually raise and lower saturation", True),
+        ("[unk] raise", "actually lower saturation", True),
+        ("lower", "reduce saturation", False),
+    ],
+)
+def test_contradictory_command_revisions(partial, final, uncertain):
+    import json
+
+    from aftertouch.speech import VoskStream
+
+    class Decoder:
+        def AcceptWaveform(self, pcm):
+            return False
+
+        def PartialResult(self):
+            return json.dumps(dict(partial=partial))
+
+        def FinalResult(self):
+            return json.dumps(dict(text=final))
+
+        def SetWords(self, enabled):
+            pass
+
+    stream = object.__new__(VoskStream)
+    stream.grammar = ("test",)
+    stream._decoder = Decoder
+    stream.reset()
+    stream.feed(1, bytes([0, 12]) * 320)
+    event = stream.feed(20 * MS + 1, b"", finish=True)
+    assert event.final and event.uncertain is uncertain
+    assert not stream.directions
+
+
+async def test_command_spanning_permission_needs_a_fresh_phrase():
+    import asyncio
+    import time
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()], teaching=True)
+        s.mic(True)
+        s.set_control(True)
+        changes = []
+        s.on_update = lambda kind, data: changes.append((kind, data))
+        boundary = s.gate.speech_after_ns
+        await asyncio.sleep(0.01)
+        for i, last in enumerate((False, True, True), 1):
+            stale = Words(
+                "old", i, "raise saturation by one", boundary - 5 * MS, time.monotonic_ns(), last
+            )
+            assert (await s.hear(stale)).status == "ignored"
+        assert "Please repeat" in s.notice and not r.events
+        assert [(k, data) for k, data in changes if k == "repeat"] == [
+            ("repeat", {"reason": "control"})
+        ]
+        assert "raise saturation" not in repr(changes)
+        now = time.monotonic_ns()
+        assert (
+            await s.hear(Words("old", 4, "raise saturation by one", now, now, True))
+        ).status == "ignored"
+        assert not r.events
+        result = await s.hear(Words("fresh", 1, "raise saturation by one", now, now, True))
+        assert result.verified and len(r.events) == 1
+
+
+@pytest.mark.parametrize(
+    "adc,current,expected",
+    [(0, 80, 20), (90, 90.01, 20), (102, 101, 20), (40, 40.096, 96), (float("nan"), 12, 20)],
+)
+def test_packet_time_uses_device_age_without_assuming_a_shared_epoch(adc, current, expected):
+    from aftertouch.speech import packet_start_ns
+
+    clock = SimpleNamespace(inputBufferAdcTime=adc, currentTime=current)
+    assert packet_start_ns(900 * MS, 320, clock) == (900 - expected) * MS
+
+
+async def test_backlogged_adc_interrupts_before_queue_or_transcription():
+    import asyncio
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        source = quiet_input(s)
+        await source.start(stream_factory=Device)
+        device = source.device
+        clock = SimpleNamespace(inputBufferAdcTime=99.1, currentTime=100.1)
+        device.callback(bytes(640), 320, clock, False)
+        assert s.gate.paused and "Delayed" in source.failure
+        await asyncio.sleep(0.03)
+        assert not r.events and source.terminated and device.closed == 1
+
+
+def test_revised_partial_does_not_flash_a_withdrawn_slider():
+    from aftertouch.speech import cue_ready
+
+    from .rig import Rig
+
+    rig = Rig()
+    t = Timeline(VirtualClock(500))
+    t.latest = rig.capture(rig.surface)
+    text = [
+        "increase",
+        "increase exposure",
+        "increase up slowly",
+        "increase exposure by",
+        "increase exposure by one",
+    ]
+    ready = []
+    for rev, body in enumerate(text, 1):
+        w = Words("a", rev, body, 1, 100 + rev, False)
+        ready.append(cue_ready(w, t))
+        assert t.revise(w)
+    assert not ready[1] and not ready[3] and ready[4]
+    assert cue_ready(Words("b", 3, "show me saturation", 2, 200, False), t)
+    assert not cue_ready(Words("c", 5, "increase exposure by one", 2, 201, False), t)
+    assert not cue_ready(
+        Words("a", 6, "increase exposure by one", 1, 220, False, uncertain=True), t
+    )
+
+
+def test_overshoot_prompt_matches_bounded_speech_vocabulary(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from aftertouch.speech import VoskStream
+
+    (tmp_path / "am").mkdir()
+    (tmp_path / "am" / "final.mdl").touch()
+    monkeypatch.setitem(
+        sys.modules, "vosk", SimpleNamespace(SetLogLevel=lambda _: None, Model=lambda _: None)
+    )
+    monkeypatch.setattr(VoskStream, "reset", lambda _: None)
+    assert VoskStream(tmp_path, commands=False).grammar == ()
+    for extra in ((), ("lightness",), ("make the cue gold",)):
+        grammar = VoskStream(tmp_path, commands=True, extra_words=extra).grammar
+        assert set(extra).issubset(grammar)
+        for phrase in ("earlier sample", "later sample", "back to cue"):
+            assert grammar.count(phrase) == 1

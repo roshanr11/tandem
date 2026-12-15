@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Always create a clean Xvfb server, even if invoked inside a practice desktop.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export AFTERTOUCH_FILM=1
+exec ./scripts/offline ./scripts/isolated python -m lab.film "$@"

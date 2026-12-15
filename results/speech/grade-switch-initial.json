@@ -1,0 +1,320 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "host": "Kdenlive, Breeze Dark, 2048x1100 window, private Xvfb, pixels only",
+  "planner": "Rules",
+  "speech": "eSpeak NG, paced PCM through Vosk small en-us 0.15 commands, hands-free lab mode",
+  "scoring": "XRecord, separate preview, bracketed optical cue, fresh process and every RGB frame against independent MLT render",
+  "attempts": 3,
+  "verified": 3,
+  "exact": 2,
+  "corrections": 0,
+  "obsolete": 0,
+  "wrong_early": 0,
+  "rendered": 900,
+  "metrics": {
+    "onset_to_hold_ms": {
+      "n": 3,
+      "p50": 20.928
+    },
+    "onset_to_detection_ms": {
+      "n": 3,
+      "p50": 827.65
+    },
+    "detection_to_block_ms": {
+      "n": 3,
+      "p50": 0.01
+    },
+    "session_ms": {
+      "n": 3,
+      "p50": 11008.356
+    },
+    "trial_ms": {
+      "n": 3,
+      "p50": 53923.923
+    }
+  },
+  "rows": [
+    {
+      "seed": 6301,
+      "variant": "switch",
+      "voice": "en-us",
+      "stage": "scored",
+      "passed": true,
+      "delay": 0.283,
+      "pace": 0.242,
+      "start_ns": 33102757589307,
+      "onset_ns": 33104116961702,
+      "held": {
+        "name": "Saturation",
+        "cue": 1.15,
+        "brake": 1.15,
+        "settled": 1.15,
+        "cue_age_ms": 3.147698,
+        "detected_ms": 735.106103,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": 1.15,
+        "next_age_ms": 5.058729
+      },
+      "handoff_ns": 33111854986173,
+      "session_ms": 11008.35614,
+      "blocks": 549,
+      "worst_source_lag_ms": 43.691601,
+      "input_failure": null,
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 98,
+      "sent": 9,
+      "early_cues": 2,
+      "wrong_early": 0,
+      "prefetch": 5,
+      "reused": 0,
+      "cue_ms": -2744.403072,
+      "speech_end_to_cue_ms": -5104.37357,
+      "handoff_ms": 5970.157329,
+      "end_to_handoff_ms": 3610.186831,
+      "exact": true,
+      "at_cue": {
+        "before": 1.15,
+        "after": 1.15,
+        "age_ms": 0.868341,
+        "next_ms": 2.226954,
+        "certain": true
+      },
+      "onset_to_hold_ms": 20.32983,
+      "onset_to_detection_ms": 735.311717,
+      "detection_to_block_ms": 0.036895,
+      "inputs": {
+        "wheels": 3,
+        "corrections": 0,
+        "events": 26,
+        "exact": true,
+        "value": 1.15
+      },
+      "opened": 1.15,
+      "output": {
+        "values": {
+          "contrast": 1.0,
+          "saturation": 1.15,
+          "exposure": 0.0
+        },
+        "expected": {
+          "saturation": 1.15,
+          "exposure": 0.0,
+          "contrast": 1
+        },
+        "matches": 300,
+        "saved": "19e4533d590df5e034fcede720b233f07f229ffc80586fb10aaa98caee35ee77",
+        "intended": "19e4533d590df5e034fcede720b233f07f229ffc80586fb10aaa98caee35ee77",
+        "complete": true
+      },
+      "preview": {
+        "saturation_effect": 3.8062,
+        "exposure_effect": 77.0793,
+        "brightness": 77.0761962833914,
+        "restore_error": 0.0,
+        "reopen_error": 0.0068
+      },
+      "document": {
+        "cue_exact": true
+      },
+      "trial_ms": 54594.950888
+    },
+    {
+      "seed": 6302,
+      "variant": "switch",
+      "voice": "en-gb",
+      "stage": "scored",
+      "passed": true,
+      "delay": 0.32599999999999996,
+      "pace": 0.259,
+      "start_ns": 33157344278327,
+      "onset_ns": 33158463630916,
+      "held": {
+        "name": "Saturation",
+        "cue": null,
+        "brake": 1.15,
+        "settled": 1.15,
+        "cue_age_ms": null,
+        "detected_ms": 1587.975492,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "frame",
+        "after_cue": 1.15,
+        "next_age_ms": 84.501062
+      },
+      "handoff_ns": 33166665596676,
+      "session_ms": 11226.794254,
+      "blocks": 561,
+      "worst_source_lag_ms": 117.545285,
+      "input_failure": null,
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 111,
+      "sent": 9,
+      "early_cues": 1,
+      "wrong_early": 0,
+      "prefetch": 5,
+      "reused": 0,
+      "cue_ms": -1124.256004,
+      "speech_end_to_cue_ms": -5821.884376,
+      "handoff_ms": 8066.177443,
+      "end_to_handoff_ms": 3368.549071,
+      "exact": false,
+      "at_cue": {
+        "before": 1.15,
+        "after": 1.15,
+        "age_ms": 15.561635,
+        "next_ms": 126.717297,
+        "certain": false
+      },
+      "onset_to_hold_ms": 122.785627,
+      "onset_to_detection_ms": 1690.449521,
+      "detection_to_block_ms": 0.010065,
+      "inputs": {
+        "wheels": 3,
+        "corrections": 0,
+        "events": 26,
+        "exact": true,
+        "value": 1.15
+      },
+      "opened": 1.15,
+      "output": {
+        "values": {
+          "contrast": 1.0,
+          "saturation": 1.15,
+          "exposure": 0.0
+        },
+        "expected": {
+          "saturation": 1.15,
+          "exposure": 0.0,
+          "contrast": 1
+        },
+        "matches": 300,
+        "saved": "01a77fd013e700a1dda387c04aea8fc2ef0973cdef83b6f099c6c171071806bb",
+        "intended": "01a77fd013e700a1dda387c04aea8fc2ef0973cdef83b6f099c6c171071806bb",
+        "complete": true
+      },
+      "preview": {
+        "saturation_effect": 3.8202,
+        "exposure_effect": 75.7367,
+        "brightness": 75.73408246225318,
+        "restore_error": 0.0,
+        "reopen_error": 0.0078
+      },
+      "document": {
+        "cue_exact": false
+      },
+      "trial_ms": 53563.422763
+    },
+    {
+      "seed": 6303,
+      "variant": "switch",
+      "voice": "en-us+f3",
+      "stage": "scored",
+      "passed": true,
+      "delay": 0.369,
+      "pace": 0.276,
+      "start_ns": 33210715663174,
+      "onset_ns": 33211974673340,
+      "held": {
+        "name": "Saturation",
+        "cue": 1.15,
+        "brake": 1.15,
+        "settled": 1.15,
+        "cue_age_ms": 15.647456,
+        "detected_ms": 827.117377,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": 1.15,
+        "next_age_ms": 0.659941
+      },
+      "handoff_ns": 33219472103563,
+      "session_ms": 10671.017822,
+      "blocks": 533,
+      "worst_source_lag_ms": 75.488174,
+      "input_failure": null,
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 104,
+      "sent": 10,
+      "early_cues": 2,
+      "wrong_early": 0,
+      "prefetch": 6,
+      "reused": 0,
+      "cue_ms": -2838.765705,
+      "speech_end_to_cue_ms": -5178.766845,
+      "handoff_ms": 5707.59456,
+      "end_to_handoff_ms": 3367.59342,
+      "exact": true,
+      "at_cue": {
+        "before": 1.15,
+        "after": 1.15,
+        "age_ms": 4.155369,
+        "next_ms": 5.280332,
+        "certain": true
+      },
+      "onset_to_hold_ms": 20.927837,
+      "onset_to_detection_ms": 827.64974,
+      "detection_to_block_ms": 0.009654,
+      "inputs": {
+        "wheels": 3,
+        "corrections": 0,
+        "events": 26,
+        "exact": true,
+        "value": 1.15
+      },
+      "opened": 1.15,
+      "output": {
+        "values": {
+          "contrast": 1.0,
+          "saturation": 1.15,
+          "exposure": 0.0
+        },
+        "expected": {
+          "saturation": 1.15,
+          "exposure": 0.0,
+          "contrast": 1
+        },
+        "matches": 300,
+        "saved": "542c7507861c9db7b535c7eae6e945709b76a63e4a091d3d9ec2059ad421c6a9",
+        "intended": "542c7507861c9db7b535c7eae6e945709b76a63e4a091d3d9ec2059ad421c6a9",
+        "complete": true
+      },
+      "preview": {
+        "saturation_effect": 2.9128,
+        "exposure_effect": 83.0024,
+        "brightness": 83.0015606852497,
+        "restore_error": 0.0,
+        "reopen_error": 0.0
+      },
+      "document": {
+        "cue_exact": true
+      },
+      "trial_ms": 53923.922535
+    }
+  ]
+}

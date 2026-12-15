@@ -1,0 +1,2936 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "attempts": 24,
+    "complete": 16,
+    "transitions": 144,
+    "canvas_gap_ms": {
+      "n": 144,
+      "p50": 2.962,
+      "p95": 4.349
+    },
+    "patch_samples": 3816,
+    "unlabeled": 0,
+    "frames": {
+      "observed": 144,
+      "bracketed": 144,
+      "gap_ms": {
+        "n": 144,
+        "p50": 103.345,
+        "p95": 137.607
+      },
+      "first_seen_ms": {
+        "n": 144,
+        "p50": 11.869,
+        "p95": 18.443
+      },
+      "absolute_previous_error_ms": {
+        "n": 144,
+        "p50": 11.869,
+        "p95": 18.443
+      },
+      "midpoint_ms": {
+        "n": 144,
+        "p50": -39.018,
+        "p95": -27.082
+      },
+      "absolute_nearest_error_ms": {
+        "n": 144,
+        "p50": 39.018,
+        "p95": 54.853
+      },
+      "over_20ms_late": 4,
+      "over_20ms_early": 0
+    },
+    "patch": {
+      "observed": 144,
+      "bracketed": 144,
+      "gap_ms": {
+        "n": 144,
+        "p50": 7.237,
+        "p95": 11.562
+      },
+      "first_seen_ms": {
+        "n": 144,
+        "p50": 2.638,
+        "p95": 5.374
+      },
+      "absolute_previous_error_ms": {
+        "n": 144,
+        "p50": 2.638,
+        "p95": 5.374
+      },
+      "midpoint_ms": {
+        "n": 144,
+        "p50": -0.402,
+        "p95": 1.678
+      },
+      "absolute_nearest_error_ms": {
+        "n": 144,
+        "p50": 1.29,
+        "p95": 3.764
+      },
+      "over_20ms_late": 0,
+      "over_20ms_early": 0
+    }
+  },
+  "trials": [
+    {
+      "seed": 7101,
+      "variant": "inkboundary",
+      "pace_ms": 188.7629107382568,
+      "transitions": [
+        {
+          "step": 62,
+          "canvas_gap_ms": 3.718223,
+          "frames": {
+            "previous_error_ms": 9.7384245,
+            "late_ms": 7.879313,
+            "early_ms": 0.0,
+            "gap_ms": 115.165146,
+            "nearest_error_ms": -47.844148499999996
+          },
+          "patch": {
+            "previous_error_ms": 3.0318655,
+            "late_ms": 1.172754,
+            "early_ms": 0.0,
+            "gap_ms": 10.54111,
+            "nearest_error_ms": -2.2386895
+          }
+        },
+        {
+          "step": 63,
+          "canvas_gap_ms": 2.908281,
+          "frames": {
+            "previous_error_ms": 17.0468005,
+            "late_ms": 15.59266,
+            "early_ms": 0.0,
+            "gap_ms": 126.722373,
+            "nearest_error_ms": -46.314386
+          },
+          "patch": {
+            "previous_error_ms": 3.8220485,
+            "late_ms": 2.367908,
+            "early_ms": 0.0,
+            "gap_ms": 7.498454,
+            "nearest_error_ms": 0.07282150000000032
+          }
+        },
+        {
+          "step": 64,
+          "canvas_gap_ms": 2.300637,
+          "frames": {
+            "previous_error_ms": 15.1038635,
+            "late_ms": 13.953545,
+            "early_ms": 0.0,
+            "gap_ms": 97.414329,
+            "nearest_error_ms": -33.603301
+          },
+          "patch": {
+            "previous_error_ms": 1.4258075,
+            "late_ms": 0.275489,
+            "early_ms": 0.0,
+            "gap_ms": 9.274923,
+            "nearest_error_ms": -3.211654
+          }
+        },
+        {
+          "step": 65,
+          "canvas_gap_ms": 2.397839,
+          "frames": {
+            "previous_error_ms": 19.1385535,
+            "late_ms": 17.939634,
+            "early_ms": 0.0,
+            "gap_ms": 108.907635,
+            "nearest_error_ms": -35.315264
+          },
+          "patch": {
+            "previous_error_ms": 2.2868785,
+            "late_ms": 1.087959,
+            "early_ms": 0.0,
+            "gap_ms": 4.271203,
+            "nearest_error_ms": 0.15127699999999988
+          }
+        },
+        {
+          "step": 66,
+          "canvas_gap_ms": 2.804534,
+          "frames": {
+            "previous_error_ms": 8.288571,
+            "late_ms": 6.886304,
+            "early_ms": 0.0,
+            "gap_ms": 85.376353,
+            "nearest_error_ms": -34.3996055
+          },
+          "patch": {
+            "previous_error_ms": 1.663509,
+            "late_ms": 0.261242,
+            "early_ms": 0.0,
+            "gap_ms": 3.244951,
+            "nearest_error_ms": 0.041033499999999945
+          }
+        },
+        {
+          "step": 67,
+          "canvas_gap_ms": 2.98154,
+          "frames": {
+            "previous_error_ms": 9.073321,
+            "late_ms": 7.582551,
+            "early_ms": 0.0,
+            "gap_ms": 133.556874,
+            "nearest_error_ms": -57.705116
+          },
+          "patch": {
+            "previous_error_ms": 4.265385,
+            "late_ms": 2.774615,
+            "early_ms": 0.0,
+            "gap_ms": 8.912048,
+            "nearest_error_ms": -0.190639
+          }
+        },
+        {
+          "step": 68,
+          "canvas_gap_ms": 4.292331,
+          "frames": {
+            "previous_error_ms": 18.0207315,
+            "late_ms": 15.874566,
+            "early_ms": 0.0,
+            "gap_ms": 92.023572,
+            "nearest_error_ms": -27.9910545
+          },
+          "patch": {
+            "previous_error_ms": 5.3913415,
+            "late_ms": 3.245176,
+            "early_ms": 0.0,
+            "gap_ms": 9.949182,
+            "nearest_error_ms": 0.4167505
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 7.379385,
+          "frames": {
+            "previous_error_ms": 11.2564785,
+            "late_ms": 7.566786,
+            "early_ms": 0.0,
+            "gap_ms": 105.324751,
+            "nearest_error_ms": -41.405897
+          },
+          "patch": {
+            "previous_error_ms": 0.8946415,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 6.978052,
+            "nearest_error_ms": -2.5943845
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 3.837987,
+          "frames": {
+            "previous_error_ms": 12.9277575,
+            "late_ms": 11.008764,
+            "early_ms": 0.0,
+            "gap_ms": 98.905689,
+            "nearest_error_ms": -36.525087
+          },
+          "patch": {
+            "previous_error_ms": 5.4539455,
+            "late_ms": 3.534952,
+            "early_ms": 0.0,
+            "gap_ms": 7.067255,
+            "nearest_error_ms": 1.9203179999999995
+          }
+        }
+      ],
+      "canvas_samples": 818,
+      "patch_samples": 225,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7102,
+      "variant": "inkboundary",
+      "pace_ms": 181.73778236085747,
+      "transitions": [
+        {
+          "step": 79,
+          "canvas_gap_ms": 3.267621,
+          "frames": {
+            "previous_error_ms": 12.5378365,
+            "late_ms": 10.904026,
+            "early_ms": 0.0,
+            "gap_ms": 89.753441,
+            "nearest_error_ms": -32.338884
+          },
+          "patch": {
+            "previous_error_ms": 3.1070145,
+            "late_ms": 1.473204,
+            "early_ms": 0.0,
+            "gap_ms": 4.069901,
+            "nearest_error_ms": 1.0720640000000001
+          }
+        },
+        {
+          "step": 80,
+          "canvas_gap_ms": 4.898832,
+          "frames": {
+            "previous_error_ms": 13.657314,
+            "late_ms": 11.207898,
+            "early_ms": 0.0,
+            "gap_ms": 97.565145,
+            "nearest_error_ms": -35.1252585
+          },
+          "patch": {
+            "previous_error_ms": 2.421398,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 10.79702,
+            "nearest_error_ms": -2.977112
+          }
+        },
+        {
+          "step": 81,
+          "canvas_gap_ms": 3.505749,
+          "frames": {
+            "previous_error_ms": 13.5115285,
+            "late_ms": 11.758654,
+            "early_ms": 0.0,
+            "gap_ms": 93.21378,
+            "nearest_error_ms": -33.095361499999996
+          },
+          "patch": {
+            "previous_error_ms": 4.4967165,
+            "late_ms": 2.743842,
+            "early_ms": 0.0,
+            "gap_ms": 9.510607,
+            "nearest_error_ms": -0.25858700000000034
+          }
+        },
+        {
+          "step": 82,
+          "canvas_gap_ms": 2.902702,
+          "frames": {
+            "previous_error_ms": 9.313051,
+            "late_ms": 7.8617,
+            "early_ms": 0.0,
+            "gap_ms": 155.098021,
+            "nearest_error_ms": -68.23595949999999
+          },
+          "patch": {
+            "previous_error_ms": 2.265575,
+            "late_ms": 0.814224,
+            "early_ms": 0.0,
+            "gap_ms": 7.418949,
+            "nearest_error_ms": -1.4438994999999997
+          }
+        },
+        {
+          "step": 83,
+          "canvas_gap_ms": 6.086852,
+          "frames": {
+            "previous_error_ms": 30.336004,
+            "late_ms": 27.292578,
+            "early_ms": 0.0,
+            "gap_ms": 113.445618,
+            "nearest_error_ms": -26.386805
+          },
+          "patch": {
+            "previous_error_ms": -0.250485,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 1.158656,
+            "nearest_error_ms": -0.8298129999999999
+          }
+        },
+        {
+          "step": 84,
+          "canvas_gap_ms": 2.499175,
+          "frames": {
+            "previous_error_ms": 14.3821075,
+            "late_ms": 13.13252,
+            "early_ms": 0.0,
+            "gap_ms": 89.912724,
+            "nearest_error_ms": -30.5742545
+          },
+          "patch": {
+            "previous_error_ms": 4.1904875,
+            "late_ms": 2.9409,
+            "early_ms": 0.0,
+            "gap_ms": 7.597347,
+            "nearest_error_ms": 0.39181399999999966
+          }
+        },
+        {
+          "step": 85,
+          "canvas_gap_ms": 2.306456,
+          "frames": {
+            "previous_error_ms": 10.784541,
+            "late_ms": 9.631313,
+            "early_ms": 0.0,
+            "gap_ms": 107.587554,
+            "nearest_error_ms": -43.009236
+          },
+          "patch": {
+            "previous_error_ms": 2.700704,
+            "late_ms": 1.547476,
+            "early_ms": 0.0,
+            "gap_ms": 11.449,
+            "nearest_error_ms": -3.023796
+          }
+        },
+        {
+          "step": 86,
+          "canvas_gap_ms": 10.984446,
+          "frames": {
+            "previous_error_ms": 30.090984,
+            "late_ms": 24.598761,
+            "early_ms": 0.0,
+            "gap_ms": 90.442616,
+            "nearest_error_ms": -15.130324000000002
+          },
+          "patch": {
+            "previous_error_ms": 4.93085,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 1.425177,
+            "nearest_error_ms": 4.2182615000000006
+          }
+        },
+        {
+          "step": 87,
+          "canvas_gap_ms": 2.746657,
+          "frames": {
+            "previous_error_ms": 14.2529485,
+            "late_ms": 12.87962,
+            "early_ms": 0.0,
+            "gap_ms": 90.7082,
+            "nearest_error_ms": -31.1011515
+          },
+          "patch": {
+            "previous_error_ms": 4.2334655,
+            "late_ms": 2.860137,
+            "early_ms": 0.0,
+            "gap_ms": 6.812917,
+            "nearest_error_ms": 0.8270070000000005
+          }
+        }
+      ],
+      "canvas_samples": 782,
+      "patch_samples": 218,
+      "validated": true,
+      "frames": 19,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7103,
+      "exact": false,
+      "failure": "This step has an ambiguous color rounding. No change made."
+    },
+    {
+      "seed": 7104,
+      "variant": "inkboundary",
+      "pace_ms": 198.171494250444,
+      "transitions": [
+        {
+          "step": 79,
+          "canvas_gap_ms": 2.66676,
+          "frames": {
+            "previous_error_ms": 10.278208,
+            "late_ms": 8.944828,
+            "early_ms": 0.0,
+            "gap_ms": 112.710652,
+            "nearest_error_ms": -46.077118
+          },
+          "patch": {
+            "previous_error_ms": 2.178901,
+            "late_ms": 0.845521,
+            "early_ms": 0.0,
+            "gap_ms": 3.661831,
+            "nearest_error_ms": 0.3479855000000003
+          }
+        },
+        {
+          "step": 80,
+          "canvas_gap_ms": 4.348989,
+          "frames": {
+            "previous_error_ms": 13.3329765,
+            "late_ms": 11.158482,
+            "early_ms": 0.0,
+            "gap_ms": 104.626013,
+            "nearest_error_ms": -38.98003
+          },
+          "patch": {
+            "previous_error_ms": 2.0376085,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 15.957998,
+            "nearest_error_ms": -5.9413905
+          }
+        },
+        {
+          "step": 81,
+          "canvas_gap_ms": 3.259681,
+          "frames": {
+            "previous_error_ms": 15.8696205,
+            "late_ms": 14.23978,
+            "early_ms": 0.0,
+            "gap_ms": 105.850669,
+            "nearest_error_ms": -37.055713999999995
+          },
+          "patch": {
+            "previous_error_ms": 4.0090725,
+            "late_ms": 2.379232,
+            "early_ms": 0.0,
+            "gap_ms": 11.698755,
+            "nearest_error_ms": -1.8403049999999999
+          }
+        },
+        {
+          "step": 82,
+          "canvas_gap_ms": 2.337775,
+          "frames": {
+            "previous_error_ms": 19.9109815,
+            "late_ms": 18.742094,
+            "early_ms": 0.0,
+            "gap_ms": 118.69759,
+            "nearest_error_ms": -39.437813500000004
+          },
+          "patch": {
+            "previous_error_ms": 4.5935255,
+            "late_ms": 3.424638,
+            "early_ms": 0.0,
+            "gap_ms": 7.922951,
+            "nearest_error_ms": 0.63205
+          }
+        },
+        {
+          "step": 83,
+          "canvas_gap_ms": 2.844828,
+          "frames": {
+            "previous_error_ms": 11.763502,
+            "late_ms": 10.341088,
+            "early_ms": 0.0,
+            "gap_ms": 111.148834,
+            "nearest_error_ms": -43.810914999999994
+          },
+          "patch": {
+            "previous_error_ms": 2.339287,
+            "late_ms": 0.916873,
+            "early_ms": 0.0,
+            "gap_ms": 6.968122,
+            "nearest_error_ms": -1.144774
+          }
+        },
+        {
+          "step": 84,
+          "canvas_gap_ms": 2.302171,
+          "frames": {
+            "previous_error_ms": 37.9944455,
+            "late_ms": 36.84336,
+            "early_ms": 0.0,
+            "gap_ms": 164.677226,
+            "nearest_error_ms": -44.3441675
+          },
+          "patch": {
+            "previous_error_ms": 0.6188595,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 3.540568,
+            "nearest_error_ms": -1.1514245
+          }
+        },
+        {
+          "step": 85,
+          "canvas_gap_ms": 4.226134,
+          "frames": {
+            "previous_error_ms": 58.753797,
+            "late_ms": 56.64073,
+            "early_ms": 0.0,
+            "gap_ms": 164.809509,
+            "nearest_error_ms": -23.650957499999997
+          },
+          "patch": {
+            "previous_error_ms": 2.080838,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 1.595574,
+            "nearest_error_ms": 1.283051
+          }
+        },
+        {
+          "step": 86,
+          "canvas_gap_ms": 3.526672,
+          "frames": {
+            "previous_error_ms": 11.637262,
+            "late_ms": 9.873926,
+            "early_ms": 0.0,
+            "gap_ms": 91.92755,
+            "nearest_error_ms": -34.326513
+          },
+          "patch": {
+            "previous_error_ms": 2.766029,
+            "late_ms": 1.002693,
+            "early_ms": 0.0,
+            "gap_ms": 8.038732,
+            "nearest_error_ms": -1.2533369999999997
+          }
+        },
+        {
+          "step": 87,
+          "canvas_gap_ms": 2.394851,
+          "frames": {
+            "previous_error_ms": 15.6615085,
+            "late_ms": 14.464083,
+            "early_ms": 0.0,
+            "gap_ms": 101.481215,
+            "nearest_error_ms": -35.079099
+          },
+          "patch": {
+            "previous_error_ms": 6.2729265,
+            "late_ms": 5.075501,
+            "early_ms": 0.0,
+            "gap_ms": 9.190403,
+            "nearest_error_ms": 1.6777249999999997
+          }
+        }
+      ],
+      "canvas_samples": 864,
+      "patch_samples": 231,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7105,
+      "variant": "inkboundary",
+      "pace_ms": 207.07298487134562,
+      "transitions": [
+        {
+          "step": 66,
+          "canvas_gap_ms": 2.198586,
+          "frames": {
+            "previous_error_ms": 14.718304,
+            "late_ms": 13.619011,
+            "early_ms": 0.0,
+            "gap_ms": 90.457555,
+            "nearest_error_ms": -30.5104735
+          },
+          "patch": {
+            "previous_error_ms": 5.374346,
+            "late_ms": 4.275053,
+            "early_ms": 0.0,
+            "gap_ms": 6.575998,
+            "nearest_error_ms": 2.086347
+          }
+        },
+        {
+          "step": 67,
+          "canvas_gap_ms": 2.550239,
+          "frames": {
+            "previous_error_ms": 12.9490875,
+            "late_ms": 11.673968,
+            "early_ms": 0.0,
+            "gap_ms": 94.455536,
+            "nearest_error_ms": -34.2786805
+          },
+          "patch": {
+            "previous_error_ms": 2.4262605,
+            "late_ms": 1.151141,
+            "early_ms": 0.0,
+            "gap_ms": 2.515257,
+            "nearest_error_ms": 1.1686320000000001
+          }
+        },
+        {
+          "step": 68,
+          "canvas_gap_ms": 3.395595,
+          "frames": {
+            "previous_error_ms": 11.9392105,
+            "late_ms": 10.241413,
+            "early_ms": 0.0,
+            "gap_ms": 109.381828,
+            "nearest_error_ms": -42.7517035
+          },
+          "patch": {
+            "previous_error_ms": 2.6528435,
+            "late_ms": 0.955046,
+            "early_ms": 0.0,
+            "gap_ms": 9.569518,
+            "nearest_error_ms": -2.1319155000000003
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 3.241063,
+          "frames": {
+            "previous_error_ms": 15.7016335,
+            "late_ms": 14.081102,
+            "early_ms": 0.0,
+            "gap_ms": 92.600422,
+            "nearest_error_ms": -30.598577499999998
+          },
+          "patch": {
+            "previous_error_ms": 2.7356685,
+            "late_ms": 1.115137,
+            "early_ms": 0.0,
+            "gap_ms": 10.110612,
+            "nearest_error_ms": -2.3196375
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 3.899383,
+          "frames": {
+            "previous_error_ms": 13.4497865,
+            "late_ms": 11.500095,
+            "early_ms": 0.0,
+            "gap_ms": 121.776483,
+            "nearest_error_ms": -47.438455
+          },
+          "patch": {
+            "previous_error_ms": 1.9874995,
+            "late_ms": 0.037808,
+            "early_ms": 0.0,
+            "gap_ms": 7.318846,
+            "nearest_error_ms": -1.6719235
+          }
+        },
+        {
+          "step": 71,
+          "canvas_gap_ms": 2.313679,
+          "frames": {
+            "previous_error_ms": 10.5637375,
+            "late_ms": 9.406898,
+            "early_ms": 0.0,
+            "gap_ms": 126.829946,
+            "nearest_error_ms": -52.8512355
+          },
+          "patch": {
+            "previous_error_ms": 2.6034445,
+            "late_ms": 1.446605,
+            "early_ms": 0.0,
+            "gap_ms": 3.02951,
+            "nearest_error_ms": 1.0886895
+          }
+        },
+        {
+          "step": 72,
+          "canvas_gap_ms": 3.290012,
+          "frames": {
+            "previous_error_ms": 21.214755,
+            "late_ms": 19.569749,
+            "early_ms": 0.0,
+            "gap_ms": 96.341587,
+            "nearest_error_ms": -26.956038500000002
+          },
+          "patch": {
+            "previous_error_ms": 3.435929,
+            "late_ms": 1.790923,
+            "early_ms": 0.0,
+            "gap_ms": 9.260258,
+            "nearest_error_ms": -1.1942000000000004
+          }
+        },
+        {
+          "step": 73,
+          "canvas_gap_ms": 3.405441,
+          "frames": {
+            "previous_error_ms": 13.9561085,
+            "late_ms": 12.253388,
+            "early_ms": 0.0,
+            "gap_ms": 83.926616,
+            "nearest_error_ms": -28.0071995
+          },
+          "patch": {
+            "previous_error_ms": 4.1238355,
+            "late_ms": 2.421115,
+            "early_ms": 0.0,
+            "gap_ms": 11.562089,
+            "nearest_error_ms": -1.657209
+          }
+        },
+        {
+          "step": 74,
+          "canvas_gap_ms": 3.865192,
+          "frames": {
+            "previous_error_ms": 13.275766,
+            "late_ms": 11.34317,
+            "early_ms": 0.0,
+            "gap_ms": 99.934008,
+            "nearest_error_ms": -36.691238
+          },
+          "patch": {
+            "previous_error_ms": 3.088159,
+            "late_ms": 1.155563,
+            "early_ms": 0.0,
+            "gap_ms": 6.403744,
+            "nearest_error_ms": -0.11371299999999973
+          }
+        }
+      ],
+      "canvas_samples": 884,
+      "patch_samples": 240,
+      "validated": true,
+      "frames": 21,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7106,
+      "exact": false,
+      "failure": "This step has an ambiguous color rounding. No change made."
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7107,
+      "exact": false,
+      "failure": "This step has an ambiguous color rounding. No change made."
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7108,
+      "exact": false,
+      "failure": "This field can't display that step in 8-bit color. No change made."
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7109,
+      "exact": false,
+      "failure": "This step has an ambiguous color rounding. No change made."
+    },
+    {
+      "seed": 7110,
+      "variant": "inkboundary",
+      "pace_ms": 228.23045183907482,
+      "transitions": [
+        {
+          "step": 77,
+          "canvas_gap_ms": 3.105196,
+          "frames": {
+            "previous_error_ms": 9.938261,
+            "late_ms": 8.385663,
+            "early_ms": 0.0,
+            "gap_ms": 107.084054,
+            "nearest_error_ms": -43.60376599999999
+          },
+          "patch": {
+            "previous_error_ms": 2.501481,
+            "late_ms": 0.948883,
+            "early_ms": 0.0,
+            "gap_ms": 3.486261,
+            "nearest_error_ms": 0.7583505000000001
+          }
+        },
+        {
+          "step": 78,
+          "canvas_gap_ms": 2.522891,
+          "frames": {
+            "previous_error_ms": 10.4709135,
+            "late_ms": 9.209468,
+            "early_ms": 0.0,
+            "gap_ms": 95.893114,
+            "nearest_error_ms": -37.4756435
+          },
+          "patch": {
+            "previous_error_ms": 3.0564945,
+            "late_ms": 1.795049,
+            "early_ms": 0.0,
+            "gap_ms": 5.05238,
+            "nearest_error_ms": 0.5303044999999997
+          }
+        },
+        {
+          "step": 79,
+          "canvas_gap_ms": 3.063498,
+          "frames": {
+            "previous_error_ms": 13.971206,
+            "late_ms": 12.439457,
+            "early_ms": 0.0,
+            "gap_ms": 121.642357,
+            "nearest_error_ms": -46.8499725
+          },
+          "patch": {
+            "previous_error_ms": 3.533288,
+            "late_ms": 2.001539,
+            "early_ms": 0.0,
+            "gap_ms": 4.077525,
+            "nearest_error_ms": 1.4945255000000004
+          }
+        },
+        {
+          "step": 80,
+          "canvas_gap_ms": 4.066242,
+          "frames": {
+            "previous_error_ms": 13.303744,
+            "late_ms": 11.270623,
+            "early_ms": 0.0,
+            "gap_ms": 141.26725,
+            "nearest_error_ms": -57.32988099999999
+          },
+          "patch": {
+            "previous_error_ms": 2.800978,
+            "late_ms": 0.767857,
+            "early_ms": 0.0,
+            "gap_ms": 13.130865,
+            "nearest_error_ms": -3.7644545
+          }
+        },
+        {
+          "step": 81,
+          "canvas_gap_ms": 3.607731,
+          "frames": {
+            "previous_error_ms": 7.7783425,
+            "late_ms": 5.974477,
+            "early_ms": 0.0,
+            "gap_ms": 82.188775,
+            "nearest_error_ms": -33.316045
+          },
+          "patch": {
+            "previous_error_ms": 1.4337575,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 3.332371,
+            "nearest_error_ms": -0.23242800000000008
+          }
+        },
+        {
+          "step": 82,
+          "canvas_gap_ms": 3.009916,
+          "frames": {
+            "previous_error_ms": 12.747629,
+            "late_ms": 11.242671,
+            "early_ms": 0.0,
+            "gap_ms": 118.45349,
+            "nearest_error_ms": -46.479116000000005
+          },
+          "patch": {
+            "previous_error_ms": 2.619682,
+            "late_ms": 1.114724,
+            "early_ms": 0.0,
+            "gap_ms": 9.701648,
+            "nearest_error_ms": -2.231142
+          }
+        },
+        {
+          "step": 83,
+          "canvas_gap_ms": 3.524146,
+          "frames": {
+            "previous_error_ms": 9.434239,
+            "late_ms": 7.672166,
+            "early_ms": 0.0,
+            "gap_ms": 110.453726,
+            "nearest_error_ms": -45.792624
+          },
+          "patch": {
+            "previous_error_ms": 3.62796,
+            "late_ms": 1.865887,
+            "early_ms": 0.0,
+            "gap_ms": 12.202468,
+            "nearest_error_ms": -2.473274
+          }
+        },
+        {
+          "step": 84,
+          "canvas_gap_ms": 2.431124,
+          "frames": {
+            "previous_error_ms": 13.634134,
+            "late_ms": 12.418572,
+            "early_ms": 0.0,
+            "gap_ms": 135.649376,
+            "nearest_error_ms": -54.19055399999999
+          },
+          "patch": {
+            "previous_error_ms": -0.247233,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 9.607747,
+            "nearest_error_ms": -5.0511064999999995
+          }
+        },
+        {
+          "step": 85,
+          "canvas_gap_ms": 3.573765,
+          "frames": {
+            "previous_error_ms": 12.7371685,
+            "late_ms": 10.950286,
+            "early_ms": 0.0,
+            "gap_ms": 110.255403,
+            "nearest_error_ms": -42.390533000000005
+          },
+          "patch": {
+            "previous_error_ms": 2.3064555,
+            "late_ms": 0.519573,
+            "early_ms": 0.0,
+            "gap_ms": 4.346279,
+            "nearest_error_ms": 0.1333160000000002
+          }
+        }
+      ],
+      "canvas_samples": 987,
+      "patch_samples": 258,
+      "validated": true,
+      "frames": 21,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7111,
+      "variant": "inkboundary",
+      "pace_ms": 217.29228501925522,
+      "transitions": [
+        {
+          "step": 59,
+          "canvas_gap_ms": 3.644121,
+          "frames": {
+            "previous_error_ms": 10.1848925,
+            "late_ms": 8.362832,
+            "early_ms": 0.0,
+            "gap_ms": 104.28209,
+            "nearest_error_ms": -41.9561525
+          },
+          "patch": {
+            "previous_error_ms": 3.3263375,
+            "late_ms": 1.504277,
+            "early_ms": 0.0,
+            "gap_ms": 9.649732,
+            "nearest_error_ms": -1.4985285
+          }
+        },
+        {
+          "step": 60,
+          "canvas_gap_ms": 2.235112,
+          "frames": {
+            "previous_error_ms": 9.989282,
+            "late_ms": 8.871726,
+            "early_ms": 0.0,
+            "gap_ms": 102.744527,
+            "nearest_error_ms": -41.3829815
+          },
+          "patch": {
+            "previous_error_ms": 2.198046,
+            "late_ms": 1.08049,
+            "early_ms": 0.0,
+            "gap_ms": 4.548626,
+            "nearest_error_ms": -0.07626699999999964
+          }
+        },
+        {
+          "step": 61,
+          "canvas_gap_ms": 3.318049,
+          "frames": {
+            "previous_error_ms": 12.6964985,
+            "late_ms": 11.037474,
+            "early_ms": 0.0,
+            "gap_ms": 108.437499,
+            "nearest_error_ms": -41.522251
+          },
+          "patch": {
+            "previous_error_ms": 2.6520985,
+            "late_ms": 0.993074,
+            "early_ms": 0.0,
+            "gap_ms": 4.297348,
+            "nearest_error_ms": 0.5034244999999999
+          }
+        },
+        {
+          "step": 62,
+          "canvas_gap_ms": 3.946846,
+          "frames": {
+            "previous_error_ms": 12.911998,
+            "late_ms": 10.938575,
+            "early_ms": 0.0,
+            "gap_ms": 107.538597,
+            "nearest_error_ms": -40.857300499999994
+          },
+          "patch": {
+            "previous_error_ms": 2.316308,
+            "late_ms": 0.342885,
+            "early_ms": 0.0,
+            "gap_ms": 11.01428,
+            "nearest_error_ms": -3.190832
+          }
+        },
+        {
+          "step": 63,
+          "canvas_gap_ms": 3.182371,
+          "frames": {
+            "previous_error_ms": 11.8774805,
+            "late_ms": 10.286295,
+            "early_ms": 0.0,
+            "gap_ms": 92.901444,
+            "nearest_error_ms": -34.573241499999995
+          },
+          "patch": {
+            "previous_error_ms": 3.8597825,
+            "late_ms": 2.268597,
+            "early_ms": 0.0,
+            "gap_ms": 4.291369,
+            "nearest_error_ms": 1.714098
+          }
+        },
+        {
+          "step": 64,
+          "canvas_gap_ms": 2.84584,
+          "frames": {
+            "previous_error_ms": 10.659281,
+            "late_ms": 9.236361,
+            "early_ms": 0.0,
+            "gap_ms": 113.497724,
+            "nearest_error_ms": -46.089581
+          },
+          "patch": {
+            "previous_error_ms": 1.370831,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 4.274403,
+            "nearest_error_ms": -0.7663705000000003
+          }
+        },
+        {
+          "step": 65,
+          "canvas_gap_ms": 2.987213,
+          "frames": {
+            "previous_error_ms": 14.7113145,
+            "late_ms": 13.217708,
+            "early_ms": 0.0,
+            "gap_ms": 107.414691,
+            "nearest_error_ms": -38.996031
+          },
+          "patch": {
+            "previous_error_ms": 4.9532065,
+            "late_ms": 3.4596,
+            "early_ms": 0.0,
+            "gap_ms": 6.000782,
+            "nearest_error_ms": 1.9528155000000003
+          }
+        },
+        {
+          "step": 66,
+          "canvas_gap_ms": 2.91564,
+          "frames": {
+            "previous_error_ms": 18.443039,
+            "late_ms": 16.985219,
+            "early_ms": 0.0,
+            "gap_ms": 116.193423,
+            "nearest_error_ms": -39.6536725
+          },
+          "patch": {
+            "previous_error_ms": 2.301018,
+            "late_ms": 0.843198,
+            "early_ms": 0.0,
+            "gap_ms": 6.877513,
+            "nearest_error_ms": -1.1377385000000002
+          }
+        },
+        {
+          "step": 67,
+          "canvas_gap_ms": 2.896326,
+          "frames": {
+            "previous_error_ms": 15.89441,
+            "late_ms": 14.446247,
+            "early_ms": 0.0,
+            "gap_ms": 102.041641,
+            "nearest_error_ms": -35.1264105
+          },
+          "patch": {
+            "previous_error_ms": 1.88831,
+            "late_ms": 0.440147,
+            "early_ms": 0.0,
+            "gap_ms": 9.834295,
+            "nearest_error_ms": -3.0288375
+          }
+        }
+      ],
+      "canvas_samples": 889,
+      "patch_samples": 241,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7112,
+      "variant": "inkboundary",
+      "pace_ms": 213.98341043333008,
+      "transitions": [
+        {
+          "step": 87,
+          "canvas_gap_ms": 3.995158,
+          "frames": {
+            "previous_error_ms": 11.760116,
+            "late_ms": 9.762537,
+            "early_ms": 0.0,
+            "gap_ms": 102.972555,
+            "nearest_error_ms": -39.7261615
+          },
+          "patch": {
+            "previous_error_ms": -0.303152,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 9.234502,
+            "nearest_error_ms": -4.920403
+          }
+        },
+        {
+          "step": 88,
+          "canvas_gap_ms": 2.741934,
+          "frames": {
+            "previous_error_ms": 8.084814,
+            "late_ms": 6.713847,
+            "early_ms": 0.0,
+            "gap_ms": 100.735741,
+            "nearest_error_ms": -42.2830565
+          },
+          "patch": {
+            "previous_error_ms": 3.033006,
+            "late_ms": 1.662039,
+            "early_ms": 0.0,
+            "gap_ms": 4.510212,
+            "nearest_error_ms": 0.7778999999999998
+          }
+        },
+        {
+          "step": 89,
+          "canvas_gap_ms": 2.431106,
+          "frames": {
+            "previous_error_ms": 13.1722,
+            "late_ms": 11.956647,
+            "early_ms": 0.0,
+            "gap_ms": 91.864951,
+            "nearest_error_ms": -32.760275500000006
+          },
+          "patch": {
+            "previous_error_ms": 3.032646,
+            "late_ms": 1.817093,
+            "early_ms": 0.0,
+            "gap_ms": 9.946649,
+            "nearest_error_ms": -1.9406785000000002
+          }
+        },
+        {
+          "step": 90,
+          "canvas_gap_ms": 2.906621,
+          "frames": {
+            "previous_error_ms": 13.0100305,
+            "late_ms": 11.55672,
+            "early_ms": 0.0,
+            "gap_ms": 93.682268,
+            "nearest_error_ms": -33.8311035
+          },
+          "patch": {
+            "previous_error_ms": 2.6900155,
+            "late_ms": 1.236705,
+            "early_ms": 0.0,
+            "gap_ms": 11.421422,
+            "nearest_error_ms": -3.0206955
+          }
+        },
+        {
+          "step": 91,
+          "canvas_gap_ms": 2.597093,
+          "frames": {
+            "previous_error_ms": 9.2026305,
+            "late_ms": 7.904084,
+            "early_ms": 0.0,
+            "gap_ms": 100.460569,
+            "nearest_error_ms": -41.027654000000005
+          },
+          "patch": {
+            "previous_error_ms": 4.9216355,
+            "late_ms": 3.623089,
+            "early_ms": 0.0,
+            "gap_ms": 6.374484,
+            "nearest_error_ms": 1.7343935
+          }
+        },
+        {
+          "step": 92,
+          "canvas_gap_ms": 2.341302,
+          "frames": {
+            "previous_error_ms": 12.051453,
+            "late_ms": 10.880802,
+            "early_ms": 0.0,
+            "gap_ms": 95.589086,
+            "nearest_error_ms": -35.743089999999995
+          },
+          "patch": {
+            "previous_error_ms": 2.143136,
+            "late_ms": 0.972485,
+            "early_ms": 0.0,
+            "gap_ms": 2.618705,
+            "nearest_error_ms": 0.8337835000000002
+          }
+        },
+        {
+          "step": 93,
+          "canvas_gap_ms": 2.368538,
+          "frames": {
+            "previous_error_ms": 13.623354,
+            "late_ms": 12.439085,
+            "early_ms": 0.0,
+            "gap_ms": 104.646612,
+            "nearest_error_ms": -38.699952
+          },
+          "patch": {
+            "previous_error_ms": 1.334556,
+            "late_ms": 0.150287,
+            "early_ms": 0.0,
+            "gap_ms": 8.872938,
+            "nearest_error_ms": -3.1019129999999997
+          }
+        },
+        {
+          "step": 94,
+          "canvas_gap_ms": 2.693895,
+          "frames": {
+            "previous_error_ms": 14.7161865,
+            "late_ms": 13.369239,
+            "early_ms": 0.0,
+            "gap_ms": 99.170974,
+            "nearest_error_ms": -34.8693005
+          },
+          "patch": {
+            "previous_error_ms": 3.6847595,
+            "late_ms": 2.337812,
+            "early_ms": 0.0,
+            "gap_ms": 9.11793,
+            "nearest_error_ms": -0.8742054999999995
+          }
+        },
+        {
+          "step": 95,
+          "canvas_gap_ms": 2.476041,
+          "frames": {
+            "previous_error_ms": 8.3088455,
+            "late_ms": 7.070825,
+            "early_ms": 0.0,
+            "gap_ms": 102.601746,
+            "nearest_error_ms": -42.992027500000006
+          },
+          "patch": {
+            "previous_error_ms": 2.8722895,
+            "late_ms": 1.634269,
+            "early_ms": 0.0,
+            "gap_ms": 4.203333,
+            "nearest_error_ms": 0.7706230000000001
+          }
+        }
+      ],
+      "canvas_samples": 887,
+      "patch_samples": 239,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7113,
+      "variant": "inkboundary",
+      "pace_ms": 183.63658779259669,
+      "transitions": [
+        {
+          "step": 68,
+          "canvas_gap_ms": 2.554085,
+          "frames": {
+            "previous_error_ms": 13.5773965,
+            "late_ms": 12.300354,
+            "early_ms": 0.0,
+            "gap_ms": 108.026723,
+            "nearest_error_ms": -40.435965
+          },
+          "patch": {
+            "previous_error_ms": 3.3716855,
+            "late_ms": 2.094643,
+            "early_ms": 0.0,
+            "gap_ms": 4.150352,
+            "nearest_error_ms": 1.2965095
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 3.240567,
+          "frames": {
+            "previous_error_ms": 16.9160765,
+            "late_ms": 15.295793,
+            "early_ms": 0.0,
+            "gap_ms": 95.97344,
+            "nearest_error_ms": -31.0706435
+          },
+          "patch": {
+            "previous_error_ms": 7.7444365,
+            "late_ms": 6.124153,
+            "early_ms": 0.0,
+            "gap_ms": 14.701047,
+            "nearest_error_ms": 0.3939129999999995
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 2.535757,
+          "frames": {
+            "previous_error_ms": 9.1258255,
+            "late_ms": 7.857947,
+            "early_ms": 0.0,
+            "gap_ms": 95.628612,
+            "nearest_error_ms": -38.688480500000004
+          },
+          "patch": {
+            "previous_error_ms": 2.2173725,
+            "late_ms": 0.949494,
+            "early_ms": 0.0,
+            "gap_ms": 3.217764,
+            "nearest_error_ms": 0.6084905000000003
+          }
+        },
+        {
+          "step": 71,
+          "canvas_gap_ms": 2.683038,
+          "frames": {
+            "previous_error_ms": 8.468391,
+            "late_ms": 7.126872,
+            "early_ms": 0.0,
+            "gap_ms": 83.653932,
+            "nearest_error_ms": -33.358575
+          },
+          "patch": {
+            "previous_error_ms": 2.231073,
+            "late_ms": 0.889554,
+            "early_ms": 0.0,
+            "gap_ms": 3.660505,
+            "nearest_error_ms": 0.4008204999999998
+          }
+        },
+        {
+          "step": 72,
+          "canvas_gap_ms": 4.525331,
+          "frames": {
+            "previous_error_ms": 10.4713865,
+            "late_ms": 8.208721,
+            "early_ms": 0.0,
+            "gap_ms": 73.391826,
+            "nearest_error_ms": -26.224526499999996
+          },
+          "patch": {
+            "previous_error_ms": 3.4774545,
+            "late_ms": 1.214789,
+            "early_ms": 0.0,
+            "gap_ms": 11.441021,
+            "nearest_error_ms": -2.2430559999999997
+          }
+        },
+        {
+          "step": 73,
+          "canvas_gap_ms": 3.114618,
+          "frames": {
+            "previous_error_ms": 8.211039,
+            "late_ms": 6.65373,
+            "early_ms": 0.0,
+            "gap_ms": 75.54022,
+            "nearest_error_ms": -29.559071000000003
+          },
+          "patch": {
+            "previous_error_ms": 3.1559,
+            "late_ms": 1.598591,
+            "early_ms": 0.0,
+            "gap_ms": 4.860952,
+            "nearest_error_ms": 0.7254239999999998
+          }
+        },
+        {
+          "step": 74,
+          "canvas_gap_ms": 3.514019,
+          "frames": {
+            "previous_error_ms": 10.2441695,
+            "late_ms": 8.48716,
+            "early_ms": 0.0,
+            "gap_ms": 79.945736,
+            "nearest_error_ms": -29.7286985
+          },
+          "patch": {
+            "previous_error_ms": 2.6066285,
+            "late_ms": 0.849619,
+            "early_ms": 0.0,
+            "gap_ms": 10.528072,
+            "nearest_error_ms": -2.6574075
+          }
+        },
+        {
+          "step": 75,
+          "canvas_gap_ms": 2.903791,
+          "frames": {
+            "previous_error_ms": 10.2402885,
+            "late_ms": 8.788393,
+            "early_ms": 0.0,
+            "gap_ms": 87.69165,
+            "nearest_error_ms": -33.6055365
+          },
+          "patch": {
+            "previous_error_ms": 3.8380625,
+            "late_ms": 2.386167,
+            "early_ms": 0.0,
+            "gap_ms": 10.744603,
+            "nearest_error_ms": -1.534239
+          }
+        },
+        {
+          "step": 76,
+          "canvas_gap_ms": 2.349096,
+          "frames": {
+            "previous_error_ms": 8.496724,
+            "late_ms": 7.322176,
+            "early_ms": 0.0,
+            "gap_ms": 134.435737,
+            "nearest_error_ms": -58.721144499999994
+          },
+          "patch": {
+            "previous_error_ms": 1.684961,
+            "late_ms": 0.510413,
+            "early_ms": 0.0,
+            "gap_ms": 3.250442,
+            "nearest_error_ms": 0.059739999999999904
+          }
+        }
+      ],
+      "canvas_samples": 863,
+      "patch_samples": 232,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7114,
+      "exact": false,
+      "failure": "This field can't display that step in 8-bit color. No change made."
+    },
+    {
+      "seed": 7115,
+      "variant": "inkboundary",
+      "pace_ms": 247.80100457765747,
+      "transitions": [
+        {
+          "step": 66,
+          "canvas_gap_ms": 3.22063,
+          "frames": {
+            "previous_error_ms": 17.111202,
+            "late_ms": 15.500887,
+            "early_ms": 0.0,
+            "gap_ms": 128.18297,
+            "nearest_error_ms": -46.98028300000001
+          },
+          "patch": {
+            "previous_error_ms": 5.127506,
+            "late_ms": 3.517191,
+            "early_ms": 0.0,
+            "gap_ms": 9.012966,
+            "nearest_error_ms": 0.6210230000000001
+          }
+        },
+        {
+          "step": 67,
+          "canvas_gap_ms": 3.953767,
+          "frames": {
+            "previous_error_ms": 11.5747345,
+            "late_ms": 9.597851,
+            "early_ms": 0.0,
+            "gap_ms": 101.518146,
+            "nearest_error_ms": -39.1843385
+          },
+          "patch": {
+            "previous_error_ms": 4.2224675,
+            "late_ms": 2.245584,
+            "early_ms": 0.0,
+            "gap_ms": 11.651255,
+            "nearest_error_ms": -1.6031600000000008
+          }
+        },
+        {
+          "step": 68,
+          "canvas_gap_ms": 2.278033,
+          "frames": {
+            "previous_error_ms": 9.2618145,
+            "late_ms": 8.122798,
+            "early_ms": 0.0,
+            "gap_ms": 127.008169,
+            "nearest_error_ms": -54.24227
+          },
+          "patch": {
+            "previous_error_ms": 2.7154105,
+            "late_ms": 1.576394,
+            "early_ms": 0.0,
+            "gap_ms": 10.459319,
+            "nearest_error_ms": -2.5142490000000004
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 2.702903,
+          "frames": {
+            "previous_error_ms": 15.2603855,
+            "late_ms": 13.908934,
+            "early_ms": 0.0,
+            "gap_ms": 136.641645,
+            "nearest_error_ms": -53.06043700000001
+          },
+          "patch": {
+            "previous_error_ms": 2.4202125,
+            "late_ms": 1.068761,
+            "early_ms": 0.0,
+            "gap_ms": 9.210498,
+            "nearest_error_ms": -2.1850365
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 4.302477,
+          "frames": {
+            "previous_error_ms": 9.5897445,
+            "late_ms": 7.438506,
+            "early_ms": 0.0,
+            "gap_ms": 127.267576,
+            "nearest_error_ms": -54.0440435
+          },
+          "patch": {
+            "previous_error_ms": 3.4612825,
+            "late_ms": 1.310044,
+            "early_ms": 0.0,
+            "gap_ms": 9.947441,
+            "nearest_error_ms": -1.512438
+          }
+        },
+        {
+          "step": 71,
+          "canvas_gap_ms": 3.04775,
+          "frames": {
+            "previous_error_ms": 15.250466,
+            "late_ms": 13.726591,
+            "early_ms": 0.0,
+            "gap_ms": 127.66334,
+            "nearest_error_ms": -48.581204
+          },
+          "patch": {
+            "previous_error_ms": 3.442103,
+            "late_ms": 1.918228,
+            "early_ms": 0.0,
+            "gap_ms": 11.002716,
+            "nearest_error_ms": -2.059255
+          }
+        },
+        {
+          "step": 72,
+          "canvas_gap_ms": 4.066832,
+          "frames": {
+            "previous_error_ms": 14.573003,
+            "late_ms": 12.539587,
+            "early_ms": 0.0,
+            "gap_ms": 137.607435,
+            "nearest_error_ms": -54.230714500000005
+          },
+          "patch": {
+            "previous_error_ms": 3.509585,
+            "late_ms": 1.476169,
+            "early_ms": 0.0,
+            "gap_ms": 10.901174,
+            "nearest_error_ms": -1.9410019999999997
+          }
+        },
+        {
+          "step": 73,
+          "canvas_gap_ms": 3.356184,
+          "frames": {
+            "previous_error_ms": 9.216286,
+            "late_ms": 7.538194,
+            "early_ms": 0.0,
+            "gap_ms": 93.77666,
+            "nearest_error_ms": -37.672044
+          },
+          "patch": {
+            "previous_error_ms": 2.944219,
+            "late_ms": 1.266127,
+            "early_ms": 0.0,
+            "gap_ms": 9.364699,
+            "nearest_error_ms": -1.7381305
+          }
+        },
+        {
+          "step": 74,
+          "canvas_gap_ms": 3.75235,
+          "frames": {
+            "previous_error_ms": 11.129547,
+            "late_ms": 9.253372,
+            "early_ms": 0.0,
+            "gap_ms": 138.118503,
+            "nearest_error_ms": -57.9297045
+          },
+          "patch": {
+            "previous_error_ms": 0.754023,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 7.298189,
+            "nearest_error_ms": -2.8950715
+          }
+        }
+      ],
+      "canvas_samples": 1003,
+      "patch_samples": 264,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7116,
+      "exact": false,
+      "failure": "This field can't display that step in 8-bit color. No change made."
+    },
+    {
+      "seed": 7117,
+      "variant": "inkboundary",
+      "pace_ms": 170.65175668132494,
+      "transitions": [
+        {
+          "step": 72,
+          "canvas_gap_ms": 2.458433,
+          "frames": {
+            "previous_error_ms": 10.9990855,
+            "late_ms": 9.769869,
+            "early_ms": 0.0,
+            "gap_ms": 97.513147,
+            "nearest_error_ms": -37.757488
+          },
+          "patch": {
+            "previous_error_ms": 2.9919645,
+            "late_ms": 1.762748,
+            "early_ms": 0.0,
+            "gap_ms": 4.342884,
+            "nearest_error_ms": 0.8205225
+          }
+        },
+        {
+          "step": 73,
+          "canvas_gap_ms": 2.326584,
+          "frames": {
+            "previous_error_ms": 11.345526,
+            "late_ms": 10.182234,
+            "early_ms": 0.0,
+            "gap_ms": 105.002056,
+            "nearest_error_ms": -41.155502
+          },
+          "patch": {
+            "previous_error_ms": 4.03787,
+            "late_ms": 2.874578,
+            "early_ms": 0.0,
+            "gap_ms": 6.397635,
+            "nearest_error_ms": 0.8390524999999998
+          }
+        },
+        {
+          "step": 74,
+          "canvas_gap_ms": 2.631443,
+          "frames": {
+            "previous_error_ms": 7.3182585,
+            "late_ms": 6.002537,
+            "early_ms": 0.0,
+            "gap_ms": 85.723981,
+            "nearest_error_ms": -35.543732
+          },
+          "patch": {
+            "previous_error_ms": 0.8799615,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 4.724631,
+            "nearest_error_ms": -1.482354
+          }
+        },
+        {
+          "step": 75,
+          "canvas_gap_ms": 3.140707,
+          "frames": {
+            "previous_error_ms": 10.5923645,
+            "late_ms": 9.022011,
+            "early_ms": 0.0,
+            "gap_ms": 129.972852,
+            "nearest_error_ms": -54.39406149999999
+          },
+          "patch": {
+            "previous_error_ms": 2.2833585,
+            "late_ms": 0.713005,
+            "early_ms": 0.0,
+            "gap_ms": 5.002753,
+            "nearest_error_ms": -0.21801800000000027
+          }
+        },
+        {
+          "step": 76,
+          "canvas_gap_ms": 3.416011,
+          "frames": {
+            "previous_error_ms": 9.8441765,
+            "late_ms": 8.136171,
+            "early_ms": 0.0,
+            "gap_ms": 122.005406,
+            "nearest_error_ms": -51.158526499999994
+          },
+          "patch": {
+            "previous_error_ms": 2.7774475,
+            "late_ms": 1.069442,
+            "early_ms": 0.0,
+            "gap_ms": 8.687815,
+            "nearest_error_ms": -1.5664600000000002
+          }
+        },
+        {
+          "step": 77,
+          "canvas_gap_ms": 4.708526,
+          "frames": {
+            "previous_error_ms": 12.831235,
+            "late_ms": 10.476972,
+            "early_ms": 0.0,
+            "gap_ms": 79.77872,
+            "nearest_error_ms": -27.058125000000004
+          },
+          "patch": {
+            "previous_error_ms": 5.544965,
+            "late_ms": 3.190702,
+            "early_ms": 0.0,
+            "gap_ms": 14.015826,
+            "nearest_error_ms": -1.462948
+          }
+        },
+        {
+          "step": 78,
+          "canvas_gap_ms": 2.445488,
+          "frames": {
+            "previous_error_ms": 8.788482,
+            "late_ms": 7.565738,
+            "early_ms": 0.0,
+            "gap_ms": 75.12527,
+            "nearest_error_ms": -28.774153
+          },
+          "patch": {
+            "previous_error_ms": 2.730003,
+            "late_ms": 1.507259,
+            "early_ms": 0.0,
+            "gap_ms": 2.722995,
+            "nearest_error_ms": 1.3685055
+          }
+        },
+        {
+          "step": 79,
+          "canvas_gap_ms": 2.361697,
+          "frames": {
+            "previous_error_ms": 8.8851865,
+            "late_ms": 7.704338,
+            "early_ms": 0.0,
+            "gap_ms": 152.341377,
+            "nearest_error_ms": -67.285502
+          },
+          "patch": {
+            "previous_error_ms": 0.7683145,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 9.330615,
+            "nearest_error_ms": -3.896993
+          }
+        },
+        {
+          "step": 80,
+          "canvas_gap_ms": 3.513197,
+          "frames": {
+            "previous_error_ms": 8.8320005,
+            "late_ms": 7.075402,
+            "early_ms": 0.0,
+            "gap_ms": 81.727557,
+            "nearest_error_ms": -32.031778
+          },
+          "patch": {
+            "previous_error_ms": 0.0659385,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 9.580725,
+            "nearest_error_ms": -4.724424
+          }
+        }
+      ],
+      "canvas_samples": 770,
+      "patch_samples": 204,
+      "validated": true,
+      "frames": 17,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7118,
+      "variant": "inkboundary",
+      "pace_ms": 191.07673001145054,
+      "transitions": [
+        {
+          "step": 68,
+          "canvas_gap_ms": 2.614106,
+          "frames": {
+            "previous_error_ms": 11.266045,
+            "late_ms": 9.958992,
+            "early_ms": 0.0,
+            "gap_ms": 90.122154,
+            "nearest_error_ms": -33.795032
+          },
+          "patch": {
+            "previous_error_ms": 3.1761,
+            "late_ms": 1.869047,
+            "early_ms": 0.0,
+            "gap_ms": 10.136224,
+            "nearest_error_ms": -1.8920120000000002
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 2.875959,
+          "frames": {
+            "previous_error_ms": 11.4651805,
+            "late_ms": 10.027201,
+            "early_ms": 0.0,
+            "gap_ms": 89.016695,
+            "nearest_error_ms": -33.043167
+          },
+          "patch": {
+            "previous_error_ms": 4.2444305,
+            "late_ms": 2.806451,
+            "early_ms": 0.0,
+            "gap_ms": 10.409595,
+            "nearest_error_ms": -0.9603669999999997
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 3.414768,
+          "frames": {
+            "previous_error_ms": 12.7532,
+            "late_ms": 11.045816,
+            "early_ms": 0.0,
+            "gap_ms": 92.668119,
+            "nearest_error_ms": -33.5808595
+          },
+          "patch": {
+            "previous_error_ms": 4.909804,
+            "late_ms": 3.20242,
+            "early_ms": 0.0,
+            "gap_ms": 6.964795,
+            "nearest_error_ms": 1.4274065000000005
+          }
+        },
+        {
+          "step": 71,
+          "canvas_gap_ms": 2.667487,
+          "frames": {
+            "previous_error_ms": 10.5841365,
+            "late_ms": 9.250393,
+            "early_ms": 0.0,
+            "gap_ms": 78.640741,
+            "nearest_error_ms": -28.736234000000003
+          },
+          "patch": {
+            "previous_error_ms": 2.6229745,
+            "late_ms": 1.289231,
+            "early_ms": 0.0,
+            "gap_ms": 10.466004,
+            "nearest_error_ms": -2.6100274999999997
+          }
+        },
+        {
+          "step": 72,
+          "canvas_gap_ms": 2.655649,
+          "frames": {
+            "previous_error_ms": 9.7774945,
+            "late_ms": 8.44967,
+            "early_ms": 0.0,
+            "gap_ms": 77.310893,
+            "nearest_error_ms": -28.877951999999997
+          },
+          "patch": {
+            "previous_error_ms": 3.2036215,
+            "late_ms": 1.875797,
+            "early_ms": 0.0,
+            "gap_ms": 10.767122,
+            "nearest_error_ms": -2.1799395
+          }
+        },
+        {
+          "step": 73,
+          "canvas_gap_ms": 3.444363,
+          "frames": {
+            "previous_error_ms": 10.0216305,
+            "late_ms": 8.299449,
+            "early_ms": 0.0,
+            "gap_ms": 151.079806,
+            "nearest_error_ms": -65.5182725
+          },
+          "patch": {
+            "previous_error_ms": 3.5951695,
+            "late_ms": 1.872988,
+            "early_ms": 0.0,
+            "gap_ms": 6.588336,
+            "nearest_error_ms": 0.3010014999999999
+          }
+        },
+        {
+          "step": 74,
+          "canvas_gap_ms": 2.658944,
+          "frames": {
+            "previous_error_ms": 8.161573,
+            "late_ms": 6.832101,
+            "early_ms": 0.0,
+            "gap_ms": 121.542886,
+            "nearest_error_ms": -52.60987
+          },
+          "patch": {
+            "previous_error_ms": 2.115422,
+            "late_ms": 0.78595,
+            "early_ms": 0.0,
+            "gap_ms": 3.229285,
+            "nearest_error_ms": 0.5007795000000002
+          }
+        },
+        {
+          "step": 75,
+          "canvas_gap_ms": 3.315119,
+          "frames": {
+            "previous_error_ms": 9.4983605,
+            "late_ms": 7.840801,
+            "early_ms": 0.0,
+            "gap_ms": 84.883687,
+            "nearest_error_ms": -32.943483
+          },
+          "patch": {
+            "previous_error_ms": 3.1113925,
+            "late_ms": 1.453833,
+            "early_ms": 0.0,
+            "gap_ms": 4.280715,
+            "nearest_error_ms": 0.9710350000000001
+          }
+        },
+        {
+          "step": 76,
+          "canvas_gap_ms": 2.750992,
+          "frames": {
+            "previous_error_ms": 13.563495,
+            "late_ms": 12.187999,
+            "early_ms": 0.0,
+            "gap_ms": 80.114694,
+            "nearest_error_ms": -26.493852
+          },
+          "patch": {
+            "previous_error_ms": 2.384741,
+            "late_ms": 1.009245,
+            "early_ms": 0.0,
+            "gap_ms": 9.38441,
+            "nearest_error_ms": -2.3074640000000004
+          }
+        }
+      ],
+      "canvas_samples": 827,
+      "patch_samples": 218,
+      "validated": true,
+      "frames": 19,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7119,
+      "variant": "inkboundary",
+      "pace_ms": 193.35590255056502,
+      "transitions": [
+        {
+          "step": 62,
+          "canvas_gap_ms": 3.188219,
+          "frames": {
+            "previous_error_ms": 12.7922835,
+            "late_ms": 11.198174,
+            "early_ms": 0.0,
+            "gap_ms": 120.917402,
+            "nearest_error_ms": -47.666417499999994
+          },
+          "patch": {
+            "previous_error_ms": 7.0009055,
+            "late_ms": 5.406796,
+            "early_ms": 0.0,
+            "gap_ms": 10.829,
+            "nearest_error_ms": 1.5864054999999997
+          }
+        },
+        {
+          "step": 63,
+          "canvas_gap_ms": 3.31585,
+          "frames": {
+            "previous_error_ms": 11.449045,
+            "late_ms": 9.79112,
+            "early_ms": 0.0,
+            "gap_ms": 117.351115,
+            "nearest_error_ms": -47.2265125
+          },
+          "patch": {
+            "previous_error_ms": 1.31159,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 5.22655,
+            "nearest_error_ms": -1.3016849999999998
+          }
+        },
+        {
+          "step": 64,
+          "canvas_gap_ms": 2.793335,
+          "frames": {
+            "previous_error_ms": 12.5565895,
+            "late_ms": 11.159922,
+            "early_ms": 0.0,
+            "gap_ms": 84.781765,
+            "nearest_error_ms": -29.834292999999995
+          },
+          "patch": {
+            "previous_error_ms": 2.2759385,
+            "late_ms": 0.879271,
+            "early_ms": 0.0,
+            "gap_ms": 9.613834,
+            "nearest_error_ms": -2.5309785000000002
+          }
+        },
+        {
+          "step": 65,
+          "canvas_gap_ms": 2.826595,
+          "frames": {
+            "previous_error_ms": 12.3637695,
+            "late_ms": 10.950472,
+            "early_ms": 0.0,
+            "gap_ms": 88.291691,
+            "nearest_error_ms": -31.782076
+          },
+          "patch": {
+            "previous_error_ms": 3.8316945,
+            "late_ms": 2.418397,
+            "early_ms": 0.0,
+            "gap_ms": 10.829025,
+            "nearest_error_ms": -1.582818
+          }
+        },
+        {
+          "step": 66,
+          "canvas_gap_ms": 2.209308,
+          "frames": {
+            "previous_error_ms": 15.979981,
+            "late_ms": 14.875327,
+            "early_ms": 0.0,
+            "gap_ms": 91.206719,
+            "nearest_error_ms": -29.6233785
+          },
+          "patch": {
+            "previous_error_ms": 1.985772,
+            "late_ms": 0.881118,
+            "early_ms": 0.0,
+            "gap_ms": 8.702189,
+            "nearest_error_ms": -2.3653225000000004
+          }
+        },
+        {
+          "step": 67,
+          "canvas_gap_ms": 3.263642,
+          "frames": {
+            "previous_error_ms": 11.890168,
+            "late_ms": 10.258347,
+            "early_ms": 0.0,
+            "gap_ms": 81.216059,
+            "nearest_error_ms": -28.7178615
+          },
+          "patch": {
+            "previous_error_ms": 2.265888,
+            "late_ms": 0.634067,
+            "early_ms": 0.0,
+            "gap_ms": 3.803558,
+            "nearest_error_ms": 0.3641089999999998
+          }
+        },
+        {
+          "step": 68,
+          "canvas_gap_ms": 3.257051,
+          "frames": {
+            "previous_error_ms": 12.3844855,
+            "late_ms": 10.75596,
+            "early_ms": 0.0,
+            "gap_ms": 87.203301,
+            "nearest_error_ms": -31.217164999999998
+          },
+          "patch": {
+            "previous_error_ms": 2.4952475,
+            "late_ms": 0.866722,
+            "early_ms": 0.0,
+            "gap_ms": 3.56196,
+            "nearest_error_ms": 0.7142675
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 2.666785,
+          "frames": {
+            "previous_error_ms": 12.0914155,
+            "late_ms": 10.758023,
+            "early_ms": 0.0,
+            "gap_ms": 94.933211,
+            "nearest_error_ms": -35.37519
+          },
+          "patch": {
+            "previous_error_ms": 2.5564645,
+            "late_ms": 1.223072,
+            "early_ms": 0.0,
+            "gap_ms": 3.78514,
+            "nearest_error_ms": 0.6638945
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 2.564792,
+          "frames": {
+            "previous_error_ms": 9.018471,
+            "late_ms": 7.736075,
+            "early_ms": 0.0,
+            "gap_ms": 91.935719,
+            "nearest_error_ms": -36.949388500000005
+          },
+          "patch": {
+            "previous_error_ms": 1.815607,
+            "late_ms": 0.533211,
+            "early_ms": 0.0,
+            "gap_ms": 3.592851,
+            "nearest_error_ms": 0.019181499999999962
+          }
+        }
+      ],
+      "canvas_samples": 884,
+      "patch_samples": 236,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7120,
+      "variant": "inkboundary",
+      "pace_ms": 236.21911084504904,
+      "transitions": [
+        {
+          "step": 80,
+          "canvas_gap_ms": 3.311045,
+          "frames": {
+            "previous_error_ms": 12.0247925,
+            "late_ms": 10.36927,
+            "early_ms": 0.0,
+            "gap_ms": 90.618606,
+            "nearest_error_ms": -33.284510499999996
+          },
+          "patch": {
+            "previous_error_ms": 2.3271695,
+            "late_ms": 0.671647,
+            "early_ms": 0.0,
+            "gap_ms": 9.457733,
+            "nearest_error_ms": -2.4016969999999995
+          }
+        },
+        {
+          "step": 81,
+          "canvas_gap_ms": 2.841221,
+          "frames": {
+            "previous_error_ms": 13.6222125,
+            "late_ms": 12.201602,
+            "early_ms": 0.0,
+            "gap_ms": 116.988193,
+            "nearest_error_ms": -44.871883999999994
+          },
+          "patch": {
+            "previous_error_ms": 2.7064285,
+            "late_ms": 1.285818,
+            "early_ms": 0.0,
+            "gap_ms": 2.399108,
+            "nearest_error_ms": 1.5068745
+          }
+        },
+        {
+          "step": 82,
+          "canvas_gap_ms": 4.020339,
+          "frames": {
+            "previous_error_ms": 10.0656035,
+            "late_ms": 8.055434,
+            "early_ms": 0.0,
+            "gap_ms": 120.454215,
+            "nearest_error_ms": -50.161504
+          },
+          "patch": {
+            "previous_error_ms": -0.1008815,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 9.647432,
+            "nearest_error_ms": -4.9245975
+          }
+        },
+        {
+          "step": 83,
+          "canvas_gap_ms": 2.23407,
+          "frames": {
+            "previous_error_ms": 13.687911,
+            "late_ms": 12.570876,
+            "early_ms": 0.0,
+            "gap_ms": 127.198844,
+            "nearest_error_ms": -49.911511
+          },
+          "patch": {
+            "previous_error_ms": 2.382894,
+            "late_ms": 1.265859,
+            "early_ms": 0.0,
+            "gap_ms": 2.810364,
+            "nearest_error_ms": 0.9777119999999999
+          }
+        },
+        {
+          "step": 84,
+          "canvas_gap_ms": 3.308862,
+          "frames": {
+            "previous_error_ms": 11.701738,
+            "late_ms": 10.047307,
+            "early_ms": 0.0,
+            "gap_ms": 121.17756,
+            "nearest_error_ms": -48.887042
+          },
+          "patch": {
+            "previous_error_ms": 1.447756,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 3.990034,
+            "nearest_error_ms": -0.547261
+          }
+        },
+        {
+          "step": 85,
+          "canvas_gap_ms": 2.682959,
+          "frames": {
+            "previous_error_ms": 14.2380635,
+            "late_ms": 12.896584,
+            "early_ms": 0.0,
+            "gap_ms": 110.33994,
+            "nearest_error_ms": -40.9319065
+          },
+          "patch": {
+            "previous_error_ms": 2.3880115,
+            "late_ms": 1.046532,
+            "early_ms": 0.0,
+            "gap_ms": 2.6567,
+            "nearest_error_ms": 1.0596615000000003
+          }
+        },
+        {
+          "step": 86,
+          "canvas_gap_ms": 2.64346,
+          "frames": {
+            "previous_error_ms": 11.39312,
+            "late_ms": 10.07139,
+            "early_ms": 0.0,
+            "gap_ms": 110.891457,
+            "nearest_error_ms": -44.052608500000005
+          },
+          "patch": {
+            "previous_error_ms": 2.318331,
+            "late_ms": 0.996601,
+            "early_ms": 0.0,
+            "gap_ms": 5.005307,
+            "nearest_error_ms": -0.18432249999999994
+          }
+        },
+        {
+          "step": 87,
+          "canvas_gap_ms": 2.929049,
+          "frames": {
+            "previous_error_ms": 10.0788475,
+            "late_ms": 8.614323,
+            "early_ms": 0.0,
+            "gap_ms": 129.863721,
+            "nearest_error_ms": -54.853013
+          },
+          "patch": {
+            "previous_error_ms": 1.8645045,
+            "late_ms": 0.39998,
+            "early_ms": 0.0,
+            "gap_ms": 3.859671,
+            "nearest_error_ms": -0.06533100000000003
+          }
+        },
+        {
+          "step": 88,
+          "canvas_gap_ms": 2.194496,
+          "frames": {
+            "previous_error_ms": 9.778269,
+            "late_ms": 8.681021,
+            "early_ms": 0.0,
+            "gap_ms": 111.777518,
+            "nearest_error_ms": -46.11049
+          },
+          "patch": {
+            "previous_error_ms": 2.239118,
+            "late_ms": 1.14187,
+            "early_ms": 0.0,
+            "gap_ms": 10.673345,
+            "nearest_error_ms": -3.0975544999999998
+          }
+        }
+      ],
+      "canvas_samples": 1006,
+      "patch_samples": 263,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "variant": "inkboundary",
+      "seed": 7121,
+      "exact": false,
+      "failure": "This step has an ambiguous color rounding. No change made."
+    },
+    {
+      "seed": 7122,
+      "variant": "inkboundary",
+      "pace_ms": 214.90017587343888,
+      "transitions": [
+        {
+          "step": 74,
+          "canvas_gap_ms": 2.273414,
+          "frames": {
+            "previous_error_ms": 12.864939,
+            "late_ms": 11.728232,
+            "early_ms": 0.0,
+            "gap_ms": 103.716866,
+            "nearest_error_ms": -38.993494
+          },
+          "patch": {
+            "previous_error_ms": 3.6627,
+            "late_ms": 2.525993,
+            "early_ms": 0.0,
+            "gap_ms": 5.096368,
+            "nearest_error_ms": 1.114516
+          }
+        },
+        {
+          "step": 75,
+          "canvas_gap_ms": 2.62414,
+          "frames": {
+            "previous_error_ms": 16.102766,
+            "late_ms": 14.790696,
+            "early_ms": 0.0,
+            "gap_ms": 120.036994,
+            "nearest_error_ms": -43.91573100000001
+          },
+          "patch": {
+            "previous_error_ms": 7.050622,
+            "late_ms": 5.738552,
+            "early_ms": 0.0,
+            "gap_ms": 7.600634,
+            "nearest_error_ms": 3.2503049999999996
+          }
+        },
+        {
+          "step": 76,
+          "canvas_gap_ms": 3.232574,
+          "frames": {
+            "previous_error_ms": 8.444346,
+            "late_ms": 6.828059,
+            "early_ms": 0.0,
+            "gap_ms": 91.624763,
+            "nearest_error_ms": -37.368035500000005
+          },
+          "patch": {
+            "previous_error_ms": 1.114949,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 3.03597,
+            "nearest_error_ms": -0.40303599999999995
+          }
+        },
+        {
+          "step": 77,
+          "canvas_gap_ms": 3.170381,
+          "frames": {
+            "previous_error_ms": 11.3955525,
+            "late_ms": 9.810362,
+            "early_ms": 0.0,
+            "gap_ms": 117.522633,
+            "nearest_error_ms": -47.365764
+          },
+          "patch": {
+            "previous_error_ms": 2.2460275,
+            "late_ms": 0.660837,
+            "early_ms": 0.0,
+            "gap_ms": 5.293214,
+            "nearest_error_ms": -0.4005795000000001
+          }
+        },
+        {
+          "step": 78,
+          "canvas_gap_ms": 2.192462,
+          "frames": {
+            "previous_error_ms": 11.426173,
+            "late_ms": 10.329942,
+            "early_ms": 0.0,
+            "gap_ms": 94.191917,
+            "nearest_error_ms": -35.6697855
+          },
+          "patch": {
+            "previous_error_ms": 4.582907,
+            "late_ms": 3.486676,
+            "early_ms": 0.0,
+            "gap_ms": 7.285856,
+            "nearest_error_ms": 0.9399789999999997
+          }
+        },
+        {
+          "step": 79,
+          "canvas_gap_ms": 2.646995,
+          "frames": {
+            "previous_error_ms": 11.7837805,
+            "late_ms": 10.460283,
+            "early_ms": 0.0,
+            "gap_ms": 97.723085,
+            "nearest_error_ms": -37.077762
+          },
+          "patch": {
+            "previous_error_ms": 1.5384105,
+            "late_ms": 0.214913,
+            "early_ms": 0.0,
+            "gap_ms": 9.254458,
+            "nearest_error_ms": -3.0888185
+          }
+        },
+        {
+          "step": 80,
+          "canvas_gap_ms": 2.708277,
+          "frames": {
+            "previous_error_ms": 8.4696185,
+            "late_ms": 7.11548,
+            "early_ms": 0.0,
+            "gap_ms": 96.342327,
+            "nearest_error_ms": -39.701544999999996
+          },
+          "patch": {
+            "previous_error_ms": 1.5200725,
+            "late_ms": 0.165934,
+            "early_ms": 0.0,
+            "gap_ms": 4.110193,
+            "nearest_error_ms": -0.5350239999999999
+          }
+        },
+        {
+          "step": 81,
+          "canvas_gap_ms": 4.369292,
+          "frames": {
+            "previous_error_ms": 10.539717,
+            "late_ms": 8.355071,
+            "early_ms": 0.0,
+            "gap_ms": 102.692778,
+            "nearest_error_ms": -40.806672000000006
+          },
+          "patch": {
+            "previous_error_ms": 2.732719,
+            "late_ms": 0.548073,
+            "early_ms": 0.0,
+            "gap_ms": 4.116052,
+            "nearest_error_ms": 0.674693
+          }
+        },
+        {
+          "step": 82,
+          "canvas_gap_ms": 3.355329,
+          "frames": {
+            "previous_error_ms": 11.6213965,
+            "late_ms": 9.943732,
+            "early_ms": 0.0,
+            "gap_ms": 107.713272,
+            "nearest_error_ms": -42.235239500000006
+          },
+          "patch": {
+            "previous_error_ms": 3.1736655,
+            "late_ms": 1.496001,
+            "early_ms": 0.0,
+            "gap_ms": 7.341825,
+            "nearest_error_ms": -0.4972470000000002
+          }
+        }
+      ],
+      "canvas_samples": 936,
+      "patch_samples": 245,
+      "validated": true,
+      "frames": 21,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7123,
+      "variant": "inkboundary",
+      "pace_ms": 205.69311023037923,
+      "transitions": [
+        {
+          "step": 59,
+          "canvas_gap_ms": 3.133716,
+          "frames": {
+            "previous_error_ms": 13.162691,
+            "late_ms": 11.595833,
+            "early_ms": 0.0,
+            "gap_ms": 104.405229,
+            "nearest_error_ms": -39.0399235
+          },
+          "patch": {
+            "previous_error_ms": 2.576664,
+            "late_ms": 1.009806,
+            "early_ms": 0.0,
+            "gap_ms": 6.476871,
+            "nearest_error_ms": -0.6617715
+          }
+        },
+        {
+          "step": 60,
+          "canvas_gap_ms": 2.959504,
+          "frames": {
+            "previous_error_ms": 15.453516,
+            "late_ms": 13.973764,
+            "early_ms": 0.0,
+            "gap_ms": 94.315807,
+            "nearest_error_ms": -31.704387500000003
+          },
+          "patch": {
+            "previous_error_ms": 2.900165,
+            "late_ms": 1.420413,
+            "early_ms": 0.0,
+            "gap_ms": 9.874729,
+            "nearest_error_ms": -2.0371995000000003
+          }
+        },
+        {
+          "step": 61,
+          "canvas_gap_ms": 3.026035,
+          "frames": {
+            "previous_error_ms": 10.8775345,
+            "late_ms": 9.364517,
+            "early_ms": 0.0,
+            "gap_ms": 85.071741,
+            "nearest_error_ms": -31.658336000000002
+          },
+          "patch": {
+            "previous_error_ms": 2.6531335,
+            "late_ms": 1.140116,
+            "early_ms": 0.0,
+            "gap_ms": 9.933416,
+            "nearest_error_ms": -2.3135744999999996
+          }
+        },
+        {
+          "step": 62,
+          "canvas_gap_ms": 2.585953,
+          "frames": {
+            "previous_error_ms": 13.2784645,
+            "late_ms": 11.985488,
+            "early_ms": 0.0,
+            "gap_ms": 96.945011,
+            "nearest_error_ms": -35.194041
+          },
+          "patch": {
+            "previous_error_ms": 1.1142675,
+            "late_ms": 0.0,
+            "early_ms": 0.0,
+            "gap_ms": 2.656003,
+            "nearest_error_ms": -0.2137340000000001
+          }
+        },
+        {
+          "step": 63,
+          "canvas_gap_ms": 2.229478,
+          "frames": {
+            "previous_error_ms": 14.079708,
+            "late_ms": 12.964969,
+            "early_ms": 0.0,
+            "gap_ms": 82.324374,
+            "nearest_error_ms": -27.082479000000003
+          },
+          "patch": {
+            "previous_error_ms": 2.208882,
+            "late_ms": 1.094143,
+            "early_ms": 0.0,
+            "gap_ms": 9.899746,
+            "nearest_error_ms": -2.740991
+          }
+        },
+        {
+          "step": 64,
+          "canvas_gap_ms": 2.995058,
+          "frames": {
+            "previous_error_ms": 15.376736,
+            "late_ms": 13.879207,
+            "early_ms": 0.0,
+            "gap_ms": 104.351437,
+            "nearest_error_ms": -36.7989825
+          },
+          "patch": {
+            "previous_error_ms": 2.308777,
+            "late_ms": 0.811248,
+            "early_ms": 0.0,
+            "gap_ms": 5.308371,
+            "nearest_error_ms": -0.3454085
+          }
+        },
+        {
+          "step": 65,
+          "canvas_gap_ms": 2.605052,
+          "frames": {
+            "previous_error_ms": 11.742117,
+            "late_ms": 10.439591,
+            "early_ms": 0.0,
+            "gap_ms": 105.710092,
+            "nearest_error_ms": -41.112929
+          },
+          "patch": {
+            "previous_error_ms": 2.054374,
+            "late_ms": 0.751848,
+            "early_ms": 0.0,
+            "gap_ms": 4.11254,
+            "nearest_error_ms": -0.0018959999999998978
+          }
+        },
+        {
+          "step": 66,
+          "canvas_gap_ms": 2.994416,
+          "frames": {
+            "previous_error_ms": 9.025558,
+            "late_ms": 7.52835,
+            "early_ms": 0.0,
+            "gap_ms": 125.852745,
+            "nearest_error_ms": -53.900814499999996
+          },
+          "patch": {
+            "previous_error_ms": 2.132106,
+            "late_ms": 0.634898,
+            "early_ms": 0.0,
+            "gap_ms": 7.187393,
+            "nearest_error_ms": -1.4615905000000002
+          }
+        },
+        {
+          "step": 67,
+          "canvas_gap_ms": 2.797781,
+          "frames": {
+            "previous_error_ms": 11.2541355,
+            "late_ms": 9.855245,
+            "early_ms": 0.0,
+            "gap_ms": 86.914648,
+            "nearest_error_ms": -32.203188499999996
+          },
+          "patch": {
+            "previous_error_ms": 2.8699045,
+            "late_ms": 1.471014,
+            "early_ms": 0.0,
+            "gap_ms": 3.779636,
+            "nearest_error_ms": 0.9800865000000001
+          }
+        }
+      ],
+      "canvas_samples": 911,
+      "patch_samples": 242,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    },
+    {
+      "seed": 7124,
+      "variant": "inkboundary",
+      "pace_ms": 231.02897765185904,
+      "transitions": [
+        {
+          "step": 68,
+          "canvas_gap_ms": 2.818793,
+          "frames": {
+            "previous_error_ms": 14.5663895,
+            "late_ms": 13.156993,
+            "early_ms": 0.0,
+            "gap_ms": 99.540759,
+            "nearest_error_ms": -35.20399
+          },
+          "patch": {
+            "previous_error_ms": 2.6707405,
+            "late_ms": 1.261344,
+            "early_ms": 0.0,
+            "gap_ms": 9.355794,
+            "nearest_error_ms": -2.0071565
+          }
+        },
+        {
+          "step": 69,
+          "canvas_gap_ms": 3.303285,
+          "frames": {
+            "previous_error_ms": 11.6416495,
+            "late_ms": 9.990007,
+            "early_ms": 0.0,
+            "gap_ms": 119.293701,
+            "nearest_error_ms": -48.005201
+          },
+          "patch": {
+            "previous_error_ms": 2.6184995,
+            "late_ms": 0.966857,
+            "early_ms": 0.0,
+            "gap_ms": 5.10444,
+            "nearest_error_ms": 0.06627949999999982
+          }
+        },
+        {
+          "step": 70,
+          "canvas_gap_ms": 4.297834,
+          "frames": {
+            "previous_error_ms": 14.22737,
+            "late_ms": 12.078453,
+            "early_ms": 0.0,
+            "gap_ms": 121.031531,
+            "nearest_error_ms": -46.2883955
+          },
+          "patch": {
+            "previous_error_ms": 2.587771,
+            "late_ms": 0.438854,
+            "early_ms": 0.0,
+            "gap_ms": 8.630295,
+            "nearest_error_ms": -1.7273765
+          }
+        },
+        {
+          "step": 71,
+          "canvas_gap_ms": 2.681176,
+          "frames": {
+            "previous_error_ms": 11.426529,
+            "late_ms": 10.085941,
+            "early_ms": 0.0,
+            "gap_ms": 112.839164,
+            "nearest_error_ms": -44.993052999999996
+          },
+          "patch": {
+            "previous_error_ms": 2.208741,
+            "late_ms": 0.868153,
+            "early_ms": 0.0,
+            "gap_ms": 3.397016,
+            "nearest_error_ms": 0.5102329999999999
+          }
+        },
+        {
+          "step": 72,
+          "canvas_gap_ms": 2.96973,
+          "frames": {
+            "previous_error_ms": 11.859578,
+            "late_ms": 10.374713,
+            "early_ms": 0.0,
+            "gap_ms": 109.569949,
+            "nearest_error_ms": -42.9253965
+          },
+          "patch": {
+            "previous_error_ms": 3.246519,
+            "late_ms": 1.761654,
+            "early_ms": 0.0,
+            "gap_ms": 5.728517,
+            "nearest_error_ms": 0.3822605000000001
+          }
+        },
+        {
+          "step": 73,
+          "canvas_gap_ms": 2.990551,
+          "frames": {
+            "previous_error_ms": 13.9138945,
+            "late_ms": 12.418619,
+            "early_ms": 0.0,
+            "gap_ms": 118.482784,
+            "nearest_error_ms": -45.3274975
+          },
+          "patch": {
+            "previous_error_ms": 3.9429155,
+            "late_ms": 2.44764,
+            "early_ms": 0.0,
+            "gap_ms": 8.617375,
+            "nearest_error_ms": -0.36577199999999976
+          }
+        },
+        {
+          "step": 74,
+          "canvas_gap_ms": 2.963675,
+          "frames": {
+            "previous_error_ms": 8.6533215,
+            "late_ms": 7.171484,
+            "early_ms": 0.0,
+            "gap_ms": 109.533399,
+            "nearest_error_ms": -46.113378
+          },
+          "patch": {
+            "previous_error_ms": 2.1733905,
+            "late_ms": 0.691553,
+            "early_ms": 0.0,
+            "gap_ms": 4.09877,
+            "nearest_error_ms": 0.12400549999999999
+          }
+        },
+        {
+          "step": 75,
+          "canvas_gap_ms": 3.434998,
+          "frames": {
+            "previous_error_ms": 10.966438,
+            "late_ms": 9.248939,
+            "early_ms": 0.0,
+            "gap_ms": 104.175452,
+            "nearest_error_ms": -41.12128800000001
+          },
+          "patch": {
+            "previous_error_ms": 2.541822,
+            "late_ms": 0.824323,
+            "early_ms": 0.0,
+            "gap_ms": 9.756286,
+            "nearest_error_ms": -2.336321
+          }
+        },
+        {
+          "step": 76,
+          "canvas_gap_ms": 2.443699,
+          "frames": {
+            "previous_error_ms": 7.9082905,
+            "late_ms": 6.686441,
+            "early_ms": 0.0,
+            "gap_ms": 99.025073,
+            "nearest_error_ms": -41.604246
+          },
+          "patch": {
+            "previous_error_ms": 1.9903085,
+            "late_ms": 0.768459,
+            "early_ms": 0.0,
+            "gap_ms": 4.56505,
+            "nearest_error_ms": -0.2922165000000001
+          }
+        }
+      ],
+      "canvas_samples": 970,
+      "patch_samples": 260,
+      "validated": true,
+      "frames": 20,
+      "unlabeled": 0,
+      "exact": true
+    }
+  ]
+}

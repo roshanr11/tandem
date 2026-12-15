@@ -1,0 +1,124 @@
+import XCTest
+
+@testable import BarCore
+
+/// Test the real stdio + media transport on either Linux or macOS.
+/// This double deliberately has no OS input APIs or file access to a fixture.
+final class BridgeTests: XCTestCase {
+  func testPrivateMediaLifetimes() throws {
+    func openLink() throws -> Link {
+      try Link(interlock: Interlock(), onMessage: { _ in }, onError: {})
+    }
+    let first = try openLink()
+    let second = try openLink()
+    defer {
+      first.disconnect()
+      second.disconnect()
+    }
+    let fs = FileManager.default
+    let path = first.mediaPath
+    let folder = URL(fileURLWithPath: path).deletingLastPathComponent().path
+    XCTAssertNotEqual(first.mediaPath, second.mediaPath)
+    XCTAssertEqual(try fs.attributesOfItem(atPath: folder)[.posixPermissions] as? Int, 0o700)
+    XCTAssertEqual(try fs.attributesOfItem(atPath: path)[.posixPermissions] as? Int, 0o600)
+    first.disconnect()
+    XCTAssertFalse(fs.fileExists(atPath: folder))
+    XCTAssertTrue(fs.fileExists(atPath: second.mediaPath))
+  }
+
+  func testPythonRoundTrip() throws {
+    let env = ProcessInfo.processInfo.environment
+    guard let path = env["AFTERTOUCH_PYTHON"] else {
+      throw XCTSkip("Point AFTERTOUCH_PYTHON at the installed runtime interpreter")
+    }
+    let executable = URL(fileURLWithPath: path)
+    let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("tests/native_child.py")
+    func jpeg(_ value: Int) throws -> Data {
+      let task = Process()
+      let bytes = Pipe()
+      task.executableURL = executable
+      task.arguments = [script.path, "--jpeg", String(value)]
+      task.standardOutput = bytes
+      try task.run()
+      let data = bytes.fileHandleForReading.readDataToEndOfFile()
+      task.waitUntilExit()
+      XCTAssertEqual(task.terminationStatus, 0)
+      return data
+    }
+
+    let images = try [jpeg(0), jpeg(200)]
+    let posted = expectation(description: "Host got a gated input")
+    let confirmed = expectation(description: "Runtime accepted host receipt")
+    let verified = expectation(description: "Fresh frame verified")
+    let done = expectation(description: "Paused")
+    let gate = Interlock()
+    try gate.connect(windows: ["15"], authority: .slider)
+    var value = 0
+    var receipt: InputReceipt?
+    var link: Link!
+    link = try Link(
+      interlock: gate,
+      onMessage: { message in
+        guard let d = message["data"] as? [String: Any] else { return }
+        do {
+          if let kind = message["event"] as? String {
+            switch kind {
+            case "welcome":
+              let w: [String: Any] = [
+                "pid": 100, "display": "4", "window": "15", "app": "Test",
+                "document": "Still", "bounds": [0, 0, 120, 120],
+              ]
+              link.send(["type": "connect", "control": true, "sliders": true, "windows": [w]])
+            case "host.capture":
+              let el: [String: Any] = [
+                "name": "Exposure", "ref": "one", "role": "slider", "low": 0,
+                "high": 10, "value": value, "rect": [10, 10, 100, 24],
+              ]
+              var header: [String: Any] = [
+                "v": 1, "seq": d["seq"]!, "window": "15", "pointer": [0, 0],
+                "ns": DispatchTime.now().uptimeNanoseconds, "focused": true, "state": "one",
+                "fence": gate.fence, "controls": [el],
+              ]
+              if let receipt, d["after"] as? Int == receipt.serial {
+                header["receipt"] = try JSONSerialization.jsonObject(
+                  with: JSONEncoder().encode(receipt))
+              }
+              link.frame(
+                header: try JSONSerialization.data(withJSONObject: header), jpeg: images[value])
+            case "host.input":
+              let post = try JSONDecoder().decode(
+                Submission.self, from: JSONSerialization.data(withJSONObject: d))
+              receipt = try gate.commit(post) { value = Int(post.stroke.value) }
+              XCTAssertEqual(value, 1)
+              posted.fulfill()
+            case "trace":
+              if d["kind"] as? String == "host_dispatch" { confirmed.fulfill() }
+            default: break
+            }
+          }
+          if let reply = message["reply"] as? Int {
+            XCTAssertEqual(message["ok"] as? Bool, true)
+            if reply == 1 { link.send(["type": "command", "text": "raise exposure by one"]) }
+            if reply == 2 {
+              XCTAssertEqual(d["status"] as? String, "verified")
+              verified.fulfill()
+              gate.invalidate()
+              link.send(["type": "halt"])
+            }
+            if reply == 3 {
+              XCTAssertEqual(d["status"] as? String, "paused")
+              done.fulfill()
+            }
+          }
+        } catch { XCTFail("Unexpected error \(error)") }
+      }, onError: { XCTFail("Transport closed early") })
+    defer {
+      link.disconnect()
+      link = nil
+    }
+    try link.run(python: executable, prefix: [script.path])
+    wait(for: [posted, confirmed, verified, done], timeout: 10, enforceOrder: true)
+  }
+}

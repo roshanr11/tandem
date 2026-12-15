@@ -1,0 +1,679 @@
+{
+  "seed": 101,
+  "provider": "ollama",
+  "route": "ax",
+  "serial": false,
+  "early": false,
+  "passed": false,
+  "outcomes": {
+    "show": "shown",
+    "more": "renewed",
+    "stop": "verified",
+    "expose": "stopped"
+  },
+  "cue_clean": true,
+  "cue_ns": 6633828448928,
+  "brake": {
+    "name": "Saturation",
+    "cue": 2.0,
+    "brake": 4.0,
+    "settled": 4.0,
+    "cue_age_ms": 5.44491,
+    "detected_ms": 258.721952,
+    "posted_after_sample": true,
+    "corrected": true,
+    "sample_source": "thumb",
+    "after_cue": 2.0,
+    "next_age_ms": 2.145649
+  },
+  "residual_before": 2.0,
+  "failure": "Observation paused",
+  "trace": [
+    {
+      "n": 1,
+      "ns": 6547619443842,
+      "kind": "invalidate",
+      "epoch": 1,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 2,
+      "ns": 6547628740961,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 3,
+      "ns": 6547688770810,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 1,
+        "captured_ns": 6547662981261,
+        "cost_ms": 59.81668,
+        "changed": true,
+        "superseded": false
+      }
+    },
+    {
+      "n": 4,
+      "ns": 6547688898342,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 5,
+      "ns": 6547688919624,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 6,
+      "ns": 6547688948096,
+      "kind": "speech",
+      "epoch": 1,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 6547688923379,
+        "end_ns": 6547688923379
+      }
+    },
+    {
+      "n": 7,
+      "ns": 6547920685065,
+      "kind": "speech",
+      "epoch": 1,
+      "data": {
+        "revision": 2,
+        "final": true,
+        "onset_ns": 6547688923379,
+        "end_ns": 6547920378876
+      }
+    },
+    {
+      "n": 8,
+      "ns": 6547921343603,
+      "kind": "invalidate",
+      "epoch": 2,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 9,
+      "ns": 6547921390754,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 10,
+      "ns": 6547921485506,
+      "kind": "intent",
+      "epoch": 2,
+      "data": {
+        "word_ns": 6547688923379
+      }
+    },
+    {
+      "n": 13,
+      "ns": 6548415508028,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 3,
+        "age_ms": 45.565116
+      }
+    },
+    {
+      "n": 14,
+      "ns": 6548415514057,
+      "kind": "plan",
+      "epoch": 2,
+      "data": {
+        "frame": 3
+      }
+    },
+    {
+      "n": 490,
+      "ns": 6629056490015,
+      "kind": "proposal",
+      "epoch": 2,
+      "data": {
+        "frame": 3,
+        "partial": false,
+        "op": "annotate",
+        "delay_ms": 80640.968387
+      }
+    },
+    {
+      "n": 491,
+      "ns": 6629056842094,
+      "kind": "policy",
+      "epoch": 2,
+      "data": {
+        "verdict": "allow",
+        "op": "annotate",
+        "cost_ms": 0.022784
+      }
+    },
+    {
+      "n": 492,
+      "ns": 6629062728860,
+      "kind": "cue",
+      "epoch": 2,
+      "data": {
+        "frame": 478,
+        "early": false
+      }
+    },
+    {
+      "n": 493,
+      "ns": 6629062756281,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 494,
+      "ns": 6629062769201,
+      "kind": "outcome",
+      "epoch": 2,
+      "data": {
+        "status": "shown",
+        "steps": 0
+      }
+    },
+    {
+      "n": 496,
+      "ns": 6629098569793,
+      "kind": "invalidate",
+      "epoch": 3,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 497,
+      "ns": 6629098591576,
+      "kind": "phase",
+      "epoch": 3,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 498,
+      "ns": 6629098603894,
+      "kind": "intent",
+      "epoch": 3,
+      "data": {
+        "word_ns": 6629098603073
+      }
+    },
+    {
+      "n": 499,
+      "ns": 6629098812648,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 479,
+        "age_ms": 10.620263
+      }
+    },
+    {
+      "n": 500,
+      "ns": 6629098814831,
+      "kind": "plan",
+      "epoch": 3,
+      "data": {
+        "frame": 479
+      }
+    },
+    {
+      "n": 528,
+      "ns": 6633529528595,
+      "kind": "proposal",
+      "epoch": 3,
+      "data": {
+        "frame": 479,
+        "partial": false,
+        "op": "adjust",
+        "delay_ms": 4430.707123
+      }
+    },
+    {
+      "n": 529,
+      "ns": 6633530006858,
+      "kind": "policy",
+      "epoch": 3,
+      "data": {
+        "verdict": "allow",
+        "op": "adjust",
+        "cost_ms": 0.371111
+      }
+    },
+    {
+      "n": 530,
+      "ns": 6633532304853,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 506,
+        "age_ms": 42.712301,
+        "post_ms": 1.91112
+      }
+    },
+    {
+      "n": 531,
+      "ns": 6633603306229,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 507,
+        "captured_ns": 6633595988462,
+        "cost_ms": 70.950058,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 532,
+      "ns": 6633603389134,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 507,
+        "render_ms": 63.690239,
+        "observed_ms": 71.089579
+      }
+    },
+    {
+      "n": 533,
+      "ns": 6633603394362,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 1,
+        "frame": 507
+      }
+    },
+    {
+      "n": 537,
+      "ns": 6633716159349,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 510,
+        "age_ms": 5.015165,
+        "post_ms": 5.456282
+      }
+    },
+    {
+      "n": 538,
+      "ns": 6633745496738,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 511,
+        "captured_ns": 6633739779792,
+        "cost_ms": 29.157677,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 539,
+      "ns": 6633745588918,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 511,
+        "render_ms": 23.638019,
+        "observed_ms": 29.445442
+      }
+    },
+    {
+      "n": 540,
+      "ns": 6633745598993,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 2,
+        "frame": 511
+      }
+    },
+    {
+      "n": 541,
+      "ns": 6633747967755,
+      "kind": "renew",
+      "epoch": 3,
+      "data": {}
+    },
+    {
+      "n": 542,
+      "ns": 6633748041847,
+      "kind": "speech",
+      "epoch": 3,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 6633747983129,
+        "end_ns": 6633747983129
+      }
+    },
+    {
+      "n": 546,
+      "ns": 6633892707320,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 514,
+        "age_ms": 26.60405,
+        "post_ms": 1.708264
+      }
+    },
+    {
+      "n": 547,
+      "ns": 6633926765258,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 515,
+        "captured_ns": 6633919506155,
+        "cost_ms": 41.017964,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 548,
+      "ns": 6633926909276,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 515,
+        "render_ms": 26.804954,
+        "observed_ms": 34.206733
+      }
+    },
+    {
+      "n": 549,
+      "ns": 6633926919080,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 3,
+        "frame": 515
+      }
+    },
+    {
+      "n": 553,
+      "ns": 6634072813447,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 518,
+        "age_ms": 32.478184,
+        "post_ms": 1.377173
+      }
+    },
+    {
+      "n": 554,
+      "ns": 6634087157149,
+      "kind": "brake",
+      "epoch": 4,
+      "data": {
+        "reason": "there",
+        "received_ns": 6634087121395,
+        "blocked_ns": 6634087151120,
+        "latency_ms": 0.029725
+      }
+    },
+    {
+      "n": 555,
+      "ns": 6634087168296,
+      "kind": "ack",
+      "epoch": 4,
+      "data": {
+        "clean": true
+      }
+    },
+    {
+      "n": 556,
+      "ns": 6634105529105,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 519,
+        "captured_ns": 6634100697533,
+        "cost_ms": 35.320388,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 558,
+      "ns": 6634137718682,
+      "kind": "settled",
+      "epoch": 4,
+      "data": {
+        "known": true,
+        "sample_age_ms": 5.44491,
+        "overshoot_known": true,
+        "bracketed": true,
+        "next_age_ms": 2.145649
+      }
+    },
+    {
+      "n": 559,
+      "ns": 6634137750901,
+      "kind": "invalidate",
+      "epoch": 5,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 561,
+      "ns": 6634161124200,
+      "kind": "correction",
+      "epoch": 5,
+      "data": {
+        "automatic": true
+      }
+    },
+    {
+      "n": 562,
+      "ns": 6634161137610,
+      "kind": "phase",
+      "epoch": 5,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 563,
+      "ns": 6634162936105,
+      "kind": "dispatch",
+      "epoch": 5,
+      "data": {
+        "op": "set",
+        "frame": 521,
+        "age_ms": 8.127802,
+        "post_ms": 1.755741
+      }
+    },
+    {
+      "n": 564,
+      "ns": 6634191811485,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 522,
+        "captured_ns": 6634186756275,
+        "cost_ms": 30.905215,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 565,
+      "ns": 6634191959850,
+      "kind": "effect",
+      "epoch": 5,
+      "data": {
+        "frame": 522,
+        "render_ms": 23.826309,
+        "observed_ms": 29.028401
+      }
+    },
+    {
+      "n": 566,
+      "ns": 6634191981262,
+      "kind": "phase",
+      "epoch": 5,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 567,
+      "ns": 6634192560808,
+      "kind": "invalidate",
+      "epoch": 6,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 568,
+      "ns": 6634192571214,
+      "kind": "phase",
+      "epoch": 6,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 569,
+      "ns": 6634192577894,
+      "kind": "intent",
+      "epoch": 6,
+      "data": {
+        "word_ns": 6634192576923
+      }
+    },
+    {
+      "n": 570,
+      "ns": 6634192663083,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 522,
+        "age_ms": 5.905726
+      }
+    },
+    {
+      "n": 571,
+      "ns": 6634192665076,
+      "kind": "plan",
+      "epoch": 6,
+      "data": {
+        "frame": 522
+      }
+    },
+    {
+      "n": 678,
+      "ns": 6652101336954,
+      "kind": "scope_lost",
+      "epoch": 0,
+      "data": {}
+    },
+    {
+      "n": 679,
+      "ns": 6652101737767,
+      "kind": "brake",
+      "epoch": 7,
+      "data": {
+        "reason": "scope",
+        "received_ns": 6652101589124,
+        "blocked_ns": 6652101733240,
+        "latency_ms": 0.144116
+      }
+    },
+    {
+      "n": 680,
+      "ns": 6652101924218,
+      "kind": "ack",
+      "epoch": 7,
+      "data": {
+        "clean": true
+      }
+    },
+    {
+      "n": 681,
+      "ns": 6652102717582,
+      "kind": "phase",
+      "epoch": 7,
+      "data": {
+        "phase": "paused"
+      }
+    }
+  ],
+  "requests": 3,
+  "inference": [
+    {
+      "frame": 3,
+      "elapsed_ms": 80639.592802,
+      "request_bytes": 92989,
+      "response_bytes": 404,
+      "input_tokens": 1619,
+      "output_tokens": 15,
+      "server_ms": 80533.120577
+    },
+    {
+      "frame": 479,
+      "elapsed_ms": 4430.500402,
+      "request_bytes": 93015,
+      "response_bytes": 413,
+      "input_tokens": 1629,
+      "output_tokens": 17,
+      "server_ms": 4374.366506
+    }
+  ],
+  "model": "qwen3-vl:4b-instruct",
+  "variant": "ollama",
+  "delay_ms": 258,
+  "offset_ms": 79,
+  "elapsed": 105.74142410599961,
+  "cpu_seconds": 24.926586,
+  "obsolete": 0,
+  "frames": 628,
+  "sent": 3,
+  "early_cues": 0,
+  "wrong_early": 0,
+  "cue_ms": 81373.780764,
+  "speech_end_to_cue_ms": 81142.043795,
+  "exact": false
+}

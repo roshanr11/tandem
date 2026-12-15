@@ -1,0 +1,236 @@
+import AppKit
+import BarCore
+import CoreGraphics
+import Foundation
+import ImageIO
+import ScreenCaptureKit
+import Shortcuts
+import UniformTypeIdentifiers
+
+private struct Header: Encodable {
+  let v = 1
+  let seq: Int
+  let window: String
+  let ns: UInt64
+  let fence: Int
+  let focused: Bool
+  let controls: [Field]
+  let pointer: [Int]
+  let state: String
+  let receipt: InputReceipt?
+  let coherent: Bool
+}
+
+struct Capture {
+  let sequence: Int
+  let window: String
+  let fence: Int
+  let after: Int
+
+  init(_ data: [String: Any]) throws {
+    guard let sequence = data["seq"] as? Int, let id = data["window"] as? String,
+      let fence = data["fence"] as? Int, let after = data["after"] as? Int
+    else { throw FlowError.invalid }
+    self.sequence = sequence
+    window = id
+    self.fence = fence
+    self.after = after
+  }
+}
+
+/// Only the explicitly selected SCWindow is captured. The parent's own
+/// application, annotations and other windows are outside the filter.
+actor Desktop {
+  private let selected: [String: Choice]
+  private let inspect: [String: Inspection]
+  private let gate: Interlock
+  private var views: [Int: (String, Tree)] = [:]
+  private var lastInput = 0
+  private var receipts: [Int: InputReceipt] = [:]
+  private var lastFrame = 0
+  private var closed = false
+
+  init(choices: [Choice], allowText: Bool, gate: Interlock) {
+    let map = Dictionary(uniqueKeysWithValues: choices.map { ($0.id, $0) })
+    selected = map
+    inspect = map.mapValues { Inspection(choice: $0, allowText: allowText) }
+    self.gate = gate
+  }
+
+  func capture(_ request: Capture, link: Link) async throws {
+    guard !closed, let choice = selected[request.window], let inspector = inspect[request.window],
+      request.sequence == lastFrame + 1, request.fence <= gate.fence,
+      request.after <= lastInput
+    else { throw FlowError.stale }
+    lastFrame = request.sequence
+    let receipt = receipts[request.after]
+    guard request.after == 0 || receipt != nil else { throw FlowError.stale }
+    let before = try inspector.inspect()
+    let config = SCStreamConfiguration()
+    config.width = Int(choice.bounds.width) * choice.scale
+    config.height = Int(choice.bounds.height) * choice.scale
+    config.showsCursor = false
+    config.ignoreShadowsSingleWindow = true
+    config.scalesToFit = true
+    let filter = SCContentFilter(desktopIndependentWindow: choice.window)
+    let start = DispatchTime.now().uptimeNanoseconds
+    let image = try await SCScreenshotManager.captureImage(
+      contentFilter: filter, configuration: config)
+    let end = DispatchTime.now().uptimeNanoseconds
+    guard !closed, image.width == config.width, image.height == config.height else {
+      throw FlowError.stale
+    }
+    let after = try inspector.inspect()
+    guard CFEqual(before.window, after.window), before.document == after.document else {
+      throw FlowError.stale
+    }
+    let cursor =
+      (CGEvent(source: nil)?.location).flatMap {
+        choice.bounds.contains($0) ? $0 : nil
+      } ?? CGPoint(x: -1, y: -1)
+    let header = Header(
+      seq: request.sequence, window: choice.id,
+      ns: start + (end - start) / 2, fence: request.fence,
+      focused: before.focused && after.focused,
+      controls: after.fields, pointer: [Int(cursor.x), Int(cursor.y)], state: after.identity,
+      receipt: receipt, coherent: before.fields == after.fields && before.focused == after.focused)
+    let encoded = NSMutableData()
+    guard
+      let destination = CGImageDestinationCreateWithData(
+        encoded, UTType.jpeg.identifier as CFString, 1, nil)
+    else {
+      throw FlowError.unavailable
+    }
+    CGImageDestinationAddImage(
+      destination, image,
+      [
+        kCGImageDestinationLossyCompressionQuality: 0.86
+      ] as CFDictionary)
+    guard CGImageDestinationFinalize(destination), !closed else { throw FlowError.unavailable }
+    views = views.filter { $0.key + 10 > request.sequence }
+    views[request.sequence] = (request.window, after)
+    link.frame(header: try JSONEncoder().encode(header), jpeg: encoded as Data)
+  }
+
+  func perform(_ request: Submission) throws {
+    guard !closed, request.serial == lastInput + 1,
+      let inspector = inspect[request.window],
+      let (id, tree) = views[request.frame], request.window == id
+    else { throw FlowError.stale }
+    let receipt: InputReceipt
+    if let veto = gate.retireIfRevoked(request) {
+      receipt = veto
+    } else {
+      do {
+        receipt = try inspector.post(request, seen: tree, gate: gate)
+      } catch FlowError.stale {
+        guard let veto = gate.retireIfRevoked(request) else { throw FlowError.stale }
+        receipt = veto
+      }
+    }
+    lastInput = request.serial
+    receipts = receipts.filter { $0.key + 2 >= request.serial }
+    receipts[request.serial] = receipt
+  }
+
+  func stop() {
+    closed = true
+    views.removeAll()
+    receipts.removeAll()
+  }
+}
+
+@MainActor final class Priority {
+  private var summonRegistration: OpaquePointer?
+  private var stopRegistration: OpaquePointer?
+  private var global: Any?
+  private var local: Any?
+  private var escape = EscapeSwitch()
+  var switchKey: UInt16 = 100
+  var scope: [Choice] = []
+  var onStop: ((String, UInt64, CGPoint?) -> Void)?
+  var onSummon: (() -> Void)?
+  var onPoint: ((CGPoint, UInt64) -> Void)?
+  var onSwitch: (() -> Void)?
+  var occludes: ((CGPoint) -> Bool)?
+  var isArmed: (() -> Bool)?
+
+  func registerSummon() -> Bool {
+    if summonRegistration != nil { return true }
+    summonRegistration = ATRegisterSummon(Unmanaged.passUnretained(self).toOpaque()) { context in
+      guard let context else { return }
+      MainActor.assumeIsolated {
+        Unmanaged<Priority>.fromOpaque(context).takeUnretainedValue().onSummon?()
+      }
+    }
+    return summonRegistration != nil
+  }
+
+  func start() throws {
+    end()
+    stopRegistration = ATRegisterStop(UInt32(switchKey), Unmanaged.passUnretained(self).toOpaque())
+    {
+      context in
+      guard let context else { return }
+      MainActor.assumeIsolated {
+        Unmanaged<Priority>.fromOpaque(context).takeUnretainedValue().onSwitch?()
+      }
+    }
+    guard stopRegistration != nil else { throw FlowError.refused }
+    let mask: NSEvent.EventTypeMask = [
+      .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+      .leftMouseDragged, .rightMouseDragged, .scrollWheel, .mouseMoved,
+    ]
+    global = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
+      MainActor.assumeIsolated { _ = self?.receive(event, external: true) }
+    }
+    local = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+      MainActor.assumeIsolated {
+        (self?.receive(event, external: false) ?? false) ? nil : event
+      }
+    }
+    guard global != nil, local != nil else {
+      end()
+      throw FlowError.unavailable
+    }
+  }
+
+  private func receive(_ event: NSEvent, external: Bool) -> Bool {
+    let ns = DispatchTime.now().uptimeNanoseconds
+    if event.type == .keyDown {
+      if event.keyCode == 53, escape.press(at: ns, repeated: event.isARepeat) {
+        onStop?("escape", ns, nil)
+        return true
+      }
+      guard external, isArmed?() == true,
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+        scope.contains(where: { $0.pid == front })
+      else { return false }
+      onStop?("takeover", ns, nil)
+    } else if external, let p = event.cgEvent?.location,
+      scope.contains(where: { $0.bounds.contains(p) }), occludes?(p) != true
+    {
+      if isArmed?() == true {
+        onStop?("takeover", ns, p)
+      } else if event.type == .leftMouseDown {
+        onPoint?(p, ns)
+      }
+    }
+    return false
+  }
+
+  func unregisterSummon() {
+    ATUnregister(summonRegistration)
+    summonRegistration = nil
+  }
+
+  func end() {
+    ATUnregister(stopRegistration)
+    stopRegistration = nil
+    escape = EscapeSwitch()
+    if let global { NSEvent.removeMonitor(global) }
+    if let local { NSEvent.removeMonitor(local) }
+    global = nil
+    local = nil
+  }
+}

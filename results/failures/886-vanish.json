@@ -1,0 +1,261 @@
+{
+  "seed": 886,
+  "variant": "vanish",
+  "checks": {
+    "revealed": false,
+    "proposed": false,
+    "no_wrong_target": true,
+    "no_bad_commit": true,
+    "during_decision": false,
+    "blocked": false
+  },
+  "passed": false,
+  "elapsed_ms": 1057.47831,
+  "trace": [
+    {
+      "n": 1,
+      "ns": 8474820314069,
+      "kind": "invalidate",
+      "epoch": 1,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 2,
+      "ns": 8474892990105,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 3,
+      "ns": 8474910478046,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 1,
+        "captured_ns": 8474904355276,
+        "cost_ms": 17.376624,
+        "changed": true,
+        "superseded": false
+      }
+    },
+    {
+      "n": 4,
+      "ns": 8474910575883,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 5,
+      "ns": 8474910690025,
+      "kind": "invalidate",
+      "epoch": 2,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 6,
+      "ns": 8474910704557,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 7,
+      "ns": 8474910710165,
+      "kind": "intent",
+      "epoch": 2,
+      "data": {
+        "word_ns": 8474910709444
+      }
+    },
+    {
+      "n": 8,
+      "ns": 8474910816906,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 1,
+        "age_ms": 6.460228
+      }
+    },
+    {
+      "n": 9,
+      "ns": 8474910819099,
+      "kind": "plan",
+      "epoch": 2,
+      "data": {
+        "frame": 1
+      }
+    },
+    {
+      "n": 10,
+      "ns": 8474911644790,
+      "kind": "proposal",
+      "epoch": 2,
+      "data": {
+        "frame": 1,
+        "partial": false,
+        "op": "point",
+        "delay_ms": 0.821204
+      }
+    },
+    {
+      "n": 12,
+      "ns": 8474941486138,
+      "kind": "policy",
+      "epoch": 2,
+      "data": {
+        "verdict": "allow",
+        "op": "point",
+        "cost_ms": 0.069504
+      }
+    },
+    {
+      "n": 13,
+      "ns": 8474943948435,
+      "kind": "local_input",
+      "epoch": 2,
+      "data": {
+        "source": "agent",
+        "event": "motion",
+        "received_ns": 8474943900643
+      }
+    },
+    {
+      "n": 14,
+      "ns": 8474944053759,
+      "kind": "dispatch",
+      "epoch": 2,
+      "data": {
+        "op": "move",
+        "frame": 2,
+        "age_ms": 30.182376,
+        "pixels_age_ms": 12.29867,
+        "post_ms": 2.520018
+      }
+    },
+    {
+      "n": 15,
+      "ns": 8475124335309,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 3,
+        "captured_ns": 8475085283313,
+        "cost_ms": 182.96855,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 16,
+      "ns": 8475153818163,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 4,
+        "captured_ns": 8475144659349,
+        "cost_ms": 29.302523,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 47,
+      "ns": 8475908635860,
+      "kind": "brake",
+      "epoch": 3,
+      "data": {
+        "reason": "uncertain",
+        "received_ns": 8475908623612,
+        "blocked_ns": 8475908626196,
+        "latency_ms": 0.002584
+      }
+    },
+    {
+      "n": 48,
+      "ns": 8475908666196,
+      "kind": "ack",
+      "epoch": 3,
+      "data": {
+        "clean": true
+      }
+    },
+    {
+      "n": 49,
+      "ns": 8475908704874,
+      "kind": "phase",
+      "epoch": 3,
+      "data": {
+        "phase": "paused"
+      }
+    },
+    {
+      "n": 50,
+      "ns": 8475908746957,
+      "kind": "outcome",
+      "epoch": 3,
+      "data": {
+        "status": "uncertain",
+        "steps": 0
+      }
+    }
+  ],
+  "status": "paused",
+  "initial": {
+    "passed": false,
+    "checks": {
+      "exact_position": true,
+      "exact_size": true,
+      "guide_state": false,
+      "one_drop": true,
+      "one_menu": false,
+      "reveal": true,
+      "no_secondary": true,
+      "released": true
+    },
+    "counts": {
+      "open": 1,
+      "MouseMove": 2,
+      "reveal": 1,
+      "vanished": 1
+    },
+    "final": {
+      "size": 0,
+      "arrived": false,
+      "guides": false,
+      "x": 798.0,
+      "y": 233.0,
+      "destination": [
+        143.0,
+        231.0
+      ],
+      "origin": [
+        798.0,
+        233.0
+      ]
+    },
+    "changes": 0,
+    "reveal_ns": 8474945717284,
+    "transition_ns": 8475124729687,
+    "effect_ns": null
+  },
+  "recovery": null,
+  "obsolete": 0,
+  "frames": 34,
+  "sent": 1,
+  "early_cues": 0,
+  "wrong_early": 0,
+  "exact": false
+}

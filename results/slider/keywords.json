@@ -1,0 +1,272 @@
+[
+  {
+    "voice": "en-us",
+    "synthetic": "there",
+    "first": [
+      "there",
+      640.0
+    ],
+    "final": "there"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "stop",
+    "first": [
+      "stop",
+      640.0
+    ],
+    "final": "stop"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "a bit more",
+    "first": null,
+    "final": "bit more"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "raise exposure by one",
+    "first": null,
+    "final": "raise exposure by one"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "undo exposure",
+    "first": null,
+    "final": "undo exposure"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "I like the light on the water",
+    "first": null,
+    "final": "[unk]"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "a little more",
+    "first": null,
+    "final": "[unk] little more"
+  },
+  {
+    "voice": "en-us",
+    "synthetic": "keep going",
+    "first": null,
+    "final": "keep going"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "there",
+    "first": [
+      "there",
+      640.0
+    ],
+    "final": "there"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "stop",
+    "first": [
+      "stop",
+      640.0
+    ],
+    "final": "stop"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "a bit more",
+    "first": null,
+    "final": "it more"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "raise exposure by one",
+    "first": null,
+    "final": "raise exposure by one"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "undo exposure",
+    "first": null,
+    "final": "undo exposure"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "I like the light on the water",
+    "first": null,
+    "final": "[unk]"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "a little more",
+    "first": null,
+    "final": "[unk] little more"
+  },
+  {
+    "voice": "en-gb",
+    "synthetic": "keep going",
+    "first": null,
+    "final": "keep going"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "there",
+    "first": [
+      "there",
+      640.0
+    ],
+    "final": "there"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "stop",
+    "first": [
+      "stop",
+      640.0
+    ],
+    "final": "stop"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "a bit more",
+    "first": null,
+    "final": "bit more"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "raise exposure by one",
+    "first": null,
+    "final": "raise exposure by one"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "undo exposure",
+    "first": null,
+    "final": "undo exposure"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "I like the light on the water",
+    "first": null,
+    "final": "[unk]"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "a little more",
+    "first": null,
+    "final": "[unk] little more"
+  },
+  {
+    "voice": "en-us+f3",
+    "synthetic": "keep going",
+    "first": null,
+    "final": "keep going"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "there",
+    "first": [
+      "there",
+      640.0
+    ],
+    "final": "there"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "stop",
+    "first": [
+      "stop",
+      880.0
+    ],
+    "final": "stop"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "a bit more",
+    "first": null,
+    "final": "bit more"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "raise exposure by one",
+    "first": null,
+    "final": "raise exposure by one"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "undo exposure",
+    "first": null,
+    "final": "exposure"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "I like the light on the water",
+    "first": null,
+    "final": ""
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "a little more",
+    "first": null,
+    "final": "[unk] little more"
+  },
+  {
+    "voice": "en-us+m2",
+    "synthetic": "keep going",
+    "first": null,
+    "final": "keep going"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "there",
+    "first": [
+      "there",
+      640.0
+    ],
+    "final": "there"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "stop",
+    "first": [
+      "stop",
+      640.0
+    ],
+    "final": "stop"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "a bit more",
+    "first": null,
+    "final": "it more"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "raise exposure by one",
+    "first": null,
+    "final": "raise exposure by one"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "undo exposure",
+    "first": null,
+    "final": "undo exposure"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "I like the light on the water",
+    "first": null,
+    "final": "[unk]"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "a little more",
+    "first": null,
+    "final": "[unk] little more"
+  },
+  {
+    "voice": "en-gb+f4",
+    "synthetic": "keep going",
+    "first": null,
+    "final": "keep going"
+  }
+]

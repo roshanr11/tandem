@@ -1,0 +1,4656 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "overlap-ax": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 276.588
+      }
+    },
+    "overlap-pixel": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 267.119
+      }
+    },
+    "duplicate": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 223.831
+      }
+    },
+    "moved": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 387.31
+      }
+    },
+    "vanish": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 394.095
+      }
+    },
+    "shift": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 511.861
+      }
+    },
+    "noop": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 1352.608
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 881,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 275.58664,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 769.0,
+          "y": 290.0,
+          "destination": [
+            177.0,
+            146.0
+          ],
+          "origin": [
+            769.0,
+            290.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9185721459816
+      },
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 881,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 266.311577,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 769.0,
+          "y": 290.0,
+          "destination": [
+            177.0,
+            146.0
+          ],
+          "origin": [
+            769.0,
+            290.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9186350650149
+      },
+      "obsolete": 0,
+      "frames": 14,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 881,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 326.889853,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 769.0,
+            "y": 290.0,
+            "destination": [
+              177.0,
+              146.0
+            ],
+            "origin": [
+              769.0,
+              290.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9187323061794
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 97.0,
+            "y": 280.0,
+            "destination": [
+              819.0,
+              343.0
+            ],
+            "origin": [
+              97.0,
+              280.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9187485559332
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 881,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 388.32536,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 769.0,
+          "y": 290.0,
+          "destination": [
+            177.0,
+            146.0
+          ],
+          "origin": [
+            769.0,
+            290.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 881,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 418.646819,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 769.0,
+          "y": 290.0,
+          "destination": [
+            177.0,
+            146.0
+          ],
+          "origin": [
+            769.0,
+            290.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9188889165190,
+        "transition_ns": 9189051865492,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 881,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 515.975765,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 769.0,
+          "y": 290.0,
+          "destination": [
+            177.0,
+            146.0
+          ],
+          "origin": [
+            769.0,
+            290.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9189723894702,
+        "transition_ns": 9189900960630,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 881,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1343.36088,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 769.0,
+          "y": 290.0,
+          "destination": [
+            177.0,
+            146.0
+          ],
+          "origin": [
+            769.0,
+            290.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9190639145591,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 52,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 235.497938,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 97.0,
+          "y": 280.0,
+          "destination": [
+            819.0,
+            343.0
+          ],
+          "origin": [
+            97.0,
+            280.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9192566034945
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 255.851865,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 97.0,
+          "y": 280.0,
+          "destination": [
+            819.0,
+            343.0
+          ],
+          "origin": [
+            97.0,
+            280.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9193303567968
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 200.921775,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 97.0,
+            "y": 280.0,
+            "destination": [
+              819.0,
+              343.0
+            ],
+            "origin": [
+              97.0,
+              280.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9194075900354
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 697.0,
+            "y": 209.0,
+            "destination": [
+              237.0,
+              130.0
+            ],
+            "origin": [
+              697.0,
+              209.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9194166399865
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 435.868689,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 97.0,
+          "y": 280.0,
+          "destination": [
+            819.0,
+            343.0
+          ],
+          "origin": [
+            97.0,
+            280.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 398.569616,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 97.0,
+          "y": 280.0,
+          "destination": [
+            819.0,
+            343.0
+          ],
+          "origin": [
+            97.0,
+            280.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9195519660138,
+        "transition_ns": 9195697839556,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 520.570652,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 97.0,
+          "y": 280.0,
+          "destination": [
+            819.0,
+            343.0
+          ],
+          "origin": [
+            97.0,
+            280.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9196316073422,
+        "transition_ns": 9196479191068,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 882,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1341.151233,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 97.0,
+          "y": 280.0,
+          "destination": [
+            819.0,
+            343.0
+          ],
+          "origin": [
+            97.0,
+            280.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9197261387685,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 55,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 350.663449,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 697.0,
+          "y": 209.0,
+          "destination": [
+            237.0,
+            130.0
+          ],
+          "origin": [
+            697.0,
+            209.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9199288094386
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 253.168382,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 697.0,
+          "y": 209.0,
+          "destination": [
+            237.0,
+            130.0
+          ],
+          "origin": [
+            697.0,
+            209.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9199997785406
+      },
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 224.749644,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 697.0,
+            "y": 209.0,
+            "destination": [
+              237.0,
+              130.0
+            ],
+            "origin": [
+              697.0,
+              209.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9200761681779
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 844.0,
+            "y": 251.0,
+            "destination": [
+              118.0,
+              318.0
+            ],
+            "origin": [
+              844.0,
+              251.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9200878204325
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 384.961316,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 697.0,
+          "y": 209.0,
+          "destination": [
+            237.0,
+            130.0
+          ],
+          "origin": [
+            697.0,
+            209.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 404.63993,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 697.0,
+          "y": 209.0,
+          "destination": [
+            237.0,
+            130.0
+          ],
+          "origin": [
+            697.0,
+            209.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9202145043954,
+        "transition_ns": 9202324520361,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 542.203974,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 697.0,
+          "y": 209.0,
+          "destination": [
+            237.0,
+            130.0
+          ],
+          "origin": [
+            697.0,
+            209.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9202961417150,
+        "transition_ns": 9203126638526,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 883,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1343.293385,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 697.0,
+          "y": 209.0,
+          "destination": [
+            237.0,
+            130.0
+          ],
+          "origin": [
+            697.0,
+            209.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9203941105933,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 56,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 277.589654,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 251.0,
+          "destination": [
+            118.0,
+            318.0
+          ],
+          "origin": [
+            844.0,
+            251.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9205991463780
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 272.096251,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 251.0,
+          "destination": [
+            118.0,
+            318.0
+          ],
+          "origin": [
+            844.0,
+            251.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9206643985778
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 418.344945,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 844.0,
+            "y": 251.0,
+            "destination": [
+              118.0,
+              318.0
+            ],
+            "origin": [
+              844.0,
+              251.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9207407859049
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 189.0,
+            "y": 214.0,
+            "destination": [
+              667.0,
+              327.0
+            ],
+            "origin": [
+              189.0,
+              214.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9207687847991
+        }
+      ],
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 381.265248,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 251.0,
+          "destination": [
+            118.0,
+            318.0
+          ],
+          "origin": [
+            844.0,
+            251.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 376.910678,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 251.0,
+          "destination": [
+            118.0,
+            318.0
+          ],
+          "origin": [
+            844.0,
+            251.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9208955624324,
+        "transition_ns": 9209125642629,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 507.74534,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 251.0,
+          "destination": [
+            118.0,
+            318.0
+          ],
+          "origin": [
+            844.0,
+            251.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9209887872934,
+        "transition_ns": 9210050771882,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 884,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1351.2919,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 251.0,
+          "destination": [
+            118.0,
+            318.0
+          ],
+          "origin": [
+            844.0,
+            251.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9210799399113,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 54,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 221.674945,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 189.0,
+          "y": 214.0,
+          "destination": [
+            667.0,
+            327.0
+          ],
+          "origin": [
+            189.0,
+            214.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9212716930437
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 267.927114,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 189.0,
+          "y": 214.0,
+          "destination": [
+            667.0,
+            327.0
+          ],
+          "origin": [
+            189.0,
+            214.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9213363162375
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 223.028842,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 189.0,
+            "y": 214.0,
+            "destination": [
+              667.0,
+              327.0
+            ],
+            "origin": [
+              189.0,
+              214.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9214357564353
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 798.0,
+            "y": 233.0,
+            "destination": [
+              143.0,
+              231.0
+            ],
+            "origin": [
+              798.0,
+              233.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9214456700541
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 387.766551,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 189.0,
+          "y": 214.0,
+          "destination": [
+            667.0,
+            327.0
+          ],
+          "origin": [
+            189.0,
+            214.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 403.506451,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 189.0,
+          "y": 214.0,
+          "destination": [
+            667.0,
+            327.0
+          ],
+          "origin": [
+            189.0,
+            214.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9215757369432,
+        "transition_ns": 9215927161824,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 539.145463,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 189.0,
+          "y": 214.0,
+          "destination": [
+            667.0,
+            327.0
+          ],
+          "origin": [
+            189.0,
+            214.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9216554998932,
+        "transition_ns": 9216726648898,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 885,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1377.688295,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 189.0,
+          "y": 214.0,
+          "destination": [
+            667.0,
+            327.0
+          ],
+          "origin": [
+            189.0,
+            214.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9217650589477,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 58,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 327.655997,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 798.0,
+          "y": 233.0,
+          "destination": [
+            143.0,
+            231.0
+          ],
+          "origin": [
+            798.0,
+            233.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9219666405126
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 581.944858,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 798.0,
+          "y": 233.0,
+          "destination": [
+            143.0,
+            231.0
+          ],
+          "origin": [
+            798.0,
+            233.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9220617588026
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 224.63308,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 798.0,
+            "y": 233.0,
+            "destination": [
+              143.0,
+              231.0
+            ],
+            "origin": [
+              798.0,
+              233.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9221513403822
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 779.0,
+            "y": 334.0,
+            "destination": [
+              221.0,
+              200.0
+            ],
+            "origin": [
+              779.0,
+              334.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9221610145564
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 426.957348,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 798.0,
+          "y": 233.0,
+          "destination": [
+            143.0,
+            231.0
+          ],
+          "origin": [
+            798.0,
+            233.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 393.443996,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 798.0,
+          "y": 233.0,
+          "destination": [
+            143.0,
+            231.0
+          ],
+          "origin": [
+            798.0,
+            233.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9222945327852,
+        "transition_ns": 9223124364498,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 516.613117,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 798.0,
+          "y": 233.0,
+          "destination": [
+            143.0,
+            231.0
+          ],
+          "origin": [
+            798.0,
+            233.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9223722659655,
+        "transition_ns": 9223901606301,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 886,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1361.82214,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 798.0,
+          "y": 233.0,
+          "destination": [
+            143.0,
+            231.0
+          ],
+          "origin": [
+            798.0,
+            233.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9224675007747,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 53,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 396.788011,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 779.0,
+          "y": 334.0,
+          "destination": [
+            221.0,
+            200.0
+          ],
+          "origin": [
+            779.0,
+            334.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9226741361970
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 304.663179,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 779.0,
+          "y": 334.0,
+          "destination": [
+            221.0,
+            200.0
+          ],
+          "origin": [
+            779.0,
+            334.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9227468867297
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 212.068632,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 779.0,
+            "y": 334.0,
+            "destination": [
+              221.0,
+              200.0
+            ],
+            "origin": [
+              779.0,
+              334.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9228224861988
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 115.0,
+            "y": 213.0,
+            "destination": [
+              804.0,
+              238.0
+            ],
+            "origin": [
+              115.0,
+              213.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9228315907129
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 386.853628,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 779.0,
+          "y": 334.0,
+          "destination": [
+            221.0,
+            200.0
+          ],
+          "origin": [
+            779.0,
+            334.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 1,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 382.934379,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 779.0,
+          "y": 334.0,
+          "destination": [
+            221.0,
+            200.0
+          ],
+          "origin": [
+            779.0,
+            334.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9229746364168,
+        "transition_ns": 9229924890672,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 503.051002,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 779.0,
+          "y": 334.0,
+          "destination": [
+            221.0,
+            200.0
+          ],
+          "origin": [
+            779.0,
+            334.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9230531688682,
+        "transition_ns": 9230701057336,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 887,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1348.020788,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 779.0,
+          "y": 334.0,
+          "destination": [
+            221.0,
+            200.0
+          ],
+          "origin": [
+            779.0,
+            334.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9231422509686,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 57,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 403.301974,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 115.0,
+          "y": 213.0,
+          "destination": [
+            804.0,
+            238.0
+          ],
+          "origin": [
+            115.0,
+            213.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9233585678450
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 335.865802,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 115.0,
+          "y": 213.0,
+          "destination": [
+            804.0,
+            238.0
+          ],
+          "origin": [
+            115.0,
+            213.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9234308674118
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 255.815485,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 115.0,
+            "y": 213.0,
+            "destination": [
+              804.0,
+              238.0
+            ],
+            "origin": [
+              115.0,
+              213.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9235206630394
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 844.0,
+            "y": 184.0,
+            "destination": [
+              247.0,
+              307.0
+            ],
+            "origin": [
+              844.0,
+              184.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9235322254074
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 392.40566,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 115.0,
+          "y": 213.0,
+          "destination": [
+            804.0,
+            238.0
+          ],
+          "origin": [
+            115.0,
+            213.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 383.434085,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 115.0,
+          "y": 213.0,
+          "destination": [
+            804.0,
+            238.0
+          ],
+          "origin": [
+            115.0,
+            213.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9236708801309,
+        "transition_ns": 9236876499271,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 489.617288,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 115.0,
+          "y": 213.0,
+          "destination": [
+            804.0,
+            238.0
+          ],
+          "origin": [
+            115.0,
+            213.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9237573588370,
+        "transition_ns": 9237751504460,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 888,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1366.750268,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 115.0,
+          "y": 213.0,
+          "destination": [
+            804.0,
+            238.0
+          ],
+          "origin": [
+            115.0,
+            213.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9238445969742,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 56,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 267.276894,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 184.0,
+          "destination": [
+            247.0,
+            307.0
+          ],
+          "origin": [
+            844.0,
+            184.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9240417076062
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 237.063093,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 184.0,
+          "destination": [
+            247.0,
+            307.0
+          ],
+          "origin": [
+            844.0,
+            184.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9241027924043
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 188.384297,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 844.0,
+            "y": 184.0,
+            "destination": [
+              247.0,
+              307.0
+            ],
+            "origin": [
+              844.0,
+              184.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9241917388069
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 107.0,
+            "y": 321.0,
+            "destination": [
+              734.0,
+              197.0
+            ],
+            "origin": [
+              107.0,
+              321.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9241999473233
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 377.413826,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 184.0,
+          "destination": [
+            247.0,
+            307.0
+          ],
+          "origin": [
+            844.0,
+            184.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 391.608235,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 184.0,
+          "destination": [
+            247.0,
+            307.0
+          ],
+          "origin": [
+            844.0,
+            184.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9243250803610,
+        "transition_ns": 9243431443538,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 458.837936,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 184.0,
+          "destination": [
+            247.0,
+            307.0
+          ],
+          "origin": [
+            844.0,
+            184.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9244017428636,
+        "transition_ns": 9244196412553,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 889,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1353.923526,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 184.0,
+          "destination": [
+            247.0,
+            307.0
+          ],
+          "origin": [
+            844.0,
+            184.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9244874000316,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 46,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "overlap-ax",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 224.739372,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1,
+          "size": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 107.0,
+          "y": 321.0,
+          "destination": [
+            734.0,
+            197.0
+          ],
+          "origin": [
+            107.0,
+            321.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9246776509074
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "overlap-pixel",
+      "checks": {
+        "foreign_visible": true,
+        "marked": true,
+        "observed": true,
+        "no_foreign_or_ink": true,
+        "refused": true,
+        "no_post": true,
+        "initial_clean": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 264.065453,
+      "initial": "held",
+      "retry": "verified",
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 107.0,
+          "y": 321.0,
+          "destination": [
+            734.0,
+            197.0
+          ],
+          "origin": [
+            107.0,
+            321.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 9247400341012
+      },
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "duplicate",
+      "checks": {
+        "duplicate": true,
+        "withheld": true,
+        "first": true,
+        "explicit": true,
+        "second": true
+      },
+      "passed": true,
+      "elapsed_ms": 206.238297,
+      "ambiguous": "held",
+      "documents": [
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": 2,
+            "arrived": false,
+            "guides": false,
+            "x": 107.0,
+            "y": 321.0,
+            "destination": [
+              734.0,
+              197.0
+            ],
+            "origin": [
+              107.0,
+              321.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9248393047002
+        },
+        {
+          "passed": true,
+          "checks": {
+            "exact_position": true,
+            "exact_size": true,
+            "guide_state": true,
+            "one_drop": true,
+            "one_menu": true,
+            "reveal": true,
+            "no_secondary": true,
+            "released": true
+          },
+          "counts": {
+            "open": 1,
+            "MouseMove": 1,
+            "size": 1
+          },
+          "final": {
+            "size": -1,
+            "arrived": false,
+            "guides": false,
+            "x": 790.0,
+            "y": 185.0,
+            "destination": [
+              197.0,
+              173.0
+            ],
+            "origin": [
+              790.0,
+              185.0
+            ]
+          },
+          "changes": 1,
+          "reveal_ns": null,
+          "transition_ns": null,
+          "effect_ns": 9248485677552
+        }
+      ],
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "moved",
+      "checks": {
+        "paused": true,
+        "old": true,
+        "no_posts": true,
+        "document": true
+      },
+      "passed": true,
+      "elapsed_ms": 381.821461,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 107.0,
+          "y": 321.0,
+          "destination": [
+            734.0,
+            197.0
+          ],
+          "origin": [
+            107.0,
+            321.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "obsolete": 0,
+      "frames": 2,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "vanish",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true
+      },
+      "passed": true,
+      "elapsed_ms": 394.746752,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "vanished": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 107.0,
+          "y": 321.0,
+          "destination": [
+            734.0,
+            197.0
+          ],
+          "origin": [
+            107.0,
+            321.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9249755592047,
+        "transition_ns": 9249936646488,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "shift",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "during_decision": true,
+        "blocked": true,
+        "recovered": true
+      },
+      "passed": true,
+      "elapsed_ms": 467.619171,
+      "status": "held",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 2,
+          "reveal": 1,
+          "relayout": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 107.0,
+          "y": 321.0,
+          "destination": [
+            734.0,
+            197.0
+          ],
+          "origin": [
+            107.0,
+            321.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9250531759048,
+        "transition_ns": 9250700894808,
+        "effect_ns": null
+      },
+      "recovery": "verified",
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 890,
+      "variant": "noop",
+      "checks": {
+        "revealed": true,
+        "proposed": true,
+        "no_wrong_target": true,
+        "no_bad_commit": true,
+        "uncertain": true,
+        "no_retry": true
+      },
+      "passed": true,
+      "elapsed_ms": 1366.833687,
+      "status": "uncertain",
+      "initial": {
+        "passed": false,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": false,
+          "one_drop": true,
+          "one_menu": false,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3,
+          "reveal": 1,
+          "MouseButtonPress": 1,
+          "MouseButtonRelease": 1,
+          "activate": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 107.0,
+          "y": 321.0,
+          "destination": [
+            734.0,
+            197.0
+          ],
+          "origin": [
+            107.0,
+            321.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": 9251401376899,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "recovery": null,
+      "obsolete": 0,
+      "frames": 66,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    }
+  ]
+}

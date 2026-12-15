@@ -1,0 +1,17 @@
+[planner]
+adapter = "llama"
+model = "smol256"
+socket = "~/.local/share/aftertouch/local.sock"
+
+[planner.options]
+side = 512
+labels_only = false
+sliders_only = true
+
+[session]
+local_only = true
+early = false
+lease_seconds = 85
+planner_seconds = 70
+request_budget = 40
+pace = 0.18

@@ -1,0 +1,235 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "scope": "Eligibility of exact final transcripts. No planner or desktop. eSpeak NG, 145 wpm.",
+  "lead_ms": 640,
+  "tail_ms": 1200,
+  "voices": [
+    "en-us",
+    "en-gb",
+    "en-us+f3",
+    "en-us+m2",
+    "en-gb+f4",
+    "en-gb-scotland",
+    "en-gb-x-gbclan",
+    "en-gb-x-rp",
+    "en-gb-x-gbcwmd",
+    "en-us+f1",
+    "en-gb+f5",
+    "en-us+m5",
+    "en-us+m7",
+    "en-gb+m3",
+    "en-us+f4"
+  ],
+  "recognizer": "Vosk small en-us 0.15",
+  "totals": {
+    "n": 615,
+    "exact": 566,
+    "before": 566,
+    "after": 566
+  },
+  "by_grammar": {
+    "commands": {
+      "n": 285,
+      "exact": 262,
+      "before": 262,
+      "after": 262,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "inspector": {
+      "n": 330,
+      "exact": 304,
+      "before": 304,
+      "after": 304,
+      "unknown": 0,
+      "question_cost": 0
+    }
+  },
+  "by_command": {
+    "show me saturation": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "raise saturation slowly": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "turn it up slowly": {
+      "n": 30,
+      "exact": 28,
+      "before": 28,
+      "after": 28,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "keep going": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "a bit more": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "there": {
+      "n": 30,
+      "exact": 23,
+      "before": 23,
+      "after": 23,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "stop": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "right there": {
+      "n": 30,
+      "exact": 26,
+      "before": 26,
+      "after": 26,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "raise exposure by one": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "undo exposure": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "restore exposure": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "back to cue": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "resume now": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "hand it back": {
+      "n": 30,
+      "exact": 28,
+      "before": 28,
+      "after": 28,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "my turn": {
+      "n": 30,
+      "exact": 28,
+      "before": 28,
+      "after": 28,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "disconnect": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "go faster": {
+      "n": 30,
+      "exact": 28,
+      "before": 28,
+      "after": 28,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "lower that": {
+      "n": 30,
+      "exact": 1,
+      "before": 1,
+      "after": 1,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "reduce saturation": {
+      "n": 30,
+      "exact": 30,
+      "before": 30,
+      "after": 30,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "raise lightness by one": {
+      "n": 15,
+      "exact": 14,
+      "before": 14,
+      "after": 14,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "undo lightness": {
+      "n": 15,
+      "exact": 15,
+      "before": 15,
+      "after": 15,
+      "unknown": 0,
+      "question_cost": 0
+    },
+    "restore lightness": {
+      "n": 15,
+      "exact": 15,
+      "before": 15,
+      "after": 15,
+      "unknown": 0,
+      "question_cost": 0
+    }
+  }
+}

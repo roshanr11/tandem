@@ -1,0 +1,55 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "seed": 711,
+  "application": "Kdenlive Clip Monitor, paused on first frame",
+  "method": "Two warmup pairs. Random order within each pair. Includes X capture and pixel grounder.",
+  "count": 100,
+  "equal_controls_and_guard_regions": 100,
+  "outside_blank": 100,
+  "window": {
+    "size": [
+      1982,
+      1100
+    ],
+    "bgrx_bytes": 8720800,
+    "ready_ms": {
+      "n": 100,
+      "p50": 37.486,
+      "p95": 89.168
+    },
+    "capture_thread_cpu_ms": {
+      "n": 100,
+      "p50": 24.241,
+      "p95": 48.068
+    },
+    "over_140_ms": 2
+  },
+  "monitor": {
+    "size": [
+      893,
+      495
+    ],
+    "bgrx_bytes": 1768140,
+    "ready_ms": {
+      "n": 100,
+      "p50": 7.51,
+      "p95": 28.315
+    },
+    "capture_thread_cpu_ms": {
+      "n": 100,
+      "p50": 6.511,
+      "p95": 8.692
+    },
+    "over_140_ms": 0
+  },
+  "faster": 97
+}

@@ -1,0 +1,81 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "engine": "vosk-inspector",
+  "recognizer": "Vosk small en-us 0.15, practice bar and Inkscape",
+  "archive_sha256": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3",
+  "partition": "dev-clean",
+  "workers": 1,
+  "input_seconds": 19396.121,
+  "lead_ms": 640,
+  "tail_ms": 1200,
+  "wall_seconds": 909.089,
+  "decoder_cpu_ms": {
+    "n": 2703,
+    "p50": 258.234,
+    "p95": 638.725
+  },
+  "decoder_seconds": 814.299,
+  "keyword_ms_from_recording_start": {
+    "phrases": {
+      "n": 0
+    },
+    "name": {
+      "n": 0
+    }
+  },
+  "summary": {
+    "phrases": {
+      "recordings": 2703,
+      "intervals": 7189,
+      "energy_hold": 2703,
+      "result_repeat": 5130,
+      "result_none": 1464,
+      "negative": 2703,
+      "unrequested_brake": 466,
+      "would_enable": 1,
+      "without_uncertainty_memory": 2,
+      "with_unknown": 2692,
+      "any_brake": 466,
+      "no_revision": 0,
+      "result_other": 85,
+      "result_cancel": 65,
+      "result_disconnect": 91,
+      "result_end session": 86,
+      "result_pause": 58,
+      "result_stop": 46,
+      "result_there": 158,
+      "result_mute": 5,
+      "result_renew": 1
+    },
+    "name": {
+      "recordings": 2703,
+      "intervals": 7189,
+      "energy_hold": 2703,
+      "result_none": 6680,
+      "negative": 2703,
+      "unrequested_brake": 466,
+      "would_enable": 0,
+      "without_uncertainty_memory": 0,
+      "with_unknown": 2692,
+      "any_brake": 466,
+      "no_revision": 0,
+      "result_cancel": 65,
+      "result_disconnect": 91,
+      "result_end session": 86,
+      "result_pause": 58,
+      "result_stop": 46,
+      "result_there": 158,
+      "result_mute": 5
+    }
+  },
+  "scope": "Offline speech eligibility during movement. One fresh grant per interval. No OS input. Timings refer to audio positions."
+}

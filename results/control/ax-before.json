@@ -1,0 +1,84 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "Cove": {
+    "cold": {
+      "total_ms": 276.447025,
+      "controls_ms": 53.873315,
+      "pixels_ms": 220.981084,
+      "host_cpu_ms": 227.375609,
+      "elements": 7
+    },
+    "warm": {
+      "total_ms": {
+        "n": 200,
+        "p50": 28.013,
+        "p95": 41.695
+      },
+      "controls_ms": {
+        "n": 200,
+        "p50": 19.983,
+        "p95": 28.408
+      },
+      "pixels_ms": {
+        "n": 200,
+        "p50": 7.504,
+        "p95": 17.407
+      },
+      "host_cpu_ms": {
+        "n": 200,
+        "p50": 15.075,
+        "p95": 23.409
+      },
+      "elements": {
+        "n": 200,
+        "p50": 7.0,
+        "p95": 7
+      }
+    }
+  },
+  "Postscript": {
+    "cold": {
+      "total_ms": 23.160023,
+      "controls_ms": 16.430401,
+      "pixels_ms": 5.991722,
+      "host_cpu_ms": 12.225141,
+      "elements": 8
+    },
+    "warm": {
+      "total_ms": {
+        "n": 200,
+        "p50": 20.361,
+        "p95": 32.616
+      },
+      "controls_ms": {
+        "n": 200,
+        "p50": 15.389,
+        "p95": 22.721
+      },
+      "pixels_ms": {
+        "n": 200,
+        "p50": 4.143,
+        "p95": 8.866
+      },
+      "host_cpu_ms": {
+        "n": 200,
+        "p50": 10.585,
+        "p95": 14.058
+      },
+      "elements": {
+        "n": 200,
+        "p50": 8.0,
+        "p95": 8
+      }
+    }
+  }
+}

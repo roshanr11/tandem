@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tandem-computer-use"
+version = "0.1.0a1"
+description = "Tandem • A model-agnostic harness for real-time computer use"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=11,<14",
+    "pydantic>=2.10,<3",
+    "httpx>=0.28,<0.29",
+    "websockets>=15,<17",
+    "msgpack>=1,<2",
+]
+
+[project.optional-dependencies]
+x11 = [
+    "python-xlib>=0.33,<0.34",
+    "jeepney>=0.9,<0.10",
+    "numpy>=2,<3",
+]
+lab = [
+    "PySide6-Essentials>=6.8,<6.11",
+    "numpy>=2,<3",
+]
+voice = ["vosk>=0.3.45,<0.4", "sounddevice>=0.5,<0.6"]
+recognition = [
+    "sherpa-onnx==1.13.8",
+    "sherpa-onnx-core==1.13.8; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "numpy>=2,<3",
+]
+corpus = [
+    "soundfile>=0.13,<0.15",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10",
+    "pytest-asyncio>=0.25,<2",
+    "ruff>=0.12",
+    "mypy>=1.15,<2",
+]
+
+[project.scripts]
+tandem = "aftertouch.cli:main"
+aftertouch = "aftertouch.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["aftertouch"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["desktop: requires an isolated X11 display"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "ASYNC"]
+ignore = ["ASYNC109"]

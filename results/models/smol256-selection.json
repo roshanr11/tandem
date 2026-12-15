@@ -1,0 +1,571 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "seeds": [
+    101,
+    102
+  ],
+  "ip_filter": true,
+  "profiles": {
+    "smol256-dials": {
+      "planner": {
+        "adapter": "llama",
+        "model": "smol256",
+        "options": {
+          "side": 512,
+          "labels_only": false,
+          "sliders_only": true
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 85,
+        "planner_seconds": 70,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    },
+    "smol256-labels": {
+      "planner": {
+        "adapter": "llama",
+        "model": "smol256",
+        "options": {
+          "side": 512,
+          "labels_only": true,
+          "sliders_only": true
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 85,
+        "planner_seconds": 70,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    }
+  },
+  "summary": {
+    "smol256-dials": {
+      "attempts": 2,
+      "timeouts": 0,
+      "audit_missing": 2,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 0
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 0,
+      "corrected_on_request": 0,
+      "completed": 0,
+      "exact": 0,
+      "failures": [
+        [
+          101,
+          "No visible cue"
+        ],
+        [
+          102,
+          "No visible cue"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 50,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 2,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 0
+      },
+      "reopened_ms": {
+        "n": 0
+      },
+      "end_to_handoff_ms": {
+        "n": 0
+      },
+      "cue_ms": {
+        "n": 0
+      },
+      "speech_end_to_cue_ms": {
+        "n": 0
+      },
+      "handoff_ms": {
+        "n": 0
+      },
+      "cpu_seconds": {
+        "n": 0
+      },
+      "elapsed": {
+        "n": 0
+      },
+      "residual_before": {
+        "n": 0
+      },
+      "capture_ms": {
+        "n": 50,
+        "p50": 25.649,
+        "p95": 57.631
+      },
+      "planner_ms": {
+        "n": 2,
+        "p50": 3441.365
+      },
+      "observation_age_ms": {
+        "n": 2,
+        "p50": 53.92
+      },
+      "policy_ms": {
+        "n": 0
+      },
+      "age_at_dispatch_ms": {
+        "n": 0
+      },
+      "post_ms": {
+        "n": 0
+      },
+      "visible_ms": {
+        "n": 0
+      },
+      "brake_ms": {
+        "n": 0
+      },
+      "sample_age_ms": {
+        "n": 0
+      },
+      "elapsed_ms": {
+        "n": 2,
+        "p50": 3440.471
+      },
+      "request_bytes": {
+        "n": 2,
+        "p50": 37354.5
+      },
+      "input_tokens": {
+        "n": 2,
+        "p50": 262.5
+      },
+      "output_tokens": {
+        "n": 2,
+        "p50": 8.0
+      },
+      "server_ms": {
+        "n": 2,
+        "p50": 3361.711
+      }
+    },
+    "smol256-labels": {
+      "attempts": 2,
+      "timeouts": 0,
+      "audit_missing": 1,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 5,
+        "p50": 9.279
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 1,
+      "corrected_on_request": 0,
+      "completed": 0,
+      "exact": 0,
+      "failures": [
+        [
+          101,
+          "No visible cue"
+        ],
+        [
+          102,
+          "Verification failed"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 36,
+      "sent": 5,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 5,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 0
+      },
+      "reopened_ms": {
+        "n": 0
+      },
+      "end_to_handoff_ms": {
+        "n": 0
+      },
+      "cue_ms": {
+        "n": 0
+      },
+      "speech_end_to_cue_ms": {
+        "n": 0
+      },
+      "handoff_ms": {
+        "n": 0
+      },
+      "cpu_seconds": {
+        "n": 0
+      },
+      "elapsed": {
+        "n": 0
+      },
+      "residual_before": {
+        "n": 0
+      },
+      "capture_ms": {
+        "n": 36,
+        "p50": 24.577,
+        "p95": 60.231
+      },
+      "planner_ms": {
+        "n": 5,
+        "p50": 147.821
+      },
+      "observation_age_ms": {
+        "n": 5,
+        "p50": 10.865
+      },
+      "policy_ms": {
+        "n": 3,
+        "p50": 0.315
+      },
+      "age_at_dispatch_ms": {
+        "n": 4,
+        "p50": 31.728
+      },
+      "post_ms": {
+        "n": 4,
+        "p50": 1.248
+      },
+      "visible_ms": {
+        "n": 4,
+        "p50": 27.618
+      },
+      "brake_ms": {
+        "n": 2,
+        "p50": 0.049
+      },
+      "sample_age_ms": {
+        "n": 1,
+        "p50": 6.429
+      },
+      "elapsed_ms": {
+        "n": 5,
+        "p50": 147.53
+      },
+      "request_bytes": {
+        "n": 5,
+        "p50": 1183
+      },
+      "input_tokens": {
+        "n": 5,
+        "p50": 133
+      },
+      "output_tokens": {
+        "n": 5,
+        "p50": 7
+      },
+      "server_ms": {
+        "n": 5,
+        "p50": 137.692
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 101,
+      "provider": "llama-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 3501.768417,
+          "request_bytes": 36997,
+          "response_bytes": 642,
+          "input_tokens": 261,
+          "output_tokens": 10,
+          "server_ms": 3390.777
+        }
+      ],
+      "model": "smol256",
+      "variant": "smol256-dials",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 4.686468989999412,
+      "cpu_seconds": 1.5340219999999998,
+      "obsolete": 0,
+      "frames": 25,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 101,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 237.369163,
+          "request_bytes": 1158,
+          "response_bytes": 641,
+          "input_tokens": 126,
+          "output_tokens": 6,
+          "server_ms": 210.303
+        }
+      ],
+      "model": "smol256",
+      "variant": "smol256-labels",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 1.448322135998751,
+      "cpu_seconds": 1.020658,
+      "obsolete": 0,
+      "frames": 6,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 102,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "held",
+        "undo": "held",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 21406643347952,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 6.428855,
+        "detected_ms": 147.279778,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 1.571789,
+        "estimate": 2.0
+      },
+      "residual_before": 1.0,
+      "reopened_ms": 2383.206127,
+      "document": {
+        "passed": false,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 21406310732237,
+            "paint_ns": 21406320515283,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 21406491924876,
+            "paint_ns": 21406502618654,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 21406671880569,
+            "paint_ns": 21406680115457,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 21406859199378,
+            "paint_ns": 21406867893107,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 21407016922534,
+            "paint_ns": 21407026201474,
+            "property": "Warmth",
+            "value": 12
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 21406502618654,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": false,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "fd6fc3c5cc5ad3d7d9af7dd401e54ac146306f5bfc416ac35fa68e765ee99d63"
+      },
+      "completion_ms": 2752.432228,
+      "failure": "Verification failed",
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 174.789815,
+          "request_bytes": 1173,
+          "response_bytes": 645,
+          "input_tokens": 129,
+          "output_tokens": 7,
+          "server_ms": 164.364
+        },
+        {
+          "frame": 7,
+          "elapsed_ms": 120.747467,
+          "request_bytes": 1194,
+          "response_bytes": 652,
+          "input_tokens": 133,
+          "output_tokens": 7,
+          "server_ms": 115.675
+        },
+        {
+          "frame": 24,
+          "elapsed_ms": 128.119159,
+          "request_bytes": 1183,
+          "response_bytes": 644,
+          "input_tokens": 134,
+          "output_tokens": 8,
+          "server_ms": 122.979
+        },
+        {
+          "frame": 28,
+          "elapsed_ms": 147.530061,
+          "request_bytes": 1201,
+          "response_bytes": 647,
+          "input_tokens": 137,
+          "output_tokens": 8,
+          "server_ms": 137.692
+        }
+      ],
+      "model": "smol256",
+      "variant": "smol256-labels",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 3.315908856999158,
+      "cpu_seconds": 2.337574,
+      "obsolete": 0,
+      "frames": 30,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 419.797781,
+      "speech_end_to_cue_ms": 188.857855,
+      "handoff_ms": 1618.219119,
+      "end_to_handoff_ms": 1387.279193,
+      "exact": false
+    },
+    {
+      "seed": 102,
+      "provider": "llama-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 3379.174405,
+          "request_bytes": 37712,
+          "response_bytes": 622,
+          "input_tokens": 264,
+          "output_tokens": 6,
+          "server_ms": 3332.6440000000002
+        }
+      ],
+      "model": "smol256",
+      "variant": "smol256-dials",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 4.184299355001713,
+      "cpu_seconds": 0.9600629999999999,
+      "obsolete": 0,
+      "frames": 25,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    }
+  ],
+  "server": {
+    "server": "llama.cpp b13302",
+    "model": "SmolVLM-256M-Instruct-Q8_0.gguf",
+    "projector": "mmproj-SmolVLM-256M-Instruct-Q8_0.gguf",
+    "threads": 3,
+    "cpu_only": true,
+    "max_image_tokens": 256,
+    "startup_ms": 500.3896000016539,
+    "server_task_wall_ms": 14053.056655000546,
+    "server_cpu_seconds": 22.642671,
+    "server_peak_rss_kib": 487856,
+    "exit": 0
+  }
+}

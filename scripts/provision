@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Explicit downloads of pinned, optional model assets. No network during the demo."""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+SOURCE = {
+    "zipformer": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/",
+    "qwen05": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/",
+    "smol500": "https://huggingface.co/ggml-org/SmolVLM2-500M-Video-Instruct-GGUF/resolve/ccd7aae53bcb1997355c2f094959e72b3642ce17/",
+    "smol256": "https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/b9e4379657e1450d04d02eec8e345667265b0a00/",
+    "reading-test": "https://www.openslr.org/resources/12/",
+    "speech-test": "https://storage.googleapis.com/download.tensorflow.org/data/",
+    "voice": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
+    "dexter": "https://huggingface.co/SteelmanLabs/Dexter-1-0.8B/resolve/145b45ae6225c1623f0da38c93705b7cb0a6a4c6/",
+    "vision": "https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-GGUF/resolve/8dcb98e52a1d1d02dce9249e5ab15bae8121c666/",
+}
+ITEMS = json.loads(Path(__file__).with_name("weights.json").read_text())
+VOICE = "vosk-model-small-en-us-0.15"
+
+
+ALTERNATIVES = {
+    "SmolVLM-256M-Instruct-Q8_0.gguf": "smol256",
+    "mmproj-SmolVLM-256M-Instruct-Q8_0.gguf": "smol256",
+    "SmolVLM2-500M-Video-Instruct-Q8_0.gguf": "smol500",
+    "mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf": "smol500",
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf": "qwen05",
+}
+
+
+def kind(name):
+    if name in ALTERNATIVES:
+        return ALTERNATIVES[name]
+    if name in {"dev-clean.tar.gz", "test-clean.tar.gz"}:
+        return "reading-test"
+    if name == "speech_commands_test_set_v0.02.tar.gz":
+        return "speech-test"
+    if name == "vosk.zip":
+        return "voice"
+    if name.startswith("zipformer/"):
+        return "zipformer"
+    if name.startswith("dexter/"):
+        return "dexter"
+    return "vision"
+
+
+def valid(path, entry):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != entry["bytes"]:
+        return False
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest() == entry["sha256"]
+
+
+def obtain(destination, name, entry, verify):
+    path = destination / name
+    if path.exists() or path.is_symlink():
+        if valid(path, entry):
+            print("Verified", name)
+            return path
+        raise SystemExit(
+            f"Existing {path} does not match the manifest. Check it before proceeding."
+        )
+    if verify:
+        raise SystemExit("Missing " + name)
+    url = SOURCE[kind(name)] + (
+        "" if kind(name) == "voice" else name.removeprefix(kind(name) + "/")
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.resolve().is_relative_to(destination):
+        raise SystemExit("Unexpected destination")
+    partial = path.with_suffix(path.suffix + ".part")
+    if partial.is_symlink() or (partial.exists() and not partial.is_file()):
+        raise SystemExit("Unsafe partial file")
+    print("Downloading", name, "from", url.split("/")[2], flush=True)
+    if not valid(partial, entry):
+        for _ in range(3):
+            result = subprocess.run(
+                [
+                    "curl",
+                    "-q",
+                    "--fail",
+                    "--silent",
+                    "--show-error",
+                    "--location",
+                    "--proto",
+                    "=https",
+                    "--proto-redir",
+                    "=https",
+                    "--connect-timeout",
+                    "20",
+                    "--max-time",
+                    "1800",
+                    "--speed-time",
+                    "45",
+                    "--speed-limit",
+                    "512",
+                    "--continue-at",
+                    "-",
+                    "--output",
+                    str(partial),
+                    url,
+                ]
+            )
+            if not result.returncode:
+                break
+    if not valid(partial, entry):
+        raise SystemExit(f"Could not verify {partial}. Inspect the partial download and retry.")
+    # An existing file is never silently replaced.
+    os.link(partial, path)
+    partial.unlink()
+    return path
+
+
+def voice(path, verify):
+    final = path.parent / VOICE
+    if final.is_symlink():
+        raise SystemExit("Unexpected voice directory")
+    with zipfile.ZipFile(path) as archive:
+        if not final.is_dir() and not verify:
+            with tempfile.TemporaryDirectory(dir=path.parent) as temp:
+                for item in archive.infolist():
+                    src = Path(item.filename)
+                    if src.is_absolute() or ".." in src.parts or src.parts[0] != VOICE:
+                        raise SystemExit("Unexpected voice archive path")
+                archive.extractall(temp)
+                (Path(temp) / VOICE).rename(final)
+        for item in archive.infolist():
+            if item.is_dir():
+                continue
+            target = path.parent / item.filename
+            if (
+                not target.resolve().is_relative_to(final)
+                or not target.is_file()
+                or target.is_symlink()
+            ):
+                raise SystemExit("Incomplete speech model")
+            with archive.open(item) as original, target.open("rb") as actual:
+                if (
+                    hashlib.file_digest(original, "sha256").digest()
+                    != hashlib.file_digest(actual, "sha256").digest()
+                ):
+                    raise SystemExit("Changed speech file " + item.filename)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("groups", nargs="+", choices=SOURCE)
+    parser.add_argument("--directory", type=Path, default=Path(os.getenv("MODELS", ".weights")))
+    parser.add_argument("--verify", action="store_true", help="Only verify local files")
+    parser.add_argument(
+        "--list", action="store_true", help="Print sizes and sources without downloading"
+    )
+    args = parser.parse_args()
+    os.umask(0o077)
+    selected = {k: v for k, v in ITEMS.items() if kind(k) in args.groups}
+    print("Assets total", round(sum(v["bytes"] for v in selected.values()) / 1e6, 1), "MB")
+    if args.list:
+        for group in dict.fromkeys(args.groups):
+            print(group, SOURCE[group])
+        return
+    dest = args.directory.expanduser().resolve()
+    for name, entry in selected.items():
+        target = obtain(dest, name, entry, args.verify)
+        if kind(name) == "voice":
+            voice(target, args.verify)
+    print("Ready in", dest)
+
+
+if __name__ == "__main__":
+    main()

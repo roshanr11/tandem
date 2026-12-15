@@ -1,0 +1,1972 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "task": "Two literal arrows, delegate, accelerate, reverse one, delegate again, two human moves.",
+  "attempts": 24,
+  "exact": 24,
+  "missing": 0,
+  "efficient": 24,
+  "faster": 23,
+  "obsolete": 0,
+  "agent_keys": 398,
+  "frame_age_ms": {
+    "n": 398,
+    "p50": 15.099,
+    "p95": 46.839
+  },
+  "host_post_ms": {
+    "n": 398,
+    "p50": 6.729,
+    "p95": 29.015
+  },
+  "verified_ms": {
+    "n": 24,
+    "p50": 4711.146,
+    "p95": 6589.964
+  },
+  "slower_period_ms": {
+    "n": 48,
+    "p50": 404.771,
+    "p95": 512.538
+  },
+  "faster_period_ms": {
+    "n": 72,
+    "p50": 339.451,
+    "p95": 492.697
+  },
+  "correction_ms": {
+    "n": 24,
+    "p50": 28.176,
+    "p95": 59.669
+  },
+  "trials": [
+    {
+      "seed": 2400,
+      "variant": "pixel",
+      "window": [
+        283,
+        114,
+        822,
+        699
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4646.640745,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          397.066061,
+          379.614834
+        ],
+        "faster_ms": [
+          435.472547,
+          320.903259
+        ],
+        "inputs": 36,
+        "correction_ms": 24.836507
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 102,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2401,
+      "variant": "pixel",
+      "window": [
+        25,
+        46,
+        840,
+        689
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 5976.867692,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        10,
+        0
+      ],
+      "messages": [
+        "Moved left one step",
+        "Moved right one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 19,
+        "shortest": 15,
+        "slow_ms": [
+          384.756582,
+          422.04595
+        ],
+        "faster_ms": [
+          346.649448,
+          339.418828,
+          462.46877
+        ],
+        "inputs": 42,
+        "correction_ms": 26.194613
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 121,
+      "sent": 21,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2402,
+      "variant": "pixel",
+      "window": [
+        301,
+        39,
+        842,
+        687
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4171.724607,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        4,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved up one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 14,
+        "shortest": 10,
+        "slow_ms": [
+          407.467292,
+          413.896205
+        ],
+        "faster_ms": [
+          336.643713,
+          557.406951,
+          340.066991,
+          333.770918
+        ],
+        "inputs": 32,
+        "correction_ms": 28.057436
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 90,
+      "sent": 16,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2403,
+      "variant": "pixel",
+      "window": [
+        212,
+        120,
+        710,
+        600
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4360.970507,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        7,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 15,
+        "shortest": 11,
+        "slow_ms": [
+          376.581879,
+          376.029176
+        ],
+        "faster_ms": [
+          363.5917,
+          346.212585
+        ],
+        "inputs": 34,
+        "correction_ms": 95.625097
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 92,
+      "sent": 17,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2404,
+      "variant": "pixel",
+      "window": [
+        251,
+        34,
+        838,
+        689
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 5261.539842,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        7,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved up one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          512.057473,
+          436.043834
+        ],
+        "faster_ms": [
+          359.710009,
+          501.746171,
+          376.133786
+        ],
+        "inputs": 36,
+        "correction_ms": 30.958305
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 108,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2405,
+      "variant": "pixel",
+      "window": [
+        500,
+        124,
+        682,
+        598
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 3636.472804,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        3,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 13,
+        "shortest": 9,
+        "slow_ms": [
+          421.761715,
+          410.879326
+        ],
+        "faster_ms": [
+          363.087549,
+          458.709536,
+          323.565217,
+          373.067804
+        ],
+        "inputs": 30,
+        "correction_ms": 35.871259
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 82,
+      "sent": 15,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2406,
+      "variant": "pixel",
+      "window": [
+        96,
+        87,
+        750,
+        638
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 5928.698012,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        11,
+        0
+      ],
+      "messages": [
+        "Moved up one step",
+        "Moved down one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 19,
+        "shortest": 15,
+        "slow_ms": [
+          473.242471,
+          512.538404
+        ],
+        "faster_ms": [
+          362.565498,
+          344.027184
+        ],
+        "inputs": 42,
+        "correction_ms": 29.048446
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 122,
+      "sent": 21,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2407,
+      "variant": "pixel",
+      "window": [
+        364,
+        83,
+        838,
+        694
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 6681.561243,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        9,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 18,
+        "shortest": 14,
+        "slow_ms": [
+          508.941067,
+          401.58948
+        ],
+        "faster_ms": [
+          354.930913,
+          393.482928,
+          350.806065
+        ],
+        "inputs": 40,
+        "correction_ms": 59.668881
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 118,
+      "sent": 20,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2408,
+      "variant": "pixel",
+      "window": [
+        360,
+        120,
+        754,
+        637
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4493.631605,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        6,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          420.409019,
+          496.988037
+        ],
+        "faster_ms": [
+          341.659249,
+          288.82695,
+          294.831253,
+          293.267925
+        ],
+        "inputs": 36,
+        "correction_ms": 29.89943
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 103,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2409,
+      "variant": "pixel",
+      "window": [
+        128,
+        88,
+        824,
+        694
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 6589.963877,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        12,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 20,
+        "shortest": 16,
+        "slow_ms": [
+          409.4462,
+          412.43472
+        ],
+        "faster_ms": [
+          361.834577,
+          360.412524
+        ],
+        "inputs": 44,
+        "correction_ms": 29.775837
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 130,
+      "sent": 22,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2410,
+      "variant": "pixel",
+      "window": [
+        52,
+        113,
+        820,
+        693
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4047.801232,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        5,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 14,
+        "shortest": 10,
+        "slow_ms": [
+          427.510249,
+          399.590642
+        ],
+        "faster_ms": [
+          309.730273,
+          492.697192,
+          307.897002
+        ],
+        "inputs": 32,
+        "correction_ms": 28.293665
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 89,
+      "sent": 16,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2411,
+      "variant": "pixel",
+      "window": [
+        233,
+        145,
+        708,
+        596
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4989.102134,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 18,
+        "shortest": 14,
+        "slow_ms": [
+          381.76517,
+          574.207951
+        ],
+        "faster_ms": [
+          351.544674,
+          322.466528,
+          339.482446,
+          339.087612
+        ],
+        "inputs": 40,
+        "correction_ms": 27.682261
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 115,
+      "sent": 20,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2412,
+      "variant": "pixel",
+      "window": [
+        439,
+        144,
+        706,
+        593
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4105.285595,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved up one step",
+        "Moved down one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          362.433025,
+          366.527334
+        ],
+        "faster_ms": [
+          284.541505,
+          319.067082
+        ],
+        "inputs": 36,
+        "correction_ms": 22.699045
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 102,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2413,
+      "variant": "pixel",
+      "window": [
+        236,
+        149,
+        756,
+        639
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4961.819248,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 17,
+        "shortest": 13,
+        "slow_ms": [
+          373.016321,
+          749.40418
+        ],
+        "faster_ms": [
+          328.33514,
+          308.439704,
+          295.752925
+        ],
+        "inputs": 38,
+        "correction_ms": 13.737289
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 110,
+      "sent": 19,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2414,
+      "variant": "pixel",
+      "window": [
+        314,
+        43,
+        824,
+        694
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4495.276769,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        6,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          397.395184,
+          391.445894
+        ],
+        "faster_ms": [
+          316.569362,
+          299.993469,
+          489.308657,
+          451.178777
+        ],
+        "inputs": 36,
+        "correction_ms": 24.214069
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 103,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2415,
+      "variant": "pixel",
+      "window": [
+        232,
+        78,
+        842,
+        692
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4092.355938,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        7,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 15,
+        "shortest": 11,
+        "slow_ms": [
+          384.091646,
+          385.054259
+        ],
+        "faster_ms": [
+          405.537375,
+          333.800237
+        ],
+        "inputs": 34,
+        "correction_ms": 22.523602
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 96,
+      "sent": 17,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2416,
+      "variant": "pixel",
+      "window": [
+        508,
+        131,
+        826,
+        694
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 5735.512151,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        10,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved down one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 19,
+        "shortest": 15,
+        "slow_ms": [
+          429.817197,
+          420.879162
+        ],
+        "faster_ms": [
+          353.740116,
+          358.554216,
+          366.532126
+        ],
+        "inputs": 42,
+        "correction_ms": 31.383354
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 122,
+      "sent": 21,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2417,
+      "variant": "pixel",
+      "window": [
+        464,
+        58,
+        748,
+        643
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4256.675781,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        6,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          396.95433,
+          389.16324
+        ],
+        "faster_ms": [
+          324.351315,
+          293.520241,
+          294.98972,
+          525.090736
+        ],
+        "inputs": 36,
+        "correction_ms": 15.042461
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 104,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2418,
+      "variant": "pixel",
+      "window": [
+        125,
+        110,
+        686,
+        594
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 5163.076089,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        11,
+        0
+      ],
+      "messages": [
+        "Moved up one step",
+        "Moved down one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 19,
+        "shortest": 15,
+        "slow_ms": [
+          373.090069,
+          386.198151
+        ],
+        "faster_ms": [
+          298.506145,
+          473.518495
+        ],
+        "inputs": 42,
+        "correction_ms": 17.733133
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 120,
+      "sent": 21,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2419,
+      "variant": "pixel",
+      "window": [
+        461,
+        133,
+        806,
+        664
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4673.103672,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 17,
+        "shortest": 13,
+        "slow_ms": [
+          410.642178,
+          407.967853
+        ],
+        "faster_ms": [
+          305.783963,
+          362.164173,
+          385.25367
+        ],
+        "inputs": 38,
+        "correction_ms": 26.259482
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 109,
+      "sent": 19,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2420,
+      "variant": "pixel",
+      "window": [
+        227,
+        131,
+        802,
+        661
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 3742.977775,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        4,
+        0
+      ],
+      "messages": [
+        "Moved left one step",
+        "Moved right one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved right one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 14,
+        "shortest": 10,
+        "slow_ms": [
+          397.686598,
+          451.275395
+        ],
+        "faster_ms": [
+          352.370687,
+          319.430468,
+          295.150987,
+          310.072741
+        ],
+        "inputs": 32,
+        "correction_ms": 34.921293
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 89,
+      "sent": 16,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2421,
+      "variant": "pixel",
+      "window": [
+        27,
+        129,
+        830,
+        690
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4808.550484,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        5,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved down one step",
+        "Moved up one step",
+        "One step every 0.24 seconds",
+        "5 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 16,
+        "shortest": 12,
+        "slow_ms": [
+          454.611026,
+          395.768684
+        ],
+        "faster_ms": [
+          322.434431,
+          331.301325
+        ],
+        "inputs": 36,
+        "correction_ms": 34.504898
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 103,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2422,
+      "variant": "pixel",
+      "window": [
+        502,
+        91,
+        850,
+        689
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4749.189202,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved up one step",
+        "Moved down one step",
+        "One step every 0.24 seconds",
+        "6 verified moves. Superseded",
+        "Moved down one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 17,
+        "shortest": 13,
+        "slow_ms": [
+          405.098202,
+          387.635277
+        ],
+        "faster_ms": [
+          314.010994,
+          310.901541,
+          311.54294
+        ],
+        "inputs": 38,
+        "correction_ms": 30.821092
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 111,
+      "sent": 19,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 2423,
+      "variant": "pixel",
+      "window": [
+        253,
+        97,
+        748,
+        635
+      ],
+      "checks": {
+        "accepted": true,
+        "single": true,
+        "steering": true,
+        "handoff": true,
+        "pace": true,
+        "agent": true
+      },
+      "elapsed_ms": 4837.663188,
+      "status": [
+        "verified",
+        "verified",
+        "pace",
+        "stopped",
+        "verified",
+        "verified",
+        "held"
+      ],
+      "steps": [
+        1,
+        1,
+        0,
+        7,
+        1,
+        8,
+        0
+      ],
+      "messages": [
+        "Moved right one step",
+        "Moved left one step",
+        "One step every 0.24 seconds",
+        "7 verified moves. Superseded",
+        "Moved left one step",
+        "Found and checked the requested view",
+        "This search needs a local, verified navigation grant"
+      ],
+      "score": {
+        "exact": true,
+        "checks": {
+          "controls": true,
+          "keys": true,
+          "opening": true,
+          "correction": true,
+          "arrival": true,
+          "handoff": true
+        },
+        "efficient": true,
+        "moves": 18,
+        "shortest": 14,
+        "slow_ms": [
+          383.403422,
+          404.444669
+        ],
+        "faster_ms": [
+          313.852376,
+          397.105195,
+          314.480606,
+          284.500234
+        ],
+        "inputs": 40,
+        "correction_ms": 14.69797
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 113,
+      "sent": 20,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

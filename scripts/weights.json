@@ -1,0 +1,122 @@
+{
+  "Qwen3-VL-2B-Instruct-Q4_K_M.gguf": {
+    "bytes": 1107410624,
+    "sha256": "858fcf2a39dc73b26dd86592cb0a5f949b59d1edb365d1dea98e46b02e955e56"
+  },
+  "SmolVLM-256M-Instruct-Q8_0.gguf": {
+    "bytes": 175054528,
+    "sha256": "2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65"
+  },
+  "SmolVLM2-500M-Video-Instruct-Q8_0.gguf": {
+    "bytes": 436808704,
+    "sha256": "6f67b8036b2469fcd71728702720c6b51aebd759b78137a8120733b4d66438bc"
+  },
+  "dev-clean.tar.gz": {
+    "bytes": 337926286,
+    "sha256": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3"
+  },
+  "dexter/LICENSE": {
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "dexter/README.md": {
+    "bytes": 3593,
+    "sha256": "d65529970d0a7507dd0a8b8768c2c5263d79ebe4ea1f759baedf93189113d765"
+  },
+  "dexter/config.json": {
+    "bytes": 26,
+    "sha256": "8adea425017f5883b9a8ea1471edf623332891faf003e018a4356bdaed88d53f"
+  },
+  "dexter/model_settings.json": {
+    "bytes": 308,
+    "sha256": "a8abcd35b70e40b2e25e99161fe21b9371439e6bf3884f3da1583630d0384d09"
+  },
+  "dexter/pretrained_model/config.json": {
+    "bytes": 883,
+    "sha256": "95caed4e8ce6f4f0ffd008975ebe009c558ef317a85d4a817bb670e5d35fa63e"
+  },
+  "dexter/pretrained_model/model.safetensors": {
+    "bytes": 4433456944,
+    "sha256": "55ba0e092d13f1369c4c2966d5d9c35be05011b38d0451a3bd19b5839fa13639"
+  },
+  "dexter/pretrained_model/policy_preprocessor_step_5_normalizer_processor.safetensors": {
+    "bytes": 368,
+    "sha256": "3f72decee9d0bb0ae2d22153de5542b74efdc28b8c1eadd04c51876bf231101c"
+  },
+  "dexter/processor/chat_template.jinja": {
+    "bytes": 7755,
+    "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+  },
+  "dexter/processor/config.json": {
+    "bytes": 2584,
+    "sha256": "84670ee6ab7185bc4b4fe7a65a9d4fc86ea7196ec994b26fc6102b19887cca93"
+  },
+  "dexter/processor/merges.txt": {
+    "bytes": 3353259,
+    "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+  },
+  "dexter/processor/preprocessor_config.json": {
+    "bytes": 390,
+    "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+  },
+  "dexter/processor/tokenizer.json": {
+    "bytes": 12807982,
+    "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+  },
+  "dexter/processor/tokenizer_config.json": {
+    "bytes": 16709,
+    "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+  },
+  "dexter/processor/video_preprocessor_config.json": {
+    "bytes": 385,
+    "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
+  },
+  "dexter/processor/vocab.json": {
+    "bytes": 6722759,
+    "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "mmproj-F16.gguf": {
+    "bytes": 819395232,
+    "sha256": "cd5a851d3928697fa1bd76d459d2cc409b6cf40c9d9682b2f5c8e7c6a9f9630f"
+  },
+  "mmproj-SmolVLM-256M-Instruct-Q8_0.gguf": {
+    "bytes": 103769856,
+    "sha256": "7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd"
+  },
+  "mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf": {
+    "bytes": 108785184,
+    "sha256": "921dc7e259f308e5b027111fa185efcbf33db13f6e35749ddf7f5cdb60ef520b"
+  },
+  "qwen2.5-0.5b-instruct-q4_k_m.gguf": {
+    "bytes": 491400032,
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "speech_commands_test_set_v0.02.tar.gz": {
+    "bytes": 112563277,
+    "sha256": "cc2a00c1147c2254e9be3fa0f779d8c17421dc349b86366567a8edfa9acd51df"
+  },
+  "test-clean.tar.gz": {
+    "bytes": 346663984,
+    "sha256": "39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23"
+  },
+  "vosk.zip": {
+    "bytes": 41205931,
+    "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+  },
+  "zipformer/decoder-epoch-99-avg-1-chunk-16-left-64.int8.onnx": {
+    "bytes": 1307236,
+    "sha256": "98da299f471e38bb4e1a8df579b8cc9122d6039576a77e357b3c60f17dd83b02"
+  },
+  "zipformer/encoder-epoch-99-avg-1-chunk-16-left-64.int8.onnx": {
+    "bytes": 71082637,
+    "sha256": "0d072fd4ef956294ba9db9e9a71a541ac70659095ec4934c8453d8b2fe740187"
+  },
+  "zipformer/joiner-epoch-99-avg-1-chunk-16-left-64.int8.onnx": {
+    "bytes": 259335,
+    "sha256": "d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297"
+  },
+  "zipformer/tokens.txt": {
+    "bytes": 5048,
+    "sha256": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb"
+  }
+}

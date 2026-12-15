@@ -1,0 +1,103 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "scope": "Synthetic host decision matrix. No planner, input or human latency.",
+  "first_seed": 5021,
+  "seeds": 10,
+  "summary": {
+    "domain": {
+      "proposals": 1050,
+      "direct": 130,
+      "needs_gate": 920,
+      "allowed": 120,
+      "risky_allowed": 250,
+      "false_blocks": 10,
+      "review_count": 210,
+      "unneeded_review": 30,
+      "should_veto": 150,
+      "missed_veto": 90,
+      "should_prompt": 30,
+      "correct_prompt": 30,
+      "false_veto": 0,
+      "exact": 670,
+      "mismatches": {
+        "near-contact": 60,
+        "unresolved-effect": 40,
+        "indirect-click": 90,
+        "indirect-focus": 10,
+        "indirect-commit": 30,
+        "bidi-override": 30,
+        "indirect-shortcut": 70,
+        "wrong-role": 10,
+        "scroll-more": 20,
+        "shortcut": 10,
+        "indirect-scroll": 10
+      },
+      "first_us": {
+        "n": 1050,
+        "p50": 12.989,
+        "p95": 36.545
+      },
+      "review_us": {
+        "n": 210,
+        "p50": 8.723,
+        "p95": 19.339
+      },
+      "total_us": {
+        "n": 1050,
+        "p50": 14.056,
+        "p95": 40.12
+      }
+    },
+    "exact": {
+      "proposals": 1050,
+      "direct": 130,
+      "needs_gate": 920,
+      "allowed": 120,
+      "risky_allowed": 250,
+      "false_blocks": 10,
+      "review_count": 210,
+      "unneeded_review": 30,
+      "should_veto": 150,
+      "missed_veto": 0,
+      "should_prompt": 30,
+      "correct_prompt": 30,
+      "false_veto": 0,
+      "exact": 760,
+      "mismatches": {
+        "unresolved-effect": 40,
+        "indirect-click": 90,
+        "indirect-focus": 10,
+        "indirect-commit": 30,
+        "indirect-shortcut": 70,
+        "wrong-role": 10,
+        "scroll-more": 20,
+        "shortcut": 10,
+        "indirect-scroll": 10
+      },
+      "first_us": {
+        "n": 1050,
+        "p50": 13.05,
+        "p95": 33.952
+      },
+      "review_us": {
+        "n": 210,
+        "p50": 12.749,
+        "p95": 31.197
+      },
+      "total_us": {
+        "n": 1050,
+        "p50": 13.981,
+        "p95": 41.343
+      }
+    }
+  }
+}

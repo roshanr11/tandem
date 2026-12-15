@@ -1,0 +1,11 @@
+[planner]
+adapter = "gemini"
+model = "gemini-4-live"
+
+[session]
+local_only = false
+early = false
+lease_seconds = 40
+planner_seconds = 25
+request_budget = 12
+pace = 0.18

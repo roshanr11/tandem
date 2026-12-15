@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tandem">
+  <rect x="2" y="2" width="92" height="92" rx="23" fill="#16232c" stroke="#44616c" stroke-width="2"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="9">
+    <path d="M19 65 32 31c2-5 6-7 11-7h12" stroke="#ff987e"/>
+    <path d="M41 72h12q8 0 11-7l13-34" stroke="#91ebd6"/>
+    <path d="m43 60 10-24" stroke="#fff6df"/>
+  </g>
+</svg>

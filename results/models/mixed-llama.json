@@ -1,0 +1,6441 @@
+{
+  "synthetic": true,
+  "asr": "Vosk small en-us 0.15",
+  "voice": "en-us",
+  "hold": true,
+  "guided": true,
+  "planner": "llama",
+  "route": "ax",
+  "mixed": true,
+  "seed": 47,
+  "commands": [
+    {
+      "spoken": "show me saturation",
+      "partial": [
+        [
+          "show",
+          424.09416
+        ],
+        [
+          "show me",
+          649.1769
+        ],
+        [
+          "show me saturation",
+          891.636542
+        ]
+      ],
+      "final": "show me saturation",
+      "outcome": {
+        "status": "shown",
+        "message": "Highlighted. You can do it, or ask me.",
+        "frame": 93,
+        "steps": 0,
+        "brake": null
+      }
+    },
+    {
+      "spoken": "turn it up slowly",
+      "partial": [
+        [
+          "turn",
+          414.946066
+        ],
+        [
+          "turn it",
+          647.660001
+        ],
+        [
+          "turn it up slowly",
+          889.791935
+        ]
+      ],
+      "final": "turn it up slowly"
+    },
+    {
+      "spoken": "there",
+      "partial": [
+        [
+          "there",
+          686.397933
+        ]
+      ],
+      "final": "there",
+      "outcome": {
+        "status": "stopped",
+        "message": "Saturation held at 5",
+        "frame": null,
+        "steps": 0,
+        "brake": {
+          "name": "Saturation",
+          "cue": 5.0,
+          "brake": 5.0,
+          "settled": 5.0,
+          "cue_age_ms": 4.033119,
+          "detected_ms": 685.522031,
+          "posted_after_sample": false,
+          "corrected": false,
+          "sample_source": "thumb",
+          "after_cue": 5.0,
+          "next_age_ms": 3.596288
+        }
+      }
+    },
+    {
+      "spoken": "resume now",
+      "partial": [
+        [
+          "[unk]",
+          412.01866
+        ],
+        [
+          "resume",
+          646.4093
+        ],
+        [
+          "resume now",
+          886.249482
+        ]
+      ],
+      "final": "resume now",
+      "outcome": {
+        "status": "ready",
+        "message": "Ready for a new instruction",
+        "frame": null,
+        "steps": 0,
+        "brake": null
+      }
+    },
+    {
+      "spoken": "restore exposure",
+      "partial": [
+        [
+          "restore",
+          415.559185
+        ],
+        [
+          "restore exposure",
+          649.190892
+        ]
+      ],
+      "final": "restore exposure",
+      "outcome": {
+        "status": "verified",
+        "message": "Exposure back to 0",
+        "frame": 334,
+        "steps": 1,
+        "brake": null
+      }
+    },
+    {
+      "spoken": "hand it back",
+      "partial": [
+        [
+          "hand it",
+          653.83797
+        ],
+        [
+          "hand it back",
+          1131.236468
+        ]
+      ],
+      "final": "hand it back",
+      "outcome": {
+        "status": "handoff",
+        "message": "Saturation 0 \u2192 5  \u00b7  Exposure restored",
+        "frame": 337,
+        "steps": 0,
+        "brake": null
+      }
+    },
+    {
+      "spoken": "disconnect",
+      "partial": [
+        [
+          "disconnect",
+          656.478347
+        ]
+      ],
+      "final": "disconnect",
+      "outcome": {
+        "status": "disconnected",
+        "message": "Disconnected",
+        "frame": null,
+        "steps": 0,
+        "brake": null
+      }
+    }
+  ],
+  "typed_more": {
+    "status": "renewed",
+    "message": "Continuing briefly",
+    "frame": null,
+    "steps": 0,
+    "brake": null
+  },
+  "brake": {
+    "name": "Saturation",
+    "cue": 5.0,
+    "brake": 5.0,
+    "settled": 5.0,
+    "cue_age_ms": 4.033119,
+    "detected_ms": 685.522031,
+    "posted_after_sample": false,
+    "corrected": false,
+    "sample_source": "thumb",
+    "after_cue": 5.0,
+    "next_age_ms": 3.596288
+  },
+  "completion_ms": 58948.977259,
+  "onset_to_detection_ms": 685.347729,
+  "detection_to_block_ms": 0.174302,
+  "onset_to_hold_ms": 21.626636,
+  "document": {
+    "passed": true,
+    "painted_at_cue": 5,
+    "residual": 0,
+    "cue_exact": true,
+    "checks": {
+      "properties": true,
+      "image": true,
+      "saved": true,
+      "reopened": true,
+      "exposure_only": true,
+      "unrelated_preserved": true,
+      "no_global_undo": true,
+      "no_secondary": true
+    },
+    "settings": {
+      "Saturation": 5,
+      "Exposure": 0,
+      "Warmth": 9
+    },
+    "max_channel_error": 0,
+    "mean_channel_error": 0.0,
+    "events": 26,
+    "changes": 8,
+    "sha256": "c664269716831f0fcc900403342d11a7a7be9391be0d45a59340b4962b0601bc"
+  },
+  "passed": true,
+  "requests": 4,
+  "inference": [
+    {
+      "frame": 3,
+      "elapsed_ms": 15050.95987,
+      "request_bytes": 91171,
+      "response_bytes": 696,
+      "input_tokens": 821,
+      "output_tokens": 15,
+      "server_ms": 14953.701000000001
+    },
+    {
+      "frame": 96,
+      "elapsed_ms": 1953.708591,
+      "request_bytes": 91180,
+      "response_bytes": 697,
+      "input_tokens": 825,
+      "output_tokens": 17,
+      "server_ms": 1910.265
+    },
+    {
+      "frame": 153,
+      "elapsed_ms": 14539.148955,
+      "request_bytes": 91676,
+      "response_bytes": 691,
+      "input_tokens": 829,
+      "output_tokens": 15,
+      "server_ms": 14449.309000000001
+    },
+    {
+      "frame": 244,
+      "elapsed_ms": 15015.424793,
+      "request_bytes": 93517,
+      "response_bytes": 694,
+      "input_tokens": 827,
+      "output_tokens": 15,
+      "server_ms": 14933.206
+    }
+  ],
+  "model": "qwen3-vl-2b",
+  "trace": [
+    {
+      "n": 1,
+      "ns": 7842670819904,
+      "kind": "invalidate",
+      "epoch": 1,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 2,
+      "ns": 7842754552360,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 3,
+      "ns": 7842811583960,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 1,
+        "captured_ns": 7842776021740,
+        "cost_ms": 56.91872,
+        "changed": true,
+        "superseded": false
+      }
+    },
+    {
+      "n": 4,
+      "ns": 7842811693054,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 5,
+      "ns": 7842811714697,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 6,
+      "ns": 7842835380266,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842815107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 7,
+      "ns": 7842855827205,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842835107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 8,
+      "ns": 7842877380690,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842855107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 9,
+      "ns": 7842897283036,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842875107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 10,
+      "ns": 7842917022388,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842895107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 11,
+      "ns": 7842936733087,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842915107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 12,
+      "ns": 7842956663457,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842935107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 13,
+      "ns": 7842976291481,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842955107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 14,
+      "ns": 7842996232767,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842975107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 15,
+      "ns": 7843016174103,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7842995107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 16,
+      "ns": 7843035884902,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843015107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 17,
+      "ns": 7843055669291,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843035107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 18,
+      "ns": 7843075478629,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843055107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 19,
+      "ns": 7843096162094,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843075107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 20,
+      "ns": 7843115949608,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843095107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 21,
+      "ns": 7843135731543,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843115107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 22,
+      "ns": 7843155506529,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843135107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 23,
+      "ns": 7843176194810,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843155107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 24,
+      "ns": 7843196119011,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843175107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 25,
+      "ns": 7843215873726,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843195107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 26,
+      "ns": 7843238952325,
+      "kind": "speech",
+      "epoch": 1,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 7842815107601,
+        "end_ns": 7843215107601
+      }
+    },
+    {
+      "n": 27,
+      "ns": 7843239225167,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843215107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 28,
+      "ns": 7843255858858,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843235107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 29,
+      "ns": 7843275806047,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843255107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 30,
+      "ns": 7843296059172,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843275107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 31,
+      "ns": 7843315868951,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843295107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 32,
+      "ns": 7843335665439,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843315107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 33,
+      "ns": 7843355438221,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843335107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 34,
+      "ns": 7843375371745,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843355107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 35,
+      "ns": 7843396221708,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843375107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 36,
+      "ns": 7843416251163,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843395107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 37,
+      "ns": 7843436233842,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843415107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 38,
+      "ns": 7843456157221,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843435107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 39,
+      "ns": 7843464107575,
+      "kind": "speech",
+      "epoch": 1,
+      "data": {
+        "revision": 2,
+        "final": false,
+        "onset_ns": 7842815107601,
+        "end_ns": 7843455107601
+      }
+    },
+    {
+      "n": 40,
+      "ns": 7843475568950,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843455107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 41,
+      "ns": 7843495596626,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843475107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 42,
+      "ns": 7843517151955,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843495107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 43,
+      "ns": 7843537206041,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843515107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 44,
+      "ns": 7843556973645,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843535107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 45,
+      "ns": 7843576786317,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843555107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 46,
+      "ns": 7843596733588,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843575107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 47,
+      "ns": 7843616965550,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843595107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 48,
+      "ns": 7843636813105,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843615107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 49,
+      "ns": 7843656715593,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843635107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 50,
+      "ns": 7843676535867,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843655107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 51,
+      "ns": 7843696721933,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843675107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 52,
+      "ns": 7843706691524,
+      "kind": "speech",
+      "epoch": 1,
+      "data": {
+        "revision": 3,
+        "final": false,
+        "onset_ns": 7842815107601,
+        "end_ns": 7843695107601
+      }
+    },
+    {
+      "n": 53,
+      "ns": 7843716919335,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843695107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 54,
+      "ns": 7843736602385,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843715107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 55,
+      "ns": 7843756563972,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843735107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 56,
+      "ns": 7843776424627,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843755107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 57,
+      "ns": 7843801841992,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843775107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 59,
+      "ns": 7843815956836,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843795107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 60,
+      "ns": 7843835657760,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843815107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 61,
+      "ns": 7843855488259,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843835107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 62,
+      "ns": 7843876299807,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843855107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 63,
+      "ns": 7843896155003,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843875107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 64,
+      "ns": 7843915945252,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843895107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 65,
+      "ns": 7843935845581,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843915107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 66,
+      "ns": 7843955593274,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843935107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 67,
+      "ns": 7843975391129,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843955107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 68,
+      "ns": 7843996144610,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843975107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 69,
+      "ns": 7844015971884,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7843995107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 70,
+      "ns": 7844036103637,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844015107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 71,
+      "ns": 7844055992855,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844035107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 72,
+      "ns": 7844077172457,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844055107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 73,
+      "ns": 7844095442364,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844075107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 74,
+      "ns": 7844116272420,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844095107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 75,
+      "ns": 7844136129937,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844115107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 76,
+      "ns": 7844156149492,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844135107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 77,
+      "ns": 7844175889064,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844155107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 78,
+      "ns": 7844196240229,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844175107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 79,
+      "ns": 7844215991509,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844195107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 80,
+      "ns": 7844235846845,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844215107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 81,
+      "ns": 7844255662432,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844235107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 82,
+      "ns": 7844275471288,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844255107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 83,
+      "ns": 7844295446966,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844275107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 84,
+      "ns": 7844315380992,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844295107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 85,
+      "ns": 7844336133237,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844315107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 86,
+      "ns": 7844356059491,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844335107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 87,
+      "ns": 7844375876826,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844355107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 88,
+      "ns": 7844395773385,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844375107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 89,
+      "ns": 7844415817156,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844395107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 90,
+      "ns": 7844435470819,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844415107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 91,
+      "ns": 7844456302677,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844435107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 92,
+      "ns": 7844476138815,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844455107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 93,
+      "ns": 7844496153156,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844475107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 94,
+      "ns": 7844516041580,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844495107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 95,
+      "ns": 7844535946842,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844515107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 96,
+      "ns": 7844555777752,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844535107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 97,
+      "ns": 7844575601311,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844555107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 98,
+      "ns": 7844595406443,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844575107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 99,
+      "ns": 7844616203072,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844595107601,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 100,
+      "ns": 7844627025304,
+      "kind": "mic",
+      "epoch": 1,
+      "data": {
+        "start_ns": 7844615107601,
+        "duration_ms": 10.4375
+      }
+    },
+    {
+      "n": 101,
+      "ns": 7844642302791,
+      "kind": "speech",
+      "epoch": 1,
+      "data": {
+        "revision": 4,
+        "final": true,
+        "onset_ns": 7842815107601,
+        "end_ns": 7844627539489
+      }
+    },
+    {
+      "n": 102,
+      "ns": 7844642611166,
+      "kind": "invalidate",
+      "epoch": 2,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 103,
+      "ns": 7844642641091,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 104,
+      "ns": 7844642655072,
+      "kind": "intent",
+      "epoch": 2,
+      "data": {
+        "word_ns": 7842815107601
+      }
+    },
+    {
+      "n": 106,
+      "ns": 7844674158174,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 3,
+        "age_ms": 14.189642
+      }
+    },
+    {
+      "n": 107,
+      "ns": 7844674161139,
+      "kind": "plan",
+      "epoch": 2,
+      "data": {
+        "frame": 3
+      }
+    },
+    {
+      "n": 198,
+      "ns": 7859725504505,
+      "kind": "proposal",
+      "epoch": 2,
+      "data": {
+        "frame": 3,
+        "partial": false,
+        "op": "annotate",
+        "delay_ms": 15051.335345
+      }
+    },
+    {
+      "n": 199,
+      "ns": 7859725922224,
+      "kind": "policy",
+      "epoch": 2,
+      "data": {
+        "verdict": "allow",
+        "op": "annotate",
+        "cost_ms": 0.028863
+      }
+    },
+    {
+      "n": 200,
+      "ns": 7859739823297,
+      "kind": "cue",
+      "epoch": 2,
+      "data": {
+        "frame": 93,
+        "early": false
+      }
+    },
+    {
+      "n": 201,
+      "ns": 7859739855556,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 202,
+      "ns": 7859739870519,
+      "kind": "outcome",
+      "epoch": 2,
+      "data": {
+        "status": "shown",
+        "steps": 0
+      }
+    },
+    {
+      "n": 203,
+      "ns": 7859762371274,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859742129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 204,
+      "ns": 7859793503834,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859762129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 206,
+      "ns": 7859802493702,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859782129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 207,
+      "ns": 7859822965627,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859802129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 208,
+      "ns": 7859842602275,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859822129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 209,
+      "ns": 7859863178807,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859842129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 210,
+      "ns": 7859882815455,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859862129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 211,
+      "ns": 7859909129540,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859882129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 212,
+      "ns": 7859922633326,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859902129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 213,
+      "ns": 7859943182632,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859922129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 214,
+      "ns": 7859962945380,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859942129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 215,
+      "ns": 7859982486705,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859962129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 216,
+      "ns": 7860003072420,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7859982129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 217,
+      "ns": 7860022723050,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860002129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 218,
+      "ns": 7860042416103,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860022129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 219,
+      "ns": 7860062977782,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860042129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 220,
+      "ns": 7860082592247,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860062129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 221,
+      "ns": 7860103132089,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860082129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 222,
+      "ns": 7860122686249,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860102129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 223,
+      "ns": 7860143291418,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860122129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 224,
+      "ns": 7860157029381,
+      "kind": "speech",
+      "epoch": 2,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 7859802129485,
+        "end_ns": 7860142129485
+      }
+    },
+    {
+      "n": 225,
+      "ns": 7860163243340,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860142129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 226,
+      "ns": 7860182852563,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860162129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 227,
+      "ns": 7860202512937,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860182129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 228,
+      "ns": 7860223098121,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860202129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 229,
+      "ns": 7860242834380,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860222129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 230,
+      "ns": 7860262500448,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860242129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 231,
+      "ns": 7860283163228,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860262129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 232,
+      "ns": 7860302890544,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860282129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 233,
+      "ns": 7860322710417,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860302129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 234,
+      "ns": 7860342507632,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860322129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 235,
+      "ns": 7860363222167,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860342129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 236,
+      "ns": 7860382963111,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860362129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 237,
+      "ns": 7860389744489,
+      "kind": "speech",
+      "epoch": 2,
+      "data": {
+        "revision": 2,
+        "final": false,
+        "onset_ns": 7859802129485,
+        "end_ns": 7860382129485
+      }
+    },
+    {
+      "n": 238,
+      "ns": 7860403982490,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860382129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 239,
+      "ns": 7860423846018,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860402129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 240,
+      "ns": 7860443726814,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860422129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 241,
+      "ns": 7860463576132,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860442129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 242,
+      "ns": 7860483370048,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860462129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 243,
+      "ns": 7860503105514,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860482129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 244,
+      "ns": 7860523048493,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860502129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 245,
+      "ns": 7860542808897,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860522129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 246,
+      "ns": 7860562628822,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860542129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 247,
+      "ns": 7860582404380,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860562129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 248,
+      "ns": 7860603304016,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860582129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 249,
+      "ns": 7860623030520,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860602129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 250,
+      "ns": 7860631872366,
+      "kind": "speech",
+      "epoch": 2,
+      "data": {
+        "revision": 3,
+        "final": false,
+        "onset_ns": 7859802129485,
+        "end_ns": 7860622129485
+      }
+    },
+    {
+      "n": 251,
+      "ns": 7860643111316,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860622129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 252,
+      "ns": 7860662845672,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860642129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 253,
+      "ns": 7860682810714,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860662129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 254,
+      "ns": 7860702755746,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860682129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 255,
+      "ns": 7860722699095,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860702129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 256,
+      "ns": 7860742644438,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860722129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 257,
+      "ns": 7860762681499,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860742129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 259,
+      "ns": 7860784042760,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860762129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 260,
+      "ns": 7860803835083,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860782129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 261,
+      "ns": 7860823498392,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860802129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 262,
+      "ns": 7860843305716,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860822129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 263,
+      "ns": 7860863077748,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860842129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 264,
+      "ns": 7860884226906,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860862129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 265,
+      "ns": 7860903946059,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860882129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 266,
+      "ns": 7860923703333,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860902129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 267,
+      "ns": 7860943538460,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860922129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 268,
+      "ns": 7860963347378,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860942129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 269,
+      "ns": 7860983166411,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860962129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 270,
+      "ns": 7861002925102,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7860982129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 271,
+      "ns": 7861022608021,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861002129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 272,
+      "ns": 7861043312774,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861022129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 273,
+      "ns": 7861063119839,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861042129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 274,
+      "ns": 7861082913324,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861062129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 275,
+      "ns": 7861103015993,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861082129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 276,
+      "ns": 7861123107075,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861102129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 277,
+      "ns": 7861142831545,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861122129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 278,
+      "ns": 7861162630637,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861142129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 279,
+      "ns": 7861182422800,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861162129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 280,
+      "ns": 7861203231701,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861182129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 281,
+      "ns": 7861222922781,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861202129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 282,
+      "ns": 7861242711848,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861222129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 283,
+      "ns": 7861262468698,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861242129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 284,
+      "ns": 7861283267324,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861262129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 285,
+      "ns": 7861303306668,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861282129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 286,
+      "ns": 7861323074693,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861302129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 287,
+      "ns": 7861342837121,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861322129485,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 288,
+      "ns": 7861362730845,
+      "kind": "mic",
+      "epoch": 2,
+      "data": {
+        "start_ns": 7861342129485,
+        "duration_ms": 19.0625
+      }
+    },
+    {
+      "n": 289,
+      "ns": 7861369884804,
+      "kind": "speech",
+      "epoch": 2,
+      "data": {
+        "revision": 4,
+        "final": true,
+        "onset_ns": 7859802129485,
+        "end_ns": 7861363258819
+      }
+    },
+    {
+      "n": 290,
+      "ns": 7861369973057,
+      "kind": "invalidate",
+      "epoch": 3,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 291,
+      "ns": 7861369988660,
+      "kind": "phase",
+      "epoch": 3,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 292,
+      "ns": 7861370004043,
+      "kind": "intent",
+      "epoch": 3,
+      "data": {
+        "word_ns": 7859802129485
+      }
+    },
+    {
+      "n": 294,
+      "ns": 7861423006530,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 96,
+        "age_ms": 11.025034
+      }
+    },
+    {
+      "n": 295,
+      "ns": 7861423009144,
+      "kind": "plan",
+      "epoch": 3,
+      "data": {
+        "frame": 96
+      }
+    },
+    {
+      "n": 308,
+      "ns": 7863377188183,
+      "kind": "proposal",
+      "epoch": 3,
+      "data": {
+        "frame": 96,
+        "partial": false,
+        "op": "adjust",
+        "delay_ms": 1954.172078
+      }
+    },
+    {
+      "n": 309,
+      "ns": 7863378073604,
+      "kind": "policy",
+      "epoch": 3,
+      "data": {
+        "verdict": "allow",
+        "op": "adjust",
+        "cost_ms": 0.514794
+      }
+    },
+    {
+      "n": 310,
+      "ns": 7863379886140,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 108,
+        "age_ms": 108.969211,
+        "pixels_age_ms": 69.564306,
+        "post_ms": 1.472655
+      }
+    },
+    {
+      "n": 311,
+      "ns": 7863450763031,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 109,
+        "captured_ns": 7863441138507,
+        "cost_ms": 70.820195,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 312,
+      "ns": 7863450851684,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 109,
+        "render_ms": 61.259748,
+        "observed_ms": 70.971242
+      }
+    },
+    {
+      "n": 313,
+      "ns": 7863450857432,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 1,
+        "frame": 109
+      }
+    },
+    {
+      "n": 318,
+      "ns": 7863630713900,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 113,
+        "age_ms": 48.609872,
+        "pixels_age_ms": 29.260165,
+        "post_ms": 2.171996
+      }
+    },
+    {
+      "n": 319,
+      "ns": 7863674281593,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 114,
+        "captured_ns": 7863663452164,
+        "cost_ms": 53.191426,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 321,
+      "ns": 7863704531501,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 115,
+        "render_ms": 63.71817,
+        "observed_ms": 73.826114
+      }
+    },
+    {
+      "n": 322,
+      "ns": 7863704541186,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 2,
+        "frame": 115
+      }
+    },
+    {
+      "n": 323,
+      "ns": 7863719829346,
+      "kind": "renew",
+      "epoch": 3,
+      "data": {}
+    },
+    {
+      "n": 328,
+      "ns": 7863880722938,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 119,
+        "age_ms": 45.742244,
+        "pixels_age_ms": 29.043694,
+        "post_ms": 1.667327
+      }
+    },
+    {
+      "n": 329,
+      "ns": 7863914659890,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 120,
+        "captured_ns": 7863903084078,
+        "cost_ms": 38.901378,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 331,
+      "ns": 7863941596781,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 121,
+        "render_ms": 54.342957,
+        "observed_ms": 60.879152
+      }
+    },
+    {
+      "n": 332,
+      "ns": 7863941608288,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 3,
+        "frame": 121
+      }
+    },
+    {
+      "n": 337,
+      "ns": 7864133620364,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 125,
+        "age_ms": 60.95152,
+        "pixels_age_ms": 41.113279,
+        "post_ms": 2.455362
+      }
+    },
+    {
+      "n": 338,
+      "ns": 7864154076950,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 126,
+        "captured_ns": 7864147875185,
+        "cost_ms": 42.203838,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 340,
+      "ns": 7864183783612,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 127,
+        "render_ms": 44.80468,
+        "observed_ms": 50.170398
+      }
+    },
+    {
+      "n": 341,
+      "ns": 7864183791854,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 4,
+        "frame": 127
+      }
+    },
+    {
+      "n": 347,
+      "ns": 7864383085860,
+      "kind": "dispatch",
+      "epoch": 3,
+      "data": {
+        "op": "set",
+        "frame": 132,
+        "age_ms": 26.880687,
+        "pixels_age_ms": 8.872302,
+        "post_ms": 1.294386
+      }
+    },
+    {
+      "n": 348,
+      "ns": 7864437552193,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 133,
+        "captured_ns": 7864427631134,
+        "cost_ms": 54.404189,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 349,
+      "ns": 7864437806685,
+      "kind": "effect",
+      "epoch": 3,
+      "data": {
+        "frame": 133,
+        "render_ms": 44.553076,
+        "observed_ms": 54.726725
+      }
+    },
+    {
+      "n": 350,
+      "ns": 7864437819425,
+      "kind": "step",
+      "epoch": 3,
+      "data": {
+        "step": 5,
+        "frame": 133
+      }
+    },
+    {
+      "n": 353,
+      "ns": 7864525012270,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864504137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 354,
+      "ns": 7864525765843,
+      "kind": "speech_hold",
+      "epoch": 3,
+      "data": {
+        "onset_to_hold_ms": 21.626636
+      }
+    },
+    {
+      "n": 355,
+      "ns": 7864545022580,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864524137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 357,
+      "ns": 7864565354324,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864544137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 358,
+      "ns": 7864585128930,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864564137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 360,
+      "ns": 7864604863395,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864584137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 361,
+      "ns": 7864624765683,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864604137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 362,
+      "ns": 7864644442312,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864624137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 364,
+      "ns": 7864664816810,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864644137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 366,
+      "ns": 7864685088027,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864664137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 367,
+      "ns": 7864705732976,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864684137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 369,
+      "ns": 7864725097536,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864704137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 370,
+      "ns": 7864745133786,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864724137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 371,
+      "ns": 7864770388001,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864744137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 373,
+      "ns": 7864784516977,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864764137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 374,
+      "ns": 7864804298414,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864784137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 376,
+      "ns": 7864824706261,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864804137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 377,
+      "ns": 7864844833733,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864824137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 379,
+      "ns": 7864864877674,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864844137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 380,
+      "ns": 7864884184126,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864864137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 382,
+      "ns": 7864904786982,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864884137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 383,
+      "ns": 7864925258100,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864904137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 384,
+      "ns": 7864945180774,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864924137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 386,
+      "ns": 7864964944743,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864944137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 387,
+      "ns": 7864985262636,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864964137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 389,
+      "ns": 7865006466912,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7864984137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 390,
+      "ns": 7865043935555,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865004137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 391,
+      "ns": 7865065294789,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865024137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 392,
+      "ns": 7865067536580,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865044137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 393,
+      "ns": 7865085388760,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865064137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 394,
+      "ns": 7865108778311,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865084137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 396,
+      "ns": 7865124997706,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865104137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 397,
+      "ns": 7865145786267,
+      "kind": "mic",
+      "epoch": 3,
+      "data": {
+        "start_ns": 7865124137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 399,
+      "ns": 7865189665464,
+      "kind": "brake",
+      "epoch": 4,
+      "data": {
+        "reason": "there",
+        "received_ns": 7865189484793,
+        "blocked_ns": 7865189659095,
+        "latency_ms": 0.174302
+      }
+    },
+    {
+      "n": 400,
+      "ns": 7865189675910,
+      "kind": "ack",
+      "epoch": 4,
+      "data": {
+        "clean": true
+      }
+    },
+    {
+      "n": 401,
+      "ns": 7865189702490,
+      "kind": "local_keyword",
+      "epoch": 4,
+      "data": {
+        "onset_to_detection_ms": 685.347729
+      }
+    },
+    {
+      "n": 402,
+      "ns": 7865190575688,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865144137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 403,
+      "ns": 7865193833127,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865164137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 405,
+      "ns": 7865204704449,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865184137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 406,
+      "ns": 7865224350712,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865204137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 408,
+      "ns": 7865251391800,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865224137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 409,
+      "ns": 7865265158411,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865244137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 411,
+      "ns": 7865267214202,
+      "kind": "settled",
+      "epoch": 4,
+      "data": {
+        "known": true,
+        "sample_age_ms": 4.033119,
+        "overshoot_known": true,
+        "bracketed": true,
+        "next_age_ms": 3.596288
+      }
+    },
+    {
+      "n": 412,
+      "ns": 7865267237948,
+      "kind": "phase",
+      "epoch": 4,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 413,
+      "ns": 7865294515521,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865264137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 415,
+      "ns": 7865304676131,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865284137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 416,
+      "ns": 7865324410486,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865304137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 417,
+      "ns": 7865345185056,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865324137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 418,
+      "ns": 7865366240217,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865344137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 419,
+      "ns": 7865386090171,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865364137064,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 420,
+      "ns": 7865397826259,
+      "kind": "mic",
+      "epoch": 4,
+      "data": {
+        "start_ns": 7865384137064,
+        "duration_ms": 4.5
+      }
+    },
+    {
+      "n": 421,
+      "ns": 7865408702193,
+      "kind": "invalidate",
+      "epoch": 5,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 422,
+      "ns": 7865408725098,
+      "kind": "phase",
+      "epoch": 5,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 423,
+      "ns": 7865408740751,
+      "kind": "intent",
+      "epoch": 5,
+      "data": {
+        "word_ns": 7865408739489
+      }
+    },
+    {
+      "n": 425,
+      "ns": 7865459734518,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 153,
+        "age_ms": 18.275011
+      }
+    },
+    {
+      "n": 426,
+      "ns": 7865459737652,
+      "kind": "plan",
+      "epoch": 5,
+      "data": {
+        "frame": 153
+      }
+    },
+    {
+      "n": 514,
+      "ns": 7879999659880,
+      "kind": "proposal",
+      "epoch": 5,
+      "data": {
+        "frame": 153,
+        "partial": false,
+        "op": "adjust",
+        "delay_ms": 14539.914847
+      }
+    },
+    {
+      "n": 515,
+      "ns": 7879999970117,
+      "kind": "policy",
+      "epoch": 5,
+      "data": {
+        "verdict": "allow",
+        "op": "adjust",
+        "cost_ms": 0.142615
+      }
+    },
+    {
+      "n": 516,
+      "ns": 7880002000719,
+      "kind": "dispatch",
+      "epoch": 5,
+      "data": {
+        "op": "set",
+        "frame": 240,
+        "age_ms": 80.935478,
+        "pixels_age_ms": 57.166757,
+        "post_ms": 1.421738
+      }
+    },
+    {
+      "n": 517,
+      "ns": 7880043686635,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 241,
+        "captured_ns": 7880030313240,
+        "cost_ms": 41.625264,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 518,
+      "ns": 7880043774838,
+      "kind": "effect",
+      "epoch": 5,
+      "data": {
+        "frame": 241,
+        "render_ms": 28.327643,
+        "observed_ms": 41.787899
+      }
+    },
+    {
+      "n": 519,
+      "ns": 7880043780446,
+      "kind": "step",
+      "epoch": 5,
+      "data": {
+        "step": 1,
+        "frame": 241
+      }
+    },
+    {
+      "n": 520,
+      "ns": 7880043821348,
+      "kind": "phase",
+      "epoch": 5,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 521,
+      "ns": 7880043835329,
+      "kind": "outcome",
+      "epoch": 5,
+      "data": {
+        "status": "verified",
+        "steps": 1
+      }
+    },
+    {
+      "n": 522,
+      "ns": 7880047257613,
+      "kind": "brake",
+      "epoch": 6,
+      "data": {
+        "reason": "takeover",
+        "received_ns": 7880047177593,
+        "blocked_ns": 7880047253097,
+        "latency_ms": 0.075504
+      }
+    },
+    {
+      "n": 523,
+      "ns": 7880047263713,
+      "kind": "ack",
+      "epoch": 6,
+      "data": {
+        "clean": true
+      }
+    },
+    {
+      "n": 524,
+      "ns": 7880047281089,
+      "kind": "local_input",
+      "epoch": 6,
+      "data": {
+        "source": "human",
+        "event": "motion",
+        "received_ns": 7880047177593
+      }
+    },
+    {
+      "n": 525,
+      "ns": 7880047684695,
+      "kind": "phase",
+      "epoch": 6,
+      "data": {
+        "phase": "paused"
+      }
+    },
+    {
+      "n": 526,
+      "ns": 7880047703734,
+      "kind": "phase",
+      "epoch": 6,
+      "data": {
+        "phase": "paused"
+      }
+    },
+    {
+      "n": 527,
+      "ns": 7880047782512,
+      "kind": "local_input",
+      "epoch": 6,
+      "data": {
+        "source": "human",
+        "event": "button",
+        "received_ns": 7880047756924
+      }
+    },
+    {
+      "n": 528,
+      "ns": 7880270165727,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880249950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 529,
+      "ns": 7880290846065,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880269950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 530,
+      "ns": 7880310400872,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880289950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 531,
+      "ns": 7880330881050,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880309950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 532,
+      "ns": 7880350404252,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880329950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 533,
+      "ns": 7880370896488,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880349950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 534,
+      "ns": 7880390429301,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880369950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 535,
+      "ns": 7880410224765,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880389950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 536,
+      "ns": 7880430800185,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880409950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 537,
+      "ns": 7880450479429,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880429950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 538,
+      "ns": 7880471036833,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880449950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 539,
+      "ns": 7880490609415,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880469950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 540,
+      "ns": 7880510154518,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880489950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 541,
+      "ns": 7880530644940,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880509950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 542,
+      "ns": 7880551073009,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880529950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 543,
+      "ns": 7880570690665,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880549950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 544,
+      "ns": 7880590238300,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880569950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 545,
+      "ns": 7880610878599,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880589950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 546,
+      "ns": 7880630434967,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880609950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 547,
+      "ns": 7880650878595,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880629950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 548,
+      "ns": 7880670107411,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880649950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 549,
+      "ns": 7880690572747,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880669950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 550,
+      "ns": 7880711049688,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880689950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 551,
+      "ns": 7880730568856,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880709950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 552,
+      "ns": 7880751091173,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880729950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 553,
+      "ns": 7880770659855,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880749950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 554,
+      "ns": 7880790469855,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880769950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 555,
+      "ns": 7880810150696,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880789950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 556,
+      "ns": 7880830717833,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880809950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 557,
+      "ns": 7880850254663,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880829950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 558,
+      "ns": 7880870714826,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880849950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 559,
+      "ns": 7880890166162,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880869950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 560,
+      "ns": 7880896301409,
+      "kind": "speech",
+      "epoch": 6,
+      "data": {
+        "revision": 2,
+        "final": false,
+        "onset_ns": 7880249950858,
+        "end_ns": 7880889950858
+      }
+    },
+    {
+      "n": 561,
+      "ns": 7880910518792,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880889950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 562,
+      "ns": 7880930987107,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880909950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 563,
+      "ns": 7880950497235,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880929950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 564,
+      "ns": 7880971042612,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880949950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 565,
+      "ns": 7880990523771,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880969950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 566,
+      "ns": 7881010997044,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7880989950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 567,
+      "ns": 7881030559743,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881009950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 568,
+      "ns": 7881050149546,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881029950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 569,
+      "ns": 7881070774096,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881049950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 570,
+      "ns": 7881090406149,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881069950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 571,
+      "ns": 7881111008099,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881089950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 572,
+      "ns": 7881130491188,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881109950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 573,
+      "ns": 7881136162393,
+      "kind": "speech",
+      "epoch": 6,
+      "data": {
+        "revision": 3,
+        "final": false,
+        "onset_ns": 7880249950858,
+        "end_ns": 7881129950858
+      }
+    },
+    {
+      "n": 574,
+      "ns": 7881150387171,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881129950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 575,
+      "ns": 7881170895281,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881149950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 576,
+      "ns": 7881190771962,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881169950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 577,
+      "ns": 7881210473423,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881189950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 578,
+      "ns": 7881230135911,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881209950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 579,
+      "ns": 7881250930886,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881229950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 580,
+      "ns": 7881270629525,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881249950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 581,
+      "ns": 7881290383590,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881269950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 582,
+      "ns": 7881311131601,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881289950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 583,
+      "ns": 7881330894695,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881309950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 584,
+      "ns": 7881350580848,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881329950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 585,
+      "ns": 7881370129366,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881349950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 586,
+      "ns": 7881391425214,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881369950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 587,
+      "ns": 7881411098779,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881389950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 588,
+      "ns": 7881431203087,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881409950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 589,
+      "ns": 7881451489908,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881429950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 590,
+      "ns": 7881471224656,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881449950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 591,
+      "ns": 7881490867574,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881469950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 592,
+      "ns": 7881510448094,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881489950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 593,
+      "ns": 7881531372910,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881509950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 594,
+      "ns": 7881558036253,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881529950858,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 595,
+      "ns": 7881588514830,
+      "kind": "mic",
+      "epoch": 6,
+      "data": {
+        "start_ns": 7881549950858,
+        "duration_ms": 8.9375
+      }
+    },
+    {
+      "n": 596,
+      "ns": 7881671541654,
+      "kind": "speech",
+      "epoch": 6,
+      "data": {
+        "revision": 4,
+        "final": true,
+        "onset_ns": 7880249950858,
+        "end_ns": 7881590298021
+      }
+    },
+    {
+      "n": 597,
+      "ns": 7881672394616,
+      "kind": "invalidate",
+      "epoch": 7,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 598,
+      "ns": 7881723175826,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 242,
+        "captured_ns": 7881707800211,
+        "cost_ms": 50.154207,
+        "changed": true,
+        "superseded": false
+      }
+    },
+    {
+      "n": 599,
+      "ns": 7881723437389,
+      "kind": "phase",
+      "epoch": 7,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 600,
+      "ns": 7881750713720,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881728225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 601,
+      "ns": 7881768566683,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881748225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 602,
+      "ns": 7881789481458,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881768225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 603,
+      "ns": 7881809229949,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881788225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 604,
+      "ns": 7881828974114,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881808225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 605,
+      "ns": 7881848685045,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881828225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 606,
+      "ns": 7881869381086,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881848225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 607,
+      "ns": 7881889048946,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881868225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 608,
+      "ns": 7881908691769,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881888225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 609,
+      "ns": 7881929303027,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881908225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 610,
+      "ns": 7881948936327,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881928225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 611,
+      "ns": 7881968499640,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881948225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 612,
+      "ns": 7881989181344,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881968225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 613,
+      "ns": 7882009019891,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7881988225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 614,
+      "ns": 7882028837027,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882008225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 615,
+      "ns": 7882048468572,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882028225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 616,
+      "ns": 7882069031317,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882048225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 617,
+      "ns": 7882088729423,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882068225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 618,
+      "ns": 7882109217277,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882088225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 619,
+      "ns": 7882128673940,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882108225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 620,
+      "ns": 7882143743128,
+      "kind": "speech",
+      "epoch": 7,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 7881728225245,
+        "end_ns": 7882128225245
+      }
+    },
+    {
+      "n": 621,
+      "ns": 7882148928372,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882128225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 622,
+      "ns": 7882168429932,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882148225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 623,
+      "ns": 7882188867200,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882168225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 624,
+      "ns": 7882208507288,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882188225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 625,
+      "ns": 7882228979928,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882208225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 626,
+      "ns": 7882248451514,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882228225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 627,
+      "ns": 7882268934290,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882248225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 628,
+      "ns": 7882288622496,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882268225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 629,
+      "ns": 7882309903681,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882288225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 630,
+      "ns": 7882329884677,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882308225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 631,
+      "ns": 7882349563584,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882328225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 632,
+      "ns": 7882369264696,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882348225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 633,
+      "ns": 7882377369747,
+      "kind": "speech",
+      "epoch": 7,
+      "data": {
+        "revision": 2,
+        "final": false,
+        "onset_ns": 7881728225245,
+        "end_ns": 7882368225245
+      }
+    },
+    {
+      "n": 634,
+      "ns": 7882388579584,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882368225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 635,
+      "ns": 7882409213247,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882388225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 636,
+      "ns": 7882429118094,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882408225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 637,
+      "ns": 7882449035209,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882428225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 638,
+      "ns": 7882468863326,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882448225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 639,
+      "ns": 7882488531717,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882468225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 640,
+      "ns": 7882509190112,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882488225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 641,
+      "ns": 7882528766926,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882508225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 642,
+      "ns": 7882549286426,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882528225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 643,
+      "ns": 7882568874897,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882548225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 644,
+      "ns": 7882588541741,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882568225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 645,
+      "ns": 7882609146149,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882588225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 646,
+      "ns": 7882629431908,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882608225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 647,
+      "ns": 7882648939569,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882628225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 648,
+      "ns": 7882668441820,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882648225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 649,
+      "ns": 7882689142162,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882668225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 651,
+      "ns": 7882708669742,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882688225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 652,
+      "ns": 7882729229002,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882708225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 653,
+      "ns": 7882748971931,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882728225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 654,
+      "ns": 7882768470717,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882748225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 655,
+      "ns": 7882788996297,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882768225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 656,
+      "ns": 7882808870758,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882788225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 657,
+      "ns": 7882828699911,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882808225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 658,
+      "ns": 7882848593410,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882828225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 659,
+      "ns": 7882870394843,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882848225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 660,
+      "ns": 7882890215984,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882868225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 661,
+      "ns": 7882908611988,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882888225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 662,
+      "ns": 7882929392236,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882908225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 663,
+      "ns": 7882949473318,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882928225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 664,
+      "ns": 7882969182299,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882948225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 665,
+      "ns": 7882988793715,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882968225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 666,
+      "ns": 7883009432245,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7882988225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 667,
+      "ns": 7883029781665,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883008225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 668,
+      "ns": 7883049621434,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883028225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 669,
+      "ns": 7883069193741,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883048225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 670,
+      "ns": 7883088749612,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883068225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 671,
+      "ns": 7883108717074,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883088225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 672,
+      "ns": 7883128510503,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883108225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 673,
+      "ns": 7883149077826,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883128225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 674,
+      "ns": 7883168642732,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883148225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 675,
+      "ns": 7883189106128,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883168225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 676,
+      "ns": 7883208692295,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883188225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 677,
+      "ns": 7883228618654,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883208225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 678,
+      "ns": 7883249212107,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883228225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 679,
+      "ns": 7883269007268,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883248225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 680,
+      "ns": 7883288873076,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883268225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 681,
+      "ns": 7883308762636,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883288225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 682,
+      "ns": 7883328437046,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883308225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 683,
+      "ns": 7883349102405,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883328225245,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 684,
+      "ns": 7883351611186,
+      "kind": "mic",
+      "epoch": 7,
+      "data": {
+        "start_ns": 7883348225245,
+        "duration_ms": 3.25
+      }
+    },
+    {
+      "n": 685,
+      "ns": 7883359548316,
+      "kind": "speech",
+      "epoch": 7,
+      "data": {
+        "revision": 3,
+        "final": true,
+        "onset_ns": 7881728225245,
+        "end_ns": 7883351906200
+      }
+    },
+    {
+      "n": 686,
+      "ns": 7883359870430,
+      "kind": "invalidate",
+      "epoch": 8,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 687,
+      "ns": 7883359916519,
+      "kind": "phase",
+      "epoch": 8,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 688,
+      "ns": 7883359929709,
+      "kind": "intent",
+      "epoch": 8,
+      "data": {
+        "word_ns": 7881728225245
+      }
+    },
+    {
+      "n": 690,
+      "ns": 7883389523873,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 244,
+        "age_ms": 8.076604
+      }
+    },
+    {
+      "n": 691,
+      "ns": 7883389526267,
+      "kind": "plan",
+      "epoch": 8,
+      "data": {
+        "frame": 244
+      }
+    },
+    {
+      "n": 780,
+      "ns": 7898405246164,
+      "kind": "proposal",
+      "epoch": 8,
+      "data": {
+        "frame": 244,
+        "partial": false,
+        "op": "restore",
+        "delay_ms": 15015.664394
+      }
+    },
+    {
+      "n": 782,
+      "ns": 7898417848104,
+      "kind": "policy",
+      "epoch": 8,
+      "data": {
+        "verdict": "allow",
+        "op": "restore",
+        "cost_ms": 0.067192
+      }
+    },
+    {
+      "n": 783,
+      "ns": 7898419336695,
+      "kind": "dispatch",
+      "epoch": 8,
+      "data": {
+        "op": "set",
+        "frame": 333,
+        "age_ms": 45.347151,
+        "pixels_age_ms": 6.636793,
+        "post_ms": 1.335331
+      }
+    },
+    {
+      "n": 784,
+      "ns": 7898472172618,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 334,
+        "captured_ns": 7898466154942,
+        "cost_ms": 54.725518,
+        "changed": true,
+        "superseded": true
+      }
+    },
+    {
+      "n": 785,
+      "ns": 7898472314431,
+      "kind": "effect",
+      "epoch": 8,
+      "data": {
+        "frame": 334,
+        "render_ms": 46.825077,
+        "observed_ms": 52.983234
+      }
+    },
+    {
+      "n": 786,
+      "ns": 7898472348082,
+      "kind": "phase",
+      "epoch": 8,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 787,
+      "ns": 7898472359059,
+      "kind": "outcome",
+      "epoch": 8,
+      "data": {
+        "status": "verified",
+        "steps": 1
+      }
+    },
+    {
+      "n": 788,
+      "ns": 7898496378426,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898475540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 790,
+      "ns": 7898516658032,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898495540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 791,
+      "ns": 7898536158204,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898515540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 792,
+      "ns": 7898556605763,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898535540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 793,
+      "ns": 7898576102251,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898555540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 794,
+      "ns": 7898595725868,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898575540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 795,
+      "ns": 7898616360894,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898595540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 796,
+      "ns": 7898636049696,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898615540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 797,
+      "ns": 7898656652554,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898635540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 798,
+      "ns": 7898676507960,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898655540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 799,
+      "ns": 7898696121784,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898675540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 800,
+      "ns": 7898716639248,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898695540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 801,
+      "ns": 7898736422276,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898715540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 802,
+      "ns": 7898756034978,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898735540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 803,
+      "ns": 7898776678903,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898755540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 804,
+      "ns": 7898796339517,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898775540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 805,
+      "ns": 7898815953551,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898795540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 806,
+      "ns": 7898836722444,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898815540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 807,
+      "ns": 7898856359903,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898835540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 808,
+      "ns": 7898876058704,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898855540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 809,
+      "ns": 7898896325070,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898875540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 810,
+      "ns": 7898916029089,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898895540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 811,
+      "ns": 7898936674776,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898915540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 812,
+      "ns": 7898956294549,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898935540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 813,
+      "ns": 7898975973380,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898955540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 814,
+      "ns": 7898995993615,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898975540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 815,
+      "ns": 7899015821717,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7898995540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 816,
+      "ns": 7899036542042,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899015540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 817,
+      "ns": 7899056107943,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899035540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 818,
+      "ns": 7899075966174,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899055540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 819,
+      "ns": 7899096121954,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899075540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 820,
+      "ns": 7899116133617,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899095540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 821,
+      "ns": 7899129320953,
+      "kind": "speech",
+      "epoch": 8,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 7898495540990,
+        "end_ns": 7899115540990
+      }
+    },
+    {
+      "n": 822,
+      "ns": 7899136559187,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899115540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 823,
+      "ns": 7899156461800,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899135540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 824,
+      "ns": 7899176654045,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899155540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 825,
+      "ns": 7899196654932,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899175540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 826,
+      "ns": 7899216869188,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899195540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 827,
+      "ns": 7899237566504,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899215540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 828,
+      "ns": 7899255759057,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899235540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 829,
+      "ns": 7899275804581,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899255540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 830,
+      "ns": 7899296152940,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899275540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 831,
+      "ns": 7899316109740,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899295540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 832,
+      "ns": 7899335892208,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899315540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 833,
+      "ns": 7899355980075,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899335540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 834,
+      "ns": 7899376595722,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899355540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 835,
+      "ns": 7899396499763,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899375540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 836,
+      "ns": 7899416502092,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899395540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 837,
+      "ns": 7899436193722,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899415540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 838,
+      "ns": 7899455867696,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899435540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 839,
+      "ns": 7899475933480,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899455540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 840,
+      "ns": 7899496654281,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899475540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 842,
+      "ns": 7899516660264,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899495540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 843,
+      "ns": 7899536247668,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899515540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 844,
+      "ns": 7899555927271,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899535540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 845,
+      "ns": 7899576690945,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899555540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 846,
+      "ns": 7899596498972,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899575540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 847,
+      "ns": 7899606733542,
+      "kind": "speech",
+      "epoch": 8,
+      "data": {
+        "revision": 2,
+        "final": false,
+        "onset_ns": 7898495540990,
+        "end_ns": 7899595540990
+      }
+    },
+    {
+      "n": 848,
+      "ns": 7899616918598,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899595540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 849,
+      "ns": 7899636461074,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899615540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 850,
+      "ns": 7899656407318,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899635540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 851,
+      "ns": 7899676207232,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899655540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 852,
+      "ns": 7899695943109,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899675540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 853,
+      "ns": 7899715706498,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899695540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 854,
+      "ns": 7899736367058,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899715540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 855,
+      "ns": 7899756870521,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899735540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 856,
+      "ns": 7899776680950,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899755540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 857,
+      "ns": 7899796579762,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899775540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 858,
+      "ns": 7899816204843,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899795540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 859,
+      "ns": 7899835882818,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899815540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 860,
+      "ns": 7899856108894,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899835540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 861,
+      "ns": 7899875900289,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899855540990,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 862,
+      "ns": 7899886503315,
+      "kind": "mic",
+      "epoch": 8,
+      "data": {
+        "start_ns": 7899875540990,
+        "duration_ms": 9.375
+      }
+    },
+    {
+      "n": 863,
+      "ns": 7899894185542,
+      "kind": "speech",
+      "epoch": 8,
+      "data": {
+        "revision": 3,
+        "final": true,
+        "onset_ns": 7898495540990,
+        "end_ns": 7899886903157
+      }
+    },
+    {
+      "n": 864,
+      "ns": 7899894245302,
+      "kind": "invalidate",
+      "epoch": 9,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 865,
+      "ns": 7899894260134,
+      "kind": "phase",
+      "epoch": 9,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 866,
+      "ns": 7899894299854,
+      "kind": "intent",
+      "epoch": 9,
+      "data": {
+        "word_ns": 7898495540990
+      }
+    },
+    {
+      "n": 868,
+      "ns": 7899924808287,
+      "kind": "invalidate",
+      "epoch": 10,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 869,
+      "ns": 7899927814934,
+      "kind": "handoff",
+      "epoch": 10,
+      "data": {}
+    },
+    {
+      "n": 870,
+      "ns": 7899927838209,
+      "kind": "phase",
+      "epoch": 10,
+      "data": {
+        "phase": "teaching"
+      }
+    },
+    {
+      "n": 871,
+      "ns": 7899927849346,
+      "kind": "outcome",
+      "epoch": 10,
+      "data": {
+        "status": "handoff",
+        "steps": 0
+      }
+    },
+    {
+      "n": 872,
+      "ns": 7899955669977,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7899934219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 874,
+      "ns": 7899975049883,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7899954219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 875,
+      "ns": 7899994726181,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7899974219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 876,
+      "ns": 7900015220631,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7899994219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 877,
+      "ns": 7900034841449,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900014219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 878,
+      "ns": 7900054634603,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900034219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 879,
+      "ns": 7900075220665,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900054219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 880,
+      "ns": 7900094758224,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900074219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 881,
+      "ns": 7900115366656,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900094219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 882,
+      "ns": 7900134849511,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900114219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 883,
+      "ns": 7900154415513,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900134219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 884,
+      "ns": 7900174905706,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900154219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 885,
+      "ns": 7900194583286,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900174219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 886,
+      "ns": 7900215218116,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900194219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 887,
+      "ns": 7900234822320,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900214219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 888,
+      "ns": 7900254472714,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900234219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 889,
+      "ns": 7900275048241,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900254219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 890,
+      "ns": 7900294713005,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900274219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 891,
+      "ns": 7900314593521,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900294219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 892,
+      "ns": 7900335169128,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900314219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 893,
+      "ns": 7900356319880,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900334219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 894,
+      "ns": 7900376088757,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900354219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 895,
+      "ns": 7900395843143,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900374219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 896,
+      "ns": 7900416197411,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900394219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 897,
+      "ns": 7900435556931,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900414219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 898,
+      "ns": 7900456534824,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900434219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 899,
+      "ns": 7900475067359,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900454219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 900,
+      "ns": 7900494794668,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900474219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 901,
+      "ns": 7900514448497,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900494219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 902,
+      "ns": 7900535087935,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900514219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 903,
+      "ns": 7900554734052,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900534219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 904,
+      "ns": 7900576127445,
+      "kind": "mic",
+      "epoch": 10,
+      "data": {
+        "start_ns": 7900554219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 905,
+      "ns": 7900590192684,
+      "kind": "speech",
+      "epoch": 10,
+      "data": {
+        "revision": 1,
+        "final": false,
+        "onset_ns": 7899934219508,
+        "end_ns": 7900574219508
+      }
+    },
+    {
+      "n": 906,
+      "ns": 7900590225694,
+      "kind": "brake",
+      "epoch": 11,
+      "data": {
+        "reason": "pause",
+        "received_ns": 7900590219615,
+        "blocked_ns": 7900590222429,
+        "latency_ms": 0.002814
+      }
+    },
+    {
+      "n": 907,
+      "ns": 7900590230651,
+      "kind": "ack",
+      "epoch": 11,
+      "data": {
+        "clean": true
+      }
+    },
+    {
+      "n": 908,
+      "ns": 7900590461419,
+      "kind": "phase",
+      "epoch": 11,
+      "data": {
+        "phase": "paused"
+      }
+    },
+    {
+      "n": 909,
+      "ns": 7900590668290,
+      "kind": "phase",
+      "epoch": 11,
+      "data": {
+        "phase": "paused"
+      }
+    },
+    {
+      "n": 910,
+      "ns": 7900594874644,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900574219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 911,
+      "ns": 7900615392268,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900594219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 912,
+      "ns": 7900635086373,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900614219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 913,
+      "ns": 7900654672614,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900634219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 914,
+      "ns": 7900674464977,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900654219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 915,
+      "ns": 7900695160720,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900674219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 916,
+      "ns": 7900714931599,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900694219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 917,
+      "ns": 7900734614707,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900714219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 918,
+      "ns": 7900755171100,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900734219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 919,
+      "ns": 7900774877864,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900754219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 920,
+      "ns": 7900794419388,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900774219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 921,
+      "ns": 7900815041289,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900794219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 922,
+      "ns": 7900836240390,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900814219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 923,
+      "ns": 7900856280025,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900834219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 924,
+      "ns": 7900875174851,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900854219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 925,
+      "ns": 7900894896636,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900874219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 926,
+      "ns": 7900914587717,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900894219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 927,
+      "ns": 7900935532505,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900914219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 928,
+      "ns": 7900955376414,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900934219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 929,
+      "ns": 7900975370089,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900954219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 930,
+      "ns": 7900995001750,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900974219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 931,
+      "ns": 7901014737797,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7900994219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 932,
+      "ns": 7901035350345,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7901014219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 933,
+      "ns": 7901054977217,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7901034219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 934,
+      "ns": 7901075457335,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7901054219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 935,
+      "ns": 7901095104921,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7901074219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 936,
+      "ns": 7901114913818,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7901094219508,
+        "duration_ms": 20.0
+      }
+    },
+    {
+      "n": 937,
+      "ns": 7901129651549,
+      "kind": "mic",
+      "epoch": 11,
+      "data": {
+        "start_ns": 7901114219508,
+        "duration_ms": 14.875
+      }
+    },
+    {
+      "n": 938,
+      "ns": 7901138313752,
+      "kind": "speech",
+      "epoch": 11,
+      "data": {
+        "revision": 2,
+        "final": true,
+        "onset_ns": 7899934219508,
+        "end_ns": 7901130097891
+      }
+    },
+    {
+      "n": 939,
+      "ns": 7901138513553,
+      "kind": "invalidate",
+      "epoch": 12,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 940,
+      "ns": 7901138640454,
+      "kind": "phase",
+      "epoch": 12,
+      "data": {
+        "phase": "disconnected"
+      }
+    }
+  ],
+  "ip_filter": true
+}

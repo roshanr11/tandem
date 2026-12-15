@@ -1,0 +1,79 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "recognizer": "Vosk small English US 0.15",
+  "test": "OpenSLR LibriSpeech",
+  "partition": "test-clean",
+  "sha256": "39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23",
+  "audio_seconds": 19452.481,
+  "summary": {
+    "bare": {
+      "recordings": 2620,
+      "energy_hold": 2620,
+      "intervals": 7066,
+      "result_none": 1484,
+      "recordings_with_brake": 530,
+      "recordings_would_enable": 23,
+      "result_repeat": 4738,
+      "result_disconnect": 105,
+      "result_end session": 77,
+      "result_there": 186,
+      "result_other": 249,
+      "result_cancel": 66,
+      "result_adjust": 13,
+      "result_pause": 80,
+      "result_stop": 57,
+      "result_faster": 2,
+      "result_renew": 6,
+      "result_slower": 1,
+      "result_mute": 1,
+      "result_restore": 1
+    },
+    "phrases": {
+      "recordings": 2620,
+      "energy_hold": 2620,
+      "intervals": 7066,
+      "result_none": 1484,
+      "recordings_with_brake": 530,
+      "recordings_would_enable": 0,
+      "result_repeat": 4923,
+      "result_disconnect": 105,
+      "result_end session": 77,
+      "result_there": 186,
+      "result_cancel": 66,
+      "result_other": 87,
+      "result_pause": 80,
+      "result_stop": 57,
+      "result_mute": 1
+    },
+    "name": {
+      "recordings": 2620,
+      "energy_hold": 2620,
+      "intervals": 7066,
+      "result_none": 6494,
+      "recordings_with_brake": 530,
+      "recordings_would_enable": 0,
+      "result_disconnect": 105,
+      "result_end session": 77,
+      "result_there": 186,
+      "result_cancel": 66,
+      "result_pause": 80,
+      "result_stop": 57,
+      "result_mute": 1
+    }
+  },
+  "scope": "Eligibility in a fresh renewable gesture for each recognized interval. No dispatch.",
+  "decoder_cpu_ms": {
+    "n": 2620,
+    "p50": 188.186,
+    "p95": 527.179
+  }
+}

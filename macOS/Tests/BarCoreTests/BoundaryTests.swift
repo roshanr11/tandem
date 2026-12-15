@@ -1,0 +1,224 @@
+import XCTest
+
+@testable import BarCore
+
+final class BoundaryTests: XCTestCase {
+  let sample = Stroke(kind: "set", value: 1)
+
+  func request(
+    _ gate: Interlock, serial: Int = 1, epoch: Int = 2, window: String = "a",
+    expiry: UInt64 = 807, stroke: Stroke? = nil
+  ) -> Submission {
+    Submission(
+      window: window, frame: 42, serial: serial, epoch: epoch, fence: gate.fence,
+      expires: expiry, ref: "item", stroke: stroke ?? sample)
+  }
+
+  func running() throws -> Interlock {
+    let lock = Interlock(now: { 99 })
+    try lock.connect(windows: ["a"], authority: .slider)
+    lock.runtimeEpoch(2, blocked: false)
+    return lock
+  }
+
+  func testPostOnce() throws {
+    let gate = try running()
+    let op = request(gate)
+    var posts = 0
+    try gate.commit(op) { posts += 1 }
+    XCTAssertThrowsError(try gate.commit(op) { posts += 1 })
+    XCTAssertEqual(posts, 1)
+  }
+
+  func testStale() throws {
+    let gate = try running()
+    for op in [
+      request(gate, expiry: 99), request(gate, expiry: 400_000_000),
+      request(gate, epoch: 1), request(gate, window: "x"),
+      request(gate, stroke: Stroke(kind: "key", keys: ["return"])),
+      request(gate, stroke: Stroke(kind: "set", button: 3)),
+    ] {
+      XCTAssertThrowsError(try gate.commit(op) { XCTFail() })
+    }
+    let queued = request(gate)
+    gate.invalidate()
+    gate.runtimeEpoch(3, blocked: false)
+    XCTAssertThrowsError(try gate.commit(queued) { XCTFail() })
+    XCTAssertTrue(gate.paused)
+    gate.resume()
+    XCTAssertThrowsError(try gate.commit(queued) { XCTFail() })
+    gate.runtimeEpoch(4, blocked: false)
+    try gate.commit(request(gate, epoch: 4)) {}
+    gate.disconnect()
+    gate.resume()
+    XCTAssertFalse(gate.active)
+    XCTAssertThrowsError(try gate.connect(windows: ["new"], authority: .slider))
+  }
+
+  func testPauseWhileHostIsInspecting() throws {
+    let gate = try running()
+    let queued = request(gate)
+    let start = DispatchSemaphore(value: 0)
+    let resume = DispatchSemaphore(value: 0)
+    let ended = expectation(description: "Post rejected")
+    DispatchQueue.global().async {
+      start.signal()
+      resume.wait()
+      do {
+        try gate.commit(queued) { XCTFail("Obsolete input escaped") }
+      } catch { ended.fulfill() }
+    }
+    XCTAssertEqual(start.wait(timeout: .now() + 2), .success)
+    gate.invalidate()
+    resume.signal()
+    wait(for: [ended], timeout: 2)
+  }
+
+  func testOneShotHoldBeatsAnOutstandingProposal() throws {
+    let gate = try running()
+    XCTAssertFalse(gate.holdOnVoice())
+    gate.setWorking(true)
+    let stroke = request(gate)
+    XCTAssertTrue(gate.holdOnVoice())
+    gate.setWorking(false)
+    gate.explicitContinuation()
+    XCTAssertThrowsError(try gate.commit(stroke) { XCTFail() })
+    XCTAssertEqual(gate.retireIfRevoked(stroke)?.status, .refused)
+    gate.invalidate(pause: false)
+    gate.runtimeEpoch(3, blocked: false)
+    try gate.commit(request(gate, serial: 2, epoch: 3)) {}
+  }
+
+  func testHoldAndUserWins() throws {
+    let gate = try running()
+    gate.setMotion(true, epoch: 2)
+    XCTAssertTrue(gate.holdOnVoice())
+    XCTAssertThrowsError(try gate.commit(request(gate)) { XCTFail() })
+    gate.explicitContinuation()
+    try gate.commit(request(gate)) {}
+    XCTAssertTrue(gate.holdOnVoice())
+    gate.invalidate()
+    gate.explicitContinuation()
+    XCTAssertFalse(gate.active)
+  }
+
+  func testRetireQueuedPostAndContinueAfterHold() throws {
+    let gate = try running()
+    let op = request(gate)
+    XCTAssertNil(gate.retireIfRevoked(op))
+    gate.setMotion(true, epoch: 2)
+    XCTAssertTrue(gate.holdOnVoice())
+    XCTAssertNil(gate.retireIfRevoked(request(gate, serial: 2)))
+    XCTAssertNil(gate.retireIfRevoked(request(gate, window: "b")))
+    XCTAssertNil(gate.retireIfRevoked(request(gate, epoch: 3)))
+    XCTAssertNil(gate.retireIfRevoked(request(gate, stroke: Stroke(kind: "text", text: "a"))))
+    let refused = try XCTUnwrap(gate.retireIfRevoked(op))
+    XCTAssertEqual(refused.status, .refused)
+    XCTAssertEqual(refused.started_ns, 99)
+    XCTAssertNil(gate.retireIfRevoked(op))
+    gate.explicitContinuation()
+    XCTAssertThrowsError(try gate.commit(op) { XCTFail() })
+    var posted = 0
+    let receipt = try gate.commit(request(gate, serial: 2)) { posted += 1 }
+    XCTAssertEqual(receipt.status, .posted)
+    XCTAssertEqual(receipt.serial, 2)
+    XCTAssertEqual(posted, 1)
+    XCTAssertEqual(
+      try JSONDecoder().decode(InputReceipt.self, from: JSONEncoder().encode(receipt)), receipt)
+  }
+
+  func testAHostFailureCannotMasqueradeAsRefusal() throws {
+    let gate = try running()
+    let op = request(gate)
+    var calls = 0
+    XCTAssertThrowsError(
+      try gate.commit(op) {
+        calls += 1
+        throw FlowError.unavailable
+      })
+    XCTAssertTrue(gate.paused)
+    XCTAssertNil(gate.retireIfRevoked(op))
+    XCTAssertThrowsError(try gate.commit(op) { calls += 1 })
+    XCTAssertEqual(calls, 1)
+  }
+
+  func testOldQueuedSerialAfterCancellation() throws {
+    let gate = try running()
+    let first = request(gate)
+    gate.invalidate()
+    gate.runtimeEpoch(3, blocked: true)
+    gate.resume()
+    gate.runtimeEpoch(4, blocked: false)
+    XCTAssertEqual(gate.retireIfRevoked(first)?.status, .refused)
+    let next = try gate.commit(request(gate, serial: 2, epoch: 4)) {}
+    XCTAssertEqual(next.status, .posted)
+  }
+
+  func testOnlyOurKnownAnnotationMayCoverTheControl() {
+    let doc = CGRect(x: -1000, y: 100, width: 600, height: 600)
+    let field = CGRect(x: -900, y: 250, width: 200, height: 100)
+    let target = VisibleLayer(window: 42, pid: 23, bounds: doc, alpha: 1)
+    let ink = VisibleLayer(window: 12, pid: 99, bounds: doc, alpha: 1)
+    let bar = VisibleLayer(window: 13, pid: 99, bounds: field, alpha: 1)
+    let wrongOwner = VisibleLayer(window: 12, pid: 25, bounds: field, alpha: 1)
+    let beside = VisibleLayer(window: 15, pid: 26, bounds: field.offsetBy(dx: 200, dy: 0), alpha: 1)
+    let sliver = VisibleLayer(
+      window: 15, pid: 26, bounds: field.offsetBy(dx: 199, dy: 0), alpha: 0.5)
+    let gone = VisibleLayer(window: 16, pid: 26, bounds: field, alpha: 0)
+    func visible(_ layers: [VisibleLayer]) -> Bool {
+      VisibleLayer.visible(field, in: 42, pid: 23, layers: layers, ink: 12, host: 99)
+    }
+    XCTAssertTrue(visible([ink, beside, gone, target, sliver]))
+    XCTAssertFalse(visible([ink, sliver, target]))
+    XCTAssertFalse(visible([ink, bar, target]))
+    XCTAssertFalse(visible([wrongOwner, target]))
+    XCTAssertFalse(visible([ink]))
+    XCTAssertFalse(visible([VisibleLayer(window: 42, pid: 12, bounds: doc, alpha: 1)]))
+    XCTAssertFalse(visible([VisibleLayer(window: 42, pid: 23, bounds: doc, alpha: 0)]))
+  }
+
+  func testNoTypedShortcut() {
+    let allowed = Authority.plainText
+    XCTAssertTrue(allowed.permits(Stroke(kind: "text", text: "é")))
+    XCTAssertFalse(allowed.permits(Stroke(kind: "text", text: "\n")))
+    XCTAssertFalse(allowed.permits(Stroke(kind: "text", text: "send")))
+    XCTAssertFalse(allowed.permits(Stroke(kind: "key", keys: ["cmd", "return"])))
+    XCTAssertFalse(allowed.permits(Stroke(kind: "press")))
+    XCTAssertFalse(allowed.permits(Stroke(kind: "set", value: 0)))
+  }
+
+  func testSpeechAndSwitch() {
+    XCTAssertEqual(LocalCue.from("Right there!", moving: true), .there)
+    XCTAssertEqual(LocalCue.from("There.", moving: false), .none)
+    XCTAssertEqual(LocalCue.from("type stop", moving: true), .none)
+    XCTAssertEqual(LocalCue.from("Tandem, stop.", moving: false), .stop)
+    XCTAssertEqual(LocalCue.from("Resume now.", moving: false), .resume)
+    var keys = EscapeSwitch()
+    XCTAssertFalse(keys.press(at: 1, repeated: false))
+    XCTAssertFalse(keys.press(at: 2, repeated: true))
+    XCTAssertFalse(keys.press(at: 600_000_000, repeated: false))
+    XCTAssertTrue(keys.press(at: 700_000_000, repeated: false))
+    var t = Revision()
+    XCTAssertTrue(t.apply(id: "a", revision: 1, text: "ab", final: false))
+    XCTAssertTrue(t.apply(id: "a", revision: 2, text: "xy", final: true))
+    XCTAssertFalse(t.apply(id: "a", revision: 3, text: "zz", final: true))
+    XCTAssertEqual(t.text, "xy")
+    XCTAssertTrue(t.apply(id: "b", revision: 1, text: "u", final: false))
+    XCTAssertFalse(t.apply(id: "a", revision: 4, text: "q", final: true))
+  }
+
+  func testWireSplitAndLimits() throws {
+    let bytes = try Lines.packet(id: 2, fence: 31, action: ["type": "halt"])
+    let packet = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+    XCTAssertEqual(packet["fence"] as? Int, 31)
+    let payload = Data("{\"v\":1,\"event\":\"state\",\"data\":{\"phase\":\"working\"}}\n".utf8)
+    var reader = Lines()
+    XCTAssertTrue(try reader.accept(payload.prefix(11)).isEmpty)
+    let results = try reader.accept(payload.dropFirst(11) + payload)
+    XCTAssertEqual(results.count, 2)
+    XCTAssertThrowsError(try reader.accept(Data(repeating: 3, count: 65536)))
+    XCTAssertThrowsError(try Lines.media(metadata: Data(), jpeg: Data([9])))
+    let media = try Lines.media(metadata: Data([9]), jpeg: Data([8, 7]))
+    XCTAssertEqual([UInt8](media), [0, 0, 0, 1, 0, 0, 0, 2, 9, 8, 7])
+  }
+}

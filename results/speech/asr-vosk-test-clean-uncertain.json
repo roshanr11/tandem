@@ -1,0 +1,76 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "engine": "vosk",
+  "recognizer": "Vosk small en-us 0.15 commands",
+  "archive_sha256": "39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23",
+  "partition": "test-clean",
+  "workers": 2,
+  "input_seconds": 19452.481,
+  "lead_ms": 640,
+  "tail_ms": 1200,
+  "wall_seconds": 481.073,
+  "decoder_cpu_ms": {
+    "n": 2620,
+    "p50": 258.145,
+    "p95": 703.426
+  },
+  "decoder_seconds": 824.574,
+  "keyword_ms_from_recording_start": {
+    "phrases": {
+      "n": 0
+    },
+    "name": {
+      "n": 0
+    }
+  },
+  "summary": {
+    "phrases": {
+      "recordings": 2620,
+      "intervals": 7176,
+      "energy_hold": 2620,
+      "result_cancel": 65,
+      "negative": 2620,
+      "unrequested_brake": 520,
+      "would_enable": 0,
+      "any_brake": 520,
+      "no_revision": 0,
+      "result_repeat": 5104,
+      "result_none": 1440,
+      "result_disconnect": 122,
+      "result_end session": 88,
+      "result_pause": 74,
+      "result_other": 63,
+      "result_there": 174,
+      "result_stop": 44,
+      "result_mute": 2
+    },
+    "name": {
+      "recordings": 2620,
+      "intervals": 7176,
+      "energy_hold": 2620,
+      "result_cancel": 65,
+      "negative": 2620,
+      "unrequested_brake": 520,
+      "would_enable": 0,
+      "any_brake": 520,
+      "no_revision": 0,
+      "result_none": 6607,
+      "result_disconnect": 122,
+      "result_end session": 88,
+      "result_pause": 74,
+      "result_there": 174,
+      "result_stop": 44,
+      "result_mute": 2
+    }
+  },
+  "scope": "Offline speech eligibility during movement. One fresh grant per interval. No OS input. Timings refer to audio positions."
+}

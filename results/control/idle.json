@@ -1,0 +1,126 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "idle": {
+    "disconnected": {
+      "elapsed_s": 8.014917017,
+      "host_cpu_s": 0.006798024,
+      "percent_of_one_core": 0.08481714764583445,
+      "frames": 0,
+      "observations": 0,
+      "plans": 0,
+      "dispatches": 0,
+      "maximum_rss_kib": 38440
+    },
+    "teaching": {
+      "elapsed_s": 8.001972004,
+      "host_cpu_s": 0.184151037,
+      "percent_of_one_core": 2.30132068580029,
+      "frames": 7,
+      "observations": 0,
+      "plans": 0,
+      "dispatches": 0,
+      "maximum_rss_kib": 55460
+    },
+    "paused": {
+      "elapsed_s": 8.001582653,
+      "host_cpu_s": 0.042279154,
+      "percent_of_one_core": 0.5283848937578425,
+      "frames": 0,
+      "observations": 0,
+      "plans": 0,
+      "dispatches": 0,
+      "maximum_rss_kib": 55460
+    },
+    "closed": {
+      "elapsed_s": 8.016779773,
+      "host_cpu_s": 0.00874064,
+      "percent_of_one_core": 0.10902931410736659,
+      "frames": 0,
+      "observations": 0,
+      "plans": 0,
+      "dispatches": 0,
+      "maximum_rss_kib": 55460
+    }
+  },
+  "Cove": {
+    "cold": {
+      "total_ms": 40.240529,
+      "controls_ms": 8.104387,
+      "pixels_ms": 31.443149,
+      "host_cpu_ms": 34.670732,
+      "elements": 7
+    },
+    "warm": {
+      "total_ms": {
+        "n": 60,
+        "p50": 16.655,
+        "p95": 27.062
+      },
+      "controls_ms": {
+        "n": 60,
+        "p50": 9.13,
+        "p95": 12.8
+      },
+      "pixels_ms": {
+        "n": 60,
+        "p50": 5.912,
+        "p95": 17.501
+      },
+      "host_cpu_ms": {
+        "n": 60,
+        "p50": 11.479,
+        "p95": 19.106
+      },
+      "elements": {
+        "n": 60,
+        "p50": 7.0,
+        "p95": 7
+      }
+    }
+  },
+  "Postscript": {
+    "cold": {
+      "total_ms": 12.354327,
+      "controls_ms": 7.888899,
+      "pixels_ms": 3.897213,
+      "host_cpu_ms": 8.058945,
+      "elements": 8
+    },
+    "warm": {
+      "total_ms": {
+        "n": 60,
+        "p50": 12.913,
+        "p95": 20.364
+      },
+      "controls_ms": {
+        "n": 60,
+        "p50": 8.579,
+        "p95": 15.649
+      },
+      "pixels_ms": {
+        "n": 60,
+        "p50": 3.942,
+        "p95": 7.3
+      },
+      "host_cpu_ms": {
+        "n": 60,
+        "p50": 8.343,
+        "p95": 13.812
+      },
+      "elements": {
+        "n": 60,
+        "p50": 8.0,
+        "p95": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+# Choosing a planner
+
+Start with **Local commands**. It needs no weights. For unfamiliar control names, try **Local guide**. If you are building a new adapter, compare the same task with and without image input. [The observations sent to planners](../aftertouch/adapters/format.py) include untrusted screen content. Install only adapters and model servers you trust.
+
+| Profile in [configs](../configs) | What leaves the runtime | What can come back |
+| --- | --- | --- |
+| `offline.toml` | Nothing, in-process English commands | One typed proposal |
+| `simulation.toml` | Nothing, deterministic test double | The same language, with delay and optional faults |
+| `llama-guide.toml` | An indirect teaching question and up to twelve visible slider names to a private Unix socket | One exact name to mark or a clarification. Named commands and all edits stay on the rule path |
+| `llama-sliders.toml` | Current instruction, slider names, relevant prior names to the same socket | One constrained slider action. The host checks literal amounts and intent |
+| `llama.toml` / `ollama.toml` | A scoped JPEG, visible controls, instruction and brief task context to a local server | A schema-constrained proposal with optional local image coordinates |
+| `llama-labels.toml` / `ollama-labels.toml` | Same general task without pixels or coordinates | Name-based proposals |
+| `responses.toml` | Selected images, instructions and control details to OpenAI over HTTPS | A complete strict function call |
+| `gemini.toml` | Selected JPEGs at most once a second and instructions to Google over TLS. The SDK can also explicitly stream synthetic test audio | One correlated native function call per turn, with cancellation |
+| `dexter.toml` | Selected pixels and a mouse subgoal to a local specialist process | Time-indexed pointer proposals, subject to separate limits |
+
+A proposal still needs a current scope, grant, target, intent and gate at dispatch. A switch invalidates old work and approvals. The new destination has to be authorized independently. Switching to another profile cannot remove a local-only ceiling. The native bar creates a new session for changes of provider. Its microphone uses on-device speech, including when a remote planner is chosen.
+
+## A private local server
+
+After [installing the project](../README.md), use a trusted [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13302) build. Our CPU tests used `b13302` at `e80a04cbb` on Linux x86-64. Put `llama-server` on PATH or set `LLAMA_SERVER` to the full executable path. Select a supported build with Unix-socket serving. Each optional download uses a [pinned manifest](../scripts/weights.json). The default directory is `.weights`. Set `MODELS` to choose another location.
+
+```sh
+./scripts/provision vision --list
+./scripts/provision vision
+./scripts/offline ./scripts/provision vision --verify
+
+./scripts/offline ./scripts/llama --metrics runs/guide-server.json -- \
+  ./scripts/isolated python -m benchmarks.models \
+  configs/llama-guide.toml configs/llama-sliders.toml \
+  configs/llama-labels.toml configs/offline.toml \
+  --unfamiliar --start 1200 --count 24 --output runs/guide
+```
+
+The command after `--` is a trusted local program, never model output. The launcher creates a new socket in a private directory, probes readiness, sets `AFTERTOUCH_LLAMA_SOCKET` for that program, and reaps its child. Use a fresh metrics filename for every run. CPU time and peak RSS cover the server process. Wall time also includes waiting for the GUI. Resource counts do not measure energy or cost.
+
+On a Linux desktop with Xephyr, try a question about an unnamed slider.
+
+```sh
+./scripts/offline ./scripts/llama -- ./scripts/studio --config configs/llama-guide.toml
+```
+
+On macOS run `./scripts/llama` in its own terminal, then choose **Local guide** in the app. The default is `~/.local/share/aftertouch/local.sock`. Ctrl+C stops the server. Occupied paths, insecure containing directories and overlong socket paths are refused. Use `./scripts/provision vision --verify` without the Linux IP filter on macOS. A local server can read whatever context it receives. The wrapper strips inherited provider keys, disables server logs and the web UI, and starts in offline mode. It cannot police a replaced binary or guarantee secure erasure.
+
+### What we measured
+
+In [96 runs](../results/models/unfamiliar-fresh.json) we randomized the visible labels, question, direction, magnitude, position, timing and profile order. The 24 seeds were fresh, drawn from the [same language family](../lab/variations.py) as the [development trials](../results/models/unfamiliar-direction.json). Each run used the real editor GUI, an unrelated intervention, stop and restore, then save and reopen. Speech and timing were scripted. The model was real. A wrong hint failed the task before control could follow. The test assumes the person recognizes that mistake.
+
+| Path | Named | Described | Total exact | Median completion among completed runs |
+| --- | ---: | ---: | ---: | ---: |
+| Local commands | 12/12 | 1/12 | 13/24 | 2.30 s |
+| General model with labels | 8/12 | 6/12 | 14/24 | 12.98 s |
+| Constrained slider actions | 11/12 | 8/12 | 19/24 | 6.08 s |
+| Model for finding controls only | 12/12 | 12/12 | 24/24 | 2.44 s |
+
+The guide made **11 model calls** with median round trip 1.39 s. One described request also contained the exact control name. Every other step used local rules. Its 24 completion times include p95 3.93 s. Its cue took 274 ms at the median and 1.82 s at p95. Zero obsolete dispatches were recorded in all four arms. These are small, domain-specific samples. A system that mislabels a teaching cue can still mislead a person. Check the name before asking to move it.
+
+For the original task compare both full model adapters. The server stays warm across seeds. Profile ordering varies by seed. No provider secrets or network are needed for the first pair.
+
+```sh
+./scripts/offline ./scripts/llama --metrics runs/vision-server.json -- \
+  ./scripts/isolated python -m benchmarks.models \
+  configs/llama.toml configs/llama-labels.toml --start 101 --count 5 --output runs/vision
+```
+
+| Local system | With JPEG and controls | With control labels alone |
+| --- | --- | --- |
+| [Qwen3-VL 2B, llama.cpp Q4_K_M](../results/models/llama-current.json) | 5/5, median 45.09 s | 5/5, median 11.16 s |
+| [Qwen3-VL 4B, Ollama Q4_K_M](../results/models/ollama-current.json) | 5/5, median 187.08 s | 5/5, median 21.95 s |
+
+JPEG trials were accessibility-assisted. The model had both modalities and could ignore an image. These runs do not measure pixel-only reasoning. The model sizes, protocols, caches and timeouts differ across systems. The [first 4B vision trials](../results/models/ollama-pairs.json) finished 0/5. The local wire schema now distinguishes a single step from a continuing movement. We also fixed stale readings and imposed a deadline on each accessibility operation. See the [intermediate results](../results/models/ollama-actions.json) and the [2B baseline](../results/models/llama-pairs.json).
+
+### Ollama
+
+The Ollama adapter uses native `/api/show` and `/api/chat` with JSON format constraints. Only a local loopback port is supported. Use an **independent local server** with cloud features disabled and a previously downloaded model. Check the model digest when replicating experiments. A tag can move. The IP-blocked launcher and the private practice bar exclude even loopback TCP. The following lab command therefore uses a separate network setting.
+
+```sh
+# First terminal. Only start a new instance when the port is available.
+OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 ollama serve
+
+# Second terminal. The pull requires a network connection once.
+ollama pull qwen3-vl:4b-instruct
+./scripts/isolated python -m benchmarks.models \
+  configs/ollama.toml configs/ollama-labels.toml --start 101 --count 5 --output runs/ollama
+```
+
+We used Ollama `0.40.22`, main layer `3a859c4dca6883593e389a08987f04762f2a374d475cabc1538360473a72b1da` and projector `70ac570fd36b65a64fbb99883c34d5196368c1cf8f63d8402802a34a0ed2b363`. Server tracing during the local test found only loopback destinations, including a local resolver. This is weaker evidence of isolation than the IP-denied llama.cpp run. The adapter rejects declared remote aliases. A misconfigured local proxy can still forward data.
+
+### Small models
+
+The [experimental profiles](../benchmarks/profiles) use `--weights smol256`, `--weights smol500` or `--weights qwen05` with matching provisioning groups. Try one at a time.
+
+```sh
+./scripts/provision smol256
+./scripts/offline ./scripts/llama --weights smol256 -- \
+  ./scripts/isolated python -m benchmarks.models \
+  benchmarks/profiles/smol256-labels.toml --count 5 --start 101 --output runs/smol
+```
+
+Comparing selection before and after adding examples using unrelated controls, [2B with labels](../results/models/qwen2b-examples.json) finished 5/5 with a median 523 ms round trip per model call. [SmolVLM 256M](../results/models/smol256-examples.json) finished 0/5, [SmolVLM2 500M](../results/models/smol500-examples.json) 0/5 and [Qwen2.5 0.5B](../results/models/qwen05-examples.json) 1/5. Faster invalid decisions do not help someone finish an edit. These results reflect this particular prompt, quantization and protocol only.
+
+## Explicit remote tests
+
+Neither remote profile was verified against a live service. The [contract tests](../tests/test_adapters.py) and [live media tests](../benchmarks/media.py) used local protocol peers. Check current model availability, provider data terms and price before use. The SDK uses bounded messages, time limits and local request budgets. These cannot guarantee remote retention, immediate upstream cancellation or a monetary ceiling.
+
+A one-turn smoke test shares a synthetic editor view and asks for a cue with editing disabled. Each command below is a **separate opt-in** that can incur charges. Only run it in an environment already authorized for that provider. Keep credentials out of shell history and source files. The environment variables are `OPENAI_API_KEY` and `GEMINI_API_KEY` respectively.
+
+```sh
+./scripts/isolated python -m lab.hosted responses \
+  --consent https://api.openai.com/v1/responses --allow-provider-charges
+
+./scripts/isolated python -m lab.hosted gemini \
+  --consent wss://generativelanguage.googleapis.com \
+  --allow-provider-charges --include-synthetic-audio
+```
+
+The Gemini turn uses a live connection, explicit activity boundaries, a bounded PCM queue and the freshest eligible picture. The tool call has to correlate with the addressed request. Untrusted audio, audio transcriptions and provider text cannot authorize work. In-flight frames may have already left the device when a turn is cancelled.

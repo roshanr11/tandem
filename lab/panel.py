@@ -1,0 +1,557 @@
+"""A movable, keyboard-accessible Qt strip for the private Linux practice desktop.
+
+No screen capture or authority lives in these widgets. All actions are sent
+to a trusted session controller. Visible labels always use plain text.
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt
+from PySide6.QtGui import (
+    QAccessible,
+    QAccessibleAnnouncementEvent,
+    QBrush,
+    QColor,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QRegion,
+    QShortcut,
+)
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSlider,
+    QStyle,
+    QStyleOptionButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .feedback import TRANSITIONS, receipt
+
+SEA = "#91E6D1"
+HONEY = "#FFCF82"
+CORAL = "#FF9386"
+PAPER = "#F4F6F8"
+MUTED = "#B9C5CE"
+PANEL = "#191E25"
+DESK_FLAGS = Qt.WindowType.FramelessWindowHint | Qt.WindowType.X11BypassWindowManagerHint
+
+
+class Backdrop(QWidget):
+    """A quiet desktop surface, always behind the actual editor."""
+
+    def __init__(self, editor):
+        super().__init__(None, DESK_FLAGS | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.editor = editor
+        self.rest: QPoint | None = None
+        self.setGeometry(QApplication.primaryScreen().geometry())
+        self.setWindowTitle("Tandem practice desktop")
+
+    def paintEvent(self, event):
+        with QPainter(self) as p:
+            canvas = QLinearGradient(0, 0, self.width(), self.height())
+            canvas.setColorAt(0, QColor("#516366"))
+            canvas.setColorAt(0.5, QColor("#354452"))
+            canvas.setColorAt(1, QColor("#282E40"))
+            p.fillRect(self.rect(), QBrush(canvas))
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            r = QRectF(*self.editor.xywh)
+            for x in range(23, 0, -1):
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(1, 4, 11, 7))
+                p.drawRoundedRect(r.adjusted(-x, 7 - x, x, x + 7), x, x)
+            p.setPen(QPen(QColor("#566371"), 1))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRect(r.adjusted(-1, -1, 0, 0))
+            if self.rest:
+                p.setPen(QPen(QColor(SEA), 1.5))
+                p.setBrush(QColor("#263641"))
+                p.drawEllipse(self.rest, 37, 37)
+                p.setPen(QPen(QColor("#99B3BB"), 1, Qt.PenStyle.DotLine))
+                p.drawEllipse(self.rest, 25, 25)
+                p.setPen(QColor(PAPER))
+                p.drawText(
+                    QRectF(self.rest.x() - 43, self.rest.y() + 43, 86, 23),
+                    Qt.AlignmentFlag.AlignCenter,
+                    "Rest",
+                )
+
+
+class Prism(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setFixedSize(32, 28)
+        self.setAccessibleName("Tandem")
+        self.setCursor(Qt.CursorShape.SizeAllCursor)
+
+    def paintEvent(self, event):
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            for i, (color, y) in enumerate(((HONEY, 13), (CORAL, 4), (SEA, 8))):
+                pen = QPen(QColor(color), 4.8)
+                pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+                p.setPen(pen)
+                p.drawLine(QPointF(4 + i * 9, y + 11), QPointF(8 + i * 9, y))
+
+
+class Check(QCheckBox):
+    """Keep the native action and accessibility role with a visible tick."""
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        opt = QStyleOptionButton()
+        self.initStyleOption(opt)
+        icon = self.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, opt, self)
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setOpacity(1 if self.isEnabled() else 0.6)
+            p.setPen(QPen(QColor(SEA if self.isChecked() else PAPER), 1.35))
+            p.setBrush(QColor(SEA if self.isChecked() else "#131821"))
+            p.drawRoundedRect(QRectF(icon).adjusted(1, 1, -1, -1), 4, 4)
+            if self.isChecked():
+                p.translate(icon.topLeft())
+                p.scale(icon.width() / 18, icon.height() / 18)
+                path = QPainterPath(QPointF(4.6, 9))
+                path.lineTo(8, 12.4)
+                path.lineTo(13.7, 5.7)
+                p.setPen(
+                    QPen(
+                        QColor("#0F2423"),
+                        2.2,
+                        Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap,
+                        Qt.PenJoinStyle.RoundJoin,
+                    )
+                )
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawPath(path)
+
+
+class Sound(QPushButton):
+    """Show measured input amplitude. No idle wave animation."""
+
+    def __init__(self):
+        super().__init__()
+        self.live = False
+        self.quiet = False
+        self.amplitude = 0
+        self.setFixedWidth(103)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def set_mic(self, enabled, synthetic):
+        self.live = enabled
+        self.setText(("  Voice" if synthetic else "  Mic on") if enabled else "  Mic off")
+        self.setAccessibleName(
+            ("Mute input" if enabled else "Enable microphone")
+            if not synthetic
+            else ("Mute synthetic input" if enabled else "Synthetic input off")
+        )
+        self.setToolTip(self.accessibleName())
+        self.setProperty("tone", "sea" if enabled else "normal")
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            pen = QPen(QColor("#15201F" if self.live else MUTED), 2.2)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            p.setPen(pen)
+            level = 0 if self.quiet or not self.live else self.amplitude
+            for i, h in enumerate((0.25, 0.6, 1, 0.55, 0.28)):
+                c = self.height() / 2
+                half = (2 + 4 * h + 6 * level * h) if self.live else 1.8
+                p.drawLine(QPointF(12 + 4 * i, c - half), QPointF(12 + 4 * i, c + half))
+
+
+def label(name, text=""):
+    field = QLabel(text)
+    field.setObjectName(name)
+    field.setTextFormat(Qt.TextFormat.PlainText)
+    return field
+
+
+def strip(gap=10):
+    row = QHBoxLayout()
+    row.setContentsMargins(0, 0, 0, 0)
+    row.setSpacing(gap)
+    return row
+
+
+class Panel(QWidget):
+    def __init__(
+        self, scope, provider, callback, *, synthetic=False, with_voice=False, steering=False
+    ):
+        super().__init__(None, DESK_FLAGS | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
+        self.callback = callback
+        self.synthetic = synthetic
+        self.with_voice = synthetic or with_voice
+        self.steering = steering
+        self.drag = None
+        self.setWindowTitle("Tandem")
+        self.setAccessibleName("Tandem controls")
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setObjectName("panel")
+        self.body = QVBoxLayout(self)
+        self.body.setContentsMargins(21, 12, 21, 13)
+        self.body.setSpacing(9)
+        head = strip()
+        self.brand = Prism()
+        head.addWidget(self.brand)
+        self.name = label("brand", "Tandem")
+        self.name.setCursor(Qt.CursorShape.SizeAllCursor)
+        head.addWidget(self.name)
+        self.status = label("phase", "Disconnected")
+        head.addWidget(self.status)
+        head.addSpacing(3)
+        self.scope = label("scope", scope)
+        head.addWidget(self.scope)
+        head.addStretch(1)
+        self.flow = label("muted", ("Synthetic speech   ·   " if synthetic else "") + provider)
+        head.addWidget(self.flow)
+        self.usage = label("muted", "")
+        head.addWidget(self.usage)
+        self.options = self.button(
+            "Settings", "settings", "Adjust pace and appearance  ·  Alt + S", small=True
+        )
+        head.addWidget(self.options)
+        self.body.addLayout(head)
+        self.settings = QFrame()
+        tune = strip(15)
+        group = QVBoxLayout(self.settings)
+        group.setContentsMargins(0, 0, 0, 0)
+        group.addLayout(tune)
+        self.pace = QSlider(Qt.Orientation.Horizontal)
+        self.pace.setRange(8, 70)
+        self.pace.setFixedHeight(26)
+        self.pace.setAccessibleName("Time per step in hundredths of a second")
+        self.pace.setFixedWidth(180)
+        self.period = label("period")
+        self.period.setMinimumWidth(146)
+        self.pace.setValue(25)
+        self.pace.valueChanged.connect(self.change_pace)
+        self.period.setText("0.25 s per step")
+        tune.addWidget(self.period)
+        tune.addWidget(self.pace)
+        tune.addStretch(1)
+        self.hands_free = Check("Hands-free")
+        self.hands_free.setToolTip(
+            "Use a phrase like “a bit more”. Nearby speech can sound like instructions."
+        )
+        self.hands_free.setAccessibleDescription(self.hands_free.toolTip())
+        self.headset = Check("Announce results with the mic on   ·   Use headphones")
+        self.headset.setAccessibleDescription(
+            "Audio from a screen reader can be picked up as speech."
+        )
+        if with_voice:
+            speech = strip(20)
+            speech.addWidget(self.hands_free)
+            speech.addWidget(self.headset)
+            speech.addStretch(1)
+            group.addLayout(speech)
+        self.large = Check("Larger text")
+        self.strong = Check("High contrast")
+        self.still = Check("Reduce motion")
+        for field in (self.large, self.strong, self.still):
+            field.toggled.connect(self.appearance)
+            tune.addWidget(field)
+        self.park = self.button(
+            "Park pointer",
+            "park",
+            "Move once to an empty spot outside the editor  ·  Alt + P",
+            small=True,
+        )
+        if not synthetic:
+            tune.addWidget(self.park)
+        self.body.addWidget(self.settings)
+        self.settings.hide()
+        row = strip(9)
+        self.mic = Sound()
+        self.mic.clicked.connect(lambda: self.callback("mic"))
+        self.mic.setEnabled(synthetic or with_voice)
+        self.mic.setObjectName("microphone")
+        row.addWidget(self.mic)
+        self.entry = QLineEdit()
+        self.entry.setAccessibleName("Instruction. Press Return to send.")
+        self.entry.setMaxLength(512)
+        self.entry.setClearButtonEnabled(True)
+        self.entry.setPlaceholderText("Type an instruction or ask where to start")
+        self.entry.returnPressed.connect(self.submit)
+        self.entry.setObjectName("instruction")
+        row.addWidget(self.entry, 1)
+        self.submit_button = self.button("Run", "run", "Send this instruction  ·  Return")
+        row.addWidget(self.submit_button)
+        self.delegate = self.button("My turn", "control", "Return editing to me  ·  Alt + H")
+        row.addWidget(self.delegate)
+        self.cancel = self.button("Cancel", "cancel", "Cancel the current task  ·  Alt + C")
+        row.addWidget(self.cancel)
+        self.stop = self.button("Stop", "stop", "Block input locally  ·  Escape twice")
+        self.stop.setProperty("tone", "stop")
+        self.stop.setMinimumWidth(95)
+        row.addWidget(self.stop)
+        self.leave = self.button("End", "leave", "Disconnect and close  ·  Alt + Q")
+        row.addWidget(self.leave)
+        self.body.addLayout(row)
+        bottom = strip()
+        self.detail = label("reply", "Select a session to begin.")
+        self.detail.setMinimumWidth(1)
+        bottom.addWidget(self.detail, 1)
+        self.hint = label("muted", "F2  Type     ·     Esc twice  Stop")
+        bottom.addWidget(self.hint)
+        self.body.addLayout(bottom)
+        self.shortcuts = []
+        for key, action in [
+            ("Alt+S", "settings"),
+            ("Alt+P", "park"),
+            ("Alt+H", "control"),
+            ("Alt+C", "cancel"),
+            ("Alt+Q", "leave"),
+            ("Ctrl+.", "brake"),
+            ("Alt+M", "mic"),
+            ("Alt+R", "correct"),
+            ("Alt+Up", "top"),
+            ("Alt+Down", "bottom"),
+        ]:
+            shortcut = QShortcut(key, self)
+            shortcut.activated.connect(lambda a=action: self.action(a))
+            shortcut.setAutoRepeat(False)
+            self.shortcuts.append(shortcut)
+        self.brand.installEventFilter(self)
+        self.name.installEventFilter(self)
+        self.entry.installEventFilter(self)
+        self.settings_open = False
+        self.last_note = ""
+        self.active = ""
+        self.transcript = ""
+        self.dirty = False
+        self.entry.textEdited.connect(self.edited)
+        self.mic.set_mic(False, synthetic)
+        self.appearance()
+        self.set_state("disconnected", True, True)
+        self.dock(False)
+
+    def button(self, text, action, tip, small=False):
+        btn = QPushButton(text)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.setToolTip(tip)
+        btn.setAccessibleDescription(tip)
+        btn.clicked.connect(lambda: self.action(action))
+        btn.setProperty("small", small)
+        return btn
+
+    def change_pace(self, units):
+        self.period.setText(f"{units / 100:.2f} s per step")
+        self.callback("pace", units / 100)
+
+    def set_state(self, phase, muted, teaching):
+        previous = self.active
+        self.active = phase
+        off = phase == "disconnected"
+        paused = phase == "paused"
+        states = {
+            "disconnected": "Disconnected",
+            "paused": "Paused",
+            "working": "Working",
+            "review": "Review",
+            "ready": "Ready",
+            "listening": "Listening",
+            "teaching": "Your turn",
+        }
+        self.status.setText("●  " + states[phase])
+        tint = HONEY if paused or phase == "review" else MUTED if off else SEA
+        self.status.setStyleSheet(f"color:{tint};font-weight:600")
+        self.mic.set_mic(not muted, self.synthetic)
+        if previous and previous != phase and (phase != "teaching" or previous != "working"):
+            self._announce(TRANSITIONS.get(phase))
+        if off:
+            self.headset.setChecked(False)
+        self.mic.setEnabled(self.with_voice and not off)
+        self.hands_free.setEnabled(muted)
+        if not self.with_voice:
+            self.mic.setToolTip("Launch with --model and a local Vosk model for speech recognition")
+        grant = "Allow arrows" if self.steering else "Allow edits"
+        self.delegate.setText("Connect" if off else grant if teaching else "My turn")
+        self.delegate.setEnabled(not paused)
+        self.park.setEnabled(not off and phase in ("paused", "teaching"))
+        self.delegate.setToolTip(
+            "Share the practice window with the local runtime  ·  Alt + H"
+            if off
+            else "Allow the four arrow keys on this disposable chart  ·  Alt + H"
+            if teaching and self.steering
+            else "Enable local control of these sliders  ·  Alt + H"
+            if teaching
+            else "Return editing to me  ·  Alt + H"
+        )
+        self.delegate.setAccessibleDescription(self.delegate.toolTip())
+        self.stop.setText("Resume" if paused else "Stop")
+        self.stop.setToolTip(
+            "Resume for a new instruction" if paused else "Block input locally  ·  Escape twice"
+        )
+        self.stop.setAccessibleDescription(self.stop.toolTip())
+        self.stop.setProperty("tone", "sea" if paused else "stop")
+        self.stop.style().unpolish(self.stop)
+        self.stop.style().polish(self.stop)
+        self.cancel.setEnabled(not off and not paused)
+        self.stop.setEnabled(not off)
+        self.submit_button.setEnabled(not off and self.dirty and bool(self.entry.text().strip()))
+        self.entry.setEnabled(not off)
+        self.entry.setPlaceholderText(
+            "Connect to see this window"
+            if off
+            else "Try “Show me the next move”"
+            if teaching and self.steering
+            else "Try “move left” or “sail to the beacon”"
+            if self.steering
+            else "Try “Show me saturation”"
+            if teaching
+            else "Type a command or edit what you said"
+        )
+        if off:
+            self.dirty = False
+            self.entry.clear()
+            self.transcript = ""
+            self.usage.clear()
+
+    def appearance(self):
+        strong = self.strong.isChecked()
+        scale = int(self.large.isChecked())
+        self.mic.quiet = self.still.isChecked()
+        self.setStyleSheet(f"""
+            QWidget{{font:{14 + scale * 2}px "Open Sans";color:{PAPER};background:transparent;}}
+            #brand{{font-size:{18 + scale * 2}px;font-weight:700;}}
+            QLabel#muted{{color:{PAPER if strong else MUTED};font-size:{13 + scale * 2}px;}}
+            #scope{{color:{PAPER};}}
+            #reply{{color:{SEA if not strong else PAPER};font-size:{15 + scale * 2}px;font-weight:600;}}
+            QPushButton{{border-radius:10px;border:1px solid {"#ECECEC" if strong else "#4C535E"};
+                         padding:0 15px; min-height:{42 + scale * 4}px; font-weight:600;
+                         background:#2F353F;color:{PAPER};}}
+            QPushButton[small=true]{{min-height:28px; border-radius:7px; padding:0 10px;}}
+            QPushButton:hover{{background:#424C55;}}
+            QPushButton:disabled{{color:#A5B0BB;background:#232933;border-color:#343C47;}}
+            QPushButton[tone="stop"]{{background:{CORAL};color:#321B1B;border-color:#FFAEA4;font-weight:700;}}
+            QPushButton[tone="sea"]{{background:{SEA};color:#0F2723;border-color:#A5F2E0;font-weight:700;}}
+            QPushButton:pressed{{background:#FFD290;color:#192328;}}
+            QCheckBox {{spacing:6px;padding:3px;border-radius:5px;}}
+            QCheckBox::indicator {{width:{18 + 2 * scale}px;height:{18 + 2 * scale}px;background:transparent;}}
+            QPushButton:focus, QCheckBox:focus {{border:2px solid {HONEY};}}
+            QPushButton#microphone{{padding:0 3px 0 21px;}}
+            QLineEdit{{background:#0F131A;border-radius:10px;padding:0 15px; min-height:{42 + scale * 4}px;
+                      border:1px solid {"white" if strong else "#495562"};font-size:{18 + scale * 2}px;
+                      selection-background-color:{SEA};selection-color:#122A24;}}
+            QLineEdit:focus{{border-color:{SEA};background:#11171D;}}
+            QSlider::groove:horizontal{{height:5px;background:#4C5560;border-radius:2px;}}
+            QSlider::handle:horizontal{{width:18px;height:18px;border-radius:9px;background:{SEA};margin:-7px 0;}}
+            QSlider::handle:horizontal:focus{{background:{HONEY};}}
+        """)
+        self.body.activate()
+        self.setFixedSize(
+            min(QApplication.primaryScreen().availableGeometry().width() - 32, 1224 + scale * 110),
+            self.body.minimumSize().height(),
+        )
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(self.rect()), 20, 20)
+        self.setMask(QRegion(path.toFillPolygon().toPolygon()))
+        if self.isVisible():
+            self.dock(False)
+
+    def paintEvent(self, event):
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setBrush(QColor("#030609" if self.strong.isChecked() else PANEL))
+            p.setPen(QPen(QColor("#E4E9E9" if self.strong.isChecked() else "#53616D"), 1))
+            p.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 20, 20)
+
+    def dock(self, top):
+        area = QApplication.primaryScreen().availableGeometry()
+        self.move(
+            (area.width() - self.width()) // 2, 16 if top else area.height() - self.height() - 18
+        )
+
+    def eventFilter(self, watched, event):
+        if watched is self.entry and event.type() == QEvent.Type.KeyPress:
+            self.callback("key")
+        if watched is self.entry and event.type() == QEvent.Type.MouseButtonPress:
+            self.callback("compose")
+        if watched in (self.brand, self.name):
+            if event.type() == QEvent.Type.MouseButtonPress:
+                self.drag = event.globalPosition().toPoint() - self.pos()
+            elif event.type() == QEvent.Type.MouseMove and self.drag:
+                pos = event.globalPosition().toPoint() - self.drag
+                area = QApplication.primaryScreen().availableGeometry()
+                self.move(
+                    QPoint(
+                        max(0, min(pos.x(), area.width() - self.width())),
+                        max(0, min(pos.y(), area.height() - self.height())),
+                    )
+                )
+            elif event.type() == QEvent.Type.MouseButtonRelease:
+                self.drag = None
+        return False
+
+    def action(self, name):
+        if name == "settings":
+            self.settings_open = not self.settings_open
+            self.settings.setVisible(self.settings_open)
+            self.appearance()
+        elif name == "run":
+            self.submit()
+        elif name in ("top", "bottom"):
+            self.dock(name == "top")
+        else:
+            self.callback(name)
+
+    def edited(self, text):
+        self.dirty = True
+        self.submit_button.setEnabled(bool(text.strip()))
+        if text and self.active == "working":
+            self.callback("editing")
+
+    def submit(self):
+        text = self.entry.text().strip()
+        if not text or not self.entry.isEnabled() or not self.dirty:
+            return
+        self.dirty = False
+        self.submit_button.setEnabled(False)
+        self.entry.clear()
+        self.transcript = ""
+        self.callback("command", text)
+
+    def show_words(self, text, final=True):
+        self.transcript = text
+        if not self.dirty:
+            self.submit_button.setEnabled(False)
+            self.entry.setText(text)
+            self.entry.setCursorPosition(0)
+            self.entry.deselect()
+        self.entry.setAccessibleDescription("Recognized speech" if final else "Unfinished speech")
+
+    def message(self, text):
+        self.detail.setText(
+            self.detail.fontMetrics().elidedText(
+                text, Qt.TextElideMode.ElideRight, max(370, self.detail.width() - 5)
+            )
+        )
+        self.detail.setToolTip(text)
+        self.detail.setAccessibleName(text)
+        self.last_note = text
+
+    def receipt(self, status, **context):
+        if self.active not in {"disconnected", "paused"}:
+            self._announce(receipt(status, listening=self.mic.live, **context))
+
+    def _announce(self, notice):
+        if self.mic.live and not self.headset.isChecked():
+            return
+        if notice and QAccessible.isActive():
+            QAccessible.updateAccessibility(QAccessibleAnnouncementEvent(self.detail, notice))

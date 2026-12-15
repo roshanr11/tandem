@@ -1,0 +1,548 @@
+import os
+
+import pytest
+
+pytestmark = [
+    pytest.mark.desktop,
+    pytest.mark.skipif(
+        os.environ.get("AFTERTOUCH_LAB") != "private", reason="requires ./scripts/isolated pytest"
+    ),
+]
+
+
+async def test_full_editor():
+    from lab.run import run
+
+    result = await run()
+    assert result["passed"], result.get("failure")
+    assert result["cue_clean"]
+    assert result["document"]["checks"]["no_global_undo"]
+    events = result["trace"]
+    assert any(e["kind"] == "late" for e in events)
+    invalid = -1
+    for e in events:
+        if e["kind"] in ("invalidate", "brake"):
+            invalid = e["epoch"]
+        elif e["kind"] == "dispatch":
+            assert e["epoch"] >= invalid
+
+
+async def test_child_session():
+    import asyncio
+    import time
+
+    from aftertouch import protocol as p
+    from aftertouch.sdk import Client
+    from aftertouch.types import Refused
+    from lab.environment import editor
+
+    async with editor() as trial:
+        client = await Client.launch(
+            "--window",
+            trial.surface.window,
+            "--allow",
+            "sliders",
+            "--config",
+            "configs/simulation.toml",
+        )
+        seen = []
+
+        async def consume():
+            async for m in client.events():
+                seen.append(m)
+
+        watch = asyncio.create_task(consume())
+        async with client:
+            ready = await client.connect(control=True, sliders=True, request_budget=7)
+            assert ready["phase"] == "ready" and ready["usage"]["limit"] == 7
+            await client.send(p.Microphone(enabled=True))
+            now = time.monotonic_ns()
+
+            def words(text, revision):
+                return p.Speech(
+                    interval="same",
+                    revision=revision,
+                    start_ns=now,
+                    end_ns=time.monotonic_ns(),
+                    text=text,
+                    final=True,
+                )
+
+            assert (await client.send(words("raise exposure by one", 1)))["status"] == "ignored"
+            assert (await client.send(words("Aftertouch, raise exposure by one", 2)))[
+                "status"
+            ] == "verified"
+            assert (await client.send(words("Aftertouch, raise exposure by one", 3)))[
+                "status"
+            ] == "ignored"
+            pending = asyncio.create_task(client.command("raise saturation by one"))
+            await asyncio.sleep(0.035)
+            assert (await client.halt())["status"] == "paused"
+            assert (await pending)["status"] == "stopped"
+            assert (await client.command("undo exposure"))["status"] == "paused"
+            assert (await client.send(p.Simple(type="resume")))["status"] == "ready"
+            assert (await client.command("undo exposure"))["status"] == "verified"
+            with pytest.raises(Refused):
+                await client.answer("bogus", True)
+            switch = await client.send(p.Switch(provider="rules"))
+            assert switch["phase"] == "paused" and switch["muted"]
+            assert (await client.command("resume"))["status"] == "ready"
+            await client.send(p.Simple(type="handoff"))
+            assert (await client.command("raise exposure by one"))["status"] == "held"
+        await watch
+        assert client.process.returncode == 0
+        assert {e.event for e in seen} >= {"welcome", "state", "trace", "observation", "transcript"}
+        assert sum(e.event == "trace" and e.data["kind"] == "dispatch" for e in seen) == 2
+        assert all("Aftertouch," not in str(e) for e in seen if e.event == "trace")
+
+
+@pytest.mark.parametrize("api", ["responses", "gemini"])
+async def test_hosted_smoke_in_isolation(api, tmp_path):
+    import shutil
+
+    from aftertouch.adapters.live import Gemini
+    from aftertouch.session import Settings
+    from lab.hosted import exercise
+
+    from .test_adapters import HTTPStub, LiveStub
+
+    audio = api == "gemini"
+    if audio and not (shutil.which("espeak-ng") and shutil.which("ffmpeg")):
+        pytest.skip("install espeak-ng and ffmpeg for the audio contract")
+    async with LiveStub(str(tmp_path / "live.sock")) as stub:
+        p = Gemini(connector=stub.open) if audio else HTTPStub(api).planner()
+        result = await exercise(
+            p, Settings(local_only=False), consent=p.capabilities.destination, audio=audio
+        )
+        assert result["passed"]
+        if audio:
+            assert result["statistics"]["audio_ms"] > 500
+            assert result["statistics"]["frames"] >= 1
+            assert result["statistics"]["responses"] == 1
+        else:
+            assert len(result["inference"]) == 1
+
+
+@pytest.mark.parametrize("mode,expected", [("drag", 42), ("keys", 43)])
+async def test_host_crash_releases_only_its_inputs(mode, expected):
+    import asyncio
+    import json
+    import sys
+
+    from Xlib import X
+
+    from benchmarks.pointer import board
+    from lab.environment import Driver, app_environment, wait_until
+
+    async with board(641) as trial:
+        observer = Driver()
+        try:
+            child = await asyncio.create_subprocess_exec(
+                sys.executable,
+                "-m",
+                "tests.held_child",
+                trial.surface.window,
+                mode,
+                env=app_environment(),
+            )
+            assert await asyncio.wait_for(child.wait(), 6) == expected
+            root = observer.d.screen().root
+            await wait_until(
+                lambda: (
+                    not (root.query_pointer().mask & X.Button1Mask)
+                    and not any(observer.d.query_keymap())
+                )
+            )
+            if mode == "drag":
+                await wait_until(lambda: '"kind": "place"' in trial.audit.read_text())
+                events = [json.loads(line) for line in trial.audit.read_text().splitlines()]
+                assert sum(e["kind"] == "grab" for e in events) == 1
+                assert sum(e["kind"] == "place" for e in events) == 1
+                final = json.loads(trial.document.read_text())
+                assert not final["arrived"] and [final["x"], final["y"]] != final["origin"]
+        finally:
+            observer.close()
+
+
+@pytest.mark.parametrize("variant", ["two", "single", "changed", "reversed"])
+async def test_reference_is_bound_to_the_humans_words(variant):
+    from benchmarks.pointing import run
+
+    result = await run(242, variant)
+    assert result["exact"], {k: v for k, v in result.items() if k != "trace"}
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "button-reverted",
+        "shortcut-changed",
+        "menu-reverted",
+        "ax-changed",
+        "typing",
+        "heading-voice",
+        "heading-text",
+        "stop-review",
+    ],
+)
+async def test_draft_outcomes(variant):
+    from benchmarks.letters import run
+
+    result = await run(281, variant)
+    assert result["exact"], {k: v for k, v in result.items() if k != "trace"}
+
+
+async def test_sdk_example():
+    from examples.session import exercise
+
+    report = await exercise(verbose=False)
+    assert report["observations"] > 1 and report["actions"] >= 2
+    assert report["commit"] == "held" and report["reviews"] == 1
+    assert report["edit"] == "stopped" and report["exit"] == 0
+
+
+@pytest.mark.parametrize(
+    "variant", ["overlap-ax", "overlap-pixel", "duplicate", "moved", "vanish", "shift", "noop"]
+)
+async def test_visible_surface_changes(variant):
+    from benchmarks.surfaces import run
+
+    result = await run(884, variant)
+    assert result["exact"], {k: v for k, v in result.items() if k != "trace"}
+
+
+async def test_narration_is_content_with_manual_handoff():
+    from benchmarks.narration import run
+
+    result = await run(547)
+    assert result["exact"], {k: v for k, v in result.items() if k != "trace"}
+
+
+@pytest.mark.parametrize(
+    "situation,variant",
+    [
+        ("moving", "prepared"),
+        ("duplicate", "direct"),
+        ("correction", "prepared"),
+        ("late", "serial"),
+        ("late", "direct"),
+        ("still", "prepared"),
+    ],
+)
+async def test_persistent_selection_of_visible_swatch(situation, variant):
+    from benchmarks.reaction import run
+
+    result = await run(768, situation, variant)
+    assert result["exact"], {k: v for k, v in result.items() if k != "trace"}
+    if situation == "late":
+        assert result["reground"] == 1
+    if situation == "still":
+        assert result["reused"] == 1
+    if situation == "correction":
+        assert result["wrong_early"] == 1 and not result["early_posts"]
+
+
+@pytest.mark.parametrize("image", ["start", "latest"])
+async def test_mid_utterance_reflow_at_live_transport(image):
+    import shutil
+
+    if not (shutil.which("espeak-ng") and shutil.which("ffmpeg")):
+        pytest.skip("install espeak-ng and ffmpeg for the audio contract")
+    from benchmarks.media import run
+
+    r = await run(618, image)
+    assert r["checks"]["rate"] and r["checks"]["updated_pixels"] and r["checks"]["pcm_complete"]
+    assert r["frames"] > r["peer_frames"] >= 2 and r["obsolete"] == 0
+    if image == "start":
+        assert not r["exact"] and r["status"] == "held" and not r["posts"]
+    else:
+        assert r["exact"] and r["document"]["actions"] == 1
+
+
+async def test_practice_controls():
+    import asyncio
+    import sys
+
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "tests.studio_child")
+    try:
+        assert await asyncio.wait_for(child.wait(), 30) == 0
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+
+
+@pytest.mark.parametrize(
+    "route,mode", [("button", "yes"), ("shortcut", "decline"), ("menu", "veto"), ("ax", "probe")]
+)
+async def test_local_review_stages(route, mode):
+    from benchmarks.reviews import run
+
+    row = await run(7142, route, mode)
+    assert row["exact"], (row["checks"], row["document"])
+    assert not row["unexpected"]
+    assert not row["indirect_prompts"]
+    assert row["document"]["commits"] == int(mode == "yes")
+
+
+async def test_original_svg_in_an_unmodified_inkscape():
+    import shutil
+
+    if not shutil.which("inkscape"):
+        pytest.skip("install Inkscape 1.4 for the SVG round trip")
+    from benchmarks.printshop import run
+
+    row = await run(150)
+    assert row["exact"], (row["statuses"], row["document"])
+
+
+async def test_inkscape_undo_through_matched_rgba_field(tmp_path):
+    import shutil
+
+    if not shutil.which("inkscape"):
+        pytest.skip("install Inkscape 1.4 for RGBA undo")
+    from lab.printshop import controls, grant, open_print, save
+    from lab.seaclock import print_svg
+    from lab.svgscore import contents
+
+    seed = 4708
+    path = tmp_path / "Exact.svg"
+    initial = print_svg(seed)
+    path.write_text(initial)
+    async with open_print(path, seed, selecting=True) as study:
+        assert study.sample() == "#d4697d"
+        async with controls(study) as s:
+            await s.connect([grant(study.surface)])
+            held = await s.command("raise saturation by one")
+            assert held.status == "held" and "exact color" in held.message
+            assert not any(e.kind == "dispatch" for e in s.trace.snapshot())
+        async with controls(study, exact_color=True) as s:
+            await s.connect([grant(study.surface)])
+            adjusted = await s.command("raise saturation by one")
+            assert adjusted.verified, adjusted
+            assert study.sample() == "#d5687d"
+            restored = await s.command("undo saturation")
+            assert restored.verified, restored
+            assert study.sample() == "#d4697d"
+            assert [e.data["op"] for e in s.trace.snapshot() if e.kind == "dispatch"] == [
+                "set",
+                "restore_group",
+            ]
+            assert not (await s.command("type abcdefaa")).verified
+        await save(study)
+    async with open_print(path, seed, selecting=False) as reopened:
+        assert reopened.sample() == "#d4697d"
+    assert contents(path.read_text()) == contents(initial)
+
+
+async def test_inkscape_pronoun_after_a_delayed_preflight(tmp_path):
+    import shutil
+    import time
+
+    if not shutil.which("inkscape"):
+        pytest.skip("install Inkscape 1.4 for dropped preflight")
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.desktop.x11 import XDesktop
+    from aftertouch.session import Session, Settings
+    from lab.printshop import grant, open_print, save
+    from lab.seaclock import print_svg
+    from lab.svgscore import contents
+
+    class Stalled(XDesktop):
+        def check(self, frame, control, stroke):
+            super().check(frame, control, stroke)
+            if control and control.name == "Lightness":
+                time.sleep(0.225)
+
+    seed = 4725
+    path = tmp_path / "Dusk.svg"
+    initial = print_svg(seed)
+    path.write_text(initial)
+    async with open_print(path, seed, selecting=True) as study:
+        x = Stalled(
+            [study.surface], numbers_only=True, hsl_srgb8=True, rgba_windows=(study.surface,)
+        )
+        async with Session(x, Rules(), Settings(fps=8)) as s:
+            await s.connect([grant(study.surface)])
+            assert (await s.command("raise saturation by one")).verified
+            assert study.sample() == "#dc9468"
+            missed = await s.command("raise lightness by one")
+            assert missed.status == "held" and "too old" in missed.message
+            response = await s.command("Actually, undo just that. Keep the color.")
+            assert response.status == "question"
+            assert [e.data["op"] for e in s.trace.snapshot() if e.kind == "dispatch"] == ["set"]
+            assert study.sample() == "#dc9468"
+        await save(study)
+    async with open_print(path, seed, selecting=False) as reopened:
+        assert reopened.sample() == "#dc9468"
+    assert contents(path.read_text()) == contents(initial.replace("#db9469", "#dc9468"))
+
+
+async def test_inkscape_practice_bar_with_keyboard_only():
+    import asyncio
+    import shutil
+    import sys
+
+    if not shutil.which("inkscape"):
+        pytest.skip("Install Inkscape for the keyboard-only practice desktop")
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "tests.print_studio_child")
+    try:
+        assert await asyncio.wait_for(child.wait(), 32) == 0
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+
+
+async def test_lightness_tie_from_spoken_run_8120(tmp_path):
+    """Same print and preceding increments as the recorded half-code refusal."""
+    import asyncio
+    import shutil
+
+    if not shutil.which("inkscape"):
+        pytest.skip("install Inkscape 1.4 for color quantization")
+    from lab.printshop import controls, grant, open_print, save
+    from lab.seaclock import print_svg
+    from lab.svgscore import contents, edited
+
+    seed = 8120
+    path = tmp_path / "Amber.svg"
+    initial = print_svg(seed)
+    path.write_text(initial)
+    async with open_print(path, seed, selecting=True) as study:
+        async with controls(study, exact_color=True) as s:
+            await s.connect([grant(study.surface)])
+            for _ in range(5):
+                assert (await s.command("raise saturation by one")).verified
+            await asyncio.sleep(0.08)
+            held = study.sample()
+            assert held == "#eb6947"
+            action = await s.command("raise lightness by ten")
+            assert action.verified, action
+            await asyncio.sleep(0.08)
+            assert study.sample() == edited(held, 1, 10) == "#f08e75"
+            assert sum(e.kind == "quantized_step" for e in s.trace.snapshot()) == 1
+            assert (await s.command("undo just that")).verified
+            await asyncio.sleep(0.08)
+            assert study.sample() == held
+            assert sum(e.kind == "dispatch" for e in s.trace.snapshot()) == 7
+        await save(study)
+    async with open_print(path, seed, selecting=False) as reopened:
+        assert reopened.sample() == held
+    assert contents(path.read_text()) == (held, contents(initial)[1])
+
+
+async def test_mid_capture_color_change_never_mixes_two_states(tmp_path):
+    """Force a redraw between the two public AT-SPI reads. No agent dispatch."""
+    import shutil
+    import time
+
+    if not shutil.which("inkscape"):
+        pytest.skip("install Inkscape 1.4 for inspector consistency")
+    from aftertouch.desktop.color import ColorDisagreement
+    from aftertouch.types import SupersededFrame
+    from lab.printshop import inspector, open_print
+    from lab.seaclock import print_svg
+
+    seed = 9203
+    path = tmp_path / "Change.svg"
+    path.write_text(print_svg(seed))
+    async with open_print(path, seed, selecting=True) as study:
+        reader = inspector(study.surface, exact_color=True)
+        try:
+            original = reader.capture(study.surface).find("Saturation")
+            rect = original.rect
+            seen = reader.ax._hex_value
+            calls = 0
+
+            def click_after_read(*a):
+                nonlocal calls
+                state = seen(*a)
+                if not calls:
+                    study.driver.click(rect.x + rect.w - 9, rect.center[1])
+                    time.sleep(0.15)
+                calls += 1
+                return state
+
+            reader.ax._hex_value = click_after_read
+            with pytest.raises(SupersededFrame):
+                reader.capture(study.surface)
+            current = reader.capture(study.surface).find("Saturation")
+            assert current.value > original.value
+            assert study.sample() == "#" + bytes(current.linked.rgb).hex()
+            # An identical transition during preflight always refuses input,
+            # even if a fresh observation could corroborate the new color.
+            calls = 0
+            with pytest.raises(ColorDisagreement):
+                reader.ax.read(study.surface)
+            assert calls == 1
+
+            # A stale or permanently inconsistent field is a loss of scope.
+            def stale(*a):
+                field, _ = seen(*a)
+                return field, "000000ff"
+
+            reader.ax._hex_value = stale
+            with pytest.raises(ColorDisagreement):
+                reader.capture(study.surface)
+        finally:
+            reader.close()
+
+
+async def test_steer_grid_with_the_keyboard_bar():
+    import asyncio
+    import sys
+
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "tests.passage_child")
+    try:
+        assert await asyncio.wait_for(child.wait(), 40) == 0
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+
+
+async def test_blank_clock_preview_keyboard_stop_and_save():
+    import asyncio
+    import shutil
+    import sys
+
+    if not shutil.which("tesseract"):
+        pytest.skip("Install tesseract-ocr-eng")
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "tests.workshop_child")
+    try:
+        assert await asyncio.wait_for(child.wait(), 45) == 0
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+
+
+def test_feedback_mic_quiet_and_headset_opt_in():
+    import subprocess
+    import sys
+
+    subprocess.run([sys.executable, "-m", "tests.feedback_child"], check=True, timeout=15)
+
+
+async def test_kdenlive_grading_strip_with_only_keys():
+    """Editor-specific optical regression on the documented English Qt layout."""
+    import asyncio
+    import shutil
+    import sys
+
+    if not all(shutil.which(program) for program in ("kdenlive", "melt", "ffmpeg", "tesseract")):
+        pytest.skip("Install Kdenlive 24.12.3, melt, ffmpeg and Tesseract English")
+    check = await asyncio.create_subprocess_exec(
+        "kdenlive", "--version", stdout=asyncio.subprocess.PIPE
+    )
+    output, _ = await asyncio.wait_for(check.communicate(), 10)
+    if check.returncode or b"24.12.3" not in output:
+        pytest.skip("Tested Kdenlive layout is 24.12.3")
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "tests.video_studio_child")
+    try:
+        assert await asyncio.wait_for(child.wait(), 90) == 0
+    finally:
+        if child.returncode is None:
+            child.terminate()
+            await child.wait()

@@ -1,0 +1,946 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "ip_filter": false,
+  "profiles": {
+    "ollama": {
+      "planner": {
+        "adapter": "ollama",
+        "model": "qwen3-vl:4b-instruct",
+        "options": {
+          "port": 11434,
+          "side": 896,
+          "timeout": 115,
+          "threads": 3
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 140,
+        "planner_seconds": 118,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    },
+    "ollama-labels": {
+      "planner": {
+        "adapter": "ollama",
+        "model": "qwen3-vl:4b-instruct",
+        "options": {
+          "port": 11434,
+          "side": 896,
+          "labels_only": true,
+          "timeout": 115,
+          "threads": 3
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 140,
+        "planner_seconds": 118,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    }
+  },
+  "summary": {
+    "ollama": {
+      "attempts": 5,
+      "completed": 0,
+      "exact": 0,
+      "failures": [
+        [
+          101,
+          "No renewable movement"
+        ],
+        [
+          102,
+          "No renewable movement"
+        ],
+        [
+          103,
+          "No renewable movement"
+        ],
+        [
+          104,
+          "No renewable movement"
+        ],
+        [
+          105,
+          "No renewable movement"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 2230,
+      "sent": 10,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 10,
+      "completion_ms": {
+        "n": 0
+      },
+      "cue_ms": {
+        "n": 0
+      },
+      "speech_end_to_cue_ms": {
+        "n": 0
+      },
+      "handoff_ms": {
+        "n": 0
+      },
+      "cpu_seconds": {
+        "n": 0
+      },
+      "elapsed": {
+        "n": 0
+      },
+      "residual_before": {
+        "n": 0
+      },
+      "capture_ms": {
+        "n": 2230,
+        "p50": 31.535,
+        "p95": 64.883
+      },
+      "planner_ms": {
+        "n": 10,
+        "p50": 33922.943
+      },
+      "policy_ms": {
+        "n": 10,
+        "p50": 0.111
+      },
+      "age_at_dispatch_ms": {
+        "n": 0
+      },
+      "post_ms": {
+        "n": 0
+      },
+      "visible_ms": {
+        "n": 0
+      },
+      "brake_ms": {
+        "n": 0
+      },
+      "sample_age_ms": {
+        "n": 0
+      },
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 33922.336
+      },
+      "request_bytes": {
+        "n": 10,
+        "p50": 92560.5
+      },
+      "input_tokens": {
+        "n": 10,
+        "p50": 1619.5
+      },
+      "output_tokens": {
+        "n": 10,
+        "p50": 19.0
+      },
+      "server_ms": {
+        "n": 10,
+        "p50": 33874.089
+      }
+    },
+    "ollama-labels": {
+      "attempts": 5,
+      "completed": 3,
+      "exact": 3,
+      "failures": [
+        [
+          101,
+          "No renewable movement"
+        ],
+        [
+          104,
+          "No renewable movement"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 577,
+      "sent": 16,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 16,
+      "completion_ms": {
+        "n": 3,
+        "p50": 21331.005
+      },
+      "cue_ms": {
+        "n": 3,
+        "p50": 5476.103
+      },
+      "speech_end_to_cue_ms": {
+        "n": 3,
+        "p50": 5245.581
+      },
+      "handoff_ms": {
+        "n": 3,
+        "p50": 20755.353
+      },
+      "cpu_seconds": {
+        "n": 3,
+        "p50": 6.006
+      },
+      "elapsed": {
+        "n": 3,
+        "p50": 22.074
+      },
+      "residual_before": {
+        "n": 3,
+        "p50": 1.0
+      },
+      "capture_ms": {
+        "n": 577,
+        "p50": 36.279,
+        "p95": 83.769
+      },
+      "planner_ms": {
+        "n": 16,
+        "p50": 5132.458
+      },
+      "policy_ms": {
+        "n": 16,
+        "p50": 0.162
+      },
+      "age_at_dispatch_ms": {
+        "n": 19,
+        "p50": 35.908
+      },
+      "post_ms": {
+        "n": 19,
+        "p50": 1.872
+      },
+      "visible_ms": {
+        "n": 19,
+        "p50": 39.753
+      },
+      "brake_ms": {
+        "n": 6,
+        "p50": 0.04
+      },
+      "sample_age_ms": {
+        "n": 3,
+        "p50": 2.728
+      },
+      "elapsed_ms": {
+        "n": 16,
+        "p50": 5132.153
+      },
+      "request_bytes": {
+        "n": 16,
+        "p50": 2898.0
+      },
+      "input_tokens": {
+        "n": 16,
+        "p50": 488.0
+      },
+      "output_tokens": {
+        "n": 16,
+        "p50": 19.0
+      },
+      "server_ms": {
+        "n": 16,
+        "p50": 5110.833
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 101,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 79618.618697,
+          "request_bytes": 93048,
+          "response_bytes": 425,
+          "input_tokens": 1612,
+          "output_tokens": 19,
+          "server_ms": 79479.488664
+        },
+        {
+          "frame": 475,
+          "elapsed_ms": 4439.856039,
+          "request_bytes": 93074,
+          "response_bytes": 420,
+          "input_tokens": 1622,
+          "output_tokens": 19,
+          "server_ms": 4386.073769
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 85.22043579799993,
+      "cpu_seconds": 18.76979,
+      "obsolete": 0,
+      "frames": 502,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 79899.266143,
+      "speech_end_to_cue_ms": 79668.52367,
+      "exact": false
+    },
+    {
+      "seed": 101,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 11355.144989,
+          "request_bytes": 2878,
+          "response_bytes": 421,
+          "input_tokens": 482,
+          "output_tokens": 19,
+          "server_ms": 11323.406796
+        },
+        {
+          "frame": 71,
+          "elapsed_ms": 3078.464412,
+          "request_bytes": 2904,
+          "response_bytes": 419,
+          "input_tokens": 492,
+          "output_tokens": 19,
+          "server_ms": 3057.505154
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 15.302080753000155,
+      "cpu_seconds": 3.472473000000001,
+      "obsolete": 0,
+      "frames": 90,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 11656.303499,
+      "speech_end_to_cue_ms": 11425.764896,
+      "exact": false
+    },
+    {
+      "seed": 102,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 5811274301669,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 8.831819,
+        "detected_ms": 148.278836,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb"
+      },
+      "residual_before": 1.0,
+      "completion_ms": 21331.005001,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 5063.646321,
+          "request_bytes": 2893,
+          "response_bytes": 421,
+          "input_tokens": 485,
+          "output_tokens": 19,
+          "server_ms": 5044.046972
+        },
+        {
+          "frame": 34,
+          "elapsed_ms": 3267.094465,
+          "request_bytes": 2902,
+          "response_bytes": 418,
+          "input_tokens": 487,
+          "output_tokens": 19,
+          "server_ms": 3242.216322
+        },
+        {
+          "frame": 68,
+          "elapsed_ms": 5050.087585,
+          "request_bytes": 2901,
+          "response_bytes": 417,
+          "input_tokens": 490,
+          "output_tokens": 19,
+          "server_ms": 5039.845785
+        },
+        {
+          "frame": 102,
+          "elapsed_ms": 6163.781813,
+          "request_bytes": 2916,
+          "response_bytes": 417,
+          "input_tokens": 495,
+          "output_tokens": 19,
+          "server_ms": 6140.068326
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 22.073895999999877,
+      "cpu_seconds": 5.8385570000000016,
+      "obsolete": 0,
+      "frames": 140,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 5365.312661,
+      "speech_end_to_cue_ms": 5134.773206,
+      "handoff_ms": 20755.352726,
+      "exact": true,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 24,
+        "changes": 7,
+        "sha256": "fd6fc3c5cc5ad3d7d9af7dd401e54ac146306f5bfc416ac35fa68e765ee99d63"
+      }
+    },
+    {
+      "seed": 102,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 67405.179743,
+          "request_bytes": 92031,
+          "response_bytes": 422,
+          "input_tokens": 1615,
+          "output_tokens": 19,
+          "server_ms": 67350.336252
+        },
+        {
+          "frame": 405,
+          "elapsed_ms": 4404.715617,
+          "request_bytes": 92040,
+          "response_bytes": 419,
+          "input_tokens": 1617,
+          "output_tokens": 19,
+          "server_ms": 4354.23372
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 72.61658117000025,
+      "cpu_seconds": 13.171304999999997,
+      "obsolete": 0,
+      "frames": 432,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 67705.313674,
+      "speech_end_to_cue_ms": 67474.742503,
+      "exact": false
+    },
+    {
+      "seed": 103,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 5906865098253,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 2.728236,
+        "detected_ms": 227.321408,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb"
+      },
+      "residual_before": 1.0,
+      "completion_ms": 20667.001036,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 6436.787427,
+          "request_bytes": 2878,
+          "response_bytes": 421,
+          "input_tokens": 482,
+          "output_tokens": 19,
+          "server_ms": 6404.118848
+        },
+        {
+          "frame": 42,
+          "elapsed_ms": 2736.206627,
+          "request_bytes": 2895,
+          "response_bytes": 416,
+          "input_tokens": 485,
+          "output_tokens": 19,
+          "server_ms": 2706.470201
+        },
+        {
+          "frame": 77,
+          "elapsed_ms": 3901.985992,
+          "request_bytes": 2904,
+          "response_bytes": 416,
+          "input_tokens": 490,
+          "output_tokens": 19,
+          "server_ms": 3877.477296
+        },
+        {
+          "frame": 105,
+          "elapsed_ms": 5692.693597,
+          "request_bytes": 2894,
+          "response_bytes": 417,
+          "input_tokens": 489,
+          "output_tokens": 19,
+          "server_ms": 5666.964577
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 21.554703654999685,
+      "cpu_seconds": 6.005891999999996,
+      "obsolete": 0,
+      "frames": 139,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 6742.22668,
+      "speech_end_to_cue_ms": 6507.746984,
+      "handoff_ms": 20074.082811,
+      "exact": true,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 24,
+        "changes": 7,
+        "sha256": "74d1cfdc47af6423f9026c19d4d88a19aa6254c676eff37e815a29a7e28867a1"
+      }
+    },
+    {
+      "seed": 103,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 70183.959665,
+          "request_bytes": 93412,
+          "response_bytes": 423,
+          "input_tokens": 1637,
+          "output_tokens": 19,
+          "server_ms": 70140.128073
+        },
+        {
+          "frame": 419,
+          "elapsed_ms": 4183.392299,
+          "request_bytes": 93429,
+          "response_bytes": 421,
+          "input_tokens": 1640,
+          "output_tokens": 19,
+          "server_ms": 4124.573085
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 75.31899010899997,
+      "cpu_seconds": 14.263574000000006,
+      "obsolete": 0,
+      "frames": 445,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 70464.027604,
+      "speech_end_to_cue_ms": 70233.443758,
+      "exact": false
+    },
+    {
+      "seed": 104,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 7208.017137,
+          "request_bytes": 2893,
+          "response_bytes": 420,
+          "input_tokens": 485,
+          "output_tokens": 19,
+          "server_ms": 7098.29368
+        },
+        {
+          "frame": 46,
+          "elapsed_ms": 3277.746109,
+          "request_bytes": 2904,
+          "response_bytes": 419,
+          "input_tokens": 492,
+          "output_tokens": 19,
+          "server_ms": 3232.407023
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 11.545386169000267,
+      "cpu_seconds": 3.5993059999999986,
+      "obsolete": 0,
+      "frames": 67,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 7609.455321,
+      "speech_end_to_cue_ms": 7378.94069,
+      "exact": false
+    },
+    {
+      "seed": 104,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 63338.898877,
+          "request_bytes": 91575,
+          "response_bytes": 422,
+          "input_tokens": 1631,
+          "output_tokens": 19,
+          "server_ms": 63299.257669
+        },
+        {
+          "frame": 380,
+          "elapsed_ms": 4505.774087,
+          "request_bytes": 91586,
+          "response_bytes": 420,
+          "input_tokens": 1638,
+          "output_tokens": 19,
+          "server_ms": 4448.920836
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 68.71349299099984,
+      "cpu_seconds": 11.365397999999999,
+      "obsolete": 0,
+      "frames": 407,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 63630.239078,
+      "speech_end_to_cue_ms": 63396.177726,
+      "exact": false
+    },
+    {
+      "seed": 105,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 6082700414354,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 4.0,
+        "settled": 4.0,
+        "cue_age_ms": 0.690167,
+        "detected_ms": 262.190937,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb"
+      },
+      "residual_before": 2.0,
+      "completion_ms": 21405.873882,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 5200.658993,
+          "request_bytes": 2878,
+          "response_bytes": 420,
+          "input_tokens": 482,
+          "output_tokens": 19,
+          "server_ms": 5177.618354
+        },
+        {
+          "frame": 34,
+          "elapsed_ms": 2686.94187,
+          "request_bytes": 2895,
+          "response_bytes": 417,
+          "input_tokens": 485,
+          "output_tokens": 19,
+          "server_ms": 2649.018006
+        },
+        {
+          "frame": 68,
+          "elapsed_ms": 5249.787718,
+          "request_bytes": 2904,
+          "response_bytes": 416,
+          "input_tokens": 490,
+          "output_tokens": 19,
+          "server_ms": 5228.232197
+        },
+        {
+          "frame": 104,
+          "elapsed_ms": 6273.058304,
+          "request_bytes": 2916,
+          "response_bytes": 417,
+          "input_tokens": 495,
+          "output_tokens": 19,
+          "server_ms": 6244.205423
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 22.080612549999387,
+      "cpu_seconds": 6.270420999999999,
+      "obsolete": 0,
+      "frames": 141,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 5476.102531,
+      "speech_end_to_cue_ms": 5245.580742,
+      "handoff_ms": 20793.542579,
+      "exact": true,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "244c8b4f5744ca5894cd45553d76fd873845bd0772ed29da0c0074a0370a80ec"
+      }
+    },
+    {
+      "seed": 105,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 2,
+          "elapsed_ms": 70029.903586,
+          "request_bytes": 92552,
+          "response_bytes": 423,
+          "input_tokens": 1612,
+          "output_tokens": 19,
+          "server_ms": 69955.504624
+        },
+        {
+          "frame": 417,
+          "elapsed_ms": 4466.113027,
+          "request_bytes": 92569,
+          "response_bytes": 420,
+          "input_tokens": 1615,
+          "output_tokens": 19,
+          "server_ms": 4404.324632
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 75.39220577499964,
+      "cpu_seconds": 14.735036000000008,
+      "obsolete": 0,
+      "frames": 444,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": 70317.351874,
+      "speech_end_to_cue_ms": 70086.572544,
+      "exact": false
+    }
+  ]
+}

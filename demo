@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+if [[ ! -x .venv/bin/python ]]; then
+    echo 'First provision dependencies with uv sync --locked --extra x11 --extra lab' >&2
+    exit 2
+fi
+exec ./scripts/isolated python -m lab.run "$@"

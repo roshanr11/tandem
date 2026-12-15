@@ -1,0 +1,2213 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "platform": "Debian GNU/Linux 13 (trixie)",
+  "ip_filter": true,
+  "application": "Inkscape 1.4 (e7c3feb100, 2024-10-09)",
+  "method": "Local Rules, typed input, AT-SPI Value. Independent RGB and XML checks.",
+  "exact_color": true,
+  "group_restores": 0,
+  "attempts": 30,
+  "exact": 28,
+  "missing": 2,
+  "verified": 28,
+  "obsolete": 0,
+  "undo_drift": 0,
+  "age_ms": {
+    "n": 84,
+    "p50": 73.557,
+    "p95": 109.706
+  },
+  "effect_ms": {
+    "n": 84,
+    "p50": 57.541,
+    "p95": 79.108
+  },
+  "session_ms": {
+    "n": 28,
+    "p50": 1000.129,
+    "p95": 1190.693
+  },
+  "through_reopen_ms": {
+    "n": 28,
+    "p50": 3629.619,
+    "p95": 3916.44
+  },
+  "trials": [
+    {
+      "seed": 4701,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#da9568",
+          "#da9568",
+          "#db9567",
+          "#dc976b",
+          "#db9567",
+          "#db9567",
+          "#db9567"
+        ],
+        "expected": [
+          "#da9568",
+          "#da9568",
+          "#db9567",
+          "#dc976b",
+          "#db9567",
+          "#db9567",
+          "#db9567"
+        ],
+        "saved": "#db9567",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 61 \u2192 62",
+        "Lightness 63 \u2192 64",
+        "Lightness back to 63",
+        "Saturation 61 \u2192 62  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        70.943,
+        266.288,
+        193.006,
+        163.607,
+        26.582
+      ],
+      "session_ms": 1202.414784,
+      "reopened_ms": 4003.301907,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4702,
+      "variant": "print",
+      "exact": false,
+      "failure": "TimeoutError"
+    },
+    {
+      "seed": 4703,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d1805b",
+          "#d1805b",
+          "#d2805a",
+          "#d3845f",
+          "#d2805a",
+          "#d2805a",
+          "#d2805a"
+        ],
+        "expected": [
+          "#d1805b",
+          "#d1805b",
+          "#d2805a",
+          "#d3845f",
+          "#d2805a",
+          "#d2805a",
+          "#d2805a"
+        ],
+        "saved": "#d2805a",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 56 \u2192 57",
+        "Lightness 59 \u2192 60",
+        "Lightness back to 59",
+        "Saturation 56 \u2192 57  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        75.743,
+        185.11,
+        148.197,
+        161.543,
+        31.047
+      ],
+      "session_ms": 1068.670844,
+      "reopened_ms": 3740.972296,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4704,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#ef7448",
+          "#ef7448",
+          "#f07347",
+          "#f0774c",
+          "#f07347",
+          "#f07347",
+          "#f07347"
+        ],
+        "expected": [
+          "#ef7448",
+          "#ef7448",
+          "#f07347",
+          "#f0774c",
+          "#f07347",
+          "#f07347",
+          "#f07347"
+        ],
+        "saved": "#f07347",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 84 \u2192 85",
+        "Lightness 61 \u2192 62",
+        "Lightness back to 61",
+        "Saturation 84 \u2192 85  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        43.487,
+        182.753,
+        184.935,
+        214.53,
+        20.969
+      ],
+      "session_ms": 1132.300119,
+      "reopened_ms": 3733.791803,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4705,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d6913f",
+          "#d6913f",
+          "#d7913e",
+          "#d89341",
+          "#d7913e",
+          "#d7913e",
+          "#d7913e"
+        ],
+        "expected": [
+          "#d6913f",
+          "#d6913f",
+          "#d7913e",
+          "#d89341",
+          "#d7913e",
+          "#d7913e",
+          "#d7913e"
+        ],
+        "saved": "#d7913e",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 65 \u2192 66",
+        "Lightness 54 \u2192 55",
+        "Lightness back to 54",
+        "Saturation 65 \u2192 66  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        42.851,
+        221.067,
+        150.813,
+        134.214,
+        39.159
+      ],
+      "session_ms": 1062.815463,
+      "reopened_ms": 3727.901513,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4706,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#ed6b68",
+          "#ed6b68",
+          "#ee6a67",
+          "#ef6f6c",
+          "#ee6a67",
+          "#ee6a67",
+          "#ee6a67"
+        ],
+        "expected": [
+          "#ed6b68",
+          "#ed6b68",
+          "#ee6a67",
+          "#ef6f6c",
+          "#ee6a67",
+          "#ee6a67",
+          "#ee6a67"
+        ],
+        "saved": "#ee6a67",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 79 \u2192 80",
+        "Lightness 67 \u2192 68",
+        "Lightness back to 67",
+        "Saturation 79 \u2192 80  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        52.333,
+        157.245,
+        201.719,
+        232.617,
+        3.604
+      ],
+      "session_ms": 1131.487417,
+      "reopened_ms": 3821.657532,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4707,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#db504b",
+          "#db504b",
+          "#dc4f4a",
+          "#dd5550",
+          "#dc4f4a",
+          "#dc4f4a",
+          "#dc4f4a"
+        ],
+        "expected": [
+          "#db504b",
+          "#db504b",
+          "#dc4f4a",
+          "#dd5550",
+          "#dc4f4a",
+          "#dc4f4a",
+          "#dc4f4a"
+        ],
+        "saved": "#dc4f4a",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 67 \u2192 68",
+        "Lightness 58 \u2192 59",
+        "Lightness back to 58",
+        "Saturation 67 \u2192 68  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        44.757,
+        175.708,
+        184.249,
+        141.832,
+        38.515
+      ],
+      "session_ms": 1171.067595,
+      "reopened_ms": 3916.440455,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4708,
+      "variant": "print",
+      "exact": false,
+      "failure": "TimeoutError"
+    },
+    {
+      "seed": 4709,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e39867",
+          "#e39867",
+          "#e49866",
+          "#e59c6c",
+          "#e49866",
+          "#e49866",
+          "#e49866"
+        ],
+        "expected": [
+          "#e39867",
+          "#e39867",
+          "#e49866",
+          "#e59c6c",
+          "#e49866",
+          "#e49866",
+          "#e49866"
+        ],
+        "saved": "#e49866",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 69 \u2192 70",
+        "Lightness 65 \u2192 66",
+        "Lightness back to 65",
+        "Saturation 69 \u2192 70  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        49.048,
+        192.444,
+        199.868,
+        212.272,
+        64.647
+      ],
+      "session_ms": 1190.692846,
+      "reopened_ms": 3853.081414,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4710,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e2854d",
+          "#e2854d",
+          "#e3854c",
+          "#e3874f",
+          "#e3854c",
+          "#e3854c",
+          "#e3854c"
+        ],
+        "expected": [
+          "#e2854d",
+          "#e2854d",
+          "#e3854c",
+          "#e3874f",
+          "#e3854c",
+          "#e3854c",
+          "#e3854c"
+        ],
+        "saved": "#e3854c",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 72 \u2192 73",
+        "Lightness 59 \u2192 60",
+        "Lightness back to 59",
+        "Saturation 72 \u2192 73  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        45.933,
+        142.476,
+        179.854,
+        123.583,
+        32.178
+      ],
+      "session_ms": 996.600744,
+      "reopened_ms": 3668.996472,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4711,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d37f50",
+          "#d37f50",
+          "#d47f4f",
+          "#d58253",
+          "#d47f4f",
+          "#d47f4f",
+          "#d47f4f"
+        ],
+        "expected": [
+          "#d37f50",
+          "#d37f50",
+          "#d47f4f",
+          "#d58253",
+          "#d47f4f",
+          "#d47f4f",
+          "#d47f4f"
+        ],
+        "saved": "#d47f4f",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 60 \u2192 61",
+        "Lightness 57 \u2192 58",
+        "Lightness back to 57",
+        "Saturation 60 \u2192 61  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        43.429,
+        109.821,
+        109.354,
+        111.776,
+        2.729
+      ],
+      "session_ms": 808.454133,
+      "reopened_ms": 3369.143441,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4712,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e56a54",
+          "#e56a54",
+          "#e66953",
+          "#e66b56",
+          "#e66953",
+          "#e66953",
+          "#e66953"
+        ],
+        "expected": [
+          "#e56a54",
+          "#e56a54",
+          "#e66953",
+          "#e66b56",
+          "#e66953",
+          "#e66953",
+          "#e66953"
+        ],
+        "saved": "#e66953",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 74 \u2192 75",
+        "Lightness 61 \u2192 62",
+        "Lightness back to 61",
+        "Saturation 74 \u2192 75  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        37.045,
+        134.958,
+        152.102,
+        171.708,
+        22.138
+      ],
+      "session_ms": 984.255304,
+      "reopened_ms": 3633.410651,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4713,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#df8941",
+          "#df8941",
+          "#e08940",
+          "#e08a42",
+          "#e08940",
+          "#e08940",
+          "#e08940"
+        ],
+        "expected": [
+          "#df8941",
+          "#df8941",
+          "#e08940",
+          "#e08a42",
+          "#e08940",
+          "#e08940",
+          "#e08940"
+        ],
+        "saved": "#e08940",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 71 \u2192 72",
+        "Lightness 56 \u2192 57",
+        "Lightness back to 56",
+        "Saturation 71 \u2192 72  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        61.258,
+        189.952,
+        152.724,
+        102.129,
+        2.73
+      ],
+      "session_ms": 949.936747,
+      "reopened_ms": 3844.299382,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4714,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e46d67",
+          "#e46d67",
+          "#e56c66",
+          "#e6716b",
+          "#e56c66",
+          "#e56c66",
+          "#e56c66"
+        ],
+        "expected": [
+          "#e46d67",
+          "#e46d67",
+          "#e56c66",
+          "#e6716b",
+          "#e56c66",
+          "#e56c66",
+          "#e56c66"
+        ],
+        "saved": "#e56c66",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 70 \u2192 71",
+        "Lightness 65 \u2192 66",
+        "Lightness back to 65",
+        "Saturation 70 \u2192 71  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        59.73,
+        165.466,
+        135.977,
+        140.233,
+        21.65
+      ],
+      "session_ms": 979.65962,
+      "reopened_ms": 3573.409047,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4715,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d44f54",
+          "#d44f54",
+          "#d54e53",
+          "#d65257",
+          "#d54e53",
+          "#d54e53",
+          "#d54e53"
+        ],
+        "expected": [
+          "#d44f54",
+          "#d44f54",
+          "#d54e53",
+          "#d65257",
+          "#d54e53",
+          "#d54e53",
+          "#d54e53"
+        ],
+        "saved": "#d54e53",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 61 \u2192 62",
+        "Lightness 57 \u2192 58",
+        "Lightness back to 57",
+        "Saturation 61 \u2192 62  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        49.839,
+        152.614,
+        102.538,
+        110.771,
+        3.955
+      ],
+      "session_ms": 853.728938,
+      "reopened_ms": 3512.15455,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4716,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#de6a82",
+          "#de6a82",
+          "#df6981",
+          "#e06c83",
+          "#df6981",
+          "#df6981",
+          "#df6981"
+        ],
+        "expected": [
+          "#de6a82",
+          "#de6a82",
+          "#df6981",
+          "#e06c83",
+          "#df6981",
+          "#df6981",
+          "#df6981"
+        ],
+        "saved": "#df6981",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 64 \u2192 65",
+        "Lightness 64 \u2192 65",
+        "Lightness back to 64",
+        "Saturation 64 \u2192 65  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        87.544,
+        167.808,
+        146.216,
+        111.139,
+        2.853
+      ],
+      "session_ms": 1003.656637,
+      "reopened_ms": 3510.25397,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4717,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#df8a63",
+          "#df8a63",
+          "#e08a62",
+          "#e18d66",
+          "#e08a62",
+          "#e08a62",
+          "#e08a62"
+        ],
+        "expected": [
+          "#df8a63",
+          "#df8a63",
+          "#e08a62",
+          "#e18d66",
+          "#e08a62",
+          "#e08a62",
+          "#e08a62"
+        ],
+        "saved": "#e08a62",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 66 \u2192 67",
+        "Lightness 63 \u2192 64",
+        "Lightness back to 63",
+        "Saturation 66 \u2192 67  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        57.129,
+        166.482,
+        162.054,
+        205.79,
+        4.699
+      ],
+      "session_ms": 1087.047095,
+      "reopened_ms": 3586.686673,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4718,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e37e4c",
+          "#e37e4c",
+          "#e47e4b",
+          "#e4804e",
+          "#e47e4b",
+          "#e47e4b",
+          "#e47e4b"
+        ],
+        "expected": [
+          "#e37e4c",
+          "#e37e4c",
+          "#e47e4b",
+          "#e4804e",
+          "#e47e4b",
+          "#e47e4b",
+          "#e47e4b"
+        ],
+        "saved": "#e47e4b",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 73 \u2192 74",
+        "Lightness 59 \u2192 60",
+        "Lightness back to 59",
+        "Saturation 73 \u2192 74  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        48.594,
+        117.867,
+        118.049,
+        236.579,
+        35.385
+      ],
+      "session_ms": 1075.579388,
+      "reopened_ms": 3522.484965,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4719,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d97956",
+          "#d97956",
+          "#da7955",
+          "#db7b57",
+          "#da7955",
+          "#da7955",
+          "#da7955"
+        ],
+        "expected": [
+          "#d97956",
+          "#d97956",
+          "#da7955",
+          "#db7b57",
+          "#da7955",
+          "#da7955",
+          "#da7955"
+        ],
+        "saved": "#da7955",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 63 \u2192 64",
+        "Lightness 59 \u2192 60",
+        "Lightness back to 59",
+        "Saturation 63 \u2192 64  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        49.361,
+        151.779,
+        163.28,
+        126.565,
+        4.042
+      ],
+      "session_ms": 987.830214,
+      "reopened_ms": 3497.232199,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4720,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#f16c54",
+          "#f16c54",
+          "#f26b53",
+          "#f27059",
+          "#f26b53",
+          "#f26b53",
+          "#f26b53"
+        ],
+        "expected": [
+          "#f16c54",
+          "#f16c54",
+          "#f26b53",
+          "#f27059",
+          "#f26b53",
+          "#f26b53",
+          "#f26b53"
+        ],
+        "saved": "#f26b53",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 85 \u2192 86",
+        "Lightness 64 \u2192 65",
+        "Lightness back to 64",
+        "Saturation 85 \u2192 86  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        47.524,
+        124.866,
+        193.128,
+        133.777,
+        28.379
+      ],
+      "session_ms": 983.824909,
+      "reopened_ms": 3572.625644,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4721,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d49048",
+          "#d49048",
+          "#d59047",
+          "#d6934c",
+          "#d59047",
+          "#d59047",
+          "#d59047"
+        ],
+        "expected": [
+          "#d49048",
+          "#d49048",
+          "#d59047",
+          "#d6934c",
+          "#d59047",
+          "#d59047",
+          "#d59047"
+        ],
+        "saved": "#d59047",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 62 \u2192 63",
+        "Lightness 56 \u2192 57",
+        "Lightness back to 56",
+        "Saturation 62 \u2192 63  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        36.767,
+        113.568,
+        105.75,
+        143.505,
+        22.8
+      ],
+      "session_ms": 858.597206,
+      "reopened_ms": 3481.777752,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4722,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e2675b",
+          "#e2675b",
+          "#e3665a",
+          "#e4695e",
+          "#e3665a",
+          "#e3665a",
+          "#e3665a"
+        ],
+        "expected": [
+          "#e2675b",
+          "#e2675b",
+          "#e3665a",
+          "#e4695e",
+          "#e3665a",
+          "#e3665a",
+          "#e3665a"
+        ],
+        "saved": "#e3665a",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 70 \u2192 71",
+        "Lightness 62 \u2192 63",
+        "Lightness back to 62",
+        "Saturation 70 \u2192 71  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        66.536,
+        181.575,
+        178.374,
+        152.252,
+        73.105
+      ],
+      "session_ms": 1115.447235,
+      "reopened_ms": 3738.534803,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4723,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d6554f",
+          "#d6554f",
+          "#d7544e",
+          "#d85650",
+          "#d7544e",
+          "#d7544e",
+          "#d7544e"
+        ],
+        "expected": [
+          "#d6554f",
+          "#d6554f",
+          "#d7544e",
+          "#d85650",
+          "#d7544e",
+          "#d7544e",
+          "#d7544e"
+        ],
+        "saved": "#d7544e",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 62 \u2192 63",
+        "Lightness 57 \u2192 58",
+        "Lightness back to 57",
+        "Saturation 62 \u2192 63  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        39.935,
+        122.398,
+        139.21,
+        158.194,
+        32.92
+      ],
+      "session_ms": 922.989071,
+      "reopened_ms": 3625.827447,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4724,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#dc697f",
+          "#dc697f",
+          "#dd687f",
+          "#de6d83",
+          "#dd687f",
+          "#dd687f",
+          "#dd687f"
+        ],
+        "expected": [
+          "#dc697f",
+          "#dc697f",
+          "#dd687f",
+          "#de6d83",
+          "#dd687f",
+          "#dd687f",
+          "#dd687f"
+        ],
+        "saved": "#dd687f",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 62 \u2192 63",
+        "Lightness 64 \u2192 65",
+        "Lightness back to 64",
+        "Saturation 62 \u2192 63  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        53.876,
+        111.614,
+        143.119,
+        117.505,
+        3.438
+      ],
+      "session_ms": 858.401765,
+      "reopened_ms": 3378.814656,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4725,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#db9469",
+          "#db9469",
+          "#dc9468",
+          "#dd986e",
+          "#dc9468",
+          "#dc9468",
+          "#dc9468"
+        ],
+        "expected": [
+          "#db9469",
+          "#db9469",
+          "#dc9468",
+          "#dd986e",
+          "#dc9468",
+          "#dc9468",
+          "#dc9468"
+        ],
+        "saved": "#dc9468",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 61 \u2192 62",
+        "Lightness 64 \u2192 65",
+        "Lightness back to 64",
+        "Saturation 61 \u2192 62  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        74.152,
+        154.794,
+        141.241,
+        148.386,
+        3.076
+      ],
+      "session_ms": 962.772011,
+      "reopened_ms": 3502.507829,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4726,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e38a4b",
+          "#e38a4b",
+          "#e48a4a",
+          "#e58c4d",
+          "#e48a4a",
+          "#e48a4a",
+          "#e48a4a"
+        ],
+        "expected": [
+          "#e38a4b",
+          "#e38a4b",
+          "#e48a4a",
+          "#e58c4d",
+          "#e48a4a",
+          "#e48a4a",
+          "#e48a4a"
+        ],
+        "saved": "#e48a4a",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 73 \u2192 74",
+        "Lightness 59 \u2192 60",
+        "Lightness back to 59",
+        "Saturation 73 \u2192 74  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        39.873,
+        130.014,
+        179.693,
+        116.87,
+        2.63
+      ],
+      "session_ms": 924.900537,
+      "reopened_ms": 3450.375907,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4727,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#dc8054",
+          "#dc8054",
+          "#dd8053",
+          "#de8459",
+          "#dd8053",
+          "#dd8053",
+          "#dd8053"
+        ],
+        "expected": [
+          "#dc8054",
+          "#dc8054",
+          "#dd8053",
+          "#de8459",
+          "#dd8053",
+          "#dd8053",
+          "#dd8053"
+        ],
+        "saved": "#dd8053",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 66 \u2192 67",
+        "Lightness 60 \u2192 61",
+        "Lightness back to 60",
+        "Saturation 66 \u2192 67  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        67.36,
+        194.552,
+        229.004,
+        139.998,
+        30.811
+      ],
+      "session_ms": 1098.298355,
+      "reopened_ms": 3623.942708,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4728,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#ef7350",
+          "#ef7350",
+          "#f0734f",
+          "#f17856",
+          "#f0734f",
+          "#f0734f",
+          "#f0734f"
+        ],
+        "expected": [
+          "#ef7350",
+          "#ef7350",
+          "#f0734f",
+          "#f17856",
+          "#f0734f",
+          "#f0734f",
+          "#f0734f"
+        ],
+        "saved": "#f0734f",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 83 \u2192 84",
+        "Lightness 63 \u2192 64",
+        "Lightness back to 63",
+        "Saturation 83 \u2192 84  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        80.14,
+        182.103,
+        132.808,
+        156.67,
+        3.38
+      ],
+      "session_ms": 1017.065675,
+      "reopened_ms": 3678.747691,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4729,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d78748",
+          "#d78748",
+          "#d88747",
+          "#d9894a",
+          "#d88747",
+          "#d88747",
+          "#d88747"
+        ],
+        "expected": [
+          "#d78748",
+          "#d78748",
+          "#d88747",
+          "#d9894a",
+          "#d88747",
+          "#d88747",
+          "#d88747"
+        ],
+        "saved": "#d88747",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 64 \u2192 65",
+        "Lightness 56 \u2192 57",
+        "Lightness back to 56",
+        "Saturation 64 \u2192 65  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        65.598,
+        159.793,
+        186.102,
+        140.839,
+        3.357
+      ],
+      "session_ms": 976.375182,
+      "reopened_ms": 3682.862509,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 4730,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#ee715c",
+          "#ee715c",
+          "#ef705b",
+          "#f07561",
+          "#ef705b",
+          "#ef705b",
+          "#ef705b"
+        ],
+        "expected": [
+          "#ee715c",
+          "#ee715c",
+          "#ef705b",
+          "#f07561",
+          "#ef705b",
+          "#ef705b",
+          "#ef705b"
+        ],
+        "saved": "#ef705b",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "messages": [
+        "Highlighted. You can do it, or ask me.",
+        "Saturation 81 \u2192 82",
+        "Lightness 65 \u2192 66",
+        "Lightness back to 65",
+        "Saturation 81 \u2192 82  \u00b7  Lightness restored"
+      ],
+      "group_restores": 0,
+      "steps_ms": [
+        72.06,
+        182.062,
+        172.465,
+        169.11,
+        2.618
+      ],
+      "session_ms": 1043.044074,
+      "reopened_ms": 3785.061607,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

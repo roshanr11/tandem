@@ -1,0 +1,84 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "scope": "Synthetic host decision matrix. No planner, input or human latency.",
+  "first_seed": 6031,
+  "seeds": 15,
+  "summary": {
+    "domain": {
+      "proposals": 1575,
+      "direct": 195,
+      "needs_gate": 1380,
+      "allowed": 195,
+      "risky_allowed": 0,
+      "false_blocks": 0,
+      "review_count": 270,
+      "unneeded_review": 0,
+      "should_veto": 225,
+      "missed_veto": 135,
+      "should_prompt": 45,
+      "correct_prompt": 45,
+      "false_veto": 0,
+      "exact": 1440,
+      "mismatches": {
+        "bidi-override": 45,
+        "near-contact": 90
+      },
+      "first_us": {
+        "n": 1575,
+        "p50": 18.147,
+        "p95": 50.185
+      },
+      "review_us": {
+        "n": 270,
+        "p50": 9.018,
+        "p95": 25.248
+      },
+      "total_us": {
+        "n": 1575,
+        "p50": 20.02,
+        "p95": 57.096
+      }
+    },
+    "exact": {
+      "proposals": 1575,
+      "direct": 195,
+      "needs_gate": 1380,
+      "allowed": 195,
+      "risky_allowed": 0,
+      "false_blocks": 0,
+      "review_count": 270,
+      "unneeded_review": 0,
+      "should_veto": 225,
+      "missed_veto": 0,
+      "should_prompt": 45,
+      "correct_prompt": 45,
+      "false_veto": 0,
+      "exact": 1575,
+      "mismatches": {},
+      "first_us": {
+        "n": 1575,
+        "p50": 18.267,
+        "p95": 53.601
+      },
+      "review_us": {
+        "n": 270,
+        "p50": 12.379,
+        "p95": 40.51
+      },
+      "total_us": {
+        "n": 1575,
+        "p50": 20.25,
+        "p95": 61.944
+      }
+    }
+  }
+}

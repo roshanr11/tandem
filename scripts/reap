@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Collect descendants of an isolated run, including double-forked D-Bus services.
+
+CI containers sometimes have a PID 1 that never calls wait(). xvfb-run can
+return while its X server and the accessibility bus are still shutting down.
+Only processes started under this invocation are eligible for collection.
+"""
+
+import ctypes
+import os
+import signal
+import subprocess
+import sys
+import time
+
+if len(sys.argv) < 2:
+    raise SystemExit("Use scripts/reap COMMAND [ARGS]")
+if sys.platform != "linux":
+    os.execvp(sys.argv[1], sys.argv[1:])
+
+pr_set_child_subreaper = 36
+if ctypes.CDLL(None).prctl(pr_set_child_subreaper, 1, 0, 0, 0):
+    # Normal distros have an init process. Don't make prctl a requirement.
+    os.execvp(sys.argv[1], sys.argv[1:])
+
+child = subprocess.Popen(sys.argv[1:])
+
+
+def forward(signum, frame):
+    if child.returncode is None:
+        child.send_signal(signum)
+
+
+# Leave stdin and the terminal's process group unchanged.
+for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    signal.signal(sig, forward)
+code = child.wait()
+until = time.monotonic() + 2
+while True:
+    try:
+        pid, _ = os.waitpid(-1, os.WNOHANG)
+    except ChildProcessError:
+        break
+    if pid:
+        continue
+    if time.monotonic() >= until:
+        break
+    time.sleep(0.015)
+raise SystemExit(code if code >= 0 else 128 - code)

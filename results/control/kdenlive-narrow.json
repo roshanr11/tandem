@@ -1,0 +1,1374 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "application": "kdenlive 24.12.3",
+  "capture": "monitor",
+  "mode": "optical",
+  "perception": "HSV",
+  "task": "Find a balloon. Refine the request to a pair. Kdenlive Clip Monitor, RGB and XRecord audit.",
+  "attempts": 20,
+  "exact": 18,
+  "missing": 2,
+  "obsolete": 0,
+  "button_down": 232,
+  "wrong_verified": 0,
+  "first_ms": {
+    "n": 18,
+    "p50": 1701.245
+  },
+  "revised_ms": {
+    "n": 18,
+    "p50": 2588.079
+  },
+  "frame_age_ms": {
+    "n": 232,
+    "p50": 16.115,
+    "p95": 50.341
+  },
+  "observe_effect_ms": {
+    "n": 232,
+    "p50": 134.315,
+    "p95": 266.232
+  },
+  "planner_ms": {
+    "n": 268,
+    "p50": 3.444,
+    "p95": 18.407
+  },
+  "trials": [
+    {
+      "seed": 710,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "yellow",
+      "window": [
+        20,
+        29,
+        2004,
+        1064
+      ],
+      "steps": [
+        6,
+        6
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 346,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 115,
+            "rmse": 3.582,
+            "settled_frame": 115,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 228,
+            "rmse": 4.334,
+            "settled_frame": 228,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        2985.625,
+        2614.4
+      ],
+      "session_ms": 6389.695237,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 80,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 711,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "yellow",
+      "window": [
+        21,
+        30,
+        1982,
+        1100
+      ],
+      "steps": [
+        6,
+        7
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 13,
+      "inference": [],
+      "shots": {
+        "frames": 331,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 108,
+            "rmse": 3.475,
+            "settled_frame": 108,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 7,
+            "observed": 7,
+            "frame": 234,
+            "rmse": 4.143,
+            "settled_frame": 234,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        2484.096,
+        2896.191
+      ],
+      "session_ms": 6181.254188,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 90,
+      "sent": 15,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 712,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "yellow",
+      "window": [
+        22,
+        31,
+        2048,
+        1082
+      ],
+      "steps": [
+        4,
+        7
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 11,
+      "inference": [],
+      "shots": {
+        "frames": 318,
+        "checks": [
+          {
+            "wanted": 2,
+            "observed": 2,
+            "frame": 68,
+            "rmse": 3.419,
+            "settled_frame": 68,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 188,
+            "rmse": 4.321,
+            "settled_frame": 188,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1219.129,
+        2062.769
+      ],
+      "session_ms": 4080.648401,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 72,
+      "sent": 13,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 713,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "yellow",
+      "window": [
+        23,
+        32,
+        2026,
+        1064
+      ],
+      "steps": [
+        4,
+        9
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 13,
+      "inference": [],
+      "shots": {
+        "frames": 335,
+        "checks": [
+          {
+            "wanted": 2,
+            "observed": 2,
+            "frame": 72,
+            "rmse": 3.689,
+            "settled_frame": 72,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 7,
+            "observed": 7,
+            "frame": 234,
+            "rmse": 4.425,
+            "settled_frame": 234,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1509.568,
+        3486.082
+      ],
+      "session_ms": 5787.345133,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 95,
+      "sent": 15,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 714,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "blue",
+      "window": [
+        24,
+        16,
+        2004,
+        1100
+      ],
+      "steps": [
+        4,
+        8
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 346,
+        "checks": [
+          {
+            "wanted": 2,
+            "observed": 2,
+            "frame": 76,
+            "rmse": 3.337,
+            "settled_frame": 76,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 228,
+            "rmse": 3.954,
+            "settled_frame": 228,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1332.285,
+        2561.758
+      ],
+      "session_ms": 4680.488192,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 84,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 715,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "blue",
+      "window": [
+        25,
+        17,
+        1982,
+        1082
+      ],
+      "steps": [
+        2,
+        10
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 333,
+        "checks": [
+          {
+            "wanted": 1,
+            "observed": 1,
+            "frame": 36,
+            "rmse": 3.442,
+            "settled_frame": 36,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 216,
+            "rmse": 4.461,
+            "settled_frame": 216,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        909.975,
+        4155.306
+      ],
+      "session_ms": 5843.92081,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 101,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 716,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "yellow",
+      "window": [
+        26,
+        18,
+        2048,
+        1064
+      ],
+      "steps": [
+        6,
+        6
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 353,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 114,
+            "rmse": 3.375,
+            "settled_frame": 114,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 228,
+            "rmse": 4.185,
+            "settled_frame": 228,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1361.831,
+        1333.515
+      ],
+      "session_ms": 3564.242771,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 81,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 717,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "blue",
+      "window": [
+        27,
+        19,
+        2026,
+        1100
+      ],
+      "steps": [
+        6,
+        5
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 11,
+      "inference": [],
+      "shots": {
+        "frames": 307,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 102,
+            "rmse": 3.524,
+            "settled_frame": 102,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 187,
+            "rmse": 4.495,
+            "settled_frame": 187,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1663.512,
+        1587.4
+      ],
+      "session_ms": 4146.954714,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 71,
+      "sent": 13,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 718,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "blue",
+      "window": [
+        28,
+        20,
+        2004,
+        1082
+      ],
+      "steps": [
+        4,
+        9
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 13,
+      "inference": [],
+      "shots": {
+        "frames": 335,
+        "checks": [
+          {
+            "wanted": 2,
+            "observed": 2,
+            "frame": 72,
+            "rmse": 3.327,
+            "settled_frame": 72,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 7,
+            "observed": 7,
+            "frame": 234,
+            "rmse": 3.862,
+            "settled_frame": 234,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1738.979,
+        2546.172
+      ],
+      "session_ms": 5058.785351,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 86,
+      "sent": 15,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 719,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "blue",
+      "window": [
+        29,
+        21,
+        1982,
+        1064
+      ],
+      "steps": [
+        7,
+        5
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 351,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 134,
+            "rmse": 3.418,
+            "settled_frame": 134,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 228,
+            "rmse": 4.396,
+            "settled_frame": 228,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1789.313,
+        1140.959
+      ],
+      "session_ms": 3703.775404,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 72,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 720,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "blue",
+      "window": [
+        30,
+        22,
+        2048,
+        1100
+      ],
+      "steps": [
+        6,
+        6
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 333,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 108,
+            "rmse": 3.301,
+            "settled_frame": 108,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 216,
+            "rmse": 4.157,
+            "settled_frame": 216,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        2187.943,
+        1768.506
+      ],
+      "session_ms": 4725.241142,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 81,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 721,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "yellow",
+      "window": [
+        31,
+        23,
+        2026,
+        1082
+      ],
+      "steps": [
+        2,
+        13
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 15,
+      "inference": [],
+      "shots": {
+        "frames": 349,
+        "checks": [
+          {
+            "wanted": 1,
+            "observed": 1,
+            "frame": 38,
+            "rmse": 3.409,
+            "settled_frame": 38,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 8,
+            "observed": 8,
+            "frame": 285,
+            "rmse": 4.495,
+            "settled_frame": 285,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        480.254,
+        3428.188
+      ],
+      "session_ms": 4685.769096,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 100,
+      "sent": 17,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 722,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "blue",
+      "window": [
+        13,
+        24,
+        2004,
+        1064
+      ],
+      "steps": [
+        4,
+        11
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 15,
+      "inference": [],
+      "shots": {
+        "frames": 326,
+        "checks": [
+          {
+            "wanted": 2,
+            "observed": 2,
+            "frame": 72,
+            "rmse": 3.988,
+            "settled_frame": 72,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 8,
+            "observed": 8,
+            "frame": 270,
+            "rmse": 4.371,
+            "settled_frame": 270,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1246.176,
+        4038.134
+      ],
+      "session_ms": 6058.608248,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 94,
+      "sent": 17,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 723,
+      "variant": "optical",
+      "exact": false,
+      "failure": "RuntimeError"
+    },
+    {
+      "seed": 724,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "blue",
+      "window": [
+        15,
+        26,
+        2048,
+        1082
+      ],
+      "steps": [
+        6,
+        6
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 12,
+      "inference": [],
+      "shots": {
+        "frames": 331,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 108,
+            "rmse": 3.551,
+            "settled_frame": 108,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 216,
+            "rmse": 4.324,
+            "settled_frame": 216,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1900.236,
+        1622.066
+      ],
+      "session_ms": 4291.047633,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 87,
+      "sent": 14,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 725,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "yellow",
+      "window": [
+        16,
+        27,
+        2026,
+        1064
+      ],
+      "steps": [
+        3,
+        8
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 11,
+      "inference": [],
+      "shots": {
+        "frames": 322,
+        "checks": [
+          {
+            "wanted": 1,
+            "observed": 1,
+            "frame": 54,
+            "rmse": 3.74,
+            "settled_frame": 54,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 6,
+            "observed": 6,
+            "frame": 191,
+            "rmse": 4.279,
+            "settled_frame": 191,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        834.439,
+        2681.239
+      ],
+      "session_ms": 4297.877783,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 79,
+      "sent": 13,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 726,
+      "variant": "optical",
+      "exact": false,
+      "failure": "RuntimeError"
+    },
+    {
+      "seed": 727,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "blue",
+      "window": [
+        18,
+        29,
+        1982,
+        1082
+      ],
+      "steps": [
+        6,
+        9
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 15,
+      "inference": [],
+      "shots": {
+        "frames": 346,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 114,
+            "rmse": 3.443,
+            "settled_frame": 114,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 8,
+            "observed": 8,
+            "frame": 285,
+            "rmse": 4.49,
+            "settled_frame": 285,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        2313.096,
+        3041.574
+      ],
+      "session_ms": 6168.697363,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 91,
+      "sent": 17,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 728,
+      "variant": "optical",
+      "subject": "red",
+      "companion": "yellow",
+      "window": [
+        19,
+        30,
+        2048,
+        1064
+      ],
+      "steps": [
+        6,
+        9
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 15,
+      "inference": [],
+      "shots": {
+        "frames": 337,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 110,
+            "rmse": 3.611,
+            "settled_frame": 110,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 8,
+            "observed": 8,
+            "frame": 274,
+            "rmse": 4.237,
+            "settled_frame": 274,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        1978.795,
+        2497.899
+      ],
+      "session_ms": 5254.035464,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 98,
+      "sent": 17,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 729,
+      "variant": "optical",
+      "subject": "pink",
+      "companion": "yellow",
+      "window": [
+        20,
+        31,
+        2026,
+        1100
+      ],
+      "steps": [
+        6,
+        10
+      ],
+      "checks": {
+        "status": true,
+        "handoff": true,
+        "film": true,
+        "inputs": true,
+        "actions": true
+      },
+      "statuses": [
+        "verified",
+        "verified"
+      ],
+      "messages": [
+        "Found and checked the requested view",
+        "Found and checked the requested view"
+      ],
+      "button_down": 16,
+      "inference": [],
+      "shots": {
+        "frames": 335,
+        "checks": [
+          {
+            "wanted": 3,
+            "observed": 3,
+            "frame": 108,
+            "rmse": 3.485,
+            "settled_frame": 108,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          },
+          {
+            "wanted": 8,
+            "observed": 8,
+            "frame": 288,
+            "rmse": 4.076,
+            "settled_frame": 288,
+            "cursor": true,
+            "still": true,
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      "elapsed_ms": [
+        2275.271,
+        3362.273
+      ],
+      "session_ms": 6428.904397,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 104,
+      "sent": 18,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

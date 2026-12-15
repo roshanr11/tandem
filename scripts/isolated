@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# A fresh X11 cookie, D-Bus session, settings and temporary home for every lab.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.venv/bin:$PATH"
+if ! command -v xvfb-run >/dev/null || ! command -v Xvfb >/dev/null; then
+    echo 'Install xvfb, xauth, dbus-x11 and at-spi2-core. See README.md.' >&2
+    exit 2
+fi
+root="$(mktemp -d)"
+trap 'rm -rf -- "$root"' EXIT
+export XDG_RUNTIME_DIR="$root/run" XDG_CONFIG_HOME="$root/config" XDG_CACHE_HOME="$root/cache" HOME="$root"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+unset SESSION_MANAGER WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS AT_SPI_BUS_ADDRESS
+export QT_QPA_PLATFORM=xcb QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 QT_SCALE_FACTOR=1
+export GDK_BACKEND=x11 NO_AT_BRIDGE=0 AFTERTOUCH_LAB=private
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+size=1440x900
+if [[ "${1:-}" == "--wide" ]]; then
+    size=2112x1188
+    shift
+fi
+python3 -I scripts/reap xvfb-run -a -s "-screen 0 ${size}x24 -nolisten tcp -noreset" dbus-run-session -- "$@"

@@ -1,0 +1,453 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "provider": "local optical WebSocket stub, synthetic speech and injected text",
+  "ip_filter": true,
+  "summary": {
+    "latest": {
+      "n": 3,
+      "exact": 0,
+      "missing": 0,
+      "wrong": 0,
+      "posts": 0,
+      "obsolete": 0,
+      "held": 3,
+      "frames_captured": 133,
+      "frames_observed": 6,
+      "end_to_proposal_ms": {
+        "n": 3,
+        "p50": 28.577
+      },
+      "visible_to_proposal_ms": {
+        "n": 3,
+        "p50": 1188.211
+      },
+      "end_to_activation_ms": {
+        "n": 0
+      },
+      "frame_interval_ms": {
+        "n": 3,
+        "p50": 1012.698
+      }
+    },
+    "start": {
+      "n": 3,
+      "exact": 0,
+      "missing": 0,
+      "wrong": 0,
+      "posts": 0,
+      "obsolete": 0,
+      "held": 3,
+      "frames_captured": 134,
+      "frames_observed": 6,
+      "end_to_proposal_ms": {
+        "n": 3,
+        "p50": 30.16
+      },
+      "visible_to_proposal_ms": {
+        "n": 3,
+        "p50": 1187.859
+      },
+      "end_to_activation_ms": {
+        "n": 0
+      },
+      "frame_interval_ms": {
+        "n": 3,
+        "p50": 1011.669
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 618,
+      "variant": "start",
+      "status": "held",
+      "checks": {
+        "pcm_complete": true,
+        "updated_pixels": false,
+        "rate": true,
+        "commit_after_final": true,
+        "status": true,
+        "correct_effect": false,
+        "mid_speech": true
+      },
+      "passed": false,
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 10268192533010,
+        "reflow_ns": 10268190274398,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "cue_ns": 10269553015095,
+      "peer_frames": 2,
+      "posts": 0,
+      "metrics": {
+        "connections": 1,
+        "frames": 2,
+        "skipped": 41,
+        "audio_ms": 1775.875,
+        "calls": 1,
+        "cancelled": 0,
+        "responses": 1,
+        "rejected": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "frame_intervals_ms": [
+        1011.668137
+      ],
+      "proposal_ms": 30.914779,
+      "visible_to_proposal_ms": 1391.396864,
+      "obsolete": 0,
+      "frames": 47,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 618,
+      "variant": "latest",
+      "status": "held",
+      "checks": {
+        "pcm_complete": true,
+        "updated_pixels": false,
+        "rate": true,
+        "commit_after_final": true,
+        "status": true,
+        "correct_effect": false,
+        "mid_speech": true
+      },
+      "passed": false,
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 10270778060996,
+        "reflow_ns": 10270776665026,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "cue_ns": 10272096164110,
+      "peer_frames": 2,
+      "posts": 0,
+      "metrics": {
+        "connections": 1,
+        "frames": 2,
+        "skipped": 41,
+        "audio_ms": 1775.875,
+        "calls": 1,
+        "cancelled": 0,
+        "responses": 1,
+        "rejected": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "frame_intervals_ms": [
+        1012.682959
+      ],
+      "proposal_ms": 25.543069,
+      "visible_to_proposal_ms": 1343.646183,
+      "obsolete": 0,
+      "frames": 46,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 619,
+      "variant": "latest",
+      "status": "held",
+      "checks": {
+        "pcm_complete": true,
+        "updated_pixels": false,
+        "rate": true,
+        "commit_after_final": true,
+        "status": true,
+        "correct_effect": false,
+        "mid_speech": true
+      },
+      "passed": false,
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 10273410763137,
+        "reflow_ns": 10273401531192,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "cue_ns": 10274541821780,
+      "peer_frames": 2,
+      "posts": 0,
+      "metrics": {
+        "connections": 1,
+        "frames": 2,
+        "skipped": 40,
+        "audio_ms": 1711.125,
+        "calls": 1,
+        "cancelled": 0,
+        "responses": 1,
+        "rejected": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "frame_intervals_ms": [
+        1012.835914
+      ],
+      "proposal_ms": 28.577249,
+      "visible_to_proposal_ms": 1159.635892,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 619,
+      "variant": "start",
+      "status": "held",
+      "checks": {
+        "pcm_complete": true,
+        "updated_pixels": false,
+        "rate": true,
+        "commit_after_final": true,
+        "status": true,
+        "correct_effect": false,
+        "mid_speech": true
+      },
+      "passed": false,
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 10275851241389,
+        "reflow_ns": 10275849834647,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "cue_ns": 10277008940562,
+      "peer_frames": 2,
+      "posts": 0,
+      "metrics": {
+        "connections": 1,
+        "frames": 2,
+        "skipped": 40,
+        "audio_ms": 1711.125,
+        "calls": 1,
+        "cancelled": 0,
+        "responses": 1,
+        "rejected": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "frame_intervals_ms": [
+        1011.669119
+      ],
+      "proposal_ms": 30.159766,
+      "visible_to_proposal_ms": 1187.858939,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 620,
+      "variant": "latest",
+      "status": "held",
+      "checks": {
+        "pcm_complete": true,
+        "updated_pixels": false,
+        "rate": true,
+        "commit_after_final": true,
+        "status": true,
+        "correct_effect": false,
+        "mid_speech": true
+      },
+      "passed": false,
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 10278291905934,
+        "reflow_ns": 10278290293594,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "cue_ns": 10279442455162,
+      "peer_frames": 2,
+      "posts": 0,
+      "metrics": {
+        "connections": 1,
+        "frames": 2,
+        "skipped": 39,
+        "audio_ms": 1656.1875,
+        "calls": 1,
+        "cancelled": 0,
+        "responses": 1,
+        "rejected": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "frame_intervals_ms": [
+        1012.698216
+      ],
+      "proposal_ms": 37.662016,
+      "visible_to_proposal_ms": 1188.211244,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 620,
+      "variant": "start",
+      "status": "held",
+      "checks": {
+        "pcm_complete": true,
+        "updated_pixels": false,
+        "rate": true,
+        "commit_after_final": true,
+        "status": true,
+        "correct_effect": false,
+        "mid_speech": true
+      },
+      "passed": false,
+      "document": {
+        "passed": false,
+        "checks": {
+          "layout": true,
+          "timing": true,
+          "no_early_or_wrong_selection": true,
+          "count": false,
+          "document": false
+        },
+        "wrong": 0,
+        "actions": 0,
+        "outstanding": 0,
+        "repeated": 0,
+        "first_selection_ns": null,
+        "visible_ns": 10280862594896,
+        "reflow_ns": 10280861146695,
+        "visible_to_selection_ms": null,
+        "final_to_selection_ms": null,
+        "onset_to_selection_ms": null,
+        "saved_ns": null
+      },
+      "cue_ns": 10282008275523,
+      "peer_frames": 2,
+      "posts": 0,
+      "metrics": {
+        "connections": 1,
+        "frames": 2,
+        "skipped": 38,
+        "audio_ms": 1656.1875,
+        "calls": 1,
+        "cancelled": 0,
+        "responses": 1,
+        "rejected": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "frame_intervals_ms": [
+        1012.148905
+      ],
+      "proposal_ms": 28.136001,
+      "visible_to_proposal_ms": 1173.816628,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    }
+  ]
+}

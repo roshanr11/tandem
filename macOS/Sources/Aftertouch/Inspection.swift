@@ -1,0 +1,386 @@
+import AppKit
+import ApplicationServices
+import BarCore
+import CoreGraphics
+import Foundation
+import ScreenCaptureKit
+
+// No private window-number attributes. An ambiguous AX-to-window match is
+// unusable. Visible duplicate titles are never resolved just by their text.
+struct Choice: Identifiable {
+  let window: SCWindow
+  let pid: pid_t
+  let app: String
+  let title: String
+  let bundle: String
+  let display: CGDirectDisplayID
+  let scale: Int
+  let bounds: CGRect
+  var id: String { String(window.windowID) }
+  var label: String { "\(app) · \(title)" }
+
+  var wire: [String: Any] {
+    [
+      "window": id, "pid": Int(pid), "display": String(display), "app": app,
+      "document": title, "bounds": bounds.logical, "scale": scale,
+    ]
+  }
+
+  static func coordinateSpace(_ bounds: CGRect) throws -> (CGDirectDisplayID, Int) {
+    var ids = [CGDirectDisplayID](repeating: 0, count: 8)
+    var count: UInt32 = 0
+    guard CGGetDisplaysWithRect(bounds, 8, &ids, &count) == .success, count == 1,
+      CGDisplayBounds(ids[0]).contains(bounds),
+      let mode = CGDisplayCopyDisplayMode(ids[0]), mode.width > 0,
+      mode.pixelWidth % mode.width == 0
+    else { throw FlowError.stale }
+    return (ids[0], max(1, mode.pixelWidth / mode.width))
+  }
+
+  static func list() async throws -> [Choice] {
+    guard CGPreflightScreenCaptureAccess() else { throw FlowError.unavailable }
+    let shareable = try await SCShareableContent.excludingDesktopWindows(
+      true, onScreenWindowsOnly: true)
+    var choices = [Choice]()
+    for win in shareable.windows {
+      guard let owner = win.owningApplication, owner.processID != getpid(), win.windowLayer == 0,
+        let title = win.title, !title.isEmpty, win.frame.width >= 160, win.frame.height >= 100,
+        !Inspection.excluded(title), !Inspection.excluded(owner.applicationName),
+        !Inspection.excluded(owner.bundleIdentifier),
+        let (display, scale) = try? coordinateSpace(win.frame.integral),
+        win.frame.width * win.frame.height * CGFloat(scale * scale) <= 24_000_000
+      else { continue }
+      choices.append(
+        Choice(
+          window: win, pid: owner.processID, app: owner.applicationName,
+          title: title, bundle: owner.bundleIdentifier, display: display,
+          scale: scale, bounds: win.frame.integral))
+    }
+    return choices
+  }
+
+  func requireVisible(_ rect: [Int], ink: UInt32?) throws {
+    guard rect.count == 4,
+      let rows = CGWindowListCopyWindowInfo(
+        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
+      ) as? [[String: Any]]
+    else { throw FlowError.covered }
+    var layers: [VisibleLayer] = []
+    for row in rows {
+      guard let id = row[kCGWindowNumber as String] as? NSNumber,
+        let owner = row[kCGWindowOwnerPID as String] as? NSNumber,
+        let alpha = row[kCGWindowAlpha as String] as? NSNumber,
+        let dict = row[kCGWindowBounds as String] as? NSDictionary,
+        let frame = CGRect(dictionaryRepresentation: dict as CFDictionary)
+      else { throw FlowError.covered }
+      layers.append(
+        VisibleLayer(
+          window: id.uint32Value, pid: owner.int32Value,
+          bounds: frame.integral, alpha: alpha.doubleValue))
+      if id.uint32Value == window.windowID { break }
+    }
+    let region = CGRect(x: rect[0], y: rect[1], width: rect[2], height: rect[3])
+    guard
+      VisibleLayer.visible(
+        region, in: window.windowID, pid: pid, layers: layers,
+        ink: ink, host: getpid())
+    else { throw FlowError.covered }
+  }
+
+  func current() throws {
+    guard CGPreflightScreenCaptureAccess(), AXIsProcessTrusted(),
+      let info = CGWindowListCopyWindowInfo(.optionIncludingWindow, window.windowID)
+        as? [[String: Any]],
+      info.count == 1, let row = info.first,
+      (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
+      row[kCGWindowName as String] as? String == title,
+      row[kCGWindowIsOnscreen as String] as? Bool == true,
+      let dict = row[kCGWindowBounds as String] as? NSDictionary,
+      let frame = CGRect(dictionaryRepresentation: dict as CFDictionary),
+      frame.integral == bounds
+    else { throw FlowError.stale }
+    let (d, s) = try Choice.coordinateSpace(frame.integral)
+    guard d == display, s == scale else { throw FlowError.stale }
+  }
+}
+
+extension CGRect {
+  var logical: [Int] { [Int(minX), Int(minY), Int(width), Int(height)] }
+}
+
+struct Field: Encodable, Equatable {
+  let name: String
+  let role: String
+  let ref: String
+  let rect: [Int]
+  let focused: Bool
+  let enabled: Bool
+  var value: Double?
+  var low: Double?
+  var high: Double?
+  var step: Double?
+  var content: String?
+  var caret: Int?
+  var selection: [Int]?
+}
+
+struct Tree {
+  let window: AXUIElement
+  let fields: [Field]
+  let elements: [String: AXUIElement]
+  let focused: Bool
+  let document: String
+  let identity: String
+}
+
+/// All methods run on the host actor, separate from UI and IPC.
+final class Inspection {
+  private let target: Choice
+  private let text: Bool
+  private let app: AXUIElement
+  private var bound: AXUIElement?
+  private var document: String?
+  private var identifier = UUID().uuidString
+  private var known: [String: AXUIElement] = [:]
+  private var next = 0
+
+  // This is a conservative denylist, not a secret detector. The parent also
+  // checks protected fields and modal sheets before and after capture.
+  static func excluded(_ string: String) -> Bool {
+    let normalized = string.lowercased()
+    let words = [
+      "password", "keychain", "security code", "1password", "keepass", "bitwarden",
+      "private browsing", "incognito", "private window", "authentication", "passcode",
+      "sign in", "system settings", "permission", "authorize", "terminal", "iterm",
+      "private key", "one-time code", "loginwindow", "accessibility settings",
+    ]
+    return words.contains(where: { normalized.contains($0) })
+  }
+
+  init(choice: Choice, allowText: Bool) {
+    target = choice
+    // Plain insertion is restricted to named, local document editors.
+    text = allowText && Self.textApps.contains(choice.bundle)
+    app = AXUIElementCreateApplication(choice.pid)
+    AXUIElementSetMessagingTimeout(app, 0.04)
+  }
+
+  static let textApps: Set<String> = ["com.apple.TextEdit", "com.coteditor.CotEditor"]
+
+  static func read(_ element: AXUIElement, _ key: String) throws -> CFTypeRef? {
+    var value: CFTypeRef?
+    switch AXUIElementCopyAttributeValue(element, key as CFString, &value) {
+    case .success: return value
+    case .attributeUnsupported, .noValue: return nil
+    default: throw FlowError.unavailable
+    }
+  }
+
+  static func attribute<T>(_ element: AXUIElement, _ key: String, _ type: T.Type) throws -> T? {
+    try read(element, key) as? T
+  }
+
+  static func object(_ element: AXUIElement, _ key: String) throws -> AXUIElement? {
+    guard let raw = try read(element, key), CFGetTypeID(raw) == AXUIElementGetTypeID() else {
+      return nil
+    }
+    return (raw as! AXUIElement)
+  }
+
+  static func shape(_ element: AXUIElement) throws -> CGRect? {
+    guard let p = try read(element, "AXPosition"), let s = try read(element, "AXSize"),
+      CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID()
+    else { return nil }
+    var pt = CGPoint.zero
+    var sz = CGSize.zero
+    guard AXValueGetValue(p as! AXValue, .cgPoint, &pt),
+      AXValueGetValue(s as! AXValue, .cgSize, &sz),
+      pt.x.isFinite, pt.y.isFinite, sz.width.isFinite, sz.height.isFinite,
+      sz.width > 0, sz.height > 0
+    else { return nil }
+    return CGRect(origin: pt, size: sz).integral
+  }
+
+  static func settable(_ element: AXUIElement, _ key: String) -> Bool {
+    var settable = DarwinBoolean(false)
+    return AXUIElementIsAttributeSettable(element, key as CFString, &settable) == .success
+      && settable.boolValue
+  }
+
+  private func bind() throws -> (AXUIElement, String) {
+    try target.current()
+    let roots = try Self.attribute(app, "AXWindows", [AXUIElement].self) ?? []
+    guard roots.count <= 128 else { throw FlowError.unavailable }
+    let candidates = try roots.filter {
+      guard try Self.attribute($0, "AXTitle", String.self) == target.title else { return false }
+      return try Self.shape($0) == target.bounds
+    }
+    guard candidates.count == 1, let window = candidates.first,
+      try Self.attribute(window, "AXSubrole", String.self) == "AXStandardWindow",
+      try Self.attribute(window, "AXModal", Bool.self) != true,
+      (try Self.attribute(window, "AXSheets", [AXUIElement].self) ?? []).isEmpty
+    else { throw FlowError.privateWindow }
+    let path = try Self.attribute(window, "AXDocument", String.self) ?? ""
+    guard !Self.excluded(path), bound.map({ CFEqual($0, window) }) ?? true,
+      document.map({ $0 == path }) ?? true
+    else { throw FlowError.stale }
+    bound = window
+    document = path
+    return (window, path)
+  }
+
+  private func token(for element: AXUIElement) -> String {
+    if let existing = known.first(where: { CFEqual($0.value, element) }) { return existing.key }
+    next += 1
+    return "e\(next)"
+  }
+
+  private func field(_ element: AXUIElement, role: String) throws -> Field? {
+    let map = [
+      "AXSlider": "slider", "AXButton": "button", "AXTextArea": "text",
+      "AXTextField": "text", "AXLink": "link", "AXMenuButton": "menu",
+    ]
+    guard let kind = map[role], let r = try Self.shape(element), target.bounds.contains(r) else {
+      return nil
+    }
+    let title = try Self.attribute(element, "AXTitle", String.self) ?? ""
+    var label = title
+    if label.isEmpty { label = try Self.attribute(element, "AXDescription", String.self) ?? "" }
+    if label.isEmpty, let titleElement = try Self.object(element, "AXTitleUIElement") {
+      label = try Self.attribute(titleElement, "AXValue", String.self) ?? ""
+    }
+    guard !Self.excluded(label) else { throw FlowError.privateWindow }
+    if label.isEmpty {
+      if role == "AXTextArea" { label = "Document" } else { return nil }
+    }
+    let enabled = try Self.attribute(element, "AXEnabled", Bool.self) ?? false
+    let focus = try Self.attribute(element, "AXFocused", Bool.self) ?? false
+    var result = Field(
+      name: String(label.prefix(128)), role: kind, ref: token(for: element),
+      rect: r.logical, focused: focus, enabled: enabled)
+    if role == "AXSlider" {
+      result.value = try Self.attribute(element, "AXValue", NSNumber.self)?.doubleValue
+      result.low = try Self.attribute(element, "AXMinValue", NSNumber.self)?.doubleValue
+      result.high = try Self.attribute(element, "AXMaxValue", NSNumber.self)?.doubleValue
+      let increment = try Self.attribute(element, "AXValueIncrement", NSNumber.self)?.doubleValue
+      result.step = increment.flatMap { $0 > 0 ? $0 : nil } ?? 1
+    }
+    if role == "AXTextArea", focus, text {
+      guard let size = try Self.attribute(element, "AXNumberOfCharacters", NSNumber.self)?.intValue,
+        (0...8192).contains(size),
+        let raw = try Self.read(element, "AXSelectedTextRange"),
+        CFGetTypeID(raw) == AXValueGetTypeID(),
+        let string = try Self.attribute(element, "AXValue", String.self), string.utf16.count == size
+      else { return result }
+      var range = CFRange()
+      guard AXValueGetValue(raw as! AXValue, .cfRange, &range),
+        range.location >= 0, range.location + range.length <= size
+      else { return result }
+      if range.length > 0 { result.selection = [range.location, range.length] }
+      let head = String(decoding: string.utf16.prefix(range.location), as: UTF16.self)
+      result.caret = head.unicodeScalars.count
+      result.content = string
+    }
+    return result
+  }
+
+  func inspect() throws -> Tree {
+    let (window, path) = try bind()
+    let focused: Bool
+    if let current = try Self.object(app, "AXFocusedWindow") {
+      let front = try Self.attribute(app, "AXFrontmost", Bool.self) ?? false
+      focused = front && CFEqual(current, window)
+    } else {
+      focused = false
+    }
+    var stack = [window]
+    var fields = [Field]()
+    var nodes: [String: AXUIElement] = [:]
+    var visited = 0
+    while let node = stack.popLast() {
+      visited += 1
+      guard visited <= 400 else { throw FlowError.unavailable }
+      guard let role = try Self.attribute(node, "AXRole", String.self) else {
+        throw FlowError.stale
+      }
+      let sub = try Self.attribute(node, "AXSubrole", String.self) ?? ""
+      if ["AXSheet", "AXDialog", "AXWebArea", "AXPopover", "AXMenu"].contains(role)
+        || ["AXSecureTextField", "AXDialog", "AXSystemDialog"].contains(sub)
+      {
+        throw FlowError.privateWindow
+      }
+      if let visible = try field(node, role: role) {
+        fields.append(visible)
+        nodes[visible.ref] = node
+      }
+      if ["AXStaticText", "AXTextArea", "AXImage", "AXTextField", "AXSlider"].contains(role) {
+        continue
+      }
+      let kids = try Self.attribute(node, "AXChildren", [AXUIElement].self) ?? []
+      if kids.count + stack.count > 400 { throw FlowError.unavailable }
+      stack.append(contentsOf: kids.reversed())
+    }
+    known = nodes
+    return Tree(
+      window: window, fields: fields, elements: nodes, focused: focused, document: path,
+      identity: identifier)
+  }
+
+  func post(_ request: Submission, seen: Tree, gate: Interlock) throws -> InputReceipt {
+    let fresh = try inspect()
+    guard CFEqual(seen.window, fresh.window), seen.document == fresh.document,
+      seen.identity == fresh.identity
+    else { throw FlowError.stale }
+    let stroke = request.stroke
+    if stroke.kind == "focus" {
+      let window = fresh.window
+      AXUIElementSetMessagingTimeout(window, 0.032)
+      return try gate.commit(request) {
+        guard AXUIElementPerformAction(window, "AXRaise" as CFString) == .success else {
+          throw FlowError.unavailable
+        }
+      }
+    }
+    guard fresh.focused, seen.focused,
+      let expected = seen.fields.first(where: { $0.ref == request.ref }),
+      let field = fresh.fields.first(where: { $0.ref == request.ref }), field == expected,
+      let node = fresh.elements[request.ref], let old = seen.elements[request.ref],
+      CFEqual(old, node), field.enabled
+    else { throw FlowError.stale }
+    let key: String
+    let value: CFTypeRef
+    switch stroke.kind {
+    case "set":
+      guard field.role == "slider", let lo = field.low, let hi = field.high,
+        lo <= stroke.value, stroke.value <= hi, let current = field.value,
+        abs(current - stroke.value) <= 20
+      else { throw FlowError.refused }
+      key = "AXValue"
+      value = NSNumber(value: stroke.value)
+    case "text":
+      guard text, field.role == "text", field.focused, field.content != nil,
+        field.caret != nil, field.selection == nil
+      else { throw FlowError.refused }
+      key = "AXSelectedText"
+      value = stroke.text as CFString
+    case "key":
+      guard text, field.role == "text", field.focused, let source = field.content,
+        field.selection == nil, stroke.keys == ["cmd", "down"]
+      else { throw FlowError.refused }
+      var range = CFRange(location: source.utf16.count, length: 0)
+      guard let position = AXValueCreate(.cfRange, &range) else { throw FlowError.invalid }
+      key = "AXSelectedTextRange"
+      value = position
+    default: throw FlowError.refused
+    }
+    guard Self.settable(node, key), AXUIElementSetMessagingTimeout(node, 0.032) == .success else {
+      throw FlowError.refused
+    }
+    try target.requireVisible(field.rect, ink: gate.inkWindow)
+    return try gate.commit(request) {
+      guard AXUIElementSetAttributeValue(node, key as CFString, value) == .success else {
+        throw FlowError.unavailable
+      }
+    }
+  }
+}

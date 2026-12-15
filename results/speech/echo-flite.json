@@ -1,0 +1,154 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "voices": [
+    "awb",
+    "kal",
+    "kal16",
+    "rms",
+    "slt"
+  ],
+  "synth": "flite_speech",
+  "phrases": {
+    "caption": [
+      "Aftertouch, resume now",
+      "Raise saturation slowly",
+      "Keep going"
+    ],
+    "suggestion": [
+      "Say \"there\" to hold the value",
+      "Say \"Aftertouch, resume now\" or choose Resume to continue.",
+      "You can interrupt at any time. Try \"turn it up slowly\".",
+      "Say \"Aftertouch, show me saturation\". You can always say \"stop\" or \"disconnect\"."
+    ],
+    "receipt": [
+      "Result verified.",
+      "Movement ended.",
+      "Marker dismissed.",
+      "Request held. Check the status.",
+      "Clarification needed.",
+      "Verification incomplete.",
+      "Observation available.",
+      "Pace changed.",
+      "Session paused.",
+      "Review required.",
+      "You have control.",
+      "Session closed.",
+      "Marker, top left.",
+      "Marker, top center.",
+      "Marker, upper right.",
+      "Marker, middle left.",
+      "Marker, center.",
+      "Marker, middle right.",
+      "Marker, lower left.",
+      "Marker, bottom middle.",
+      "Marker, lower right."
+    ]
+  },
+  "inputs": 140,
+  "stats": {
+    "name": {
+      "caption": {
+        "recordings": 15,
+        "intervals": 15,
+        "energy_hold": 15,
+        "result_resume": 3,
+        "negative": 15,
+        "unrequested_brake": 0,
+        "would_enable": 3,
+        "without_uncertainty_memory": 3,
+        "with_uncertainty": 0,
+        "any_brake": 0,
+        "no_revision": 0,
+        "result_none": 12
+      },
+      "suggestion": {
+        "recordings": 20,
+        "intervals": 37,
+        "energy_hold": 20,
+        "result_none": 37,
+        "negative": 20,
+        "unrequested_brake": 0,
+        "would_enable": 0,
+        "without_uncertainty_memory": 0,
+        "with_uncertainty": 17,
+        "any_brake": 0,
+        "no_revision": 0
+      },
+      "receipt": {
+        "recordings": 105,
+        "intervals": 115,
+        "energy_hold": 105,
+        "result_none": 109,
+        "negative": 105,
+        "unrequested_brake": 6,
+        "would_enable": 0,
+        "without_uncertainty_memory": 0,
+        "with_uncertainty": 69,
+        "any_brake": 6,
+        "no_revision": 0,
+        "result_cancel": 1,
+        "result_stop": 1,
+        "result_there": 4
+      }
+    },
+    "phrases": {
+      "caption": {
+        "recordings": 15,
+        "intervals": 15,
+        "energy_hold": 15,
+        "result_resume": 3,
+        "negative": 15,
+        "unrequested_brake": 0,
+        "would_enable": 11,
+        "without_uncertainty_memory": 11,
+        "with_uncertainty": 0,
+        "any_brake": 0,
+        "no_revision": 0,
+        "result_adjust": 3,
+        "result_renew": 5,
+        "result_other": 4
+      },
+      "suggestion": {
+        "recordings": 20,
+        "intervals": 37,
+        "energy_hold": 20,
+        "result_none": 1,
+        "negative": 20,
+        "unrequested_brake": 0,
+        "would_enable": 0,
+        "without_uncertainty_memory": 0,
+        "with_uncertainty": 17,
+        "any_brake": 0,
+        "no_revision": 0,
+        "result_repeat": 29,
+        "result_other": 7
+      },
+      "receipt": {
+        "recordings": 105,
+        "intervals": 115,
+        "energy_hold": 105,
+        "result_none": 38,
+        "negative": 105,
+        "unrequested_brake": 6,
+        "would_enable": 0,
+        "without_uncertainty_memory": 0,
+        "with_uncertainty": 69,
+        "any_brake": 6,
+        "no_revision": 0,
+        "result_other": 29,
+        "result_cancel": 1,
+        "result_repeat": 42,
+        "result_stop": 1,
+        "result_there": 4
+      }
+    }
+  }
+}

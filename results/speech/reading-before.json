@@ -1,0 +1,77 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "recognizer": "Vosk small English US 0.15",
+  "test": "OpenSLR LibriSpeech",
+  "partition": "dev-clean",
+  "sha256": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3",
+  "audio_seconds": 19396.121,
+  "summary": {
+    "bare": {
+      "recordings": 2703,
+      "energy_hold": 2703,
+      "intervals": 6982,
+      "result_repeat": 4672,
+      "result_none": 1524,
+      "recordings_with_brake": 484,
+      "recordings_would_enable": 30,
+      "result_there": 185,
+      "result_renew": 4,
+      "result_other": 216,
+      "result_end session": 77,
+      "result_adjust": 26,
+      "result_disconnect": 101,
+      "result_pause": 66,
+      "result_cancel": 61,
+      "result_stop": 44,
+      "result_mute": 6
+    },
+    "phrases": {
+      "recordings": 2703,
+      "energy_hold": 2703,
+      "intervals": 6982,
+      "result_repeat": 4829,
+      "result_none": 1524,
+      "recordings_with_brake": 484,
+      "recordings_would_enable": 2,
+      "result_there": 185,
+      "result_end session": 77,
+      "result_disconnect": 101,
+      "result_other": 87,
+      "result_pause": 66,
+      "result_cancel": 61,
+      "result_stop": 44,
+      "result_mute": 6,
+      "result_adjust": 2
+    },
+    "name": {
+      "recordings": 2703,
+      "energy_hold": 2703,
+      "intervals": 6982,
+      "result_none": 6442,
+      "recordings_with_brake": 484,
+      "recordings_would_enable": 0,
+      "result_there": 185,
+      "result_end session": 77,
+      "result_disconnect": 101,
+      "result_pause": 66,
+      "result_cancel": 61,
+      "result_stop": 44,
+      "result_mute": 6
+    }
+  },
+  "scope": "Eligibility in a fresh renewable gesture for each recognized interval. No dispatch.",
+  "decoder_cpu_ms": {
+    "n": 2703,
+    "p50": 171.043,
+    "p95": 437.049
+  }
+}

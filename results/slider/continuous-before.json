@@ -1,0 +1,180 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "continuous": true,
+  "gap": 0,
+  "ip_filter": true,
+  "summary": {
+    "onset": {
+      "passed": 0,
+      "attempted": 5,
+      "onset_to_hold_ms": {
+        "n": 0
+      },
+      "onset_to_detection_ms": {
+        "n": 0
+      },
+      "detection_to_block_ms": {
+        "n": 0
+      },
+      "absolute_overshoot": {
+        "n": 3,
+        "p50": 0.0
+      }
+    }
+  },
+  "trials": [
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "route": "ax",
+      "mixed": false,
+      "continuous": true,
+      "gap": 0,
+      "seed": 47,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 4.087546,
+        "detected_ms": 530.190461,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": 3.0,
+        "next_age_ms": 6.2316,
+        "estimate": 3.0
+      },
+      "passed": false,
+      "failure": "timeout",
+      "blocks": 632,
+      "worst_source_lag_ms": 10.544691,
+      "input_failure": null,
+      "requests": 7,
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "route": "ax",
+      "mixed": false,
+      "continuous": true,
+      "gap": 0,
+      "seed": 48,
+      "passed": false,
+      "failure": "timeout",
+      "blocks": 523,
+      "worst_source_lag_ms": 16.351797,
+      "input_failure": null,
+      "requests": 8,
+      "mode": "onset"
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us+f3",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "route": "ax",
+      "mixed": false,
+      "continuous": true,
+      "gap": 0,
+      "seed": 49,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 2.944631,
+        "detected_ms": 767.745358,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": 3.0,
+        "next_age_ms": 3.218981,
+        "estimate": 3.0
+      },
+      "passed": false,
+      "failure": "timeout",
+      "blocks": 631,
+      "worst_source_lag_ms": 11.612564,
+      "input_failure": null,
+      "requests": 7,
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us+m2",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "route": "ax",
+      "mixed": false,
+      "continuous": true,
+      "gap": 0,
+      "seed": 50,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 3.99131,
+        "detected_ms": 745.713926,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": 3.0,
+        "next_age_ms": 4.480072,
+        "estimate": 3.0
+      },
+      "passed": false,
+      "failure": "timeout",
+      "blocks": 657,
+      "worst_source_lag_ms": 21.415637,
+      "input_failure": null,
+      "requests": 7,
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb+f4",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "route": "ax",
+      "mixed": false,
+      "continuous": true,
+      "gap": 0,
+      "seed": 51,
+      "passed": false,
+      "failure": "timeout",
+      "blocks": 523,
+      "worst_source_lag_ms": 28.728889,
+      "input_failure": null,
+      "requests": 7,
+      "mode": "onset"
+    }
+  ]
+}

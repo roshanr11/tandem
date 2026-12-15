@@ -1,0 +1,985 @@
+import AVFoundation
+import AppKit
+import ApplicationServices
+import BarCore
+import CoreGraphics
+import Foundation
+import SwiftUI
+
+struct ReviewCard {
+  let nonce: String
+  let verb: String
+  let destination: String
+  let payload: String
+}
+
+struct Destination {
+  let name: String
+  let location: String
+  let remote: Bool
+}
+
+/// All printed content and the correction buffer stay in this in-memory model.
+/// Preferences include presentation settings only.
+@MainActor final class Studio: ObservableObject {
+  @Published var phase: Phase = .disconnected
+  @Published var detail = "Choose a window to begin."
+  @Published var choices: [Choice] = []
+  @Published var selected = ""
+  @Published var secondary = ""
+  @Published var sliders = false
+  @Published var plainText = false
+  @Published var handsFree = false
+  @Published var headsetFeedback = false
+  @Published var profile = "offline"
+  @Published var budget = 40
+  @Published var minutes = 15
+  @Published var remaining = 40
+  @Published var seconds = 0
+  @Published var pace: Double = 0.26
+  @Published var connecting = false
+  @Published var consent: String?
+  @Published var destination = Destination(
+    name: "Local commands", location: "On this Mac", remote: false)
+  @Published var microphone = false
+  @Published var level: Float = 0
+  @Published var enablingVoice = false
+  @Published var voiceNotice: String?
+  @Published private(set) var practice: VoiceCheck?
+  @Published private(set) var practiceSeconds = 0
+  @Published var showingOptions = false
+  @Published var expanded = true
+  @Published var review: ReviewCard?
+  @Published var readAccess = AXIsProcessTrusted()
+  @Published var screenAccess = CGPreflightScreenCaptureAccess()
+  @Published var teaching = true
+  @Published private(set) var draft = Composition()
+  @Published var transcript = ""
+  @Published var currentWindow = ""
+  @Published var correction: String?
+  @Published var adjusting = false
+  @Published var availableControl = false
+  @Published var held = false
+  @Published var activeScope = ""
+  @Published var remoteActive = false
+  @Published var microphoneMode = "name"
+  @AppStorage("contrast") var contrast = false
+  @AppStorage("large") var large = false
+  @AppStorage("reduceMotion") var reduceMotion = false
+  @AppStorage("switchKey") var keyCode = 100
+  @AppStorage("useSummonKey") var useSummonKey = true
+  @AppStorage("showRest") var showRest = false
+  weak var restMarker: NSView?
+  @Published private(set) var summonRegistered = false
+  private let priority = Priority()
+  private let speech = Voice()
+  private var voiceWindow = VoiceWindow()
+  private var voiceToken = UUID()
+  private var practiceTimer: Timer?
+  private var choiceToken = UUID()
+  private var gate = Interlock()
+  private var link: Link?
+  private var desktop: Desktop?
+  private var lastSubmission: Task<Void, Never>?
+  private var accepted: [Choice] = []
+  private var interval = Revision()
+  private var sealed: String?
+  private var pendingLeave: String?
+  private var pendingCue: String?
+  private var token = UUID()
+  private var timer: Timer?
+  private var expiry: UInt64 = 0
+  private var selectedGrant: Authority = []
+  var onResize: (() -> Void)?
+  var summon: (() -> Void)?
+  var onCue: (([String: Any]) -> Void)?
+  var obscures: ((CGPoint) -> Bool)?
+  var requestTyping: (() -> Void)?
+  var onClear: (() -> Void)?
+  var onAnnounce: ((String) -> Void)?
+
+  func announce(_ notice: String?) {
+    guard let notice,
+      Feedback.allowed(mic: microphone || enablingVoice, headphones: headsetFeedback)
+    else { return }
+    onAnnounce?(notice)
+  }
+
+  var ready: Bool { phase != .disconnected && !connecting }
+  var target: Choice? { choices.first { $0.id == selected } }
+  var canStart: Bool {
+    phase == .disconnected && !connecting && practice == nil && link == nil
+      && readAccess && screenAccess && target != nil
+  }
+  var timeLeft: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
+  var plannerInfo: PlannerInfo { PlannerInfo(profile) }
+  var sharingScope: [Choice] { accepted }
+  var providers: [String] {
+    var names = ["offline"]
+    if let dir = Bundle.main.resourceURL?.appendingPathComponent("Profiles"),
+      let items = try? FileManager.default.contentsOfDirectory(
+        at: dir, includingPropertiesForKeys: nil)
+    {
+      for file in items.sorted(by: { $0.path < $1.path }) where file.pathExtension == "toml" {
+        let name = file.deletingPathExtension().lastPathComponent
+        if !["offline", "simulation", "dexter"].contains(name) { names.append(name) }
+      }
+    }
+    return names
+  }
+
+  init() {
+    priority.onSummon = { [weak self] in self?.summon?() }
+    priority.isArmed = { [weak self] in self?.gate.active ?? false }
+    priority.occludes = { [weak self] point in self?.obscures?(point) ?? false }
+    priority.onSwitch = { [weak self] in self?.stop() }
+    priority.onStop = { [weak self] reason, ns, point in
+      self?.intervene(reason, ns: ns, point: point)
+    }
+    priority.onPoint = { [weak self] point, ns in
+      guard let self, !self.gate.paused,
+        self.accepted.contains(where: { $0.id == self.currentWindow && $0.bounds.contains(point) })
+      else { return }
+      self.link?.send([
+        "type": "physical", "event": "button", "ns": ns,
+        "point": [Int(point.x), Int(point.y)], "selected": true,
+      ])
+    }
+    speech.onText = { [weak self] in self?.heard($0) }
+    speech.onSignal = { [weak self] ns, volume, first in
+      guard let self, self.microphone else { return }
+      self.level = volume
+      if self.practice != nil { return }
+      if first { self.link?.send(["type": "onset", "ns": ns]) }
+    }
+    speech.onOverlap = { [weak self] ns in
+      guard let self else { return }
+      if self.practice != nil {
+        self.practice?.overlap()
+        self.detail = "Two phrases overlapped. Wait for quiet and try again."
+        return
+      }
+      self.intervene("pause", ns: ns)
+      self.detail = "Speech overlapped. Wait for quiet, then say “Tandem, resume now”."
+      self.announce("Overlapping speech. Session paused.")
+    }
+    speech.onFailure = { [weak self] issue in
+      guard let self else { return }
+      if self.practice != nil {
+        self.endPractice(issue.message)
+        return
+      }
+      self.mute()
+      self.stop()
+      self.voiceNotice = issue.message
+      self.onAnnounce?(issue.message)
+    }
+  }
+
+  func markInk(_ id: Int?) { gate.inkWindow = id.flatMap { UInt32(exactly: $0) } }
+
+  func setSummonKey(_ enable: Bool) {
+    useSummonKey = enable
+    if enable {
+      summonRegistered = priority.registerSummon()
+    } else {
+      priority.unregisterSummon()
+      summonRegistered = false
+    }
+  }
+
+  func quit() {
+    priority.unregisterSummon()
+    disconnect()
+  }
+
+  func checkAccess() {
+    readAccess = AXIsProcessTrusted()
+    screenAccess = CGPreflightScreenCaptureAccess()
+  }
+
+  func inspectPermission() {
+    let k = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+    readAccess = AXIsProcessTrustedWithOptions([k: true] as CFDictionary)
+    if !readAccess { detail = "Allow Accessibility for window checks. Then come back here." }
+  }
+
+  func choose() {
+    guard !ready, !connecting, practice == nil else { return }
+    let ticket = UUID()
+    choiceToken = ticket
+    if !CGPreflightScreenCaptureAccess() {
+      screenAccess = CGRequestScreenCaptureAccess()
+    }
+    checkAccess()
+    guard screenAccess else {
+      detail = "Screen Recording is off. You may need to reopen Tandem."
+      return
+    }
+    detail = "Finding visible windows…"
+    Task {
+      do {
+        let list = try await Choice.list()
+        guard !ready, !connecting, practice == nil, ticket == choiceToken else { return }
+        choices = list
+        if !list.contains(where: { $0.id == selected }) { selected = "" }
+        secondary = ""
+        detail =
+          list.isEmpty
+          ? "No eligible windows. Open a local document."
+          : "Pick a visible window. Keep private content out of view."
+      } catch {
+        if ticket == choiceToken {
+          detail = "Couldn't list windows. Check Screen Recording access."
+        }
+      }
+    }
+  }
+
+  func connect() {
+    checkAccess()
+    guard canStart, let primary = target,
+      let executable = Bundle.main.object(forInfoDictionaryKey: "TandemRuntime") as? String
+    else {
+      detail = "Choose a window and check both permissions."
+      return
+    }
+    choiceToken = UUID()
+    var scope = [primary]
+    if let other = choices.first(where: { $0.id == secondary && $0.id != primary.id }) {
+      scope.append(other)
+    }
+    let ticket = UUID()
+    token = ticket
+    accepted = scope
+    currentWindow = primary.id
+    activeScope = primary.app + " · " + primary.title
+    selectedGrant = []
+    if sliders { selectedGrant.insert(.slider) }
+    if plainText && scope.allSatisfy({ Inspection.textApps.contains($0.bundle) }) {
+      selectedGrant.insert(.plainText)
+    }
+    if scope.count > 1 && !selectedGrant.isEmpty { selectedGrant.insert(.focus) }
+    gate = Interlock()
+    connecting = true
+    showingOptions = false
+    remaining = budget
+    detail = "Checking the local runtime…"
+    do {
+      let pipe = try Link(
+        interlock: gate,
+        onMessage: { [weak self] message in
+          DispatchQueue.main.async {
+            guard let self, self.token == ticket else { return }
+            self.receive(message)
+          }
+        },
+        onError: { [weak self] in
+          DispatchQueue.main.async {
+            if let self, self.token == ticket {
+              self.disconnect("Session ended. Recheck the window, runtime and profile.")
+            }
+          }
+        })
+      link = pipe
+      let config = Bundle.main.url(
+        forResource: profile, withExtension: "toml", subdirectory: "Profiles")
+      guard config != nil || profile == "offline" else { throw FlowError.unavailable }
+      try pipe.run(python: URL(fileURLWithPath: executable), profile: config)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+        if let self, self.token == ticket && self.connecting && self.consent == nil {
+          self.disconnect("No fresh window arrived. Check that the document is visible.")
+        }
+      }
+    } catch { disconnect("Couldn't start the runtime. Run the local app builder again.") }
+  }
+
+  func begin(_ confirmed: String? = nil) {
+    guard let link, connecting, !accepted.isEmpty else { return }
+    if destination.remote
+      && (confirmed == nil || consent != confirmed || confirmed != destination.location)
+    {
+      return
+    }
+    do {
+      try gate.connect(windows: accepted.map(\.id), authority: selectedGrant)
+      priority.scope = accepted
+      priority.switchKey = UInt16(exactly: keyCode) ?? 100
+      try priority.start()
+      availableControl = !selectedGrant.isEmpty
+      teaching = !availableControl
+      consent = nil
+      remoteActive = destination.remote
+      desktop = Desktop(
+        choices: accepted, allowText: selectedGrant.contains(.plainText), gate: gate)
+      var action: [String: Any] = [
+        "type": "connect", "windows": accepted.map(\.wire), "control": availableControl,
+        "sliders": selectedGrant.contains(.slider), "text": selectedGrant.contains(.plainText),
+        "focus": selectedGrant.contains(.focus), "request_budget": remaining,
+        "session_seconds": seconds,
+      ]
+      if let confirmed { action["consent"] = confirmed }
+      link.send(action)
+      detail = "Checking the selected window…"
+    } catch FlowError.refused {
+      disconnect("Stop key unavailable. Choose a different switch in Settings.")
+      showingOptions = true
+    } catch { disconnect("Couldn't enable local interruption. Check Accessibility access.") }
+  }
+
+  private func receive(_ message: [String: Any]) {
+    guard let values = message["data"] as? [String: Any], let link else { return }
+    guard let kind = message["event"] as? String else {
+      if message["ok"] as? Bool == false {
+        let why = values["message"] as? String ?? "Request held"
+        if connecting { disconnect(why) } else if !gate.paused { detail = why }
+      } else if let status = values["status"] as? String, status != "ignored",
+        status != "listening",
+        let text = values["message"] as? String, text != "Superseded"
+      {
+        if !gate.paused || status == "paused" {
+          detail = text
+          announce(Feedback.reply(status: status, listening: microphone))
+        }
+      }
+      if connecting, values["window"] as? String != nil {
+        connecting = false
+        expanded = false
+        expiry = DispatchTime.now().uptimeNanoseconds + UInt64(seconds) * 1_000_000_000
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+          Task { @MainActor in self?.tick() }
+        }
+        link.send(["type": "pace", "seconds": pace])
+        onResize?()
+      }
+      return
+    }
+    switch kind {
+    case "welcome":
+      guard let p = values["provider"] as? [String: Any], let local = p["local"] as? Bool,
+        let name = p["name"] as? String, let location = p["destination"] as? String
+      else {
+        disconnect("Unsupported runtime")
+        return
+      }
+      if let expected = plannerInfo.remote, expected != !local {
+        disconnect(
+          "This profile’s data destination changed. Check the runtime before reconnecting.")
+        return
+      }
+      destination = Destination(name: name, location: location, remote: !local)
+      remaining = min(budget, values["limit"] as? Int ?? budget)
+      seconds = min(minutes * 60, values["seconds"] as? Int ?? minutes * 60)
+      if local {
+        begin()
+      } else {
+        consent = location
+        detail = "Review what leaves this Mac."
+      }
+    case "state":
+      guard let raw = values["phase"] as? String, let next = Phase(rawValue: raw) else { return }
+      if next == .disconnected {
+        disconnect()
+        return
+      }
+      if next != .paused && gate.paused { return }
+      let prior = phase
+      phase = next
+      if next != .review { review = nil }
+      if next == .paused {
+        if prior != .paused { voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds) }
+        held = false
+        adjusting = false
+        onClear?()
+      }
+      if let mode = values["teaching"] as? Bool {
+        teaching = mode
+        if mode && gate.active { gate.arm(false) }
+      }
+      if let isMuted = values["muted"] as? Bool, isMuted, microphone {
+        speech.stop()
+        microphone = false
+        level = 0
+      }
+      detail = values["message"] as? String ?? next.label
+      if let usage = values["usage"] as? [String: Any], let count = usage["requests"] as? Int,
+        let max = usage["limit"] as? Int
+      {
+        remaining = max - count
+      }
+      announce(Feedback.transition(from: prior, to: next))
+    case "host.capture":
+      guard let desktop, let req = try? Capture(values) else {
+        disconnect()
+        return
+      }
+      if let choice = accepted.first(where: { $0.id == req.window }) {
+        if currentWindow != req.window {
+          activeScope = choice.label
+          currentWindow = req.window
+        }
+      }
+      let current = token
+      // Preserve input → capture ordering without ever waiting on this task
+      // on the main actor or in the stop path.
+      let barrier = lastSubmission
+      lastSubmission = nil
+      Task {
+        await barrier?.value
+        guard current == token else { return }
+        do { try await desktop.capture(req, link: link) } catch {
+          if current == token { disconnect("Window or permission changed. Choose it again.") }
+        }
+      }
+    case "host.input":
+      guard let desktop, let raw = try? JSONSerialization.data(withJSONObject: values),
+        let req = try? JSONDecoder().decode(Submission.self, from: raw)
+      else {
+        disconnect()
+        return
+      }
+      let current = token
+      let barrier = lastSubmission
+      lastSubmission = Task {
+        await barrier?.value
+        guard current == token else { return }
+        do { try await desktop.perform(req) } catch FlowError.covered {
+          if current == token {
+            disconnect("The control was covered. Uncover it and choose the window again.")
+          }
+        } catch {
+          if current == token {
+            disconnect("Stopped at the input boundary. Inspect the document before reconnecting.")
+          }
+        }
+      }
+    case "overlay":
+      if values["clear"] as? Bool == true {
+        onClear?()
+      } else if !gate.paused && (values["window"] as? String) == currentWindow {
+        onCue?(values)
+      }
+    case "holding":
+      held = true
+      detail =
+        draft.active ? "Holding for your correction." : "Holding here. Say “there” or “keep going”."
+    case "motion":
+      adjusting = gate.adjusting
+      if adjusting { detail = "Moving slowly. Say “there” to settle." } else { held = false }
+    case "brake":
+      correction = nil
+      if values["available"] as? Bool == true,
+        let x = values["estimate"] as? NSNumber, let y = values["settled"] as? NSNumber, x != y
+      {
+        correction = "Back to \(x.stringValue)"
+      }
+    case "transcript":
+      if let id = values["interval"] as? String, let r = values["revision"] as? Int,
+        let t = values["text"] as? String, let f = values["final"] as? Bool,
+        interval.apply(id: id, revision: r, text: t, final: f)
+      {
+        transcript = t
+      }
+    case "review":
+      if let n = values["nonce"] as? String, let v = values["verb"] as? String,
+        let d = values["destination"] as? String, let p = values["payload"] as? String
+      {
+        review = ReviewCard(nonce: n, verb: v, destination: d, payload: p)
+      }
+    case "microphone":
+      if values["muted"] as? Bool == true && microphone { mute() }
+    default: break
+    }
+  }
+
+  private func tick() {
+    let ns = DispatchTime.now().uptimeNanoseconds
+    guard ns < expiry else {
+      disconnect("Time budget reached.")
+      return
+    }
+    seconds = Int((expiry - ns + 999_999_999) / 1_000_000_000)
+    if !CGPreflightScreenCaptureAccess() || !AXIsProcessTrusted() {
+      disconnect("Permission changed.")
+    }
+  }
+
+  private func didAddress(_ value: String) -> Bool {
+    return microphoneMode != "name" || LocalCue.named(value)
+  }
+
+  // Never start a runtime or attach to an editor in this mode. Even the
+  // acoustic veto points at a separate, disconnected interlock.
+  func beginPractice() {
+    guard phase == .disconnected, !connecting, link == nil, practice == nil else { return }
+    choiceToken = UUID()
+    let attempt = UUID()
+    voiceToken = attempt
+    showingOptions = false
+    enablingVoice = true
+    practice = VoiceCheck(handsFree: handsFree)
+    practiceSeconds = 90
+    detail = "Checking your microphone and on-device speech recognition…"
+    let until = DispatchTime.now().uptimeNanoseconds + 90_000_000_000
+    practiceTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+      Task { @MainActor in
+        guard let self, self.voiceToken == attempt else { return }
+        let now = DispatchTime.now().uptimeNanoseconds
+        if now >= until {
+          self.endPractice("Voice check ended. Try again at any time.")
+        } else {
+          self.practiceSeconds = Int((until - now + 999_999_999) / 1_000_000_000)
+        }
+      }
+    }
+    Task {
+      guard voiceToken == attempt, practice != nil else { return }
+      do {
+        try await speech.start(Interlock())
+        guard voiceToken == attempt, practice != nil else { return }
+        microphone = true
+        enablingVoice = false
+        detail = "Try each phrase. Say “mute” to end this check at any time."
+        announce("Voice check. Microphone on.")
+      } catch {
+        if voiceToken == attempt {
+          endPractice((error as? VoiceProblem ?? .device).message)
+        }
+      }
+    }
+  }
+
+  func endPractice(_ note: String = "Voice check closed.") {
+    guard practice != nil else { return }
+    practiceTimer?.invalidate()
+    practiceTimer = nil
+    voiceToken = UUID()
+    speech.stop()
+    microphone = false
+    enablingVoice = false
+    practice = nil
+    level = 0
+    detail = note + " Mic off."
+    onAnnounce?(detail)
+  }
+
+  private func heard(_ words: Utterance) {
+    if practice != nil {
+      guard microphone, link == nil,
+        let result = practice?.hear(
+          id: words.id, revision: words.revision, text: words.text, final: words.final
+        )
+      else { return }
+      switch result {
+      case .next:
+        detail = "Heard that. Try the next phrase."
+        announce("Next phrase")
+      case .repeatStep: detail = "That sounded different. Try once more after a short pause."
+      case .finished: endPractice("Heard all five phrases. No windows were controlled.")
+      case .closed: endPractice()
+      case .listening: break
+      }
+      return
+    }
+    guard microphone, let link, sealed != words.id else { return }
+    if words.final && LocalCue.bare(words.text) == "mute" {
+      sealed = words.id
+      mute()
+      return
+    }
+    let cue = LocalCue.from(words.text, moving: gate.adjusting)
+    if !(pendingLeave == words.id && cue == .disconnect) {
+      switch voiceWindow.evaluate(
+        words.text, start: words.start, final: words.final, cue: cue, held: gate.isHeld,
+        composing: draft.active)
+      {
+      case .reject:
+        if words.final {
+          sealed = words.id
+          if didAddress(words.text) {
+            if draft.active {
+              detail = "Send or clear your draft first. Voice stop still works."
+            } else if gate.paused {
+              detail = "Paused during speech. Say “Tandem, resume now” again."
+            } else {
+              detail = "Speech began before your last change. Please repeat."
+            }
+            announce("Please check the status.")
+          }
+        }
+        return
+      case .repeatResume:
+        if didAddress(words.text) && words.final && gate.paused {
+          detail = "Say “Tandem, resume now” or choose Resume to continue."
+          announce("Session paused.")
+        }
+        return
+      case .repeatPhrase:
+        if words.final {
+          sealed = words.id
+          if gate.isHeld { stop() }
+          if didAddress(words.text) {
+            detail =
+              gate.paused
+              ? "Paused. Say “Tandem, resume now” for a fresh command."
+              : "Try a phrase like “a bit more” or start with “Tandem”."
+            announce("Please check the status.")
+          }
+        }
+        return
+      case .hold:
+        pendingCue = words.id
+        detail = "Holding while I listen."
+        return
+      case .accept: break
+      }
+    }
+    if cue == .disconnect && !words.final {
+      pendingLeave = words.id
+      intervene("pause", ns: words.start)
+      return
+    }
+    if pendingLeave == words.id && cue != .disconnect {
+      if words.final {
+        sealed = words.id
+        detail = "Still connected. Resume with a fresh instruction."
+      }
+      return
+    }
+    if [.there, .pause, .stop, .cancel, .disconnect].contains(cue) {
+      sealed = words.id
+      transcript = words.text
+      if cue == .disconnect {
+        disconnect()
+        return
+      }
+      let reason =
+        cue == .there ? "there" : cue == .cancel ? "cancel" : cue == .pause ? "pause" : "stop"
+      intervene(reason, ns: words.start)
+      return
+    }
+    if pendingCue == words.id {
+      if words.final {
+        sealed = words.id
+        stop()
+        detail = "I heard a change to “there”. Say “Tandem, resume now” for a fresh command."
+        announce("Speech revised. Session paused.")
+      }
+      return
+    }
+    guard didAddress(words.text) else {
+      if words.final && gate.isHeld {
+        stop()
+        detail = "Held for speech. Resume when you're ready."
+      }
+      return
+    }
+    if words.final {
+      sealed = words.id
+      switch cue {
+      case .resume:
+        resume()
+        return
+      case .more:
+        held = false
+        gate.explicitContinuation()
+      case .handBack:
+        handoff()
+        return
+      default:
+        if !gate.paused && !isLocalOnly(words.text) { gate.invalidate(pause: false) }
+      }
+    }
+    let text = LocalCue.canonicalName(words.text)
+    link.send([
+      "type": "speech", "interval": words.id, "revision": words.revision,
+      "start_ns": words.start, "end_ns": words.end, "text": text,
+      "final": words.final, "stable": words.stable,
+    ])
+  }
+
+  private func isLocalOnly(_ value: String) -> Bool {
+    let bare = LocalCue.bare(value)
+    return [
+      "slower", "faster", "go slower", "go faster", "a bit slower", "a bit faster",
+      "clear", "clear cue", "clear overlay", "mute", "unmute",
+      "back to cue", "correct to cue", "restore the cue", "earlier sample", "later sample",
+    ].contains(bare)
+  }
+
+  private func beginComposition() {
+    let ns = DispatchTime.now().uptimeNanoseconds
+    voiceWindow.invalidate(at: ns)
+    if gate.adjusting {
+      gate.holdOnVoice()
+    } else if phase == .review || phase == .working {
+      intervene("cancel", ns: ns)
+      review = nil
+    } else if !gate.paused {
+      // Retire an earlier send even if the working notice is still in transit.
+      gate.invalidate(pause: false)
+    }
+    link?.send(["type": "composing", "ns": ns])
+  }
+
+  func editDraft(_ text: String) {
+    guard ready else { return }
+    if draft.edit(text) { beginComposition() }
+    if !draft.active { voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds) }
+  }
+
+  func editLine() {
+    if ready && draft.correct(transcript) { beginComposition() }
+  }
+
+  func clearDraft() {
+    draft.clear()
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    if gate.isHeld { detail = "Holding here. Say “there” or “keep going”." }
+  }
+
+  func typeCommand() {
+    guard ready, draft.canSubmit else { return }
+    let value = draft.text
+    let cue = LocalCue.from(value, moving: gate.adjusting)
+    if gate.paused && ![.resume, .disconnect, .stop].contains(cue) {
+      detail = "Resume before sending. Your words are still here."
+      return
+    }
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    draft.clear()
+    transcript = value
+    switch cue {
+    case .stop, .pause: stop()
+    case .disconnect: disconnect()
+    case .there: settle()
+    case .cancel: cancel()
+    case .resume: resume()
+    case .handBack: handoff()
+    case .more:
+      held = false
+      gate.explicitContinuation()
+      link?.send(["type": "command", "text": value])
+    case .none:
+      if !isLocalOnly(value) {
+        correction = nil
+        gate.invalidate(pause: false)
+      }
+      link?.send(["type": "command", "text": value])
+    }
+  }
+
+  func toggleMic() {
+    guard ready else { return }
+    if microphone || enablingVoice {
+      mute()
+      return
+    }
+    let current = token
+    let attempt = UUID()
+    voiceToken = attempt
+    voiceNotice = nil
+    enablingVoice = true
+    Task {
+      do {
+        try await speech.start(gate)
+        guard token == current, voiceToken == attempt, enablingVoice else { return }
+        voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+        microphone = true
+        enablingVoice = false
+        microphoneMode = handsFree ? "hands_free" : "name"
+        link?.send(["type": "microphone", "enabled": true, "address": microphoneMode])
+      } catch {
+        if current == token && voiceToken == attempt {
+          mute()
+          let notice = (error as? VoiceProblem ?? .device).message
+          voiceNotice = notice
+          onAnnounce?(notice)
+        }
+      }
+    }
+  }
+
+  func mute() {
+    voiceToken = UUID()
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    enablingVoice = false
+    speech.stop()
+    microphone = false
+    level = 0
+    transcript = ""
+    interval = Revision()
+    link?.send(["type": "microphone", "enabled": false])
+  }
+
+  func intervene(_ reason: String, ns: UInt64, point: CGPoint? = nil) {
+    guard link != nil else { return }
+    let pause = !["there", "cancel"].contains(reason)
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    gate.invalidate(pause: pause)
+    correction = nil
+    held = false
+    adjusting = false
+    if pause {
+      phase = .paused
+      review = nil
+      detail =
+        reason == "takeover" ? "You have control. Resume when ready." : "Paused. Resume when ready."
+      announce("Session paused.")
+    } else {
+      detail = "Stopped."
+    }
+    onClear?()
+    if reason == "takeover" {
+      var event: [String: Any] = [
+        "type": "physical", "event": point == nil ? "key" : "motion", "ns": ns,
+      ]
+      if let point,
+        accepted.contains(where: { $0.id == currentWindow && $0.bounds.contains(point) })
+      {
+        event["point"] = [Int(point.x), Int(point.y)]
+      }
+      link?.send(event)
+    } else {
+      link?.send(["type": "halt", "reason": reason, "cue_ns": ns])
+    }
+  }
+
+  func stop() {
+    if practice != nil {
+      endPractice()
+    } else {
+      intervene("stop", ns: DispatchTime.now().uptimeNanoseconds)
+    }
+  }
+  func cancel() { intervene("cancel", ns: DispatchTime.now().uptimeNanoseconds) }
+  func settle() { intervene("there", ns: DispatchTime.now().uptimeNanoseconds) }
+  func resume() {
+    guard phase == .paused else { return }
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    gate.resume()
+    correction = nil
+    link?.send(["type": "resume"])
+  }
+  func correct() {
+    correction = nil
+    link?.send(["type": "correct"])
+  }
+  func changePace(_ value: Double) {
+    pace = min(0.70, max(0.08, value))
+    link?.send(["type": "pace", "seconds": pace])
+  }
+  var canPark: Bool {
+    ready && showRest && !gate.active && (phase == .teaching || phase == .paused)
+  }
+
+  /// Only the local button or its shortcut reaches this method. There is no
+  /// corresponding packet, speech command, model tool or automatic repark.
+  func parkPointer() {
+    guard canPark, let marker = restMarker, let window = marker.window,
+      window.isVisible, !marker.isHiddenOrHasHiddenAncestor,
+      let screen = window.screen, let top = NSScreen.screens.first?.frame.maxY
+    else { return }
+    let pad = window.convertToScreen(marker.convert(marker.bounds, to: nil))
+    guard
+      let position = PointerRest.position(
+        pad: pad, visibleScreen: screen.visibleFrame, mainTop: top,
+        selected: accepted.map(\.bounds),
+        phase: phase, active: gate.active, buttons: NSEvent.pressedMouseButtons),
+      NSWindow.windowNumber(at: CGPoint(x: pad.midX, y: pad.midY), belowWindowWithWindowNumber: 0)
+        == window.windowNumber
+    else {
+      detail = "Release the pointer and place the circle clear of the selected windows."
+      announce("Pointer unchanged.")
+      return
+    }
+    guard NSEvent.pressedMouseButtons == 0, !gate.active,
+      CGWarpMouseCursorPosition(position) == .success,
+      pad.contains(NSEvent.mouseLocation)
+    else {
+      detail = "Couldn’t verify the pointer position. You can rest it inside the circle yourself."
+      announce("Pointer unchanged.")
+      return
+    }
+    detail = "Pointer parked once. Moving into the editor still pauses changes."
+    announce("Pointer parked.")
+  }
+
+  func handoff() {
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    gate.arm(false)
+    teaching = true
+    link?.send(["type": "handoff"])
+  }
+  func enable() {
+    guard availableControl, !gate.paused else { return }
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    gate.arm(true)
+    link?.send(["type": "control", "enabled": true])
+  }
+  func clear() {
+    onClear?()
+    link?.send(["type": "clear"])
+  }
+  func answer(_ card: ReviewCard, _ accept: Bool) {
+    guard card.nonce == review?.nonce else { return }
+    review = nil
+    link?.send(["type": "answer", "nonce": card.nonce, "accept": accept])
+  }
+  func disconnect(_ message: String = "Disconnected. No capture or control.") {
+    gate.disconnect()
+    choiceToken = UUID()
+    practiceTimer?.invalidate()
+    practiceTimer = nil
+    practice = nil
+    lastSubmission?.cancel()
+    lastSubmission = nil
+    token = UUID()
+    voiceNotice = nil
+    voiceToken = UUID()
+    voiceWindow = VoiceWindow()
+    priority.end()
+    priority.scope.removeAll()
+    timer?.invalidate()
+    timer = nil
+    speech.stop()
+    onClear?()
+    if let desktop { Task { await desktop.stop() } }
+    desktop = nil
+    link?.disconnect()
+    link = nil
+    enablingVoice = false
+    microphone = false
+    level = 0
+    showingOptions = false
+    expanded = true
+    held = false
+    adjusting = false
+    teaching = true
+    connecting = false
+    remoteActive = false
+    consent = nil
+    review = nil
+    choices = []
+    accepted = []
+    sliders = false
+    plainText = false
+    selected = ""
+    secondary = ""
+    selectedGrant = []
+    currentWindow = ""
+    transcript = ""
+    draft.clear()
+    activeScope = ""
+    interval = Revision()
+    sealed = nil
+    pendingLeave = nil
+    pendingCue = nil
+    correction = nil
+    phase = .disconnected
+    detail = message
+    headsetFeedback = false
+    onAnnounce?("Session closed.")
+    onResize?()
+  }
+}

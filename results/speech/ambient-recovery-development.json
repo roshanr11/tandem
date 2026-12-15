@@ -1,0 +1,93 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "recognizer": "Vosk small English US 0.15",
+  "test": "Speech Commands v0.02 test set",
+  "sha256": "cc2a00c1147c2254e9be3fa0f779d8c17421dc349b86366567a8edfa9acd51df",
+  "partition": "development",
+  "classes": {
+    "yes": 96,
+    "no": 85,
+    "_silence_": 96,
+    "left": 80,
+    "go": 86,
+    "_unknown_": 90,
+    "down": 86,
+    "off": 92,
+    "right": 90,
+    "stop": 86,
+    "up": 94,
+    "on": 84
+  },
+  "scope": "Eligibility for slider adjustment, restoration, continuation, pace or resume. No dispatch.",
+  "summary": {
+    "bare": {
+      "trials": 1065,
+      "energy_hold": 1042,
+      "stop_recognized": 84,
+      "other_brake": 14,
+      "would_enable": 274,
+      "result_adjust": 273,
+      "result_other": 557,
+      "result_none": 130,
+      "result_there": 8,
+      "result_cancel": 1,
+      "result_repeat": 6,
+      "result_faster": 1,
+      "result_pause": 5,
+      "result_stop": 84
+    },
+    "phrases": {
+      "trials": 1065,
+      "energy_hold": 1042,
+      "stop_recognized": 84,
+      "other_brake": 14,
+      "would_enable": 0,
+      "result_repeat": 826,
+      "result_none": 130,
+      "result_there": 8,
+      "result_other": 11,
+      "result_cancel": 1,
+      "result_pause": 5,
+      "result_stop": 84
+    },
+    "name": {
+      "trials": 1065,
+      "energy_hold": 1042,
+      "stop_recognized": 85,
+      "other_brake": 15,
+      "would_enable": 0,
+      "result_none": 965,
+      "result_there": 9,
+      "result_cancel": 1,
+      "result_pause": 5,
+      "result_stop": 85
+    }
+  },
+  "risks_by_class": {
+    "bare": {
+      "yes": 51,
+      "left": 45,
+      "_unknown_": 1,
+      "down": 74,
+      "off": 22,
+      "up": 80,
+      "on": 1
+    },
+    "phrases": {},
+    "name": {}
+  },
+  "decoder_cpu_ms": {
+    "n": 1065,
+    "p50": 55.16,
+    "p95": 96.175
+  }
+}

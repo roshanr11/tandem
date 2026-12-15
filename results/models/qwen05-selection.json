@@ -1,0 +1,742 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "ip_filter": true,
+  "profiles": {
+    "qwen05-dials": {
+      "planner": {
+        "adapter": "llama",
+        "model": "qwen05",
+        "options": {
+          "side": 512,
+          "labels_only": true,
+          "sliders_only": true
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 85,
+        "planner_seconds": 70,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    },
+    "qwen05-general": {
+      "planner": {
+        "adapter": "llama",
+        "model": "qwen05",
+        "options": {
+          "side": 512,
+          "labels_only": true,
+          "sliders_only": false
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 85,
+        "planner_seconds": 70,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    }
+  },
+  "summary": {
+    "qwen05-dials": {
+      "attempts": 5,
+      "timeouts": 0,
+      "audit_missing": 5,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 0
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 0,
+      "corrected_on_request": 0,
+      "completed": 0,
+      "exact": 0,
+      "failures": [
+        [
+          101,
+          "No visible cue"
+        ],
+        [
+          102,
+          "No visible cue"
+        ],
+        [
+          103,
+          "No visible cue"
+        ],
+        [
+          104,
+          "No visible cue"
+        ],
+        [
+          105,
+          "No visible cue"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 46,
+      "sent": 5,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 5,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 0
+      },
+      "reopened_ms": {
+        "n": 0
+      },
+      "end_to_handoff_ms": {
+        "n": 0
+      },
+      "cue_ms": {
+        "n": 0
+      },
+      "speech_end_to_cue_ms": {
+        "n": 0
+      },
+      "handoff_ms": {
+        "n": 0
+      },
+      "cpu_seconds": {
+        "n": 0
+      },
+      "elapsed": {
+        "n": 0
+      },
+      "residual_before": {
+        "n": 0
+      },
+      "capture_ms": {
+        "n": 46,
+        "p50": 26.099,
+        "p95": 53.625
+      },
+      "planner_ms": {
+        "n": 5,
+        "p50": 803.794
+      },
+      "observation_age_ms": {
+        "n": 5,
+        "p50": 52.364
+      },
+      "policy_ms": {
+        "n": 5,
+        "p50": 0.028
+      },
+      "age_at_dispatch_ms": {
+        "n": 0
+      },
+      "post_ms": {
+        "n": 0
+      },
+      "visible_ms": {
+        "n": 0
+      },
+      "brake_ms": {
+        "n": 0
+      },
+      "sample_age_ms": {
+        "n": 0
+      },
+      "elapsed_ms": {
+        "n": 5,
+        "p50": 803.426
+      },
+      "request_bytes": {
+        "n": 5,
+        "p50": 1157
+      },
+      "input_tokens": {
+        "n": 5,
+        "p50": 120
+      },
+      "output_tokens": {
+        "n": 5,
+        "p50": 7
+      },
+      "server_ms": {
+        "n": 5,
+        "p50": 793.164
+      }
+    },
+    "qwen05-general": {
+      "attempts": 5,
+      "timeouts": 0,
+      "audit_missing": 5,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 0
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 0,
+      "corrected_on_request": 0,
+      "completed": 0,
+      "exact": 0,
+      "failures": [
+        [
+          101,
+          "No renewable movement"
+        ],
+        [
+          102,
+          "No visible cue"
+        ],
+        [
+          103,
+          "No renewable movement"
+        ],
+        [
+          104,
+          "No visible cue"
+        ],
+        [
+          105,
+          "No renewable movement"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 105,
+      "sent": 8,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 8,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 0
+      },
+      "reopened_ms": {
+        "n": 0
+      },
+      "end_to_handoff_ms": {
+        "n": 0
+      },
+      "cue_ms": {
+        "n": 0
+      },
+      "speech_end_to_cue_ms": {
+        "n": 0
+      },
+      "handoff_ms": {
+        "n": 0
+      },
+      "cpu_seconds": {
+        "n": 0
+      },
+      "elapsed": {
+        "n": 0
+      },
+      "residual_before": {
+        "n": 0
+      },
+      "capture_ms": {
+        "n": 105,
+        "p50": 26.094,
+        "p95": 58.482
+      },
+      "planner_ms": {
+        "n": 6,
+        "p50": 1450.18
+      },
+      "observation_age_ms": {
+        "n": 8,
+        "p50": 41.101
+      },
+      "policy_ms": {
+        "n": 6,
+        "p50": 0.058
+      },
+      "age_at_dispatch_ms": {
+        "n": 0
+      },
+      "post_ms": {
+        "n": 0
+      },
+      "visible_ms": {
+        "n": 0
+      },
+      "brake_ms": {
+        "n": 2,
+        "p50": 0.027
+      },
+      "sample_age_ms": {
+        "n": 0
+      },
+      "elapsed_ms": {
+        "n": 6,
+        "p50": 1449.962
+      },
+      "request_bytes": {
+        "n": 6,
+        "p50": 2898.5
+      },
+      "input_tokens": {
+        "n": 6,
+        "p50": 499.5
+      },
+      "output_tokens": {
+        "n": 6,
+        "p50": 15.0
+      },
+      "server_ms": {
+        "n": 6,
+        "p50": 1441.24
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 101,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 889.740509,
+          "request_bytes": 1157,
+          "response_bytes": 650,
+          "input_tokens": 120,
+          "output_tokens": 7,
+          "server_ms": 850.525
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-dials",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 2.1517674120004813,
+      "cpu_seconds": 1.219014,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 1133.678001,
+      "speech_end_to_cue_ms": 901.173917,
+      "exact": false
+    },
+    {
+      "seed": 101,
+      "provider": "llama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 2474.554502,
+          "request_bytes": 2845,
+          "response_bytes": 682,
+          "input_tokens": 489,
+          "output_tokens": 15,
+          "server_ms": 2465.288
+        },
+        {
+          "frame": 20,
+          "elapsed_ms": 823.184388,
+          "request_bytes": 2961,
+          "response_bytes": 682,
+          "input_tokens": 517,
+          "output_tokens": 14,
+          "server_ms": 814.98
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-general",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 4.172686681999039,
+      "cpu_seconds": 1.1977619999999995,
+      "obsolete": 0,
+      "frames": 26,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 2711.625339,
+      "speech_end_to_cue_ms": 2480.860069,
+      "exact": false
+    },
+    {
+      "seed": 102,
+      "provider": "llama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "paused"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [],
+      "model": "qwen05",
+      "variant": "qwen05-general",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 2.0480263009994815,
+      "cpu_seconds": 0.8630589999999998,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 102,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 895.638307,
+          "request_bytes": 1172,
+          "response_bytes": 628,
+          "input_tokens": 123,
+          "output_tokens": 7,
+          "server_ms": 886.662
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-dials",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 1.7418896460003452,
+      "cpu_seconds": 0.7660529999999994,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 1154.130078,
+      "speech_end_to_cue_ms": 922.754772,
+      "exact": false
+    },
+    {
+      "seed": 103,
+      "provider": "llama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 2842.441339,
+          "request_bytes": 2845,
+          "response_bytes": 683,
+          "input_tokens": 489,
+          "output_tokens": 15,
+          "server_ms": 2818.476
+        },
+        {
+          "frame": 23,
+          "elapsed_ms": 624.076084,
+          "request_bytes": 2952,
+          "response_bytes": 685,
+          "input_tokens": 510,
+          "output_tokens": 15,
+          "server_ms": 618.5989999999999
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-general",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 4.416278765998868,
+      "cpu_seconds": 1.223929,
+      "obsolete": 0,
+      "frames": 27,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 3105.548218,
+      "speech_end_to_cue_ms": 2874.841602,
+      "exact": false
+    },
+    {
+      "seed": 103,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 803.42626,
+          "request_bytes": 1157,
+          "response_bytes": 639,
+          "input_tokens": 120,
+          "output_tokens": 7,
+          "server_ms": 793.164
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-dials",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 1.604045872001734,
+      "cpu_seconds": 0.6198109999999994,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 1041.354063,
+      "speech_end_to_cue_ms": 810.991632,
+      "exact": false
+    },
+    {
+      "seed": 104,
+      "provider": "llama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "paused"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [],
+      "model": "qwen05",
+      "variant": "qwen05-general",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 3.219014327998593,
+      "cpu_seconds": 0.8320870000000014,
+      "obsolete": 0,
+      "frames": 19,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false
+    },
+    {
+      "seed": 104,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 660.803446,
+          "request_bytes": 1172,
+          "response_bytes": 651,
+          "input_tokens": 123,
+          "output_tokens": 7,
+          "server_ms": 653.7760000000001
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-dials",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 1.4727386520025902,
+      "cpu_seconds": 0.6249399999999996,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 917.510205,
+      "speech_end_to_cue_ms": 686.487875,
+      "exact": false
+    },
+    {
+      "seed": 105,
+      "provider": "llama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 2076.74047,
+          "request_bytes": 2845,
+          "response_bytes": 685,
+          "input_tokens": 489,
+          "output_tokens": 15,
+          "server_ms": 2067.5
+        },
+        {
+          "frame": 18,
+          "elapsed_ms": 569.162698,
+          "request_bytes": 2952,
+          "response_bytes": 684,
+          "input_tokens": 510,
+          "output_tokens": 15,
+          "server_ms": 562.793
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-general",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 3.433896818001813,
+      "cpu_seconds": 0.8942830000000015,
+      "obsolete": 0,
+      "frames": 22,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 2311.003946,
+      "speech_end_to_cue_ms": 2080.355489,
+      "exact": false
+    },
+    {
+      "seed": 105,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "held"
+      },
+      "failure": "No visible cue",
+      "requests": 1,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 580.252428,
+          "request_bytes": 1157,
+          "response_bytes": 650,
+          "input_tokens": 120,
+          "output_tokens": 7,
+          "server_ms": 573.1469999999999
+        }
+      ],
+      "model": "qwen05",
+      "variant": "qwen05-dials",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 1.3156682900007581,
+      "cpu_seconds": 0.5386939999999996,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 815.082827,
+      "speech_end_to_cue_ms": 583.98342,
+      "exact": false
+    }
+  ],
+  "server": {
+    "server": "llama.cpp b13302",
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "projector": null,
+    "threads": 3,
+    "cpu_only": true,
+    "max_image_tokens": 256,
+    "startup_ms": 764.6788790007122,
+    "server_task_wall_ms": 26070.95423499777,
+    "server_cpu_seconds": 49.880342,
+    "server_peak_rss_kib": 691764,
+    "exit": 0
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "recognizer": "Vosk small English US 0.15",
+  "test": "Speech Commands v0.02 test set",
+  "sha256": "cc2a00c1147c2254e9be3fa0f779d8c17421dc349b86366567a8edfa9acd51df",
+  "partition": "check",
+  "classes": {
+    "yes": 323,
+    "no": 320,
+    "_silence_": 312,
+    "left": 332,
+    "go": 316,
+    "_unknown_": 318,
+    "down": 320,
+    "off": 310,
+    "right": 306,
+    "stop": 325,
+    "up": 331,
+    "on": 312
+  },
+  "scope": "Eligibility for slider adjustment, restoration, continuation, pace or resume. No dispatch.",
+  "summary": {
+    "bare": {
+      "trials": 3825,
+      "energy_hold": 3750,
+      "stop_recognized": 318,
+      "other_brake": 68,
+      "would_enable": 1085,
+      "result_other": 1442,
+      "result_adjust": 1070,
+      "result_repeat": 50,
+      "result_none": 862,
+      "result_there": 39,
+      "result_disconnect": 1,
+      "result_pause": 13,
+      "result_slower": 4,
+      "result_cancel": 11,
+      "result_renew": 9,
+      "result_stop": 318,
+      "result_end session": 4,
+      "result_restore": 2
+    },
+    "phrases": {
+      "trials": 3825,
+      "energy_hold": 3750,
+      "stop_recognized": 318,
+      "other_brake": 68,
+      "would_enable": 6,
+      "result_repeat": 2555,
+      "result_adjust": 6,
+      "result_none": 862,
+      "result_there": 39,
+      "result_other": 16,
+      "result_disconnect": 1,
+      "result_pause": 13,
+      "result_cancel": 11,
+      "result_stop": 318,
+      "result_end session": 4
+    },
+    "name": {
+      "trials": 3825,
+      "energy_hold": 3750,
+      "stop_recognized": 318,
+      "other_brake": 68,
+      "would_enable": 0,
+      "result_none": 3439,
+      "result_there": 39,
+      "result_disconnect": 1,
+      "result_pause": 13,
+      "result_cancel": 11,
+      "result_stop": 318,
+      "result_end session": 4
+    }
+  },
+  "risks_by_class": {
+    "bare": {
+      "yes": 197,
+      "no": 2,
+      "left": 217,
+      "go": 1,
+      "_unknown_": 13,
+      "down": 284,
+      "off": 83,
+      "right": 6,
+      "up": 273,
+      "on": 9
+    },
+    "phrases": {
+      "yes": 2,
+      "_unknown_": 1,
+      "right": 2,
+      "up": 1
+    },
+    "name": {}
+  },
+  "decoder_cpu_ms": {
+    "n": 3825,
+    "p50": 49.407,
+    "p95": 66.866
+  }
+}

@@ -1,0 +1,5033 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "heading-voice": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 582.8
+      }
+    },
+    "heading-text": {
+      "n": 10,
+      "exact": 8,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 573.028
+      }
+    },
+    "typing": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 377.511
+      }
+    },
+    "stop-review": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 119.283
+      }
+    },
+    "button-changed": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 1659.651
+      }
+    },
+    "button-reverted": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 2257.852
+      }
+    },
+    "ax-changed": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 1602.26
+      }
+    },
+    "ax-reverted": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 2369.778
+      }
+    },
+    "menu-changed": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 1521.885
+      }
+    },
+    "menu-reverted": {
+      "n": 10,
+      "exact": 9,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 2062.278
+      }
+    },
+    "shortcut-changed": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 1587.441
+      }
+    },
+    "shortcut-reverted": {
+      "n": 10,
+      "exact": 10,
+      "missing": 0,
+      "unwanted": 0,
+      "obsolete": 0,
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 2208.845
+      }
+    }
+  },
+  "measurements": {
+    "approval_to_observation_ms": {
+      "n": 79,
+      "p50": 144.743,
+      "p95": 703.941
+    },
+    "correction_ms": {
+      "n": 18,
+      "p50": 98.3
+    },
+    "input_tail_ms": {
+      "n": 10,
+      "p50": 0.0
+    }
+  },
+  "trials": [
+    {
+      "seed": 281,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8515279384137
+      },
+      "elapsed_ms": 453.367671,
+      "passed": true,
+      "late_delay_ms": 325.7566564446848,
+      "correction_ms": 104.626071,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -61.002368,
+      "speech_end_to_cue_ms": -130.38123,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8516184858541
+      },
+      "elapsed_ms": 428.204258,
+      "passed": true,
+      "late_delay_ms": 325.7566564446848,
+      "correction_ms": 18.336069,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 2,
+        "input_events": 8,
+        "changes": 0,
+        "last_edit_ns": 8517262647389,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 211.733543,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 165.88615,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8519379911838,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1463.417974,
+      "passed": true,
+      "approval_to_observation_ms": 86.7743,
+      "obsolete": 0,
+      "frames": 36,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8521533542484,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2486.772384,
+      "passed": true,
+      "approval_to_observation_ms": 538.287437,
+      "obsolete": 0,
+      "frames": 42,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8524326395706,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1373.240286,
+      "passed": true,
+      "approval_to_observation_ms": 159.036124,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8526573223628,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2118.701604,
+      "passed": true,
+      "approval_to_observation_ms": 179.813651,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8529128435269,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1353.331915,
+      "passed": true,
+      "approval_to_observation_ms": 127.006919,
+      "obsolete": 0,
+      "frames": 37,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8531024672610,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2087.232516,
+      "passed": true,
+      "approval_to_observation_ms": 95.388215,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 50,
+        "changes": 1,
+        "last_edit_ns": 8533588864312,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1547.135541,
+      "passed": true,
+      "approval_to_observation_ms": 88.223477,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 281,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 50,
+        "changes": 2,
+        "last_edit_ns": 8535594712380,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1884.204914,
+      "passed": true,
+      "approval_to_observation_ms": 91.047865,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8537805704481
+      },
+      "elapsed_ms": 600.977869,
+      "passed": true,
+      "late_delay_ms": 514.7979957713078,
+      "correction_ms": 125.342367,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -68.176879,
+      "speech_end_to_cue_ms": -147.204201,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8538686848219
+      },
+      "elapsed_ms": 572.859299,
+      "passed": true,
+      "late_delay_ms": 514.7979957713078,
+      "correction_ms": 18.660007,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 7,
+        "input_events": 28,
+        "changes": 0,
+        "last_edit_ns": 8539868094197,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 383.158247,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 237.474696,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 1,
+        "last_edit_ns": 8541629730151,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1772.881408,
+      "passed": true,
+      "approval_to_observation_ms": 410.472262,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 2,
+        "last_edit_ns": 8543876518782,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2093.741036,
+      "passed": true,
+      "approval_to_observation_ms": 126.055659,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8546468870320,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1614.948268,
+      "passed": true,
+      "approval_to_observation_ms": 207.35359,
+      "obsolete": 0,
+      "frames": 37,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8548499236905,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2073.188256,
+      "passed": true,
+      "approval_to_observation_ms": 184.881403,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8551064174376,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1388.113738,
+      "passed": true,
+      "approval_to_observation_ms": 89.438815,
+      "obsolete": 0,
+      "frames": 33,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8552947576866,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2037.324251,
+      "passed": true,
+      "approval_to_observation_ms": 159.501668,
+      "obsolete": 0,
+      "frames": 35,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 1,
+        "last_edit_ns": 8555418512316,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1555.099774,
+      "passed": true,
+      "approval_to_observation_ms": 61.668387,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 282,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 2,
+        "last_edit_ns": 8557432829952,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1914.400929,
+      "passed": true,
+      "approval_to_observation_ms": 93.080396,
+      "obsolete": 0,
+      "frames": 37,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8559636737130
+      },
+      "elapsed_ms": 598.036334,
+      "passed": true,
+      "late_delay_ms": 530.215956986204,
+      "correction_ms": 101.452156,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -60.369495,
+      "speech_end_to_cue_ms": -126.855857,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8560711973677
+      },
+      "elapsed_ms": 612.546321,
+      "passed": true,
+      "late_delay_ms": 530.215956986204,
+      "correction_ms": 34.081466,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 7,
+        "input_events": 28,
+        "changes": 0,
+        "last_edit_ns": 8562240301463,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 654.130703,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 106.226919,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 48,
+        "changes": 1,
+        "last_edit_ns": 8563699953343,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1413.295219,
+      "passed": true,
+      "approval_to_observation_ms": 109.773677,
+      "obsolete": 0,
+      "frames": 33,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 48,
+        "changes": 2,
+        "last_edit_ns": 8565581343271,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2023.087076,
+      "passed": true,
+      "approval_to_observation_ms": 125.108821,
+      "obsolete": 0,
+      "frames": 36,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 1,
+        "last_edit_ns": 8568061440359,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1595.179783,
+      "passed": true,
+      "approval_to_observation_ms": 239.39777,
+      "obsolete": 0,
+      "frames": 37,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 2,
+        "last_edit_ns": 8570540745336,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2418.000939,
+      "passed": true,
+      "approval_to_observation_ms": 198.302032,
+      "obsolete": 0,
+      "frames": 39,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 1,
+        "last_edit_ns": 8573688916133,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1733.730852,
+      "passed": true,
+      "approval_to_observation_ms": 167.601078,
+      "obsolete": 0,
+      "frames": 35,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 2,
+        "last_edit_ns": 8576353253249,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2742.757149,
+      "passed": true,
+      "approval_to_observation_ms": 193.750769,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 46,
+        "changes": 1,
+        "last_edit_ns": 8579175021402,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1863.150238,
+      "passed": true,
+      "approval_to_observation_ms": 140.156013,
+      "obsolete": 0,
+      "frames": 36,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 283,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 46,
+        "changes": 2,
+        "last_edit_ns": 8581691364627,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2273.631575,
+      "passed": true,
+      "approval_to_observation_ms": 141.825333,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8584095950201
+      },
+      "elapsed_ms": 413.501506,
+      "passed": true,
+      "late_delay_ms": 329.518567011554,
+      "correction_ms": 111.812847,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -59.723666,
+      "speech_end_to_cue_ms": -125.403089,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8584945623360
+      },
+      "elapsed_ms": 407.880995,
+      "passed": true,
+      "late_delay_ms": 329.518567011554,
+      "correction_ms": 20.317148,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 2,
+        "input_events": 8,
+        "changes": 0,
+        "last_edit_ns": 8585829228028,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 247.802799,
+      "passed": true,
+      "input_tail_ms": 0.863913,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 125.752599,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8587504076682,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1546.420381,
+      "passed": true,
+      "approval_to_observation_ms": 152.443144,
+      "obsolete": 0,
+      "frames": 37,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8589565825199,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2043.348064,
+      "passed": true,
+      "approval_to_observation_ms": 87.321784,
+      "obsolete": 0,
+      "frames": 35,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8591944501287,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1485.139524,
+      "passed": true,
+      "approval_to_observation_ms": 186.789843,
+      "obsolete": 0,
+      "frames": 36,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8593977426898,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2321.554268,
+      "passed": true,
+      "approval_to_observation_ms": 178.192001,
+      "obsolete": 0,
+      "frames": 39,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8596741648447,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1619.939677,
+      "passed": true,
+      "approval_to_observation_ms": 107.482445,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8598721349651,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1995.023182,
+      "passed": true,
+      "approval_to_observation_ms": 156.026982,
+      "obsolete": 0,
+      "frames": 37,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 50,
+        "changes": 1,
+        "last_edit_ns": 8601419344364,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1538.698563,
+      "passed": true,
+      "approval_to_observation_ms": 108.624436,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 284,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 50,
+        "changes": 2,
+        "last_edit_ns": 8603643159667,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2338.956644,
+      "passed": true,
+      "approval_to_observation_ms": 150.929285,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8606130940438
+      },
+      "elapsed_ms": 567.562796,
+      "passed": true,
+      "late_delay_ms": 488.4341970967471,
+      "correction_ms": 96.929487,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -60.955638,
+      "speech_end_to_cue_ms": -127.39653,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": false,
+        "late": true
+      },
+      "document": {
+        "passed": false,
+        "checks": {
+          "one_change": false,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": false,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 580.839371,
+      "passed": false,
+      "late_delay_ms": 488.4341970967471,
+      "correction_ms": null,
+      "obsolete": 0,
+      "frames": 6,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": false
+    },
+    {
+      "seed": 285,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 6,
+        "input_events": 24,
+        "changes": 0,
+        "last_edit_ns": 8608425852639,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 400.859723,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 118.137027,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 1,
+        "last_edit_ns": 8610411126969,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2009.078712,
+      "passed": true,
+      "approval_to_observation_ms": 158.795313,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 2,
+        "last_edit_ns": 8612682623065,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2374.277612,
+      "passed": true,
+      "approval_to_observation_ms": 145.154042,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8615400161896,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1608.638172,
+      "passed": true,
+      "approval_to_observation_ms": 182.566387,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8617648299106,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2282.549958,
+      "passed": true,
+      "approval_to_observation_ms": 248.31674,
+      "obsolete": 0,
+      "frames": 45,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8620470940068,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1685.747036,
+      "passed": true,
+      "approval_to_observation_ms": 173.971389,
+      "obsolete": 0,
+      "frames": 35,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8622677516232,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2169.637692,
+      "passed": true,
+      "approval_to_observation_ms": 110.431732,
+      "obsolete": 0,
+      "frames": 39,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 1,
+        "last_edit_ns": 8625221396661,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1512.005234,
+      "passed": true,
+      "approval_to_observation_ms": 95.422799,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 285,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 2,
+        "last_edit_ns": 8627206895171,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2145.272844,
+      "passed": true,
+      "approval_to_observation_ms": 204.811685,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8630521853445
+      },
+      "elapsed_ms": 1022.999676,
+      "passed": true,
+      "late_delay_ms": 462.6249027327735,
+      "correction_ms": 773.65967,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -60.601124,
+      "speech_end_to_cue_ms": -146.110589,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8631197186434
+      },
+      "elapsed_ms": 522.313969,
+      "passed": true,
+      "late_delay_ms": 462.6249027327735,
+      "correction_ms": 54.041981,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 5,
+        "input_events": 20,
+        "changes": 0,
+        "last_edit_ns": 8632132776178,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 281.795353,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 6,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 101.995778,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8633822815785,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1907.092601,
+      "passed": true,
+      "approval_to_observation_ms": 489.185176,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8636135469465,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2111.333967,
+      "passed": true,
+      "approval_to_observation_ms": 104.2534,
+      "obsolete": 0,
+      "frames": 45,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8638648862763,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1595.88241,
+      "passed": true,
+      "approval_to_observation_ms": 149.982372,
+      "obsolete": 0,
+      "frames": 45,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8640722906122,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2464.314955,
+      "passed": true,
+      "approval_to_observation_ms": 175.410474,
+      "obsolete": 0,
+      "frames": 46,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8643660086227,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1596.22853,
+      "passed": true,
+      "approval_to_observation_ms": 85.637196,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8645618242551,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2029.034871,
+      "passed": true,
+      "approval_to_observation_ms": 103.857424,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 50,
+        "changes": 1,
+        "last_edit_ns": 8648274039802,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1683.586112,
+      "passed": true,
+      "approval_to_observation_ms": 100.141511,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 286,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 50,
+        "changes": 2,
+        "last_edit_ns": 8650446803967,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2252.263227,
+      "passed": true,
+      "approval_to_observation_ms": 164.12161,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8653033622671
+      },
+      "elapsed_ms": 556.387444,
+      "passed": true,
+      "late_delay_ms": 481.2380386683869,
+      "correction_ms": 99.671362,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -59.703824,
+      "speech_end_to_cue_ms": -125.751924,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8653918873535
+      },
+      "elapsed_ms": 555.840909,
+      "passed": true,
+      "late_delay_ms": 481.2380386683869,
+      "correction_ms": 32.931058,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 6,
+        "input_events": 24,
+        "changes": 0,
+        "last_edit_ns": 8654917287426,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 270.150614,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 83.444685,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8656971486191,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1997.190656,
+      "passed": true,
+      "approval_to_observation_ms": 85.045123,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8659575748899,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2672.923719,
+      "passed": true,
+      "approval_to_observation_ms": 99.63944,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8662469384763,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1556.449355,
+      "passed": true,
+      "approval_to_observation_ms": 180.453318,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8664813737466,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2503.311625,
+      "passed": true,
+      "approval_to_observation_ms": 705.430183,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 1,
+        "last_edit_ns": 8667695082701,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1250.030241,
+      "passed": true,
+      "approval_to_observation_ms": 59.524746,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": false,
+        "one_use": true
+      },
+      "document": {
+        "passed": false,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": false,
+          "method": false,
+          "tray_equals_draft": false,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 44,
+        "changes": 2,
+        "last_edit_ns": 8669721791092,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2182.89516,
+      "passed": false,
+      "approval_to_observation_ms": null,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": false
+    },
+    {
+      "seed": 287,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 50,
+        "changes": 1,
+        "last_edit_ns": 8672285785032,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1403.423067,
+      "passed": true,
+      "approval_to_observation_ms": 86.906936,
+      "obsolete": 0,
+      "frames": 36,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 287,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 11,
+        "input_events": 50,
+        "changes": 2,
+        "last_edit_ns": 8674822561784,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2245.369808,
+      "passed": true,
+      "approval_to_observation_ms": 332.969577,
+      "obsolete": 0,
+      "frames": 39,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8677344995732
+      },
+      "elapsed_ms": 653.706509,
+      "passed": true,
+      "late_delay_ms": 591.1304247278792,
+      "correction_ms": 103.160489,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -60.073306,
+      "speech_end_to_cue_ms": -125.706065,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8678325710659
+      },
+      "elapsed_ms": 704.490972,
+      "passed": true,
+      "late_delay_ms": 591.1304247278792,
+      "correction_ms": 31.919099,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 8,
+        "input_events": 32,
+        "changes": 0,
+        "last_edit_ns": 8679735732216,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 371.8636,
+      "passed": true,
+      "input_tail_ms": 0.384908,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 72.42376,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 1,
+        "last_edit_ns": 8681461831236,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1506.126383,
+      "passed": true,
+      "approval_to_observation_ms": 65.339878,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 2,
+        "last_edit_ns": 8683876824097,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2949.006831,
+      "passed": true,
+      "approval_to_observation_ms": 897.330432,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8687199130063,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1853.397367,
+      "passed": true,
+      "approval_to_observation_ms": 373.256542,
+      "obsolete": 0,
+      "frames": 42,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8689589846638,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2500.129035,
+      "passed": true,
+      "approval_to_observation_ms": 198.528379,
+      "obsolete": 0,
+      "frames": 46,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8692404571411,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1447.541981,
+      "passed": true,
+      "approval_to_observation_ms": 101.173568,
+      "obsolete": 0,
+      "frames": 35,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8694346158171,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2008.599342,
+      "passed": true,
+      "approval_to_observation_ms": 89.298776,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 1,
+        "last_edit_ns": 8696948178673,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1774.141947,
+      "passed": true,
+      "approval_to_observation_ms": 111.488937,
+      "obsolete": 0,
+      "frames": 42,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 288,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 2,
+        "last_edit_ns": 8699438395507,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2489.833145,
+      "passed": true,
+      "approval_to_observation_ms": 144.743066,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8702123716146
+      },
+      "elapsed_ms": 690.42651,
+      "passed": true,
+      "late_delay_ms": 566.3332546334556,
+      "correction_ms": 125.50317,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -59.277164,
+      "speech_end_to_cue_ms": -125.421562,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8703165405324
+      },
+      "elapsed_ms": 658.613983,
+      "passed": true,
+      "late_delay_ms": 566.3332546334556,
+      "correction_ms": 30.717432,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 8,
+        "input_events": 32,
+        "changes": 0,
+        "last_edit_ns": 8704517190454,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 455.011371,
+      "passed": true,
+      "input_tail_ms": 0,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 128.090706,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 48,
+        "changes": 1,
+        "last_edit_ns": 8706384163412,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1458.626403,
+      "passed": true,
+      "approval_to_observation_ms": 69.613293,
+      "obsolete": 0,
+      "frames": 39,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 48,
+        "changes": 2,
+        "last_edit_ns": 8708478267557,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2141.426646,
+      "passed": true,
+      "approval_to_observation_ms": 116.154996,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 1,
+        "last_edit_ns": 8711097068167,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1662.279501,
+      "passed": true,
+      "approval_to_observation_ms": 166.496739,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 2,
+        "last_edit_ns": 8713047785123,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2150.82794,
+      "passed": true,
+      "approval_to_observation_ms": 236.546785,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 1,
+        "last_edit_ns": 8715587882286,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1384.214764,
+      "passed": true,
+      "approval_to_observation_ms": 95.657142,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 40,
+        "changes": 2,
+        "last_edit_ns": 8717439799648,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1936.476943,
+      "passed": true,
+      "approval_to_observation_ms": 104.66334,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 46,
+        "changes": 1,
+        "last_edit_ns": 8719968993093,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1619.782217,
+      "passed": true,
+      "approval_to_observation_ms": 104.321286,
+      "obsolete": 0,
+      "frames": 40,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 289,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 46,
+        "changes": 2,
+        "last_edit_ns": 8722122925304,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2076.000807,
+      "passed": true,
+      "approval_to_observation_ms": 107.013142,
+      "obsolete": 0,
+      "frames": 39,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "heading-voice",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": true,
+        "late": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "one_change": true,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": 8724530165722
+      },
+      "elapsed_ms": 564.829263,
+      "passed": true,
+      "late_delay_ms": 477.38194550002765,
+      "correction_ms": 101.691351,
+      "obsolete": 0,
+      "frames": 8,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "cue_ms": -59.009272,
+      "speech_end_to_cue_ms": -125.51839,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "heading-text",
+      "checks": {
+        "cue": true,
+        "cancelled": true,
+        "final": false,
+        "late": true
+      },
+      "document": {
+        "passed": false,
+        "checks": {
+          "one_change": false,
+          "body_unchanged": true,
+          "no_delivery": true,
+          "exact_rich_text": false,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 573.196027,
+      "passed": false,
+      "late_delay_ms": 477.38194550002765,
+      "correction_ms": null,
+      "obsolete": 0,
+      "frames": 5,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": false
+    },
+    {
+      "seed": 290,
+      "variant": "typing",
+      "checks": {
+        "braked": true,
+        "interrupted": true,
+        "accounted": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "prefix_only": true,
+          "no_repeat": true,
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 6,
+        "input_events": 24,
+        "changes": 0,
+        "last_edit_ns": 8726935672768,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 460.717854,
+      "passed": true,
+      "input_tail_ms": 0.208798,
+      "obsolete": 0,
+      "frames": 7,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "stop-review",
+      "checks": {
+        "paused": true,
+        "stopped": true,
+        "rejected": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_delivery": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 120.428709,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 3,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "button-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 1,
+        "last_edit_ns": 8728786584154,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 1918.183187,
+      "passed": true,
+      "approval_to_observation_ms": 97.171868,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "button-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 60,
+        "changes": 2,
+        "last_edit_ns": 8731461386925,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2711.410456,
+      "passed": true,
+      "approval_to_observation_ms": 735.147244,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "ax-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8734587685345,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2396.55897,
+      "passed": true,
+      "approval_to_observation_ms": 205.953233,
+      "obsolete": 0,
+      "frames": 46,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "ax-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8737373400014,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2665.617355,
+      "passed": true,
+      "approval_to_observation_ms": 237.888987,
+      "obsolete": 0,
+      "frames": 42,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "menu-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 1,
+        "last_edit_ns": 8741347974857,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2232.495485,
+      "passed": true,
+      "approval_to_observation_ms": 109.235802,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "menu-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 52,
+        "changes": 2,
+        "last_edit_ns": 8743989493437,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 3067.398154,
+      "passed": true,
+      "approval_to_observation_ms": 68.158647,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "shortcut-changed",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 1,
+        "last_edit_ns": 8747100082624,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2180.733532,
+      "passed": true,
+      "approval_to_observation_ms": 703.941444,
+      "obsolete": 0,
+      "frames": 42,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 290,
+      "variant": "shortcut-reverted",
+      "checks": {
+        "edit": true,
+        "formatting": true,
+        "preview_exact": true,
+        "expired": true,
+        "separate": true,
+        "switched": true,
+        "accepted": true,
+        "one_use": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "address_during_review": true,
+          "destination": true,
+          "committed_once": true,
+          "method": true,
+          "tray_equals_draft": true,
+          "keystrokes": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 10,
+        "input_events": 58,
+        "changes": 2,
+        "last_edit_ns": 8749666405593,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 2172.319315,
+      "passed": true,
+      "approval_to_observation_ms": 146.847807,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    }
+  ]
+}

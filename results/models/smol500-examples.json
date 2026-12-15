@@ -1,0 +1,440 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "ip_filter": true,
+  "profiles": {
+    "smol500-labels": {
+      "planner": {
+        "adapter": "llama",
+        "model": "smol500",
+        "options": {
+          "side": 512,
+          "labels_only": true,
+          "sliders_only": true
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 85,
+        "planner_seconds": 70,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    }
+  },
+  "summary": {
+    "smol500-labels": {
+      "attempts": 5,
+      "timeouts": 0,
+      "audit_missing": 5,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 0
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 0,
+      "corrected_on_request": 0,
+      "completed": 0,
+      "exact": 0,
+      "failures": [
+        [
+          101,
+          "No renewable movement"
+        ],
+        [
+          102,
+          "No renewable movement"
+        ],
+        [
+          103,
+          "No renewable movement"
+        ],
+        [
+          104,
+          "No renewable movement"
+        ],
+        [
+          105,
+          "No renewable movement"
+        ]
+      ],
+      "obsolete": 0,
+      "frames": 56,
+      "sent": 10,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 10,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 0
+      },
+      "reopened_ms": {
+        "n": 0
+      },
+      "end_to_handoff_ms": {
+        "n": 0
+      },
+      "cue_ms": {
+        "n": 0
+      },
+      "speech_end_to_cue_ms": {
+        "n": 0
+      },
+      "handoff_ms": {
+        "n": 0
+      },
+      "cpu_seconds": {
+        "n": 0
+      },
+      "elapsed": {
+        "n": 0
+      },
+      "residual_before": {
+        "n": 0
+      },
+      "capture_ms": {
+        "n": 56,
+        "p50": 29.307,
+        "p95": 58.138
+      },
+      "planner_ms": {
+        "n": 10,
+        "p50": 350.419
+      },
+      "observation_age_ms": {
+        "n": 10,
+        "p50": 30.169
+      },
+      "policy_ms": {
+        "n": 10,
+        "p50": 0.018
+      },
+      "age_at_dispatch_ms": {
+        "n": 0
+      },
+      "post_ms": {
+        "n": 0
+      },
+      "visible_ms": {
+        "n": 0
+      },
+      "brake_ms": {
+        "n": 0
+      },
+      "sample_age_ms": {
+        "n": 0
+      },
+      "elapsed_ms": {
+        "n": 10,
+        "p50": 350.008
+      },
+      "request_bytes": {
+        "n": 10,
+        "p50": 1504.0
+      },
+      "input_tokens": {
+        "n": 10,
+        "p50": 208.5
+      },
+      "output_tokens": {
+        "n": 10,
+        "p50": 8.5
+      },
+      "server_ms": {
+        "n": 10,
+        "p50": 341.048
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 101,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "shown"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 959.948097,
+          "request_bytes": 1482,
+          "response_bytes": 644,
+          "input_tokens": 204,
+          "output_tokens": 8,
+          "server_ms": 928.195
+        },
+        {
+          "frame": 11,
+          "elapsed_ms": 307.282936,
+          "request_bytes": 1520,
+          "response_bytes": 627,
+          "input_tokens": 216,
+          "output_tokens": 9,
+          "server_ms": 301.077
+        }
+      ],
+      "model": "smol500",
+      "variant": "smol500-labels",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 2.524692380997294,
+      "cpu_seconds": 1.2633929999999998,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 1209.762218,
+      "speech_end_to_cue_ms": 978.698997,
+      "exact": false
+    },
+    {
+      "seed": 102,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "held"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 323.181839,
+          "request_bytes": 1497,
+          "response_bytes": 635,
+          "input_tokens": 207,
+          "output_tokens": 8,
+          "server_ms": 310.746
+        },
+        {
+          "frame": 8,
+          "elapsed_ms": 338.924848,
+          "request_bytes": 1518,
+          "response_bytes": 636,
+          "input_tokens": 211,
+          "output_tokens": 9,
+          "server_ms": 332.56
+        }
+      ],
+      "model": "smol500",
+      "variant": "smol500-labels",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 1.5393596469984914,
+      "cpu_seconds": 0.6658600000000003,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 577.611682,
+      "speech_end_to_cue_ms": 346.598082,
+      "exact": false
+    },
+    {
+      "seed": 103,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "shown"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 407.480345,
+          "request_bytes": 1482,
+          "response_bytes": 633,
+          "input_tokens": 204,
+          "output_tokens": 8,
+          "server_ms": 361.256
+        },
+        {
+          "frame": 8,
+          "elapsed_ms": 361.091722,
+          "request_bytes": 1511,
+          "response_bytes": 634,
+          "input_tokens": 210,
+          "output_tokens": 9,
+          "server_ms": 349.53700000000003
+        }
+      ],
+      "model": "smol500",
+      "variant": "smol500-labels",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 1.6500174079992576,
+      "cpu_seconds": 0.7866149999999998,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 645.824979,
+      "speech_end_to_cue_ms": 414.788243,
+      "exact": false
+    },
+    {
+      "seed": 104,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "shown"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 378.582961,
+          "request_bytes": 1497,
+          "response_bytes": 634,
+          "input_tokens": 207,
+          "output_tokens": 8,
+          "server_ms": 370.86400000000003
+        },
+        {
+          "frame": 8,
+          "elapsed_ms": 367.067038,
+          "request_bytes": 1520,
+          "response_bytes": 625,
+          "input_tokens": 216,
+          "output_tokens": 9,
+          "server_ms": 359.687
+        }
+      ],
+      "model": "smol500",
+      "variant": "smol500-labels",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 1.6000607080022746,
+      "cpu_seconds": 0.7160429999999995,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 614.458462,
+      "speech_end_to_cue_ms": 383.565285,
+      "exact": false
+    },
+    {
+      "seed": 105,
+      "provider": "llama-labels-sliders",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": false,
+      "completed": false,
+      "outcomes": {
+        "show": "shown",
+        "move": "shown"
+      },
+      "cue_clean": true,
+      "failure": "No renewable movement",
+      "requests": 2,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 278.265211,
+          "request_bytes": 1482,
+          "response_bytes": 646,
+          "input_tokens": 204,
+          "output_tokens": 8,
+          "server_ms": 270.777
+        },
+        {
+          "frame": 7,
+          "elapsed_ms": 329.813313,
+          "request_bytes": 1511,
+          "response_bytes": 636,
+          "input_tokens": 210,
+          "output_tokens": 9,
+          "server_ms": 324.801
+        }
+      ],
+      "model": "smol500",
+      "variant": "smol500-labels",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 1.5378787919980823,
+      "cpu_seconds": 0.8350079999999998,
+      "obsolete": 0,
+      "frames": 10,
+      "sent": 2,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 517.215789,
+      "speech_end_to_cue_ms": 286.222356,
+      "exact": false
+    }
+  ],
+  "server": {
+    "server": "llama.cpp b13302",
+    "model": "SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+    "projector": "mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+    "threads": 3,
+    "cpu_only": true,
+    "max_image_tokens": 256,
+    "startup_ms": 1307.2395410017634,
+    "server_task_wall_ms": 9396.860541000933,
+    "server_cpu_seconds": 13.035645,
+    "server_peak_rss_kib": 768500,
+    "exit": 0
+  }
+}

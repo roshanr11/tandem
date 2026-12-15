@@ -1,0 +1,336 @@
+{
+  "seed": 290,
+  "variant": "heading-text",
+  "checks": {
+    "cue": true,
+    "cancelled": true,
+    "final": false,
+    "late": true
+  },
+  "document": {
+    "passed": false,
+    "checks": {
+      "one_change": false,
+      "body_unchanged": true,
+      "no_delivery": true,
+      "exact_rich_text": false,
+      "no_overwrite": true
+    },
+    "commits": 0,
+    "unwanted": 0,
+    "edits": 0,
+    "input_events": 0,
+    "changes": 0,
+    "last_edit_ns": null,
+    "first_heading_ns": null
+  },
+  "elapsed_ms": 573.196027,
+  "passed": false,
+  "trace": [
+    {
+      "n": 1,
+      "ns": 8725262868418,
+      "kind": "invalidate",
+      "epoch": 1,
+      "data": {
+        "reason": "scope"
+      }
+    },
+    {
+      "n": 2,
+      "ns": 8725353029167,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 3,
+      "ns": 8725388060978,
+      "kind": "frame",
+      "epoch": 0,
+      "data": {
+        "frame": 1,
+        "captured_ns": 8725373585334,
+        "cost_ms": 34.920073,
+        "changed": true,
+        "superseded": false
+      }
+    },
+    {
+      "n": 4,
+      "ns": 8725388148119,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "ready"
+      }
+    },
+    {
+      "n": 5,
+      "ns": 8725388165305,
+      "kind": "phase",
+      "epoch": 1,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 6,
+      "ns": 8725388219607,
+      "kind": "invalidate",
+      "epoch": 2,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 7,
+      "ns": 8725388230353,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 8,
+      "ns": 8725388233738,
+      "kind": "intent",
+      "epoch": 2,
+      "data": {
+        "word_ns": 8725388233327
+      }
+    },
+    {
+      "n": 9,
+      "ns": 8725388390093,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 1,
+        "age_ms": 14.803507
+      }
+    },
+    {
+      "n": 10,
+      "ns": 8725388392417,
+      "kind": "plan",
+      "epoch": 2,
+      "data": {
+        "frame": 1
+      }
+    },
+    {
+      "n": 11,
+      "ns": 8725388827240,
+      "kind": "proposal",
+      "epoch": 2,
+      "data": {
+        "frame": 1,
+        "partial": false,
+        "op": "annotate",
+        "delay_ms": 0.431448
+      }
+    },
+    {
+      "n": 13,
+      "ns": 8725444140575,
+      "kind": "policy",
+      "epoch": 2,
+      "data": {
+        "verdict": "allow",
+        "op": "annotate",
+        "cost_ms": 0.030546
+      }
+    },
+    {
+      "n": 14,
+      "ns": 8725447063238,
+      "kind": "cue",
+      "epoch": 2,
+      "data": {
+        "frame": 2,
+        "early": false
+      }
+    },
+    {
+      "n": 15,
+      "ns": 8725447091851,
+      "kind": "phase",
+      "epoch": 2,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 16,
+      "ns": 8725447105862,
+      "kind": "outcome",
+      "epoch": 2,
+      "data": {
+        "status": "shown",
+        "steps": 0
+      }
+    },
+    {
+      "n": 17,
+      "ns": 8725447273074,
+      "kind": "invalidate",
+      "epoch": 3,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 18,
+      "ns": 8725447285472,
+      "kind": "phase",
+      "epoch": 3,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 19,
+      "ns": 8725447290410,
+      "kind": "intent",
+      "epoch": 3,
+      "data": {
+        "word_ns": 8725447289959
+      }
+    },
+    {
+      "n": 20,
+      "ns": 8725447417461,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 2,
+        "age_ms": 20.426197
+      }
+    },
+    {
+      "n": 21,
+      "ns": 8725447419324,
+      "kind": "plan",
+      "epoch": 3,
+      "data": {
+        "frame": 2
+      }
+    },
+    {
+      "n": 23,
+      "ns": 8725506322660,
+      "kind": "invalidate",
+      "epoch": 4,
+      "data": {
+        "reason": "revision"
+      }
+    },
+    {
+      "n": 24,
+      "ns": 8725506347167,
+      "kind": "phase",
+      "epoch": 4,
+      "data": {
+        "phase": "working"
+      }
+    },
+    {
+      "n": 25,
+      "ns": 8725506364363,
+      "kind": "intent",
+      "epoch": 4,
+      "data": {
+        "word_ns": 8725506363662
+      }
+    },
+    {
+      "n": 26,
+      "ns": 8725506403181,
+      "kind": "narrowed",
+      "epoch": 4,
+      "data": {}
+    },
+    {
+      "n": 27,
+      "ns": 8725506538294,
+      "kind": "observation",
+      "epoch": 0,
+      "data": {
+        "frame": 3,
+        "age_ms": 39.470883
+      }
+    },
+    {
+      "n": 28,
+      "ns": 8725506540127,
+      "kind": "plan",
+      "epoch": 4,
+      "data": {
+        "frame": 3
+      }
+    },
+    {
+      "n": 29,
+      "ns": 8725519301158,
+      "kind": "proposal",
+      "epoch": 4,
+      "data": {
+        "frame": 3,
+        "partial": false,
+        "op": "adjust",
+        "delay_ms": 12.750265
+      }
+    },
+    {
+      "n": 31,
+      "ns": 8725525220876,
+      "kind": "policy",
+      "epoch": 4,
+      "data": {
+        "verdict": "allow",
+        "op": "adjust",
+        "cost_ms": 0.09309
+      }
+    },
+    {
+      "n": 32,
+      "ns": 8725526146577,
+      "kind": "phase",
+      "epoch": 4,
+      "data": {
+        "phase": "listening"
+      }
+    },
+    {
+      "n": 33,
+      "ns": 8725526160969,
+      "kind": "outcome",
+      "epoch": 4,
+      "data": {
+        "status": "held",
+        "steps": 0
+      }
+    },
+    {
+      "n": 35,
+      "ns": 8725926545762,
+      "kind": "late",
+      "epoch": 3,
+      "data": {
+        "frame": 2
+      }
+    }
+  ],
+  "late_delay_ms": 477.38194550002765,
+  "correction_ms": null,
+  "obsolete": 0,
+  "frames": 5,
+  "sent": 3,
+  "early_cues": 0,
+  "wrong_early": 0,
+  "exact": false
+}

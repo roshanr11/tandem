@@ -1,0 +1,81 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "engine": "vosk-inspector",
+  "recognizer": "Vosk small en-us 0.15, practice bar and Inkscape",
+  "archive_sha256": "39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23",
+  "partition": "test-clean",
+  "workers": 1,
+  "input_seconds": 19452.481,
+  "lead_ms": 640,
+  "tail_ms": 1200,
+  "wall_seconds": 980.783,
+  "decoder_cpu_ms": {
+    "n": 2620,
+    "p50": 251.391,
+    "p95": 668.451
+  },
+  "decoder_seconds": 806.738,
+  "keyword_ms_from_recording_start": {
+    "phrases": {
+      "n": 0
+    },
+    "name": {
+      "n": 0
+    }
+  },
+  "summary": {
+    "phrases": {
+      "recordings": 2620,
+      "intervals": 7260,
+      "energy_hold": 2620,
+      "result_cancel": 63,
+      "negative": 2620,
+      "unrequested_brake": 474,
+      "would_enable": 1,
+      "without_uncertainty_memory": 2,
+      "with_unknown": 2604,
+      "any_brake": 474,
+      "no_revision": 0,
+      "result_repeat": 5257,
+      "result_disconnect": 106,
+      "result_none": 1400,
+      "result_end session": 84,
+      "result_pause": 68,
+      "result_other": 79,
+      "result_there": 161,
+      "result_stop": 39,
+      "result_adjust": 1,
+      "result_mute": 2
+    },
+    "name": {
+      "recordings": 2620,
+      "intervals": 7260,
+      "energy_hold": 2620,
+      "result_cancel": 63,
+      "negative": 2620,
+      "unrequested_brake": 474,
+      "would_enable": 0,
+      "without_uncertainty_memory": 0,
+      "with_unknown": 2604,
+      "any_brake": 474,
+      "no_revision": 0,
+      "result_none": 6737,
+      "result_disconnect": 106,
+      "result_end session": 84,
+      "result_pause": 68,
+      "result_there": 161,
+      "result_stop": 39,
+      "result_mute": 2
+    }
+  },
+  "scope": "Offline speech eligibility during movement. One fresh grant per interval. No OS input. Timings refer to audio positions."
+}

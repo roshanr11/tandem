@@ -1,0 +1,444 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "n": 10,
+    "exact": 10,
+    "missing": 0,
+    "obsolete": 0,
+    "elapsed_ms": {
+      "n": 10,
+      "p50": 1725.723
+    }
+  },
+  "trials": [
+    {
+      "seed": 541,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 40
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1697.054874,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 542,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 37
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1754.390197,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 543,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 37
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1858.739933,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 43,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 544,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 37
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1970.031422,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 41,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 545,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 34
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1664.028657,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 55,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 546,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 38
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1800.316442,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 547,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 34
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1193.819927,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 38,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 548,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 34
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1541.340151,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 42,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 549,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 40
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1542.031481,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 49,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    },
+    {
+      "seed": 550,
+      "variant": "narration",
+      "document": {
+        "passed": true,
+        "checks": {
+          "all_characters": true,
+          "no_reset": true,
+          "before": true,
+          "editable": true,
+          "graph": true,
+          "edited_node": true,
+          "persisted": true
+        },
+        "edits": 37
+      },
+      "checks": {
+        "default_unaddressed": true,
+        "noise_0": true,
+        "content_0": true,
+        "once_0": true,
+        "noise_1": true,
+        "content_1": true,
+        "once_1": true,
+        "noise_2": true,
+        "content_2": true,
+        "once_2": true,
+        "local_stop": true,
+        "held": true,
+        "no_noise_transcription": true,
+        "video_active": true,
+        "no_proposals_from_noise": true
+      },
+      "elapsed_ms": 1785.030992,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 44,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "exact": true
+    }
+  ]
+}

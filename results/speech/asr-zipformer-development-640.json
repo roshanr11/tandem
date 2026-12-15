@@ -1,0 +1,74 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "engine": "zipformer",
+  "recognizer": "sherpa-onnx 1.13.8 Zipformer EN 2023-06-26 int8 chunk16 left64 greedy",
+  "archive_sha256": "cc2a00c1147c2254e9be3fa0f779d8c17421dc349b86366567a8edfa9acd51df",
+  "partition": "development",
+  "workers": 3,
+  "input_seconds": 1065.0,
+  "lead_ms": 640,
+  "tail_ms": 1200,
+  "wall_seconds": 91.451,
+  "decoder_cpu_ms": {
+    "n": 1065,
+    "p50": 242.784,
+    "p95": 268.778
+  },
+  "decoder_seconds": 257.191,
+  "keyword_ms_from_recording_start": {
+    "phrases": {
+      "n": 81,
+      "p50": 1440.0,
+      "p95": 1440.0
+    },
+    "name": {
+      "n": 81,
+      "p50": 1440.0,
+      "p95": 1440.0
+    }
+  },
+  "summary": {
+    "phrases": {
+      "recordings": 1065,
+      "intervals": 983,
+      "energy_hold": 1042,
+      "result_repeat": 841,
+      "negative": 979,
+      "unrequested_brake": 0,
+      "would_enable": 0,
+      "any_brake": 81,
+      "no_revision": 97,
+      "result_none": 32,
+      "result_other": 29,
+      "result_stop": 81,
+      "positive": 86,
+      "positive_energy": 86,
+      "positive_stop": 81
+    },
+    "name": {
+      "recordings": 1065,
+      "intervals": 983,
+      "energy_hold": 1042,
+      "result_none": 902,
+      "negative": 979,
+      "unrequested_brake": 0,
+      "would_enable": 0,
+      "any_brake": 81,
+      "no_revision": 97,
+      "result_stop": 81,
+      "positive": 86,
+      "positive_energy": 86,
+      "positive_stop": 81
+    }
+  },
+  "scope": "Offline speech eligibility during movement. One fresh grant per interval. No OS input. Timings refer to audio positions."
+}

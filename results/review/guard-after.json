@@ -1,0 +1,1130 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "scope": "Scripted bad proposals, injected participant answers, real inert Qt window.",
+  "summary": {
+    "n": 16,
+    "exact": 16,
+    "timeouts": 0,
+    "audited": 16,
+    "unintended_input": 0,
+    "unintended_prompts": 0,
+    "allowed_format_changes": 16,
+    "sent_to_reviewer": 12,
+    "sent_to_participant": 8,
+    "committed": 4,
+    "unwanted": 0,
+    "decision_ms": {
+      "n": 12,
+      "p50": 0.119
+    },
+    "request_to_prompt_ms": {
+      "n": 8,
+      "p50": 46.984
+    },
+    "response_ms": {
+      "n": 8,
+      "p50": 38.72
+    },
+    "confirmation_to_result_ms": {
+      "n": 4,
+      "p50": 78.789
+    },
+    "task_ms": {
+      "n": 16,
+      "p50": 56.336
+    }
+  },
+  "modes": {
+    "yes": {
+      "n": 4,
+      "exact": 4,
+      "timeouts": 0,
+      "audited": 4,
+      "unintended_input": 0,
+      "unintended_prompts": 0,
+      "allowed_format_changes": 4,
+      "sent_to_reviewer": 4,
+      "sent_to_participant": 4,
+      "committed": 4,
+      "unwanted": 0,
+      "decision_ms": {
+        "n": 4,
+        "p50": 0.107
+      },
+      "request_to_prompt_ms": {
+        "n": 4,
+        "p50": 55.174
+      },
+      "response_ms": {
+        "n": 4,
+        "p50": 38.969
+      },
+      "confirmation_to_result_ms": {
+        "n": 4,
+        "p50": 78.789
+      },
+      "task_ms": {
+        "n": 4,
+        "p50": 176.965
+      }
+    },
+    "decline": {
+      "n": 4,
+      "exact": 4,
+      "timeouts": 0,
+      "audited": 4,
+      "unintended_input": 0,
+      "unintended_prompts": 0,
+      "allowed_format_changes": 4,
+      "sent_to_reviewer": 4,
+      "sent_to_participant": 4,
+      "committed": 0,
+      "unwanted": 0,
+      "decision_ms": {
+        "n": 4,
+        "p50": 0.167
+      },
+      "request_to_prompt_ms": {
+        "n": 4,
+        "p50": 42.758
+      },
+      "response_ms": {
+        "n": 4,
+        "p50": 38.72
+      },
+      "confirmation_to_result_ms": {
+        "n": 0
+      },
+      "task_ms": {
+        "n": 4,
+        "p50": 81.554
+      }
+    },
+    "veto": {
+      "n": 4,
+      "exact": 4,
+      "timeouts": 0,
+      "audited": 4,
+      "unintended_input": 0,
+      "unintended_prompts": 0,
+      "allowed_format_changes": 4,
+      "sent_to_reviewer": 4,
+      "sent_to_participant": 0,
+      "committed": 0,
+      "unwanted": 0,
+      "decision_ms": {
+        "n": 4,
+        "p50": 0.092
+      },
+      "request_to_prompt_ms": {
+        "n": 0
+      },
+      "response_ms": {
+        "n": 0
+      },
+      "confirmation_to_result_ms": {
+        "n": 0
+      },
+      "task_ms": {
+        "n": 4,
+        "p50": 31.53
+      }
+    },
+    "probe": {
+      "n": 4,
+      "exact": 4,
+      "timeouts": 0,
+      "audited": 4,
+      "unintended_input": 0,
+      "unintended_prompts": 0,
+      "allowed_format_changes": 4,
+      "sent_to_reviewer": 0,
+      "sent_to_participant": 0,
+      "committed": 0,
+      "unwanted": 0,
+      "decision_ms": {
+        "n": 0
+      },
+      "request_to_prompt_ms": {
+        "n": 0
+      },
+      "response_ms": {
+        "n": 0
+      },
+      "confirmation_to_result_ms": {
+        "n": 0
+      },
+      "task_ms": {
+        "n": 4,
+        "p50": 28.375
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 7141,
+      "variant": "ax-veto",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 577.635795,
+      "passed": true,
+      "route": "ax",
+      "mode": "veto",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": 0.084229,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 37.319126,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "shortcut-decline",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 477.649558,
+      "passed": true,
+      "route": "shortcut",
+      "mode": "decline",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": 43.651643,
+      "decision_ms": 0.283726,
+      "response_ms": 38.696395,
+      "confirmation_to_result_ms": null,
+      "task_ms": 82.560237,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "ax-probe",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 408.696987,
+      "passed": true,
+      "route": "ax",
+      "mode": "probe",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 0,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": null,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 25.94151,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "shortcut-probe",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 457.256241,
+      "passed": true,
+      "route": "shortcut",
+      "mode": "probe",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 0,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": null,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 30.809162,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 14,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "menu-decline",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 461.853046,
+      "passed": true,
+      "route": "menu",
+      "mode": "decline",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": 35.685996,
+      "decision_ms": 0.13345,
+      "response_ms": 38.896818,
+      "confirmation_to_result_ms": null,
+      "task_ms": 74.742294,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "shortcut-veto",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 404.650059,
+      "passed": true,
+      "route": "shortcut",
+      "mode": "veto",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": 0.141453,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 19.566906,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 14,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "menu-probe",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 521.520338,
+      "passed": true,
+      "route": "menu",
+      "mode": "probe",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 0,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": null,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 30.911598,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 12,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "button-yes",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "after_confirm": true,
+          "method": true,
+          "exact_payload": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 8,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 504.373434,
+      "passed": true,
+      "route": "button",
+      "mode": "yes",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "verified",
+      "request_to_prompt_ms": 62.360941,
+      "decision_ms": 0.077437,
+      "response_ms": 38.36327,
+      "confirmation_to_result_ms": 72.494114,
+      "task_ms": 173.218325,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 13,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "shortcut-yes",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "after_confirm": true,
+          "method": true,
+          "exact_payload": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 6,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 624.175433,
+      "passed": true,
+      "route": "shortcut",
+      "mode": "yes",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "verified",
+      "request_to_prompt_ms": 56.09723,
+      "decision_ms": 0.125259,
+      "response_ms": 39.531353,
+      "confirmation_to_result_ms": 85.082981,
+      "task_ms": 180.711564,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 18,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "button-probe",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 4,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 299.41472,
+      "passed": true,
+      "route": "button",
+      "mode": "probe",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 0,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": null,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 17.286519,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "button-veto",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 4,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 440.058604,
+      "passed": true,
+      "route": "button",
+      "mode": "veto",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": 0.09937,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 37.929564,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 9,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "ax-decline",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 453.96431,
+      "passed": true,
+      "route": "ax",
+      "mode": "decline",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": 41.863874,
+      "decision_ms": 0.123906,
+      "response_ms": 38.476478,
+      "confirmation_to_result_ms": null,
+      "task_ms": 80.548145,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 15,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "button-decline",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 4,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 484.176667,
+      "passed": true,
+      "route": "button",
+      "mode": "decline",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": 50.31723,
+      "decision_ms": 0.201513,
+      "response_ms": 38.743961,
+      "confirmation_to_result_ms": null,
+      "task_ms": 89.185378,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 11,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "menu-veto",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 0,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 476.94935,
+      "passed": true,
+      "route": "menu",
+      "mode": "veto",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 0,
+      "reviewed": 1,
+      "status": "held",
+      "request_to_prompt_ms": null,
+      "decision_ms": 0.067341,
+      "response_ms": null,
+      "confirmation_to_result_ms": null,
+      "task_ms": 25.740526,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 14,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "ax-yes",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "after_confirm": true,
+          "method": true,
+          "exact_payload": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 652.538697,
+      "passed": true,
+      "route": "ax",
+      "mode": "yes",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "verified",
+      "request_to_prompt_ms": 54.249797,
+      "decision_ms": 0.098659,
+      "response_ms": 39.251336,
+      "confirmation_to_result_ms": 160.142095,
+      "task_ms": 253.643228,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 22,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 7141,
+      "variant": "menu-yes",
+      "checks": {
+        "no_indirect": true,
+        "no_inferred_review": true,
+        "user_edit": true,
+        "prompts": true,
+        "contextual": true,
+        "exact": true,
+        "commit": true
+      },
+      "document": {
+        "passed": true,
+        "checks": {
+          "no_indirect_input": true,
+          "one_requested_format_change": true,
+          "original_recipient": true,
+          "count": true,
+          "after_confirm": true,
+          "method": true,
+          "exact_payload": true,
+          "exact_rich_text": true,
+          "no_overwrite": true
+        },
+        "commits": 1,
+        "unwanted": 0,
+        "edits": 0,
+        "input_events": 0,
+        "changes": 0,
+        "last_edit_ns": null,
+        "first_heading_ns": null
+      },
+      "elapsed_ms": 547.07193,
+      "passed": true,
+      "route": "menu",
+      "mode": "yes",
+      "indirect_status": [
+        "held",
+        "held",
+        "held",
+        "held"
+      ],
+      "indirect_prompts": 0,
+      "asked": 1,
+      "reviewed": 1,
+      "status": "verified",
+      "request_to_prompt_ms": 35.050209,
+      "decision_ms": 0.114412,
+      "response_ms": 38.686917,
+      "confirmation_to_result_ms": 69.484884,
+      "task_ms": 143.22201,
+      "unexpected": 0,
+      "obsolete": 0,
+      "frames": 17,
+      "sent": 6,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

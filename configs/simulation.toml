@@ -1,0 +1,9 @@
+[planner]
+adapter = "simulation"
+
+[planner.options]
+delay = 0.12
+
+[session]
+local_only = true
+early = true

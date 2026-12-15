@@ -1,0 +1,621 @@
+import AppKit
+import BarCore
+import SwiftUI
+
+struct Prism: View {
+  var body: some View {
+    Canvas { context, size in
+      let w = size.width
+      for (i, color) in [Color.honey, Color.coral, Color.sea].enumerated() {
+        var line = Path()
+        let x = CGFloat(i) * w * 0.235 + w * 0.24
+        let y = [0.50, 0.20, 0.34][i] * w
+        line.move(to: CGPoint(x: x - 0.060 * w, y: y + 0.35 * w))
+        line.addLine(to: CGPoint(x: x + 0.060 * w, y: y))
+        context.stroke(
+          line, with: .color(color), style: StrokeStyle(lineWidth: 0.145 * w, lineCap: .round))
+      }
+    }
+    .frame(width: 27, height: 27)
+    .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
+    .accessibilityHidden(true)
+  }
+}
+
+extension Color {
+  static let honey = Color(red: 1, green: 0.825, blue: 0.49)
+  static let coral = Color(red: 1, green: 0.53, blue: 0.46)
+  static let sea = Color(red: 0.54, green: 0.89, blue: 0.81)
+  static let slate = Color(red: 0.10, green: 0.105, blue: 0.127)
+}
+
+struct ActionButton: ButtonStyle {
+  var tint: Color = .clear
+  var compact = false
+  @Environment(\.isEnabled) private var enabled
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .fontWeight(.semibold)
+      .lineLimit(1)
+      .padding(.horizontal, compact ? 9 : 13)
+      .frame(minHeight: compact ? 31 : 39)
+      .foregroundStyle(tint == .clear ? Color.white : .black)
+      .background(
+        tint == .clear ? Color.white.opacity(configuration.isPressed ? 0.21 : 0.095) : tint,
+        in: RoundedRectangle(cornerRadius: 11, style: .continuous)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 11, style: .continuous)
+          .stroke(.white.opacity(tint == .clear ? 0.14 : 0), lineWidth: 1)
+      )
+      .opacity(enabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
+      .contentShape(Rectangle())
+  }
+}
+
+/// A blank patch of the real bar. It has no activation or drag action.
+struct RestMarker: NSViewRepresentable {
+  let studio: Studio
+
+  func makeNSView(context: Context) -> NSView {
+    let marker = NSView()
+    marker.setAccessibilityElement(false)
+    studio.restMarker = marker
+    return marker
+  }
+
+  func updateNSView(_ nsView: NSView, context: Context) {
+    studio.restMarker = nsView
+  }
+}
+
+struct Bar: View {
+  @ObservedObject var studio: Studio
+  @FocusState private var writing: Bool
+  @Environment(\.accessibilityReduceMotion) var systemQuiet
+  @Environment(\.colorSchemeContrast) var systemContrast
+  private var quiet: Bool { studio.reduceMotion || systemQuiet }
+  private var strong: Bool { studio.contrast || systemContrast == .increased }
+  private var font: CGFloat { studio.large ? 16 : 13 }
+  private var subdued: Color { strong ? .white : Color(white: 0.78) }
+  private var signal: Color {
+    switch studio.phase {
+    case .paused, .review: return .honey
+    case .disconnected: return subdued
+    case .working: return .sea
+    default: return studio.microphone ? .sea : .white
+    }
+  }
+  private var header: some View {
+    HStack(spacing: 9) {
+      HStack(spacing: 7) {
+        Prism()
+        Text("Tandem").font(.system(size: font + 2, weight: .semibold, design: .rounded))
+      }.overlay { Grab().accessibilityHidden(true) }.help("Drag to reposition")
+      Text(
+        studio.practice != nil
+          ? "Voice check" : studio.connecting ? "Connecting" : studio.phase.label
+      )
+      .font(.system(size: font, weight: .medium))
+      .foregroundStyle(signal)
+      .padding(.horizontal, 8).padding(.vertical, 4)
+      .background(signal.opacity(0.09), in: Capsule())
+      .accessibilityLabel("Session, \(studio.phase.label)")
+      Spacer(minLength: 6)
+      if studio.practice != nil {
+        Text("\(studio.practiceSeconds)s left")
+          .monospacedDigit().foregroundStyle(subdued)
+          .accessibilityLabel("\(studio.practiceSeconds) seconds left in voice check")
+        Button("End check") { studio.endPractice() }
+          .buttonStyle(ActionButton(tint: .coral))
+          .keyboardShortcut(.cancelAction)
+      } else if studio.ready {
+        Text("\(studio.remaining) left · \(studio.timeLeft)")
+          .font(.system(size: font - 1, design: .monospaced))
+          .foregroundStyle(subdued)
+          .accessibilityLabel(
+            "\(studio.remaining) requests and \(studio.seconds) seconds remaining"
+          )
+          .help("Planner requests left and time left in this session")
+        Button(action: studio.stop) {
+          Label("Stop", systemImage: "stop.fill")
+        }.buttonStyle(ActionButton(tint: .coral))
+          .keyboardShortcut(".", modifiers: [.command])
+          .help("Block control locally. Press Escape twice or use your switch.")
+          .accessibilityHint(
+            "Pauses control immediately. Say Tandem, resume now or choose Resume.")
+      } else {
+        Button {
+          studio.showingOptions.toggle()
+        } label: {
+          Label("Settings", systemImage: "slider.horizontal.3")
+        }.buttonStyle(ActionButton(compact: true)).disabled(studio.connecting)
+        Button {
+          NSApp.terminate(nil)
+        } label: {
+          Image(systemName: "xmark")
+        }
+        .buttonStyle(ActionButton(compact: true)).accessibilityLabel("Quit Tandem")
+      }
+    }
+  }
+
+  private var permissions: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text("Work in one window at a time").font(
+        .system(size: font + 6, weight: .semibold, design: .rounded))
+      Text("Choose what I can see. I’ll only point things out until you allow edits.")
+        .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      HStack(spacing: 9) {
+        Button(action: studio.choose) {
+          Label(
+            studio.screenAccess ? "Refresh windows" : "Allow Screen Recording",
+            systemImage: "macwindow")
+        }.buttonStyle(ActionButton(tint: studio.choices.isEmpty ? .sea : .clear))
+        if !studio.readAccess {
+          Button(action: studio.inspectPermission) {
+            Label("Allow Accessibility", systemImage: "accessibility")
+          }.buttonStyle(ActionButton())
+        }
+      }
+      HStack(spacing: 12) {
+        Button(action: studio.beginPractice) {
+          Label("Check voice", systemImage: "waveform")
+        }.buttonStyle(ActionButton(compact: true))
+          .keyboardShortcut("m", modifiers: [.command, .shift])
+          .accessibilityHint("Use only the microphone and on-device speech for 90 seconds.")
+        Text("Try stop and resume before sharing a window.")
+          .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      }
+      if !studio.readAccess {
+        Text(
+          "Accessibility lets the host check for protected fields before capturing. Editing still needs your permission below."
+        )
+        .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      }
+      if !studio.choices.isEmpty {
+        Picker("Window", selection: $studio.selected) {
+          Text("Select a window").tag("")
+          ForEach(studio.choices) { c in
+            Text("\(c.label)  ·  \(c.id)").tag(c.id)
+          }
+        }
+        .onChange(of: studio.selected) { _, new in
+          studio.plainText = false
+          if studio.secondary == new { studio.secondary = "" }
+        }
+        if studio.target != nil {
+          HStack(spacing: 20) {
+            Toggle("Allow slider changes", isOn: $studio.sliders)
+            if studio.acceptsText {
+              Toggle("Allow plain text at the caret", isOn: $studio.plainText)
+            }
+          }.toggleStyle(.checkbox)
+        }
+      }
+      HStack {
+        Label(
+          studio.plannerInfo.name,
+          systemImage: studio.plannerInfo.remote == false ? "lock.shield" : "arrow.up.right.square"
+        )
+        .foregroundStyle(studio.plannerInfo.remote == false ? Color.sea : Color.honey)
+        .help(studio.plannerInfo.note)
+        Label("Mic off", systemImage: "mic.slash").foregroundStyle(subdued)
+        Spacer()
+        Button(action: studio.connect) {
+          Text(studio.sliders || studio.plainText ? "Connect with control" : "Connect to teach")
+        }.buttonStyle(ActionButton(tint: .sea)).disabled(!studio.canStart)
+      }
+    }
+  }
+
+  private func voiceCheck(_ check: VoiceCheck) -> some View {
+    VStack(alignment: .leading, spacing: 11) {
+      HStack {
+        Label(studio.microphone ? "Mic on" : "Checking input", systemImage: "mic")
+          .foregroundStyle(studio.microphone ? Color.sea : subdued)
+        if !quiet && studio.microphone {
+          ProgressView(value: Double(studio.level))
+            .frame(width: 80).accessibilityLabel("Microphone level")
+        }
+        Spacer()
+        Text("On this Mac  ·  No window connected").foregroundStyle(subdued)
+      }
+      Divider()
+      Text("Phrase \(check.step.rawValue + 1) of \(VoiceCheck.Step.allCases.count)")
+        .foregroundStyle(subdued)
+      Text("“\(check.phrase)”").font(.system(size: font + 9, weight: .semibold, design: .rounded))
+        .fixedSize(horizontal: false, vertical: true)
+      Text(check.explanation).foregroundStyle(subdued)
+        .fixedSize(horizontal: false, vertical: true)
+      HStack(spacing: 10) {
+        Image(systemName: "text.quote").accessibilityHidden(true)
+        Text(verbatim: check.text.isEmpty ? "Your words appear here" : check.text)
+          .lineLimit(2).truncationMode(.middle)
+          .accessibilityLabel("Heard \(check.text)")
+      }
+      .foregroundStyle(check.retry ? Color.honey : Color.white)
+      .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+      .padding(12)
+      .background(Color.black.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
+    }
+  }
+
+  private var confirm: some View {
+    VStack(alignment: .leading, spacing: 11) {
+      if let destination = studio.consent {
+        Label("Share this session?", systemImage: "arrow.up.right.square")
+          .font(.system(size: font + 4, weight: .semibold))
+        Text(destination).font(.system(size: font, design: .monospaced)).foregroundStyle(
+          Color.honey)
+        Text(studio.sharingScope.count > 1 ? "Both of these windows" : "This window")
+          .fontWeight(.semibold)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 6) {
+            ForEach(studio.sharingScope) { window in
+              HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: "#" + window.id).monospacedDigit().foregroundStyle(subdued)
+                Text(verbatim: window.label).fixedSize(horizontal: false, vertical: true)
+              }.accessibilityElement(children: .combine)
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading)
+        }.frame(height: studio.sharingScope.count > 1 ? 108 : 64)
+        Text(
+          "The provider can receive selected window images, control names, instructions and speech transcripts, including unfinished speech. Its own charges and data policies apply. Microphone audio stays on this Mac in this app."
+        )
+        .fixedSize(horizontal: false, vertical: true)
+        HStack {
+          Button("Keep disconnected") { studio.disconnect() }.buttonStyle(ActionButton())
+          Spacer()
+          Button("Share for this session") { studio.begin(destination) }
+            .buttonStyle(ActionButton(tint: .honey))
+        }
+      } else {
+        HStack {
+          ProgressView().controlSize(.small)
+          Text("Connecting to the selected window…")
+          Spacer()
+          Button("Cancel") { studio.disconnect() }.buttonStyle(ActionButton())
+        }
+      }
+    }
+  }
+
+  private var mic: some View {
+    Button(action: studio.toggleMic) {
+      HStack(spacing: 6) {
+        Image(systemName: studio.microphone ? "mic.fill" : "mic.slash")
+        if studio.microphone && !quiet {
+          HStack(spacing: 2) {
+            ForEach(0..<4) { i in
+              Capsule().frame(
+                width: 3, height: CGFloat(4 + studio.level * Float([10, 17, 14, 8][i])))
+            }
+          }.frame(width: 18, height: 22).accessibilityHidden(true)
+        } else {
+          Text(studio.enablingVoice ? "Checking" : studio.microphone ? "On" : "Off")
+        }
+      }
+    }
+    .buttonStyle(ActionButton(tint: studio.microphone ? .sea : .clear))
+    .keyboardShortcut("m", modifiers: [.command, .shift])
+    .accessibilityLabel(
+      studio.enablingVoice
+        ? "Cancel microphone setup" : studio.microphone ? "Mute microphone" : "Turn on microphone"
+    )
+    .help("Use on-device speech recognition. Shift Command M.")
+  }
+
+  private var input: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) {
+        Label(studio.activeScope, systemImage: "macwindow")
+          .lineLimit(1).truncationMode(.middle)
+          .help(studio.activeScope)
+        if studio.sharingScope.count > 1 {
+          Text("2 windows").foregroundStyle(subdued)
+            .accessibilityLabel("Two selected windows")
+            .help(studio.sharingScope.map { $0.label }.joined(separator: "\n"))
+        }
+        Spacer(minLength: 8)
+        Label(
+          studio.remoteActive ? studio.destination.location : studio.destination.name,
+          systemImage: studio.remoteActive ? "arrow.up.right.circle.fill" : "lock.fill"
+        )
+        .foregroundStyle(studio.remoteActive ? Color.honey : subdued)
+        .lineLimit(1).help(studio.destination.location)
+      }.foregroundStyle(subdued).font(.system(size: font - 1))
+      HStack(spacing: 8) {
+        mic
+        HStack {
+          TextField(
+            studio.microphone
+              ? (studio.handsFree ? "Listening · speak or type" : "Say “Tandem…” or type")
+              : "Show me saturation…",
+            text: Binding(get: { studio.draft.text }, set: studio.editDraft)
+          )
+          .textFieldStyle(.plain)
+          .focused($writing)
+          .onSubmit { submit() }
+          .accessibilityLabel("Instruction or correction")
+          if studio.draft.active {
+            Button(action: studio.clearDraft) { Image(systemName: "xmark.circle") }
+              .buttonStyle(.plain).accessibilityLabel("Discard draft")
+          }
+          Button(action: submit) {
+            Image(systemName: "arrow.up.circle.fill").font(.system(size: 24))
+          }
+          .buttonStyle(.plain).foregroundStyle(.white)
+          .disabled(!studio.draft.canSubmit).accessibilityLabel("Send instruction")
+        }
+        .padding(.horizontal, 11).frame(minHeight: 40)
+        .background(Color.black.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+          RoundedRectangle(cornerRadius: 12).stroke(
+            writing ? Color.sea : Color.white.opacity(strong ? 0.8 : 0.22), lineWidth: 1.4))
+        if studio.phase == .paused {
+          Button("Resume", action: studio.resume).buttonStyle(ActionButton(tint: .honey))
+            .keyboardShortcut("r", modifiers: [.command, .shift])
+        } else if studio.adjusting {
+          Button("There", action: studio.settle).buttonStyle(ActionButton(tint: .honey))
+            .keyboardShortcut(.return, modifiers: .command)
+        } else if let correction = studio.correction {
+          Button(correction, action: studio.correct).buttonStyle(ActionButton(tint: .honey))
+        }
+      }
+      if studio.draft.tooLong {
+        Text("Shorten your instruction to 4096 characters.").foregroundStyle(Color.honey)
+      } else if studio.draft.unchanged {
+        Text("Change the words to send a new request.").foregroundStyle(subdued)
+      } else if studio.draft.active && studio.microphone {
+        Text("Typing · voice stop and disconnect still work").foregroundStyle(subdued)
+      }
+      if let notice = studio.voiceNotice {
+        HStack(spacing: 10) {
+          Label(notice, systemImage: "mic.slash").foregroundStyle(Color.honey)
+            .fixedSize(horizontal: false, vertical: true)
+          Spacer()
+          Button("Dismiss") { studio.voiceNotice = nil }
+            .buttonStyle(ActionButton(compact: true))
+        }
+      }
+      if !studio.transcript.isEmpty {
+        HStack {
+          Image(systemName: "text.quote").accessibilityHidden(true)
+          Text(studio.transcript).lineLimit(2).truncationMode(.middle)
+            .accessibilityLabel("Last instruction, \(studio.transcript)")
+          Spacer()
+          Button {
+            studio.editLine()
+            writing = true
+          } label: {
+            Label("Edit", systemImage: "pencil")
+          }
+          .buttonStyle(.plain)
+          .disabled(studio.draft.active)
+          .keyboardShortcut("e", modifiers: .command)
+          .help("Edit this instruction. Send it as a new request.")
+        }.foregroundStyle(subdued)
+      }
+    }
+  }
+
+  private func submit() {
+    studio.typeCommand()
+    if studio.draft.active { writing = true }
+  }
+
+  @ViewBuilder private var review: some View {
+    if let card = studio.review {
+      VStack(alignment: .leading, spacing: 7) {
+        Text("\(card.verb) · \(card.destination)").fontWeight(.bold).foregroundStyle(Color.honey)
+        ScrollView {
+          Text(card.payload).font(.system(size: font, design: .monospaced)).textSelection(.enabled)
+        }
+        .frame(maxHeight: 130)
+        HStack {
+          Button("Decline") { studio.answer(card, false) }.buttonStyle(ActionButton())
+          Spacer()
+          Button("Confirm this exact action") { studio.answer(card, true) }
+            .buttonStyle(ActionButton(tint: .honey))
+        }
+      }
+    }
+  }
+
+  private var footer: some View {
+    HStack(spacing: 7) {
+      if studio.teaching && studio.availableControl {
+        Button("Enable edits", action: studio.enable).disabled(studio.phase == .paused)
+      } else if studio.availableControl {
+        Button("My turn", action: studio.handoff).disabled(studio.phase == .paused)
+          .keyboardShortcut("h", modifiers: [.command, .shift])
+      }
+      Button("Clear cue", action: studio.clear).keyboardShortcut("k", modifiers: .command)
+      if studio.phase == .working || studio.review != nil {
+        Button("Cancel task", action: studio.cancel)
+      }
+      Spacer(minLength: 0)
+      Button {
+        studio.showingOptions.toggle()
+      } label: {
+        Image(systemName: "slider.horizontal.3")
+      }.accessibilityLabel("Pace and settings")
+      Button {
+        studio.disconnect()
+      } label: {
+        Label("Disconnect", systemImage: "power")
+      }.keyboardShortcut("d", modifiers: [.command, .shift])
+    }.buttonStyle(ActionButton(compact: true))
+  }
+
+  private var settings: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      if !studio.ready {
+        HStack {
+          Picker("Planner", selection: $studio.profile) {
+            ForEach(studio.providers, id: \.self) { name in
+              Text(PlannerInfo(name).name).tag(name)
+            }
+          }
+          Picker("Stop switch", selection: $studio.keyCode) {
+            Text("F8").tag(100)
+            Text("F13").tag(105)
+            Text("F18").tag(79)
+          }
+        }
+        Text(studio.plannerInfo.note)
+          .foregroundStyle(studio.plannerInfo.remote == false ? subdued : Color.honey)
+          .fixedSize(horizontal: false, vertical: true)
+        if studio.choices.count > 1 && studio.target != nil {
+          Picker("Second window", selection: $studio.secondary) {
+            Text("None").tag("")
+            ForEach(studio.choices.filter { $0.id != studio.selected }) { item in
+              Text("\(item.label) · \(item.id)").tag(item.id)
+            }
+          }.onChange(of: studio.secondary) { _, _ in studio.plainText = false }
+        }
+        HStack(spacing: 20) {
+          Stepper("\(studio.budget) requests", value: $studio.budget, in: 5...300, step: 5)
+          Stepper("\(studio.minutes) min", value: $studio.minutes, in: 1...60)
+        }
+      }
+      HStack {
+        Text("Pace")
+        Slider(
+          value: Binding(get: { 0.78 - studio.pace }, set: { studio.changePace(0.78 - $0) }),
+          in: 0.08...0.70, step: 0.02
+        )
+        .accessibilityLabel("Adjustment pace")
+        .accessibilityValue("\(Int(studio.pace*1000)) milliseconds per step")
+        Text("\(Int(studio.pace*1000)) ms / step").monospacedDigit()
+      }
+      HStack {
+        Toggle("More contrast", isOn: $studio.contrast)
+        Toggle("Larger type", isOn: $studio.large)
+        Toggle("Less motion", isOn: $studio.reduceMotion)
+      }.toggleStyle(.checkbox)
+      Toggle(
+        "Control Shift Space to show the bar",
+        isOn:
+          Binding(get: { studio.useSummonKey }, set: studio.setSummonKey)
+      )
+      .toggleStyle(.checkbox)
+      Toggle("Show pointer rest in the bar", isOn: $studio.showRest)
+        .toggleStyle(.checkbox)
+        .help("For a pointing device with drift. Movement inside the editor still pauses edits.")
+      if studio.useSummonKey && !studio.summonRegistered {
+        Text("Shortcut in use. Show Tandem from the menu bar.").foregroundStyle(Color.honey)
+      }
+      Toggle("Announce results with the mic on · Use headphones", isOn: $studio.headsetFeedback)
+        .toggleStyle(.checkbox)
+        .help("VoiceOver can be picked up as speech. This resets when you disconnect.")
+      Toggle("Hands-free commands without “Tandem”", isOn: $studio.handsFree)
+        .toggleStyle(.checkbox).disabled(studio.microphone || studio.enablingVoice)
+      Text(
+        studio.handsFree
+          ? "Use a phrase like “a bit more” in a quiet room. Nearby speech can sound like instructions."
+          : "Address me by name. Stop and disconnect are local commands while listening."
+      )
+      .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      Text("Escape twice to stop · Shift ⌘ M for mic · Shift ⌘ D to leave")
+        .foregroundStyle(subdued).font(.system(size: font - 1))
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      header
+      if let check = studio.practice {
+        voiceCheck(check)
+      } else if studio.connecting {
+        confirm
+      } else if studio.ready {
+        input
+        review
+      } else {
+        permissions
+      }
+      Text(studio.detail)
+        .foregroundStyle(studio.held || studio.phase == .paused ? Color.honey : subdued)
+        .font(.system(size: font, weight: .medium))
+        .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+        .accessibilityLabel("Status, \(studio.detail)")
+      if studio.showingOptions && !studio.connecting {
+        Divider()
+        settings
+      }
+      if studio.ready { footer }
+      if studio.ready && studio.showRest {
+        Divider()
+        HStack(spacing: 14) {
+          RestMarker(studio: studio)
+            .frame(width: 84, height: 84)
+            .background(Circle().strokeBorder(Color.sea, lineWidth: 1.5))
+            .overlay(
+              Circle().strokeBorder(subdued, style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
+                .padding(11)
+            )
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 4) {
+            Text("Pointer rest").fontWeight(.semibold)
+            Text("Move once to this circle. Entering the selected window still pauses edits.")
+              .foregroundStyle(subdued)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 4)
+          Button("Park pointer", action: studio.parkPointer)
+            .buttonStyle(ActionButton())
+            .keyboardShortcut("p", modifiers: [.command, .option])
+            .disabled(!studio.canPark)
+            .help("Choose My turn or Stop first. Option Command P.")
+        }
+      }
+    }
+    .font(.system(size: font))
+    .foregroundStyle(.white)
+    .tint(Color.sea)
+    .padding(17)
+    .frame(width: studio.large ? 680 : 582, alignment: .leading)
+    .fixedSize(horizontal: false, vertical: true)
+    .background(
+      strong ? Color.black : Color.slate, in: RoundedRectangle(cornerRadius: 23, style: .continuous)
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 23, style: .continuous)
+        .stroke(.white.opacity(strong ? 0.86 : 0.17), lineWidth: strong ? 2 : 1)
+    )
+    .preferredColorScheme(.dark)
+    .onAppear { studio.requestTyping = { writing = true } }
+    .onChange(of: studio.showingOptions) { _, _ in studio.onResize?() }
+    .onChange(of: studio.practice?.step) { _, _ in studio.onResize?() }
+    .onChange(of: studio.practice?.text) { _, _ in studio.onResize?() }
+    .onChange(of: studio.microphone) { _, _ in studio.onResize?() }
+    .onChange(of: studio.profile) { _, _ in studio.onResize?() }
+    .onChange(of: studio.secondary) { _, _ in studio.onResize?() }
+    .onChange(of: studio.consent) { _, _ in studio.onResize?() }
+    .onChange(of: studio.showRest) { _, _ in studio.onResize?() }
+    .onChange(of: studio.summonRegistered) { _, _ in studio.onResize?() }
+    .onChange(of: studio.large) { _, _ in studio.onResize?() }
+    .onChange(of: studio.phase) { _, _ in studio.onResize?() }
+    .onChange(of: studio.choices.count) { _, _ in studio.onResize?() }
+    .onChange(of: studio.selected) { _, _ in studio.onResize?() }
+    .onChange(of: studio.voiceNotice) { _, _ in studio.onResize?() }
+    .onChange(of: studio.draft.active) { _, _ in studio.onResize?() }
+    .onChange(of: studio.draft.unchanged) { _, _ in studio.onResize?() }
+    .onChange(of: studio.draft.tooLong) { _, _ in studio.onResize?() }
+    .onChange(of: studio.transcript) { _, _ in studio.onResize?() }
+    .onChange(of: studio.connecting) { _, _ in studio.onResize?() }
+    .onChange(of: studio.detail) { _, _ in studio.onResize?() }
+  }
+}
+
+extension Studio {
+  var acceptsText: Bool {
+    guard let target, Inspection.textApps.contains(target.bundle) else { return false }
+    if let other = choices.first(where: { $0.id == secondary }) {
+      return Inspection.textApps.contains(other.bundle)
+    }
+    return true
+  }
+}

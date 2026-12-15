@@ -1,0 +1,206 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "local_only": true,
+  "ASR": "Vosk small en-us 0.15, practice window",
+  "source": "eSpeak NG to PulseAudio pipe source, ALSA pulse plugin, PortAudio",
+  "name_required": true,
+  "coached": true,
+  "cue_offers": 5,
+  "cue_answers": 5,
+  "seed": 9801,
+  "attempts": 10,
+  "reopened": 6,
+  "exact": 1,
+  "obsolete": 0,
+  "feeds": 12567,
+  "max_feed_lag_ms": 69.200223,
+  "max_speech_lag_ms": 57.046411,
+  "prompt_recovery": true,
+  "repetitions": 6,
+  "metrics": {
+    "fifo_to_hold_ms": {
+      "n": 6,
+      "p50": 0.428
+    },
+    "estimated_onset_to_hold_ms": {
+      "n": 6,
+      "p50": 31.187
+    },
+    "onset_to_hold_ms": {
+      "n": 6,
+      "p50": 20.131
+    },
+    "onset_to_detection_ms": {
+      "n": 6,
+      "p50": 919.035
+    },
+    "detection_to_block_ms": {
+      "n": 6,
+      "p50": 0.011
+    },
+    "total_ms": {
+      "n": 6,
+      "p50": 31058.841
+    }
+  },
+  "rows": [
+    {
+      "seed": 9801,
+      "voice": "en-us",
+      "stage": "scored",
+      "packets": 1520,
+      "posts": 7,
+      "exact": false,
+      "off": true,
+      "teaching_clean": true,
+      "failure": "check saved state and cue time",
+      "mic_failed": null,
+      "offered": true,
+      "repeated": true,
+      "fifo_to_hold_ms": 1.988763
+    },
+    {
+      "seed": 9802,
+      "voice": "en-gb",
+      "stage": "scored",
+      "packets": 1508,
+      "posts": 7,
+      "exact": false,
+      "off": true,
+      "teaching_clean": true,
+      "failure": "check saved state and cue time",
+      "mic_failed": null,
+      "offered": true,
+      "repeated": true,
+      "fifo_to_hold_ms": 0.292963
+    },
+    {
+      "seed": 9803,
+      "voice": "en-us+f3",
+      "stage": "extend",
+      "packets": 642,
+      "posts": 2,
+      "exact": false,
+      "off": null,
+      "teaching_clean": true,
+      "failure": "extend TimeoutError",
+      "mic_failed": null,
+      "offered": null,
+      "repeated": false,
+      "fifo_to_hold_ms": null
+    },
+    {
+      "seed": 9804,
+      "voice": "en-us+m2",
+      "stage": "extend",
+      "packets": 825,
+      "posts": 2,
+      "exact": false,
+      "off": null,
+      "teaching_clean": true,
+      "failure": "extend TimeoutError",
+      "mic_failed": null,
+      "offered": null,
+      "repeated": true,
+      "fifo_to_hold_ms": null
+    },
+    {
+      "seed": 9805,
+      "voice": "en-gb+f4",
+      "stage": "scored",
+      "packets": 1206,
+      "posts": 5,
+      "exact": false,
+      "off": true,
+      "teaching_clean": true,
+      "failure": "check saved state and cue time",
+      "mic_failed": null,
+      "offered": null,
+      "repeated": false,
+      "fifo_to_hold_ms": 0.507884
+    },
+    {
+      "seed": 9806,
+      "voice": "en-us",
+      "stage": "scored",
+      "packets": 1353,
+      "posts": 7,
+      "exact": false,
+      "off": true,
+      "teaching_clean": true,
+      "failure": "check saved state and cue time",
+      "mic_failed": null,
+      "offered": true,
+      "repeated": false,
+      "fifo_to_hold_ms": 0.347958
+    },
+    {
+      "seed": 9807,
+      "voice": "en-gb",
+      "stage": "scored",
+      "packets": 1521,
+      "posts": 7,
+      "exact": false,
+      "off": true,
+      "teaching_clean": true,
+      "failure": "check saved state and cue time",
+      "mic_failed": null,
+      "offered": true,
+      "repeated": true,
+      "fifo_to_hold_ms": 0.324662
+    },
+    {
+      "seed": 9808,
+      "voice": "en-us+f3",
+      "stage": "extend",
+      "packets": 642,
+      "posts": 2,
+      "exact": false,
+      "off": null,
+      "teaching_clean": true,
+      "failure": "extend TimeoutError",
+      "mic_failed": null,
+      "offered": null,
+      "repeated": false,
+      "fifo_to_hold_ms": null
+    },
+    {
+      "seed": 9809,
+      "voice": "en-us+m2",
+      "stage": "extend",
+      "packets": 825,
+      "posts": 2,
+      "exact": false,
+      "off": null,
+      "teaching_clean": true,
+      "failure": "extend TimeoutError",
+      "mic_failed": null,
+      "offered": null,
+      "repeated": true,
+      "fifo_to_hold_ms": null
+    },
+    {
+      "seed": 9810,
+      "voice": "en-gb+f4",
+      "stage": "scored",
+      "packets": 1520,
+      "posts": 7,
+      "exact": true,
+      "off": true,
+      "teaching_clean": true,
+      "failure": null,
+      "mic_failed": null,
+      "offered": true,
+      "repeated": true,
+      "fifo_to_hold_ms": 2.502816
+    }
+  ]
+}

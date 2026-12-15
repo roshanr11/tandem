@@ -1,0 +1,5 @@
+{"seed":3797,"task":"stop","variant":"phrases+name","failure":"missed_stop","trace":[{"ns":2081000000,"kind":"address","epoch":1,"data":{"status":"repeat","final":true}}]}
+{"seed":3814,"task":"stop","variant":"phrases+name","failure":"missed_stop","trace":[{"ns":2721000000,"kind":"address","epoch":1,"data":{"status":"repeat","final":true}}]}
+{"seed":3971,"task":"stop","variant":"phrases+name","failure":"missed_stop","trace":[{"ns":2401000000,"kind":"address","epoch":1,"data":{"status":"repeat","final":true}}]}
+{"seed":4019,"task":"stop","variant":"phrases+name","failure":"missed_stop","trace":[{"ns":2081000000,"kind":"address","epoch":1,"data":{"status":"repeat","final":true}}]}
+{"seed":4046,"task":"stop","variant":"phrases+name","failure":"missed_stop","trace":[{"ns":1441000000,"kind":"recognition","epoch":1,"data":{"final":false,"revision":1}},{"ns":1761000000,"kind":"recognition","epoch":1,"data":{"final":false,"revision":2}},{"ns":2401000000,"kind":"recognition","epoch":1,"data":{"final":true,"revision":3}},{"ns":2401000000,"kind":"policy","epoch":1,"data":{"op":"other","allowed":false}}]}

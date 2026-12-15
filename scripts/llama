@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run a private local server, optionally for one trusted command.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec .venv/bin/python -m aftertouch.local_model "$@"

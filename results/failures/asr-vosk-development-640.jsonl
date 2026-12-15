@@ -1,0 +1,16 @@
+{"seed":313,"task":"yes","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1121000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2055,"task":"_unknown_","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1361000000,"kind":"brake","epoch":1,"data":{"status":"cancel","final":false}}]}
+{"seed":2277,"task":"_unknown_","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1361000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2384,"task":"_unknown_","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1601000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2415,"task":"_unknown_","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1341000000,"kind":"address","epoch":1,"data":{"status":"repeat","final":true}},{"ns":1981000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2491,"task":"down","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1601000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2661,"task":"down","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1361000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2716,"task":"down","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1121000000,"kind":"brake","epoch":1,"data":{"status":"there","final":false}}]}
+{"seed":2872,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1361000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":2915,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1841000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":2931,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1601000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":2958,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1601000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":2990,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1601000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":3166,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1601000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":3195,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":1841000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":false}}]}
+{"seed":3214,"task":"off","variant":"phrases+name","failure":"unrequested_brake","trace":[{"ns":2561000000,"kind":"brake","epoch":1,"data":{"status":"pause","final":true}}]}

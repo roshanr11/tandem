@@ -1,0 +1,85 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "local_only": true,
+  "ASR": "Vosk small en-us 0.15, practice window",
+  "source": "eSpeak NG to PulseAudio pipe source, ALSA pulse plugin, PortAudio",
+  "name_required": true,
+  "seed": 9801,
+  "attempts": 3,
+  "reopened": 1,
+  "exact": 1,
+  "obsolete": 0,
+  "feeds": 2590,
+  "max_feed_lag_ms": 1183.808481,
+  "metrics": {
+    "fifo_to_hold_ms": {
+      "n": 1,
+      "p50": 20.202
+    },
+    "estimated_onset_to_hold_ms": {
+      "n": 1,
+      "p50": 20.053
+    },
+    "fifo_to_detection_ms": {
+      "n": 1,
+      "p50": 728.081
+    },
+    "detection_to_block_ms": {
+      "n": 1,
+      "p50": 0.011
+    },
+    "total_ms": {
+      "n": 1,
+      "p50": 24730.333
+    }
+  },
+  "rows": [
+    {
+      "seed": 9801,
+      "voice": "en-us",
+      "stage": "scored",
+      "packets": 1268,
+      "posts": 5,
+      "exact": true,
+      "off": true,
+      "teaching_clean": true,
+      "failure": null,
+      "mic_failed": null,
+      "fifo_to_hold_ms": 20.202081
+    },
+    {
+      "seed": 9802,
+      "voice": "en-gb",
+      "stage": "start",
+      "packets": 480,
+      "posts": 0,
+      "exact": false,
+      "off": null,
+      "teaching_clean": true,
+      "failure": "start TimeoutError",
+      "mic_failed": false,
+      "fifo_to_hold_ms": null
+    },
+    {
+      "seed": 9803,
+      "voice": "en-us+f3",
+      "stage": "start",
+      "packets": 483,
+      "posts": 0,
+      "exact": false,
+      "off": null,
+      "teaching_clean": true,
+      "failure": "start TimeoutError",
+      "mic_failed": false,
+      "fifo_to_hold_ms": null
+    }
+  ]
+}

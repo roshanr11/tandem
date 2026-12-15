@@ -1,0 +1,2010 @@
+{
+  "hardware": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "ip_filter": false,
+  "profiles": {
+    "ollama": {
+      "planner": {
+        "adapter": "ollama",
+        "model": "qwen3-vl:4b-instruct",
+        "options": {
+          "port": 11434,
+          "side": 896,
+          "timeout": 115,
+          "threads": 3
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 140,
+        "planner_seconds": 118,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    },
+    "ollama-labels": {
+      "planner": {
+        "adapter": "ollama",
+        "model": "qwen3-vl:4b-instruct",
+        "options": {
+          "port": 11434,
+          "side": 896,
+          "labels_only": true,
+          "timeout": 115,
+          "threads": 3
+        }
+      },
+      "session": {
+        "local_only": true,
+        "early": false,
+        "lease_seconds": 140,
+        "planner_seconds": 118,
+        "request_budget": 40,
+        "pace": 0.18
+      }
+    }
+  },
+  "summary": {
+    "ollama": {
+      "attempts": 5,
+      "timeouts": 0,
+      "audit_missing": 0,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 38,
+        "p50": 11.463,
+        "p95": 30.115
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 5,
+      "corrected_on_request": 0,
+      "completed": 5,
+      "exact": 5,
+      "failures": [],
+      "obsolete": 0,
+      "frames": 5764,
+      "sent": 20,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 20,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 5,
+        "p50": 187084.614
+      },
+      "reopened_ms": {
+        "n": 5,
+        "p50": 186873.33
+      },
+      "end_to_handoff_ms": {
+        "n": 5,
+        "p50": 186033.104
+      },
+      "cue_ms": {
+        "n": 5,
+        "p50": 61639.051
+      },
+      "speech_end_to_cue_ms": {
+        "n": 5,
+        "p50": 61408.465
+      },
+      "handoff_ms": {
+        "n": 5,
+        "p50": 186263.69
+      },
+      "cpu_seconds": {
+        "n": 5,
+        "p50": 31.557
+      },
+      "elapsed": {
+        "n": 5,
+        "p50": 187.708
+      },
+      "residual_before": {
+        "n": 5,
+        "p50": 2.0
+      },
+      "capture_ms": {
+        "n": 5764,
+        "p50": 24.36,
+        "p95": 55.123
+      },
+      "planner_ms": {
+        "n": 20,
+        "p50": 59370.427,
+        "p95": 65619.942
+      },
+      "observation_age_ms": {
+        "n": 20,
+        "p50": 11.989,
+        "p95": 52.007
+      },
+      "policy_ms": {
+        "n": 20,
+        "p50": 0.098,
+        "p95": 0.318
+      },
+      "age_at_dispatch_ms": {
+        "n": 33,
+        "p50": 52.571,
+        "p95": 124.027
+      },
+      "post_ms": {
+        "n": 33,
+        "p50": 1.847,
+        "p95": 9.124
+      },
+      "visible_ms": {
+        "n": 31,
+        "p50": 36.301,
+        "p95": 62.857
+      },
+      "brake_ms": {
+        "n": 10,
+        "p50": 0.047
+      },
+      "sample_age_ms": {
+        "n": 5,
+        "p50": 5.759
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "p50": 59364.848,
+        "p95": 65619.646
+      },
+      "request_bytes": {
+        "n": 20,
+        "p50": 92902.0,
+        "p95": 94823
+      },
+      "input_tokens": {
+        "n": 20,
+        "p50": 1640.0,
+        "p95": 1682
+      },
+      "output_tokens": {
+        "n": 20,
+        "p50": 15.0,
+        "p95": 17
+      },
+      "server_ms": {
+        "n": 20,
+        "p50": 59311.033,
+        "p95": 65591.654
+      }
+    },
+    "ollama-labels": {
+      "attempts": 5,
+      "timeouts": 0,
+      "audit_missing": 0,
+      "unpainted_changes": 0,
+      "app_render_ms": {
+        "n": 38,
+        "p50": 12.486,
+        "p95": 29.461
+      },
+      "cue_mismatch": 0,
+      "corrected_automatically": 5,
+      "corrected_on_request": 0,
+      "completed": 5,
+      "exact": 5,
+      "failures": [],
+      "obsolete": 0,
+      "frames": 721,
+      "sent": 20,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "requests": 20,
+      "prefetch": 0,
+      "reused": 0,
+      "completion_ms": {
+        "n": 5,
+        "p50": 21949.007
+      },
+      "reopened_ms": {
+        "n": 5,
+        "p50": 21645.038
+      },
+      "end_to_handoff_ms": {
+        "n": 5,
+        "p50": 20716.457
+      },
+      "cue_ms": {
+        "n": 5,
+        "p50": 6163.837
+      },
+      "speech_end_to_cue_ms": {
+        "n": 5,
+        "p50": 5932.654
+      },
+      "handoff_ms": {
+        "n": 5,
+        "p50": 20947.64
+      },
+      "cpu_seconds": {
+        "n": 5,
+        "p50": 6.255
+      },
+      "elapsed": {
+        "n": 5,
+        "p50": 22.633
+      },
+      "residual_before": {
+        "n": 5,
+        "p50": 2.0
+      },
+      "capture_ms": {
+        "n": 721,
+        "p50": 27.769,
+        "p95": 83.284
+      },
+      "planner_ms": {
+        "n": 20,
+        "p50": 5021.815,
+        "p95": 6194.335
+      },
+      "observation_age_ms": {
+        "n": 20,
+        "p50": 9.702,
+        "p95": 53.405
+      },
+      "policy_ms": {
+        "n": 20,
+        "p50": 0.084,
+        "p95": 0.161
+      },
+      "age_at_dispatch_ms": {
+        "n": 33,
+        "p50": 38.799,
+        "p95": 118.396
+      },
+      "post_ms": {
+        "n": 33,
+        "p50": 1.72,
+        "p95": 6.587
+      },
+      "visible_ms": {
+        "n": 32,
+        "p50": 33.361,
+        "p95": 84.466
+      },
+      "brake_ms": {
+        "n": 10,
+        "p50": 0.034
+      },
+      "sample_age_ms": {
+        "n": 5,
+        "p50": 6.096
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "p50": 5020.002,
+        "p95": 6193.754
+      },
+      "request_bytes": {
+        "n": 20,
+        "p50": 2843.5,
+        "p95": 2935
+      },
+      "input_tokens": {
+        "n": 20,
+        "p50": 497.0,
+        "p95": 517
+      },
+      "output_tokens": {
+        "n": 20,
+        "p50": 15.0,
+        "p95": 17
+      },
+      "server_ms": {
+        "n": 20,
+        "p50": 4999.386,
+        "p95": 6180.938
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 101,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 14643332106059,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 4.0,
+        "settled": 4.0,
+        "cue_age_ms": 5.758778,
+        "detected_ms": 259.799519,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 2.274008,
+        "estimate": 2.0
+      },
+      "residual_before": 2.0,
+      "reopened_ms": 209424.349849,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 14643026008160,
+            "paint_ns": 14643047420718,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 14643206458055,
+            "paint_ns": 14643216495204,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14643387665029,
+            "paint_ns": 14643396792290,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 14643569874870,
+            "paint_ns": 14643578800478,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 14643639084887,
+            "paint_ns": 14643648890768,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14703227574318,
+            "paint_ns": 14703239262466,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 14703278043532,
+            "paint_ns": 14703287808195,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 14764496790901,
+            "paint_ns": 14764508777218,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 14643216495204,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "e417d07f2142b36d76c8f552c20ee68b52c54fb41e2c68dd0dfc857777afa7a7"
+      },
+      "completion_ms": 209716.337265,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 82148.637242,
+          "request_bytes": 92989,
+          "response_bytes": 404,
+          "input_tokens": 1619,
+          "output_tokens": 15,
+          "server_ms": 82033.397725
+        },
+        {
+          "frame": 496,
+          "elapsed_ms": 4838.055781,
+          "request_bytes": 93131,
+          "response_bytes": 412,
+          "input_tokens": 1666,
+          "output_tokens": 17,
+          "server_ms": 4812.972001
+        },
+        {
+          "frame": 545,
+          "elapsed_ms": 59560.199233,
+          "request_bytes": 93124,
+          "response_bytes": 398,
+          "input_tokens": 1627,
+          "output_tokens": 15,
+          "server_ms": 59535.761081
+        },
+        {
+          "frame": 905,
+          "elapsed_ms": 60991.577135,
+          "request_bytes": 94823,
+          "response_bytes": 399,
+          "input_tokens": 1626,
+          "output_tokens": 15,
+          "server_ms": 60957.720565
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 210.60983452500113,
+      "cpu_seconds": 33.13338600000001,
+      "obsolete": 0,
+      "frames": 1267,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 82407.775608,
+      "speech_end_to_cue_ms": 82175.294793,
+      "handoff_ms": 208807.444373,
+      "end_to_handoff_ms": 208574.963558,
+      "exact": true
+    },
+    {
+      "seed": 101,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 14779065902603,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 4.0,
+        "settled": 4.0,
+        "cue_age_ms": 1.294764,
+        "detected_ms": 258.827369,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 8.343297,
+        "estimate": 2.0
+      },
+      "residual_before": 2.0,
+      "reopened_ms": 21988.453667,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 14778752213327,
+            "paint_ns": 14778776411652,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 14778936357963,
+            "paint_ns": 14778948903122,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14779114337986,
+            "paint_ns": 14779124506669,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 14779297010693,
+            "paint_ns": 14779306130846,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 14779385099791,
+            "paint_ns": 14779393938303,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14782320105540,
+            "paint_ns": 14782333878763,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 14782560476212,
+            "paint_ns": 14782577118689,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 14787605619140,
+            "paint_ns": 14787616531688,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 14778948903122,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "e417d07f2142b36d76c8f552c20ee68b52c54fb41e2c68dd0dfc857777afa7a7"
+      },
+      "completion_ms": 22200.293878,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 8595.791572,
+          "request_bytes": 2819,
+          "response_bytes": 398,
+          "input_tokens": 489,
+          "output_tokens": 15,
+          "server_ms": 8578.289837
+        },
+        {
+          "frame": 58,
+          "elapsed_ms": 3590.587334,
+          "request_bytes": 2935,
+          "response_bytes": 410,
+          "input_tokens": 517,
+          "output_tokens": 17,
+          "server_ms": 3573.986202
+        },
+        {
+          "frame": 102,
+          "elapsed_ms": 2887.74365,
+          "request_bytes": 2842,
+          "response_bytes": 395,
+          "input_tokens": 497,
+          "output_tokens": 15,
+          "server_ms": 2878.481966
+        },
+        {
+          "frame": 125,
+          "elapsed_ms": 4850.247833,
+          "request_bytes": 2833,
+          "response_bytes": 396,
+          "input_tokens": 495,
+          "output_tokens": 15,
+          "server_ms": 4825.52664
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 258,
+      "offset_ms": 79,
+      "elapsed": 22.984487869000077,
+      "cpu_seconds": 5.660262999999993,
+      "obsolete": 0,
+      "frames": 155,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 8849.645994,
+      "speech_end_to_cue_ms": 8618.808165,
+      "handoff_ms": 21380.132993,
+      "end_to_handoff_ms": 21149.295164,
+      "exact": true
+    },
+    {
+      "seed": 102,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 14798897250747,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 11.935006,
+        "detected_ms": 149.049555,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 14.342172,
+        "estimate": 2.0
+      },
+      "residual_before": 1.0,
+      "reopened_ms": 22480.947351,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 14798545265538,
+            "paint_ns": 14798567735878,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 14798725036409,
+            "paint_ns": 14798740547483,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14798972202784,
+            "paint_ns": 14799001663455,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 14799115745927,
+            "paint_ns": 14799125359570,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14804595658932,
+            "paint_ns": 14804604890389,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 14804632150489,
+            "paint_ns": 14804640625130,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 14810961068267,
+            "paint_ns": 14810974069214,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 14798740547483,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 24,
+        "changes": 7,
+        "sha256": "fd6fc3c5cc5ad3d7d9af7dd401e54ac146306f5bfc416ac35fa68e765ee99d63"
+      },
+      "completion_ms": 22817.521629,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 5645.901841,
+          "request_bytes": 2834,
+          "response_bytes": 398,
+          "input_tokens": 492,
+          "output_tokens": 15,
+          "server_ms": 5626.196179
+        },
+        {
+          "frame": 39,
+          "elapsed_ms": 3456.688494,
+          "request_bytes": 2933,
+          "response_bytes": 410,
+          "input_tokens": 512,
+          "output_tokens": 17,
+          "server_ms": 3445.826454
+        },
+        {
+          "frame": 73,
+          "elapsed_ms": 5429.421313,
+          "request_bytes": 2842,
+          "response_bytes": 396,
+          "input_tokens": 497,
+          "output_tokens": 15,
+          "server_ms": 5397.769531
+        },
+        {
+          "frame": 110,
+          "elapsed_ms": 6110.004555,
+          "request_bytes": 2857,
+          "response_bytes": 396,
+          "input_tokens": 502,
+          "output_tokens": 15,
+          "server_ms": 6100.54578
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 23.53186346899929,
+      "cpu_seconds": 6.331668999999998,
+      "obsolete": 0,
+      "frames": 148,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 5884.280964,
+      "speech_end_to_cue_ms": 5652.454562,
+      "handoff_ms": 21826.601627,
+      "end_to_handoff_ms": 21594.775225,
+      "exact": true
+    },
+    {
+      "seed": 102,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 14880693234402,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 1.167632,
+        "detected_ms": 148.180564,
+        "posted_after_sample": false,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 3.456824,
+        "estimate": 2.0
+      },
+      "residual_before": 1.0,
+      "reopened_ms": 186873.329956,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 14880327153416,
+            "paint_ns": 14880365965048,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 14880508261693,
+            "paint_ns": 14880527940585,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14880691460393,
+            "paint_ns": 14880702433667,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 14880938040428,
+            "paint_ns": 14880949708486,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 14943819378816,
+            "paint_ns": 14943832232945,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 14943869377941,
+            "paint_ns": 14943878317426,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 14998850658929,
+            "paint_ns": 14998863923023,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 14880527940585,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 24,
+        "changes": 7,
+        "sha256": "fd6fc3c5cc5ad3d7d9af7dd401e54ac146306f5bfc416ac35fa68e765ee99d63"
+      },
+      "completion_ms": 187084.614394,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 61378.530349,
+          "request_bytes": 91972,
+          "response_bytes": 402,
+          "input_tokens": 1622,
+          "output_tokens": 15,
+          "server_ms": 61350.220811
+        },
+        {
+          "frame": 370,
+          "elapsed_ms": 6030.734114,
+          "request_bytes": 92097,
+          "response_bytes": 410,
+          "input_tokens": 1661,
+          "output_tokens": 17,
+          "server_ms": 5993.636287
+        },
+        {
+          "frame": 421,
+          "elapsed_ms": 62841.259068,
+          "request_bytes": 92120,
+          "response_bytes": 397,
+          "input_tokens": 1627,
+          "output_tokens": 15,
+          "server_ms": 62811.739483
+        },
+        {
+          "frame": 797,
+          "elapsed_ms": 54784.298759,
+          "request_bytes": 93699,
+          "response_bytes": 399,
+          "input_tokens": 1633,
+          "output_tokens": 15,
+          "server_ms": 54749.743987
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 147,
+      "offset_ms": 121,
+      "elapsed": 187.7077900029999,
+      "cpu_seconds": 31.556798000000015,
+      "obsolete": 0,
+      "frames": 1124,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 61639.050884,
+      "speech_end_to_cue_ms": 61408.465428,
+      "handoff_ms": 186263.689856,
+      "end_to_handoff_ms": 186033.1044,
+      "exact": true
+    },
+    {
+      "seed": 103,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 15010390384308,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 4.0,
+        "cue_age_ms": 3.98947,
+        "detected_ms": 228.390117,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 4.113132,
+        "estimate": 2.0
+      },
+      "residual_before": 2.0,
+      "reopened_ms": 20405.460981,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 15010074970419,
+            "paint_ns": 15010147492194,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 15010255318231,
+            "paint_ns": 15010273349499,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15010437885978,
+            "paint_ns": 15010450313121,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 15010618733403,
+            "paint_ns": 15010627781231,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 15010681438529,
+            "paint_ns": 15010689547565,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15014768909684,
+            "paint_ns": 15014782667563,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 15014808567012,
+            "paint_ns": 15014816843302,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 15020060488621,
+            "paint_ns": 15020073881922,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 15010273349499,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "74d1cfdc47af6423f9026c19d4d88a19aa6254c676eff37e815a29a7e28867a1"
+      },
+      "completion_ms": 20649.869921,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 6193.753503,
+          "request_bytes": 2819,
+          "response_bytes": 399,
+          "input_tokens": 489,
+          "output_tokens": 15,
+          "server_ms": 6180.938096
+        },
+        {
+          "frame": 41,
+          "elapsed_ms": 3283.027493,
+          "request_bytes": 2926,
+          "response_bytes": 410,
+          "input_tokens": 510,
+          "output_tokens": 17,
+          "server_ms": 3272.051501
+        },
+        {
+          "frame": 78,
+          "elapsed_ms": 4059.227015,
+          "request_bytes": 2845,
+          "response_bytes": 395,
+          "input_tokens": 497,
+          "output_tokens": 15,
+          "server_ms": 4050.322898
+        },
+        {
+          "frame": 106,
+          "elapsed_ms": 5045.308246,
+          "request_bytes": 2835,
+          "response_bytes": 396,
+          "input_tokens": 496,
+          "output_tokens": 15,
+          "server_ms": 5034.064754
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 21.255435123999632,
+      "cpu_seconds": 6.25509799999999,
+      "obsolete": 0,
+      "frames": 138,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 6432.260941,
+      "speech_end_to_cue_ms": 6201.96498,
+      "handoff_ms": 19778.676929,
+      "end_to_handoff_ms": 19548.380968,
+      "exact": true
+    },
+    {
+      "seed": 103,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 15088941737531,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 4.0,
+        "settled": 4.0,
+        "cue_age_ms": 7.085002,
+        "detected_ms": 229.766626,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 0.807571,
+        "estimate": 2.0
+      },
+      "residual_before": 2.0,
+      "reopened_ms": 193620.981265,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 15088609475508,
+            "paint_ns": 15088632680940,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 15088794331829,
+            "paint_ns": 15088813637865,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15088983275955,
+            "paint_ns": 15088998500001,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 15089152105112,
+            "paint_ns": 15089163404764,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 15089269327525,
+            "paint_ns": 15089279642010,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15154925632021,
+            "paint_ns": 15154937358561,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 15154958722903,
+            "paint_ns": 15154966886715,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 15214449655023,
+            "paint_ns": 15214475206568,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 15088813637865,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "74d1cfdc47af6423f9026c19d4d88a19aa6254c676eff37e815a29a7e28867a1"
+      },
+      "completion_ms": 193787.858959,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 59794.242693,
+          "request_bytes": 93353,
+          "response_bytes": 402,
+          "input_tokens": 1644,
+          "output_tokens": 15,
+          "server_ms": 59733.461292
+        },
+        {
+          "frame": 360,
+          "elapsed_ms": 6886.178065,
+          "request_bytes": 93486,
+          "response_bytes": 412,
+          "input_tokens": 1684,
+          "output_tokens": 17,
+          "server_ms": 6844.543714
+        },
+        {
+          "frame": 419,
+          "elapsed_ms": 65619.64649,
+          "request_bytes": 93567,
+          "response_bytes": 397,
+          "input_tokens": 1652,
+          "output_tokens": 15,
+          "server_ms": 65591.654306
+        },
+        {
+          "frame": 811,
+          "elapsed_ms": 59303.170189,
+          "request_bytes": 94861,
+          "response_bytes": 399,
+          "input_tokens": 1652,
+          "output_tokens": 15,
+          "server_ms": 59261.944614
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 226,
+      "offset_ms": 85,
+      "elapsed": 194.35153732899926,
+      "cpu_seconds": 31.68749000000001,
+      "obsolete": 0,
+      "frames": 1164,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 60109.463604,
+      "speech_end_to_cue_ms": 59866.798277,
+      "handoff_ms": 192953.54225,
+      "end_to_handoff_ms": 192710.876923,
+      "exact": true
+    },
+    {
+      "seed": 104,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 15225402653865,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 6.095753,
+        "detected_ms": 116.178787,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 1.996996,
+        "estimate": 2.0
+      },
+      "residual_before": 1.0,
+      "reopened_ms": 19975.799984,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 15225112166586,
+            "paint_ns": 15225131008878,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 15225291133294,
+            "paint_ns": 15225299831909,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15225477531077,
+            "paint_ns": 15225485636230,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 15225573560207,
+            "paint_ns": 15225582578082,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15229364414248,
+            "paint_ns": 15229383447770,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 15229411757714,
+            "paint_ns": 15229433246174,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 15235219728437,
+            "paint_ns": 15235232708897,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 15225299831909,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 24,
+        "changes": 7,
+        "sha256": "68fc122cb6c1bcc5776c054e2c9d2e5a092a0eb62ca7a120ae1f9b7b7b881687"
+      },
+      "completion_ms": 20210.468765,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 5671.13235,
+          "request_bytes": 2834,
+          "response_bytes": 399,
+          "input_tokens": 492,
+          "output_tokens": 15,
+          "server_ms": 5661.311441
+        },
+        {
+          "frame": 39,
+          "elapsed_ms": 3231.497624,
+          "request_bytes": 2935,
+          "response_bytes": 410,
+          "input_tokens": 517,
+          "output_tokens": 17,
+          "server_ms": 3215.968137
+        },
+        {
+          "frame": 73,
+          "elapsed_ms": 3757.879664,
+          "request_bytes": 2845,
+          "response_bytes": 394,
+          "input_tokens": 497,
+          "output_tokens": 15,
+          "server_ms": 3750.625021
+        },
+        {
+          "frame": 99,
+          "elapsed_ms": 5594.365996,
+          "request_bytes": 2833,
+          "response_bytes": 396,
+          "input_tokens": 495,
+          "output_tokens": 15,
+          "server_ms": 5576.506936
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 20.77558464699905,
+      "cpu_seconds": 4.870853999999994,
+      "obsolete": 0,
+      "frames": 134,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 5909.401587,
+      "speech_end_to_cue_ms": 5676.125405,
+      "handoff_ms": 19326.213352,
+      "end_to_handoff_ms": 19092.93717,
+      "exact": true
+    },
+    {
+      "seed": 104,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 15301649615479,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 12.74394,
+        "detected_ms": 115.230756,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 0.166794,
+        "estimate": 2.0
+      },
+      "residual_before": 1.0,
+      "reopened_ms": 179542.782259,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 15301342513643,
+            "paint_ns": 15301365516691,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 15301521699802,
+            "paint_ns": 15301532990671,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15301701230695,
+            "paint_ns": 15301712278081,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 15301812875241,
+            "paint_ns": 15301821252480,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15358119190965,
+            "paint_ns": 15358130816584,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 15358183511330,
+            "paint_ns": 15358192159676,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 15415489029651,
+            "paint_ns": 15415504526732,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 15301532990671,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 24,
+        "changes": 7,
+        "sha256": "68fc122cb6c1bcc5776c054e2c9d2e5a092a0eb62ca7a120ae1f9b7b7b881687"
+      },
+      "completion_ms": 179844.781457,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 59561.17778,
+          "request_bytes": 91516,
+          "response_bytes": 402,
+          "input_tokens": 1638,
+          "output_tokens": 15,
+          "server_ms": 59530.923003
+        },
+        {
+          "frame": 358,
+          "elapsed_ms": 4799.396517,
+          "request_bytes": 91643,
+          "response_bytes": 412,
+          "input_tokens": 1682,
+          "output_tokens": 17,
+          "server_ms": 4749.128608
+        },
+        {
+          "frame": 403,
+          "elapsed_ms": 56272.675752,
+          "request_bytes": 91583,
+          "response_bytes": 398,
+          "input_tokens": 1643,
+          "output_tokens": 15,
+          "server_ms": 56244.518708
+        },
+        {
+          "frame": 743,
+          "elapsed_ms": 57106.048681,
+          "request_bytes": 92815,
+          "response_bytes": 399,
+          "input_tokens": 1642,
+          "output_tokens": 15,
+          "server_ms": 57070.513927
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 115,
+      "offset_ms": 80,
+      "elapsed": 180.3649898929998,
+      "cpu_seconds": 30.486352999999994,
+      "obsolete": 0,
+      "frames": 1082,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 59798.64367,
+      "speech_end_to_cue_ms": 59567.655906,
+      "handoff_ms": 178873.668142,
+      "end_to_handoff_ms": 178642.680378,
+      "exact": true
+    },
+    {
+      "seed": 105,
+      "provider": "ollama-labels",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 15426920026682,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 4.0,
+        "settled": 4.0,
+        "cue_age_ms": 8.240938,
+        "detected_ms": 262.483439,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 0.771873,
+        "estimate": 2.0
+      },
+      "residual_before": 2.0,
+      "reopened_ms": 21645.03793,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 15426580148001,
+            "paint_ns": 15426594480741,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 15426763688013,
+            "paint_ns": 15426774621909,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15426942310366,
+            "paint_ns": 15426950930808,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 15427123296077,
+            "paint_ns": 15427132337701,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 15427229827910,
+            "paint_ns": 15427238119959,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15432475656617,
+            "paint_ns": 15432499486423,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 15432540138723,
+            "paint_ns": 15432549663765,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 15438129720585,
+            "paint_ns": 15438144476620,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 15426774621909,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "244c8b4f5744ca5894cd45553d76fd873845bd0772ed29da0c0074a0370a80ec"
+      },
+      "completion_ms": 21949.0067,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 3,
+          "elapsed_ms": 5922.66919,
+          "request_bytes": 2819,
+          "response_bytes": 399,
+          "input_tokens": 489,
+          "output_tokens": 15,
+          "server_ms": 5894.722408
+        },
+        {
+          "frame": 40,
+          "elapsed_ms": 3169.319294,
+          "request_bytes": 2926,
+          "response_bytes": 410,
+          "input_tokens": 510,
+          "output_tokens": 17,
+          "server_ms": 3159.221292
+        },
+        {
+          "frame": 79,
+          "elapsed_ms": 4994.695661,
+          "request_bytes": 2845,
+          "response_bytes": 394,
+          "input_tokens": 497,
+          "output_tokens": 15,
+          "server_ms": 4964.706884
+        },
+        {
+          "frame": 113,
+          "elapsed_ms": 5391.629426,
+          "request_bytes": 2857,
+          "response_bytes": 396,
+          "input_tokens": 502,
+          "output_tokens": 15,
+          "server_ms": 5372.416101
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama-labels",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 22.63343707199965,
+      "cpu_seconds": 7.01367799999997,
+      "obsolete": 0,
+      "frames": 146,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 6163.836519,
+      "speech_end_to_cue_ms": 5932.654136,
+      "handoff_ms": 20947.639654,
+      "end_to_handoff_ms": 20716.457271,
+      "exact": true
+    },
+    {
+      "seed": 105,
+      "provider": "ollama",
+      "route": "ax",
+      "serial": false,
+      "early": false,
+      "passed": true,
+      "completed": true,
+      "outcomes": {
+        "show": "shown",
+        "more": "renewed",
+        "stop": "verified",
+        "expose": "verified",
+        "undo": "verified",
+        "handoff": "handoff"
+      },
+      "cue_clean": true,
+      "cue_ns": 15507238563980,
+      "brake": {
+        "name": "Saturation",
+        "cue": 2.0,
+        "brake": 4.0,
+        "settled": 4.0,
+        "cue_age_ms": 3.013938,
+        "detected_ms": 261.880903,
+        "posted_after_sample": true,
+        "corrected": true,
+        "sample_source": "thumb",
+        "after_cue": 2.0,
+        "next_age_ms": 4.889232,
+        "estimate": 2.0
+      },
+      "residual_before": 2.0,
+      "reopened_ms": 186646.359684,
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 15506903416507,
+            "paint_ns": 15506930070398,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 15507081555093,
+            "paint_ns": 15507091360898,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15507262900796,
+            "paint_ns": 15507271230192,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 15507445149969,
+            "paint_ns": 15507455255302,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 15507556506072,
+            "paint_ns": 15507564232217,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 15565951933759,
+            "paint_ns": 15565966508964,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 15565990191750,
+            "paint_ns": 15566000283580,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 15625695243987,
+            "paint_ns": 15625725358624,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 15507091360898,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 26,
+        "changes": 8,
+        "sha256": "244c8b4f5744ca5894cd45553d76fd873845bd0772ed29da0c0074a0370a80ec"
+      },
+      "completion_ms": 186861.33787,
+      "requests": 4,
+      "inference": [
+        {
+          "frame": 4,
+          "elapsed_ms": 61644.095235,
+          "request_bytes": 92493,
+          "response_bytes": 402,
+          "input_tokens": 1619,
+          "output_tokens": 15,
+          "server_ms": 61613.868131
+        },
+        {
+          "frame": 370,
+          "elapsed_ms": 5294.522688,
+          "request_bytes": 92626,
+          "response_bytes": 412,
+          "input_tokens": 1659,
+          "output_tokens": 17,
+          "server_ms": 5265.922811
+        },
+        {
+          "frame": 422,
+          "elapsed_ms": 58370.395326,
+          "request_bytes": 92423,
+          "response_bytes": 398,
+          "input_tokens": 1627,
+          "output_tokens": 15,
+          "server_ms": 58343.324207
+        },
+        {
+          "frame": 772,
+          "elapsed_ms": 59426.525458,
+          "request_bytes": 94155,
+          "response_bytes": 399,
+          "input_tokens": 1633,
+          "output_tokens": 15,
+          "server_ms": 59360.12062
+        }
+      ],
+      "model": "qwen3-vl:4b-instruct",
+      "variant": "ollama",
+      "delay_ms": 261,
+      "offset_ms": 119,
+      "elapsed": 187.37886750599864,
+      "cpu_seconds": 30.037945000000008,
+      "obsolete": 0,
+      "frames": 1127,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 61879.458025,
+      "speech_end_to_cue_ms": 61649.001768,
+      "handoff_ms": 186052.981972,
+      "end_to_handoff_ms": 185822.525715,
+      "exact": true
+    }
+  ]
+}

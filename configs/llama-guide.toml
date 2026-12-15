@@ -1,0 +1,12 @@
+[planner]
+adapter = "llama-guide"
+model = "qwen3-vl-2b"
+socket = "~/.local/share/aftertouch/local.sock"
+
+[session]
+local_only = true
+early = false
+request_budget = 40
+lease_seconds = 85
+planner_seconds = 70
+pace = 0.18

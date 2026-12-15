@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Builds a development app in place. Does not request TCC grants or launch anything.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ "$(uname -s)" != Darwin ]]; then
+    echo "Building the app requires macOS 14 or newer. Run swift test --package-path macOS for portable tests." >&2
+    exit 2
+fi
+export UV_PROJECT_ENVIRONMENT="$PWD/macOS/.build-python"
+uv sync --locked --no-dev --no-editable
+export AFTERTOUCH_PYTHON="$UV_PROJECT_ENVIRONMENT/bin/python"
+swift test --package-path macOS
+swift build --package-path macOS --configuration release --product Tandem
+bin="$(swift build --package-path macOS --configuration release --show-bin-path)"
+app="$PWD/macOS/.build/Tandem.app"
+mkdir -p "$app/Contents/"{MacOS,Resources/Profiles}
+install -m 755 "$bin/Tandem" "$app/Contents/MacOS/Tandem"
+install -m 644 macOS/Info.plist "$app/Contents/Info.plist"
+/usr/bin/plutil -insert TandemRuntime -string "$AFTERTOUCH_PYTHON" "$app/Contents/Info.plist"
+for name in offline llama-guide llama llama-labels ollama ollama-labels responses gemini; do
+    if [[ -f "configs/$name.toml" ]]; then
+        install -m 644 "configs/$name.toml" "$app/Contents/Resources/Profiles/$name.toml"
+    fi
+done
+"$AFTERTOUCH_PYTHON" -I -m aftertouch doctor >/dev/null
+/usr/bin/codesign --force --sign - "$app"
+/usr/bin/codesign --verify --strict "$app"
+echo "Built $app. Keep this checkout here. Open the app when you are ready."

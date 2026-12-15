@@ -1,0 +1,88 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "engine": "vosk",
+  "recognizer": "Vosk small en-us 0.15 commands",
+  "archive_sha256": "cc2a00c1147c2254e9be3fa0f779d8c17421dc349b86366567a8edfa9acd51df",
+  "partition": "check",
+  "workers": 1,
+  "input_seconds": 3825.0,
+  "lead_ms": 640,
+  "tail_ms": 1200,
+  "wall_seconds": 348.436,
+  "decoder_cpu_ms": {
+    "n": 3825,
+    "p50": 87.153,
+    "p95": 133.583
+  },
+  "decoder_seconds": 343.011,
+  "keyword_ms_from_recording_start": {
+    "phrases": {
+      "n": 318,
+      "p50": 720.0,
+      "p95": 960.0
+    },
+    "name": {
+      "n": 318,
+      "p50": 720.0,
+      "p95": 960.0
+    }
+  },
+  "summary": {
+    "phrases": {
+      "recordings": 3825,
+      "intervals": 3763,
+      "energy_hold": 3750,
+      "result_repeat": 3045,
+      "negative": 3500,
+      "unrequested_brake": 64,
+      "would_enable": 0,
+      "without_uncertainty_memory": 0,
+      "with_uncertainty": 398,
+      "any_brake": 382,
+      "no_revision": 75,
+      "result_cancel": 13,
+      "result_none": 312,
+      "result_other": 24,
+      "result_there": 27,
+      "result_pause": 18,
+      "result_disconnect": 1,
+      "result_end session": 4,
+      "positive": 325,
+      "positive_energy": 325,
+      "positive_stop": 318,
+      "result_stop": 319
+    },
+    "name": {
+      "recordings": 3825,
+      "intervals": 3763,
+      "energy_hold": 3750,
+      "result_none": 3381,
+      "negative": 3500,
+      "unrequested_brake": 64,
+      "would_enable": 0,
+      "without_uncertainty_memory": 0,
+      "with_uncertainty": 398,
+      "any_brake": 382,
+      "no_revision": 75,
+      "result_cancel": 13,
+      "result_there": 27,
+      "result_pause": 18,
+      "result_disconnect": 1,
+      "result_end session": 4,
+      "positive": 325,
+      "positive_energy": 325,
+      "positive_stop": 318,
+      "result_stop": 319
+    }
+  },
+  "scope": "Offline speech eligibility during movement. One fresh grant per interval. No OS input. Timings refer to audio positions."
+}

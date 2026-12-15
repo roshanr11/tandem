@@ -1,0 +1,10 @@
+[planner]
+adapter = "rules"
+
+[session]
+local_only = true
+fps = 24
+idle_fps = 1
+pace = 0.24
+request_budget = 80
+session_seconds = 1800

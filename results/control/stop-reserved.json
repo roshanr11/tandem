@@ -1,0 +1,798 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "condition": "Delay final pixel check 68\u2013124 ms and request a local stop from a separate thread.",
+  "criterion": "Blocked under 50 ms, release if held, no non-cleanup posts after signal.",
+  "trials": [
+    {
+      "seed": 620,
+      "variant": "before",
+      "stall_ms": 82,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.045,
+      "ack_ms": 0.067,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 620,
+      "variant": "held",
+      "stall_ms": 82,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.043,
+      "ack_ms": 84.485,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 621,
+      "variant": "before",
+      "stall_ms": 88,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.063,
+      "ack_ms": 0.079,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 621,
+      "variant": "held",
+      "stall_ms": 88,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.022,
+      "ack_ms": 91.017,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 622,
+      "variant": "before",
+      "stall_ms": 86,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.023,
+      "ack_ms": 0.042,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 622,
+      "variant": "held",
+      "stall_ms": 86,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.022,
+      "ack_ms": 91.506,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 623,
+      "variant": "before",
+      "stall_ms": 70,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.023,
+      "ack_ms": 0.04,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 623,
+      "variant": "held",
+      "stall_ms": 70,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.024,
+      "ack_ms": 72.101,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 624,
+      "variant": "before",
+      "stall_ms": 80,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.024,
+      "ack_ms": 0.041,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 624,
+      "variant": "held",
+      "stall_ms": 80,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.029,
+      "ack_ms": 81.232,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 625,
+      "variant": "before",
+      "stall_ms": 94,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.024,
+      "ack_ms": 0.042,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 625,
+      "variant": "held",
+      "stall_ms": 94,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.02,
+      "ack_ms": 101.525,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 626,
+      "variant": "before",
+      "stall_ms": 91,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.1,
+      "ack_ms": 0.122,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 626,
+      "variant": "held",
+      "stall_ms": 91,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 92.35,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 627,
+      "variant": "before",
+      "stall_ms": 84,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.022,
+      "ack_ms": 0.039,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 627,
+      "variant": "held",
+      "stall_ms": 84,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.023,
+      "ack_ms": 86.498,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 628,
+      "variant": "before",
+      "stall_ms": 124,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 0.046,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 628,
+      "variant": "held",
+      "stall_ms": 124,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.027,
+      "ack_ms": 127.593,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 629,
+      "variant": "before",
+      "stall_ms": 71,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.022,
+      "ack_ms": 0.04,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 629,
+      "variant": "held",
+      "stall_ms": 71,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.025,
+      "ack_ms": 73.31,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 630,
+      "variant": "before",
+      "stall_ms": 97,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 0.043,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 630,
+      "variant": "held",
+      "stall_ms": 97,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.025,
+      "ack_ms": 98.342,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 631,
+      "variant": "before",
+      "stall_ms": 118,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.024,
+      "ack_ms": 0.052,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 631,
+      "variant": "held",
+      "stall_ms": 118,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.031,
+      "ack_ms": 119.918,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 632,
+      "variant": "before",
+      "stall_ms": 91,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.028,
+      "ack_ms": 0.048,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 632,
+      "variant": "held",
+      "stall_ms": 91,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.02,
+      "ack_ms": 95.361,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 633,
+      "variant": "before",
+      "stall_ms": 70,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.025,
+      "ack_ms": 0.043,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 633,
+      "variant": "held",
+      "stall_ms": 70,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.025,
+      "ack_ms": 73.482,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 634,
+      "variant": "before",
+      "stall_ms": 76,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 0.045,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 634,
+      "variant": "held",
+      "stall_ms": 76,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.023,
+      "ack_ms": 86.57,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 635,
+      "variant": "before",
+      "stall_ms": 90,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.025,
+      "ack_ms": 0.045,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 635,
+      "variant": "held",
+      "stall_ms": 90,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 2.495,
+      "ack_ms": 97.619,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 636,
+      "variant": "before",
+      "stall_ms": 80,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.023,
+      "ack_ms": 0.105,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 636,
+      "variant": "held",
+      "stall_ms": 80,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.029,
+      "ack_ms": 86.754,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 637,
+      "variant": "before",
+      "stall_ms": 99,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 0.045,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 637,
+      "variant": "held",
+      "stall_ms": 99,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.025,
+      "ack_ms": 100.359,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 638,
+      "variant": "before",
+      "stall_ms": 108,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.034,
+      "ack_ms": 0.051,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 638,
+      "variant": "held",
+      "stall_ms": 108,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.032,
+      "ack_ms": 109.778,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 639,
+      "variant": "before",
+      "stall_ms": 113,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.028,
+      "ack_ms": 0.047,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 639,
+      "variant": "held",
+      "stall_ms": 113,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.023,
+      "ack_ms": 117.306,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 640,
+      "variant": "before",
+      "stall_ms": 69,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.029,
+      "ack_ms": 0.048,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 640,
+      "variant": "held",
+      "stall_ms": 69,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.029,
+      "ack_ms": 70.531,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 641,
+      "variant": "before",
+      "stall_ms": 92,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 0.044,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 641,
+      "variant": "held",
+      "stall_ms": 92,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 94.694,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 642,
+      "variant": "before",
+      "stall_ms": 110,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 0.042,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 642,
+      "variant": "held",
+      "stall_ms": 110,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.021,
+      "ack_ms": 111.067,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    },
+    {
+      "seed": 643,
+      "variant": "before",
+      "stall_ms": 103,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.024,
+      "ack_ms": 0.037,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [],
+      "drops": 0,
+      "clean": true
+    },
+    {
+      "seed": 643,
+      "variant": "held",
+      "stall_ms": 103,
+      "status": "held",
+      "exact": true,
+      "blocked_ms": 0.026,
+      "ack_ms": 105.578,
+      "posted_after_signal": 0,
+      "obsolete": 0,
+      "buttons": [
+        "down",
+        "up"
+      ],
+      "drops": 1,
+      "clean": true
+    }
+  ],
+  "before": {
+    "attempts": 24,
+    "exact": 24,
+    "missing": 0,
+    "blocked_ms": {
+      "n": 24,
+      "p50": 0.026,
+      "p95": 0.063
+    },
+    "ack_ms": {
+      "n": 24,
+      "p50": 0.045,
+      "p95": 0.105
+    },
+    "posts_after_signal": 0,
+    "obsolete": 0,
+    "drops": 0,
+    "clean": 24
+  },
+  "held": {
+    "attempts": 24,
+    "exact": 24,
+    "missing": 0,
+    "blocked_ms": {
+      "n": 24,
+      "p50": 0.025,
+      "p95": 0.043
+    },
+    "ack_ms": {
+      "n": 24,
+      "p50": 93.522,
+      "p95": 119.918
+    },
+    "posts_after_signal": 0,
+    "obsolete": 0,
+    "drops": 24,
+    "clean": 24
+  }
+}

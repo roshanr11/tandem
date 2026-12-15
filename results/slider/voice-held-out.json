@@ -1,0 +1,256 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "onset": {
+      "passed": 3,
+      "attempted": 10,
+      "onset_to_hold_ms": {
+        "n": 3,
+        "p50": 21.507
+      },
+      "onset_to_detection_ms": {
+        "n": 3,
+        "p50": 647.895
+      },
+      "detection_to_block_ms": {
+        "n": 3,
+        "p50": 0.005
+      },
+      "absolute_overshoot": {
+        "n": 7,
+        "p50": 0.0
+      }
+    }
+  },
+  "trials": [
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb-scotland",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 301,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 4.314412,
+        "detected_ms": 648.425358,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "passed": false,
+      "failure": "Exposure did not change",
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb-x-gbclan",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 302,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 5.049313,
+        "detected_ms": 647.394677,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "passed": false,
+      "failure": "Handoff failed",
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb-x-rp",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 303,
+      "passed": false,
+      "failure": "Missing cue measurement",
+      "mode": "onset"
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb-x-gbcwmd",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 304,
+      "passed": false,
+      "failure": "Missing cue measurement",
+      "mode": "onset"
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us+f1",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 305,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 0.834443,
+        "detected_ms": 647.428642,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "passed": false,
+      "failure": "Exposure did not change",
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb+f5",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 306,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 3.282606,
+        "detected_ms": 646.221915,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "onset_to_detection_ms": 646.203718,
+      "detection_to_block_ms": 0.005388,
+      "onset_to_hold_ms": 27.14525,
+      "passed": true,
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us+m5",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 307,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 5.495717,
+        "detected_ms": 647.914711,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "onset_to_detection_ms": 647.895482,
+      "detection_to_block_ms": 0.00649,
+      "onset_to_hold_ms": 20.604844,
+      "passed": true,
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us+m7",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 308,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 21.98796,
+        "detected_ms": 653.450487,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "passed": false,
+      "failure": "Exposure did not change",
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-gb+m3",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 309,
+      "brake": {
+        "name": "Saturation",
+        "cue": 3.0,
+        "brake": 3.0,
+        "settled": 3.0,
+        "cue_age_ms": 7.409664,
+        "detected_ms": 658.144673,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb"
+      },
+      "onset_to_detection_ms": 658.126386,
+      "detection_to_block_ms": 0.004537,
+      "onset_to_hold_ms": 21.506855,
+      "passed": true,
+      "mode": "onset",
+      "absolute_overshoot": 0.0
+    },
+    {
+      "synthetic": true,
+      "asr": "Vosk small en-us 0.15",
+      "voice": "en-us+f4",
+      "hold": true,
+      "guided": true,
+      "planner": "rules",
+      "mixed": false,
+      "seed": 310,
+      "passed": false,
+      "failure": "Missing cue measurement",
+      "mode": "onset"
+    }
+  ]
+}

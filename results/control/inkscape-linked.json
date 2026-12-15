@@ -1,0 +1,1423 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "platform": "Debian GNU/Linux 13 (trixie)",
+  "ip_filter": true,
+  "application": "Inkscape 1.4 (e7c3feb100, 2024-10-09)",
+  "method": "Local Rules, typed input, AT-SPI Value. Independent RGB and XML checks.",
+  "attempts": 20,
+  "exact": 20,
+  "missing": 0,
+  "verified": 20,
+  "obsolete": 0,
+  "undo_drift": 0,
+  "age_ms": {
+    "n": 60,
+    "p50": 71.699,
+    "p95": 95.182
+  },
+  "effect_ms": {
+    "n": 60,
+    "p50": 100.724,
+    "p95": 162.379
+  },
+  "session_ms": {
+    "n": 20,
+    "p50": 1051.688,
+    "p95": 1298.286
+  },
+  "through_reopen_ms": {
+    "n": 20,
+    "p50": 3641.921,
+    "p95": 3969.34
+  },
+  "trials": [
+    {
+      "seed": 150,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e27e4f",
+          "#e27e4f",
+          "#e37e4e",
+          "#e48253",
+          "#e37e4e",
+          "#e37e4e",
+          "#e37e4e"
+        ],
+        "expected": [
+          "#e27e4f",
+          "#e27e4f",
+          "#e37e4e",
+          "#e48253",
+          "#e37e4e",
+          "#e37e4e",
+          "#e37e4e"
+        ],
+        "saved": "#e37e4e",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        96.922,
+        205.351,
+        227.975,
+        172.58,
+        4.175
+      ],
+      "session_ms": 1133.128997,
+      "reopened_ms": 3786.118093,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 151,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d87650",
+          "#d87650",
+          "#da754e",
+          "#db7852",
+          "#da754e",
+          "#da754e",
+          "#da754e"
+        ],
+        "expected": [
+          "#d87650",
+          "#d87650",
+          "#da754e",
+          "#db7852",
+          "#da754e",
+          "#da754e",
+          "#da754e"
+        ],
+        "saved": "#da754e",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        311.121,
+        169.297,
+        161.47,
+        160.719,
+        2.635
+      ],
+      "session_ms": 1238.425987,
+      "reopened_ms": 3969.340485,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 17,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 152,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e9724e",
+          "#e9724e",
+          "#ea714d",
+          "#eb7552",
+          "#ea714d",
+          "#ea714d",
+          "#ea714d"
+        ],
+        "expected": [
+          "#e9724e",
+          "#e9724e",
+          "#ea714d",
+          "#eb7552",
+          "#ea714d",
+          "#ea714d",
+          "#ea714d"
+        ],
+        "saved": "#ea714d",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        55.958,
+        188.362,
+        150.669,
+        144.309,
+        3.468
+      ],
+      "session_ms": 990.198812,
+      "reopened_ms": 3697.750653,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 153,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d58844",
+          "#d58844",
+          "#d68843",
+          "#d78a47",
+          "#d68843",
+          "#d68843",
+          "#d68843"
+        ],
+        "expected": [
+          "#d58844",
+          "#d58844",
+          "#d68843",
+          "#d78a47",
+          "#d68843",
+          "#d68843",
+          "#d68843"
+        ],
+        "saved": "#d68843",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        56.418,
+        188.732,
+        151.73,
+        154.381,
+        3.248
+      ],
+      "session_ms": 991.979075,
+      "reopened_ms": 3637.783531,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 154,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e76a5f",
+          "#e76a5f",
+          "#e8695e",
+          "#e96d63",
+          "#e8695e",
+          "#e8695e",
+          "#e8695e"
+        ],
+        "expected": [
+          "#e76a5f",
+          "#e76a5f",
+          "#e8695e",
+          "#e96d63",
+          "#e8695e",
+          "#e8695e",
+          "#e8695e"
+        ],
+        "saved": "#e8695e",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        68.134,
+        195.279,
+        147.577,
+        162.951,
+        4.954
+      ],
+      "session_ms": 1019.545675,
+      "reopened_ms": 3521.972139,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 155,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d15c50",
+          "#d15c50",
+          "#d25b4f",
+          "#d36054",
+          "#d25b4f",
+          "#d25b4f",
+          "#d25b4f"
+        ],
+        "expected": [
+          "#d15c50",
+          "#d15c50",
+          "#d25b4f",
+          "#d36054",
+          "#d25b4f",
+          "#d25b4f",
+          "#d25b4f"
+        ],
+        "saved": "#d25b4f",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        47.241,
+        213.554,
+        185.559,
+        367.143,
+        4.509
+      ],
+      "session_ms": 1298.286308,
+      "reopened_ms": 3862.967336,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 17,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 156,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d2687d",
+          "#d2687d",
+          "#d3677c",
+          "#d56d81",
+          "#d3677c",
+          "#d3677c",
+          "#d3677c"
+        ],
+        "expected": [
+          "#d2687d",
+          "#d2687d",
+          "#d3677c",
+          "#d56d81",
+          "#d3677c",
+          "#d3677c",
+          "#d3677c"
+        ],
+        "saved": "#d3677c",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        41.799,
+        190.588,
+        178.323,
+        166.126,
+        4.375
+      ],
+      "session_ms": 1047.909083,
+      "reopened_ms": 3646.058373,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 17,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 157,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#db8d6a",
+          "#db8d6a",
+          "#dc8d69",
+          "#dd916e",
+          "#dc8d69",
+          "#dc8d69",
+          "#dc8d69"
+        ],
+        "expected": [
+          "#db8d6a",
+          "#db8d6a",
+          "#dc8d69",
+          "#dd916e",
+          "#dc8d69",
+          "#dc8d69",
+          "#dc8d69"
+        ],
+        "saved": "#dc8d69",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        54.698,
+        195.553,
+        155.895,
+        147.097,
+        6.373
+      ],
+      "session_ms": 1039.507373,
+      "reopened_ms": 3666.53615,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 158,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#df8748",
+          "#df8748",
+          "#e08747",
+          "#e18a4c",
+          "#e08747",
+          "#e08747",
+          "#e08747"
+        ],
+        "expected": [
+          "#df8748",
+          "#df8748",
+          "#e08747",
+          "#e18a4c",
+          "#e08747",
+          "#e08747",
+          "#e08747"
+        ],
+        "saved": "#e08747",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        47.861,
+        158.913,
+        146.405,
+        159.93,
+        2.962
+      ],
+      "session_ms": 935.142322,
+      "reopened_ms": 3516.318955,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 159,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#da7859",
+          "#da7859",
+          "#db7758",
+          "#dc7a5b",
+          "#db7758",
+          "#db7758",
+          "#db7758"
+        ],
+        "expected": [
+          "#da7859",
+          "#da7859",
+          "#db7758",
+          "#dc7a5b",
+          "#db7758",
+          "#db7758",
+          "#db7758"
+        ],
+        "saved": "#db7758",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        42.203,
+        163.454,
+        153.603,
+        155.794,
+        3.288
+      ],
+      "session_ms": 954.534727,
+      "reopened_ms": 3471.792244,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 160,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#ec714b",
+          "#ec714b",
+          "#ed704a",
+          "#ed744f",
+          "#ed704a",
+          "#ed704a",
+          "#ed704a"
+        ],
+        "expected": [
+          "#ec714b",
+          "#ec714b",
+          "#ed704a",
+          "#ed744f",
+          "#ed704a",
+          "#ed704a",
+          "#ed704a"
+        ],
+        "saved": "#ed704a",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        63.717,
+        200.349,
+        168.505,
+        195.143,
+        3.218
+      ],
+      "session_ms": 1063.618756,
+      "reopened_ms": 3621.287199,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 161,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#df8e44",
+          "#df8e44",
+          "#e08e43",
+          "#e19047",
+          "#e08e43",
+          "#e08e43",
+          "#e08e43"
+        ],
+        "expected": [
+          "#df8e44",
+          "#df8e44",
+          "#e08e43",
+          "#e19047",
+          "#e08e43",
+          "#e08e43",
+          "#e08e43"
+        ],
+        "saved": "#e08e43",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        69.418,
+        186.081,
+        152.382,
+        155.907,
+        9.743
+      ],
+      "session_ms": 1055.467777,
+      "reopened_ms": 3579.914849,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 162,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e56768",
+          "#e56768",
+          "#e66667",
+          "#e76a6b",
+          "#e66667",
+          "#e66667",
+          "#e66667"
+        ],
+        "expected": [
+          "#e56768",
+          "#e56768",
+          "#e66667",
+          "#e76a6b",
+          "#e66667",
+          "#e66667",
+          "#e66667"
+        ],
+        "saved": "#e66667",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        54.642,
+        238.249,
+        285.116,
+        308.274,
+        2.888
+      ],
+      "session_ms": 1363.528713,
+      "reopened_ms": 3962.767754,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 15,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 163,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#db584d",
+          "#db584d",
+          "#dc574c",
+          "#dd5b50",
+          "#dc574c",
+          "#dc574c",
+          "#dc574c"
+        ],
+        "expected": [
+          "#db584d",
+          "#db584d",
+          "#dc574c",
+          "#dd5b50",
+          "#dc574c",
+          "#dc574c",
+          "#dc574c"
+        ],
+        "saved": "#dc574c",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        40.545,
+        199.259,
+        177.934,
+        213.267,
+        2.958
+      ],
+      "session_ms": 1109.344953,
+      "reopened_ms": 3761.249857,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 164,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#dd7284",
+          "#dd7284",
+          "#de7184",
+          "#df7689",
+          "#de7184",
+          "#de7184",
+          "#de7184"
+        ],
+        "expected": [
+          "#dd7284",
+          "#dd7284",
+          "#de7184",
+          "#df7689",
+          "#de7184",
+          "#de7184",
+          "#de7184"
+        ],
+        "saved": "#de7184",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        57.223,
+        176.756,
+        169.392,
+        177.767,
+        2.881
+      ],
+      "session_ms": 1007.254808,
+      "reopened_ms": 3590.590731,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 165,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#da8f60",
+          "#da8f60",
+          "#db8f5f",
+          "#dc9365",
+          "#db8f5f",
+          "#db8f5f",
+          "#db8f5f"
+        ],
+        "expected": [
+          "#da8f60",
+          "#da8f60",
+          "#db8f5f",
+          "#dc9365",
+          "#db8f5f",
+          "#db8f5f",
+          "#db8f5f"
+        ],
+        "saved": "#db8f5f",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        53.987,
+        210.827,
+        201.688,
+        189.401,
+        3.082
+      ],
+      "session_ms": 1107.751747,
+      "reopened_ms": 3526.583795,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 166,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#db864f",
+          "#db864f",
+          "#dc864e",
+          "#dc8850",
+          "#dc864e",
+          "#dc864e",
+          "#dc864e"
+        ],
+        "expected": [
+          "#db864f",
+          "#db864f",
+          "#dc864e",
+          "#dc8850",
+          "#dc864e",
+          "#dc864e",
+          "#dc864e"
+        ],
+        "saved": "#dc864e",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        52.861,
+        163.136,
+        179.551,
+        190.381,
+        2.927
+      ],
+      "session_ms": 1032.393833,
+      "reopened_ms": 3565.255424,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 167,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#de8153",
+          "#de8153",
+          "#df8152",
+          "#e08557",
+          "#df8152",
+          "#df8152",
+          "#df8152"
+        ],
+        "expected": [
+          "#de8153",
+          "#de8153",
+          "#df8152",
+          "#e08557",
+          "#df8152",
+          "#df8152",
+          "#df8152"
+        ],
+        "saved": "#df8152",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        41.103,
+        204.868,
+        271.643,
+        152.542,
+        2.948
+      ],
+      "session_ms": 1159.735532,
+      "reopened_ms": 3680.433052,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 168,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#e77053",
+          "#e77053",
+          "#e86f52",
+          "#e97458",
+          "#e86f52",
+          "#e86f52",
+          "#e86f52"
+        ],
+        "expected": [
+          "#e77053",
+          "#e77053",
+          "#e86f52",
+          "#e97458",
+          "#e86f52",
+          "#e86f52",
+          "#e86f52"
+        ],
+        "saved": "#e86f52",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        39.657,
+        183.742,
+        160.576,
+        146.451,
+        3.216
+      ],
+      "session_ms": 975.938666,
+      "reopened_ms": 3630.243668,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 169,
+      "variant": "print",
+      "amount": 1,
+      "checks": {
+        "anchored": true,
+        "steps": true,
+        "posts": true,
+        "handoff": true,
+        "reopened": true
+      },
+      "document": {
+        "checks": {
+          "selected": true,
+          "teaching": true,
+          "changed": true,
+          "trial": true,
+          "selective": true,
+          "persisted": true,
+          "rest_of_document": true
+        },
+        "colors": [
+          "#d69349",
+          "#d69349",
+          "#d79348",
+          "#d8954b",
+          "#d79348",
+          "#d79348",
+          "#d79348"
+        ],
+        "expected": [
+          "#d69349",
+          "#d69349",
+          "#d79348",
+          "#d8954b",
+          "#d79348",
+          "#d79348",
+          "#d79348"
+        ],
+        "saved": "#d79348",
+        "max_undo_error": 0,
+        "passed": true
+      },
+      "statuses": [
+        "shown",
+        "verified",
+        "verified",
+        "verified",
+        "handoff"
+      ],
+      "steps_ms": [
+        64.91,
+        252.472,
+        196.982,
+        273.309,
+        4.218
+      ],
+      "session_ms": 1255.274988,
+      "reopened_ms": 4331.176965,
+      "passed": true,
+      "obsolete": 0,
+      "frames": 16,
+      "sent": 4,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

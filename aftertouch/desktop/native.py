@@ -1,0 +1,339 @@
+"""Native parent bridge. The parent rechecks scope and cancellation at the OS call.
+
+Control messages are small. Images arrive through a dedicated, private FIFO, never
+on stdin. Only one request is outstanding. The parent is a trusted execution host.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import select
+import stat
+import struct
+import threading
+import time
+from dataclasses import asdict
+from pathlib import Path
+from typing import Literal
+
+from PIL import Image
+from pydantic import Field
+
+from ..adapters.base import strict_json
+from ..gate import Kind, Stroke, Ticket
+from ..policy import PRIVATE
+from ..timing import MS
+from ..types import Control, Frame, FrozenModel, Mark, Rect, Refused, Role, SupersededFrame, Surface
+
+MAX_META = 256 * 1024
+MAX_JPEG = 12 * 1024 * 1024
+
+
+class Element(FrozenModel):
+    name: str = Field(min_length=1, max_length=128)
+    role: Role
+    rect: tuple[int, int, int, int]
+    ref: str = Field(min_length=1, max_length=128)
+    value: float | None = None
+    low: float | None = None
+    high: float | None = None
+    step: float = Field(default=1, gt=0)
+    focused: bool = False
+    enabled: bool = True
+    content: str | None = Field(default=None, max_length=8192)
+    caret: int | None = Field(default=None, ge=0, le=8192)
+    selection: tuple[int, int] | None = None
+
+    def control(self):
+        return Control(**{**self.model_dump(), "rect": Rect(*self.rect)})
+
+
+class InputReceipt(FrozenModel):
+    serial: int = Field(ge=1)
+    frame: int = Field(ge=1)
+    window: str
+    epoch: int = Field(ge=0)
+    fence: int = Field(ge=0)
+    started_ns: int = Field(ge=1)
+    finished_ns: int = Field(ge=1)
+    status: Literal["posted", "refused"]
+
+
+class Snapshot(FrozenModel):
+    v: int
+    seq: int
+    window: str
+    ns: int
+    fence: int
+    focused: bool
+    controls: tuple[Element, ...] = Field(max_length=320)
+    pointer: tuple[int, int]
+    state: str = Field(min_length=1, max_length=256)
+    modified: bool | None = None
+    receipt: InputReceipt | None = None
+    coherent: bool = True
+
+
+class Marks:
+    def __init__(self, emit):
+        self.emit = emit
+        self.mark = None
+
+    def clear(self):
+        self.mark = None
+        self.emit("overlay", {"clear": True})
+
+    def draw(self, mark: Mark):
+        self.mark = mark
+        self.emit(
+            "overlay",
+            {
+                "window": mark.surface.window,
+                "rect": mark.rect.xywh,
+                "caption": mark.caption[:240],
+                "provisional": mark.provisional,
+                "style": mark.style,
+                "tint": mark.tint,
+                "large": mark.large,
+            },
+        )
+
+
+def _private_pipe(path: Path) -> int:
+    parent = path.parent.stat()
+    if parent.st_uid != os.getuid() or parent.st_mode & 0o077:
+        raise Refused("Media requires a private directory")
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    status = os.fstat(fd)
+    if not stat.S_ISFIFO(status.st_mode) or status.st_uid != os.getuid() or status.st_mode & 0o077:
+        os.close(fd)
+        raise Refused("Media requires a private FIFO")
+    return fd
+
+
+class NativeDesktop:
+    unicode = True
+    native = True
+
+    def __init__(self, surfaces: list[Surface], path: Path, emit, *, text=False, fence=0):
+        self.allowed = tuple(surfaces)
+        if not surfaces or any(
+            PRIVATE.search(s.document)
+            or PRIVATE.search(s.app)
+            or s.bounds.w * s.bounds.h * s.scale**2 > 24_000_000
+            for s in surfaces
+        ):
+            raise Refused("Private window or unsupported resolution")
+        self.emit = emit
+        self.overlay = Marks(emit)
+        self._fd = _private_pipe(path)
+        self.fence = fence
+        self._seq = 0
+        self._pointer = (-1, -1)
+        self._text = text
+        self._closed = threading.Event()
+        self._failed = False
+        self._latest_fence = fence
+        self._delivered = 0
+        self._outbox = threading.Lock()
+        self._pending: tuple[dict, int, int] | None = None
+        self.receipt: InputReceipt | None = None
+        self.record = None
+
+    def advance(self, value: int):
+        if value < self.fence:
+            raise Refused("Obsolete native command")
+        self.fence = value
+
+    def pointer(self):
+        return self._pointer
+
+    def _exactly(self, n: int, deadline: float) -> bytes:
+        data = bytearray()
+        while len(data) < n:
+            if self._closed.is_set() or time.monotonic() > deadline:
+                raise Refused("Media interrupted")
+            if select.select([self._fd], [], [], 0.1)[0]:
+                part = os.read(self._fd, n - len(data))
+                if not part:
+                    raise Refused("Parent exited")
+                data.extend(part)
+        return bytes(data)
+
+    def capture(self, surface):
+        if self._failed or self._closed.is_set() or surface not in self.allowed:
+            raise Refused("Reconnect to this window")
+        self._seq += 1
+        # Serialize only the queue insertion. A capture never holds this
+        # lock while reading the media FIFO or validating the image.
+        with self._outbox:
+            serial = self._delivered
+            self.emit(
+                "host.capture",
+                {
+                    "seq": self._seq,
+                    "window": surface.window,
+                    "fence": self.fence,
+                    "after": serial,
+                },
+            )
+        try:
+            deadline = time.monotonic() + 1.1
+            sizes = self._exactly(8, deadline)
+            meta, length = struct.unpack(">II", sizes)
+            if not (0 < meta <= MAX_META and 0 < length <= MAX_JPEG):
+                raise Refused("Invalid frame size")
+            raw = self._exactly(meta, deadline)
+            jpeg = self._exactly(length, deadline)
+            header = Snapshot.model_validate_json(json.dumps(strict_json(raw)))
+            if (
+                header.v != 1
+                or header.seq != self._seq
+                or header.window != surface.window
+                or header.fence > self.fence
+                or not 0 <= time.monotonic_ns() - header.ns < 1100 * MS
+            ):
+                raise Refused("Mismatched capture")
+            self._report(serial, header)
+            if not header.coherent or serial != self._delivered:
+                raise SupersededFrame("The view changed during capture")
+            if header.fence < self.fence:
+                raise SupersededFrame("Frame predates a control change")
+            controls = tuple(e.control() for e in header.controls)
+            if any(
+                not surface.bounds.encloses(c.rect)
+                or PRIVATE.search(c.name)
+                or (
+                    c.content is not None
+                    and (c.role != Role.TEXT or not self._text or not c.focused)
+                )
+                for c in controls
+            ) or len({c.ref for c in controls}) != len(controls):
+                raise Refused("Unverified control")
+            with Image.open(io.BytesIO(jpeg), formats=("JPEG",)) as im:
+                b = surface.bounds
+                if im.size != (round(b.w * surface.scale), round(b.h * surface.scale)):
+                    raise Refused("Display scale changed")
+                image = im.convert("RGB")
+            self._pointer = header.pointer
+            self._latest_fence = header.fence
+            return Frame(
+                header.seq,
+                header.ns,
+                surface,
+                controls,
+                image,
+                Frame.fingerprint(jpeg),
+                mode="mac",
+                state=header.state,
+                focused=header.focused,
+                modified=header.modified,
+                capture_fence=header.fence,
+            )
+        except SupersededFrame:
+            raise
+        except Refused:
+            self._failed = True
+            raise
+        except Exception:
+            self._failed = True
+            # Validation errors may quote private window content.
+            raise Refused("Invalid native capture") from None
+
+    def _report(self, serial: int, header: Snapshot):
+        """Bind an actual OS post or a definite refusal to this capture."""
+        item = header.receipt
+        if serial == 0 and item is None:
+            return
+        if item is None or item.serial != serial:
+            raise Refused("Missing native input receipt")
+        if self.receipt and self.receipt.serial == serial:
+            if self.receipt != item:
+                raise Refused("Changed native input receipt")
+            return
+        pending = self._pending
+        if not pending:
+            raise Refused("Unsolicited native input receipt")
+        expected, queued, seen = pending
+        if (
+            any(
+                getattr(item, k) != expected[k]
+                for k in ("serial", "window", "fence", "epoch", "frame")
+            )
+            or not queued <= item.started_ns <= item.finished_ns <= header.ns
+            or (item.status == "posted" and item.started_ns >= expected["expires_ns"])
+        ):
+            raise Refused("Mismatched native input receipt")
+        self.receipt = item
+        self._pending = None
+        if self.record:
+            self.record(
+                "host_dispatch" if item.status == "posted" else "host_refused",
+                item.epoch,
+                serial=item.serial,
+                frame=item.frame,
+                op=expected["op"],
+                started_ns=item.started_ns,
+                finished_ns=item.finished_ns,
+                age_ms=(item.started_ns - seen) / MS,
+                queue_ms=(item.started_ns - queued) / MS,
+                post_ms=(item.finished_ns - item.started_ns) / MS,
+            )
+
+    def delivery(self, epoch: int) -> InputReceipt | None:
+        item = self.receipt
+        return item if item and item.serial == self._delivered and item.epoch == epoch else None
+
+    def check(self, frame: Frame, c: Control | None, stroke: Stroke):
+        if self._closed.is_set() or self._failed or frame.surface not in self.allowed:
+            raise Refused("Native host unavailable")
+        if self._pending:
+            raise Refused("Waiting for the previous native input")
+        if not frame.focused and stroke.kind != Kind.FOCUS:
+            raise Refused("Focus the window first")
+        if stroke.kind not in (Kind.FOCUS, Kind.SET, Kind.TEXT, Kind.KEY):
+            raise Refused("Unsupported operation on this native host")
+        if stroke.kind != Kind.FOCUS and not c:
+            raise Refused("Native target unavailable")
+        if self._latest_fence != self.fence or frame.capture_fence != self.fence:
+            raise Refused("Wait for a fresh window image")
+
+    def post(self, frame, control, stroke: Stroke, ticket: Ticket):
+        with self._outbox:
+            if self._pending:
+                raise Refused("Previous post unconfirmed")
+            self._delivered += 1
+            metadata = dict(
+                window=frame.surface.window,
+                frame=frame.seq,
+                serial=self._delivered,
+                epoch=ticket.epoch,
+                fence=ticket.fence,
+                expires_ns=min(frame.ns + 200 * MS, ticket.expires_ns),
+            )
+            # No character content, labels or pixels in the receipt book.
+            self._pending = (
+                {**metadata, "op": stroke.kind.value},
+                time.monotonic_ns(),
+                frame.oldest_ns,
+            )
+            self.emit(
+                "host.input",
+                {
+                    **metadata,
+                    "ref": control.ref if control else "",
+                    "stroke": asdict(stroke),
+                },
+            )
+
+    def release(self, button):
+        self.emit("host.release", {"button": button})
+
+    def close(self):
+        if not self._closed.is_set():
+            self._closed.set()
+            with contextlib.suppress(OSError):
+                os.close(self._fd)

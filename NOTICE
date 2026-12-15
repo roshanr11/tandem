@@ -1,0 +1,11 @@
+Tandem
+Copyright 2026 Tandem contributors
+
+Original source, documentation and synthetic artwork are licensed under
+Apache License 2.0. The screenshot documents a test in Inkscape, whose
+interface, names and marks belong to their respective projects.
+
+Tandem is independent of OpenAI, Steelman Labs, Inkscape and KDE.
+No upstream product implementation, model weights, training data, voice
+recordings or third-party executable is included in this source release.
+See docs/credits.md for research influences and separately installed tools.

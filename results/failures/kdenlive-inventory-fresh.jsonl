@@ -1,0 +1,1 @@
+{"seed":718,"variant":"qwen3-vl-2b","exact":false,"failure":"TimeoutError","trace":[{"ns":26260632708323,"kind":"runner","epoch":0,"data":{"event":"generate"}},{"ns":26261636541426,"kind":"runner","epoch":0,"data":{"event":"open"}},{"ns":26293677800142,"kind":"runner","epoch":0,"data":{"event":"TimeoutError"}}]}

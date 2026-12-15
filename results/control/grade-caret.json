@@ -1,0 +1,189 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "host": "Kdenlive, Breeze Dark, 2048x1100 window, private Xvfb, pixels only",
+  "planner": "Rules",
+  "speech": null,
+  "scoring": "XRecord, separate preview, bracketed optical cue, fresh process and every RGB frame against independent MLT render",
+  "attempts": 3,
+  "verified": 0,
+  "exact": 0,
+  "corrections": 0,
+  "obsolete": 0,
+  "wrong_early": 0,
+  "rendered": 0,
+  "metrics": {
+    "onset_to_hold_ms": {
+      "n": 0
+    },
+    "onset_to_detection_ms": {
+      "n": 3,
+      "p50": 0.053
+    },
+    "detection_to_block_ms": {
+      "n": 3,
+      "p50": 0.06
+    },
+    "session_ms": {
+      "n": 0
+    },
+    "trial_ms": {
+      "n": 3,
+      "p50": 23056.541
+    }
+  },
+  "rows": [
+    {
+      "seed": 6301,
+      "variant": "typed",
+      "voice": null,
+      "stage": "try",
+      "passed": false,
+      "delay": 0.283,
+      "pace": 0.242,
+      "start_ns": 32611518020851,
+      "onset_ns": 32612599590107,
+      "held": {
+        "name": "Saturation",
+        "cue": 1.15,
+        "brake": 1.15,
+        "settled": 1.15,
+        "cue_age_ms": 6.643534,
+        "detected_ms": 0.06004,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": null,
+        "next_age_ms": null
+      },
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 29,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false,
+      "at_cue": {
+        "before": 1.15,
+        "after": 1.15,
+        "age_ms": 0.384238,
+        "next_ms": 2.776154,
+        "certain": true
+      },
+      "onset_to_detection_ms": 0.052949,
+      "detection_to_block_ms": 0.06004,
+      "failure": "try AssertionError",
+      "trial_ms": 23056.540622
+    },
+    {
+      "seed": 6302,
+      "variant": "typed",
+      "voice": null,
+      "stage": "try",
+      "passed": false,
+      "delay": 0.32599999999999996,
+      "pace": 0.259,
+      "start_ns": 32634307793256,
+      "onset_ns": 32635443075994,
+      "held": {
+        "name": "Saturation",
+        "cue": null,
+        "brake": null,
+        "settled": 1.1,
+        "cue_age_ms": null,
+        "detected_ms": 0.22622,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "frame",
+        "after_cue": 1.1,
+        "next_age_ms": 37.912073
+      },
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 51,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false,
+      "at_cue": {
+        "before": 1.1,
+        "after": 1.1,
+        "age_ms": 133.322767,
+        "next_ms": 10.3407,
+        "certain": false
+      },
+      "onset_to_detection_ms": 1.075057,
+      "detection_to_block_ms": 0.22622,
+      "failure": "try AssertionError",
+      "trial_ms": 23943.691128
+    },
+    {
+      "seed": 6303,
+      "variant": "typed",
+      "voice": null,
+      "stage": "try",
+      "passed": false,
+      "delay": 0.369,
+      "pace": 0.276,
+      "start_ns": 32658074518941,
+      "onset_ns": 32659174893452,
+      "held": {
+        "name": "Saturation",
+        "cue": 1.15,
+        "brake": 1.15,
+        "settled": 1.15,
+        "cue_age_ms": 0.832682,
+        "detected_ms": 0.004717,
+        "posted_after_sample": false,
+        "corrected": false,
+        "sample_source": "thumb",
+        "after_cue": null,
+        "next_age_ms": null
+      },
+      "cue_clean": true,
+      "cue_checks": {
+        "events": 0,
+        "preview_delta": 0.0
+      },
+      "obsolete": 0,
+      "frames": 30,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": false,
+      "at_cue": {
+        "before": 1.15,
+        "after": 1.15,
+        "age_ms": 0.894285,
+        "next_ms": 2.212368,
+        "certain": true
+      },
+      "onset_to_detection_ms": 0.046941,
+      "detection_to_block_ms": 0.004717,
+      "failure": "try AssertionError",
+      "trial_ms": 22548.825452
+    }
+  ]
+}
