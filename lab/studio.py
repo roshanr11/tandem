@@ -68,6 +68,8 @@ class Desk:
         self.attached = False
         self.tasks: set[asyncio.Task] = set()
         self.voice: VoiceInput | None = None
+        self._opening: object | None = None
+        self._decoder_lock = asyncio.Lock()
         self.loading = False
         self.closed = False
         self.generation = 0
@@ -196,6 +198,9 @@ class Desk:
         p = self.panel
         if kind == "state":
             p.set_state(data["phase"], data["muted"], data["teaching"])
+            if self._opening is not None and data["muted"] and data["phase"] != "disconnected":
+                p.mic.opening()
+                p.hands_free.setEnabled(False)
             self.budget()
             p.message(data["message"])
             if data["phase"] == "paused":
@@ -257,7 +262,7 @@ class Desk:
                 s.composing(time.monotonic_ns())
             elif s.phase == Phase.WORKING:
                 self.schedule(s.finish_brake(s.brake_now("correction")))
-            if self.voice:
+            if self.voice or self._opening is not None:
                 self.mute()
         # The Guide and Answer buttons can take keyboard focus even when
         # a draft is already active. Return subsequent typing to that draft.
@@ -277,18 +282,33 @@ class Desk:
             )
 
     def mute(self):
+        pending = self._opening is not None
+        self._opening = None
         if self.voice:
             self.voice.close()
             self.voice = None
         self.panel.flow.setText(self.provider_label)
+        self.panel.mic.set_mic(False, self.synthetic)
+        self.panel.hands_free.setEnabled(True)
+        if pending:
+            self.panel.message("Microphone setup cancelled. Mic off.")
 
-    async def listen(self):
+    async def listen(self, attempt, hands_free):
         s = self.session
-        if not s or not self.model or not s.grants:
-            return
-        self.panel.message("Loading local speech recognition")
-        self.panel.mic.setEnabled(False)
+
+        def current():
+            return (
+                self._opening is attempt
+                and s is self.session
+                and s
+                and s.grants
+                and not self.exit.is_set()
+            )
+
+        stage = "model"
         try:
+            if not current():
+                return
             from aftertouch.cues import VOICE
             from aftertouch.speech import PRACTICE_WORDS
 
@@ -299,23 +319,31 @@ class Desk:
                 from .chart_host import VOICE as directions
 
                 extra += directions
-            decoder = await asyncio.to_thread(
-                VoskStream,
-                self.model,
-                commands=True,
-                extra_words=extra,
-            )
-            if not s.grants or self.exit.is_set():
+            # A cancelled loader can finish privately. Never let it start
+            # audio, steal focus or replace the status of a newer attempt.
+            async with self._decoder_lock:
+                if not current():
+                    return
+                decoder = await asyncio.to_thread(
+                    VoskStream,
+                    self.model,
+                    commands=True,
+                    extra_words=extra,
+                )
+            if not current():
                 return
+            stage = "microphone"
             self.focus(self.editor_id)
             self.composing = False
-            hands_free = self.panel.hands_free.isChecked()
-            self.panel.hands_free.setEnabled(False)
             voice = VoiceInput(s, decoder, Channel(armed=True, hands_free=hands_free))
             self.voice = voice
             self.panel.message("Checking for microphone input")
             await voice.start()
-            if self.voice is not voice or voice.terminated:
+            if not current() or self.voice is not voice:
+                return
+            if voice.terminated:
+                self.mute()
+                self.panel.message(voice.failure or "Microphone off.")
                 return
             style = "Hands-free" if hands_free else "Say “Tandem”"
             self.panel.flow.setText(f"{style}   ·   {self.provider_label}")
@@ -330,15 +358,24 @@ class Desk:
             )
             self.schedule(self.responses(voice))
         except Refused as error:
-            self.mute()
-            self.panel.message(str(error))
+            if current():
+                self.mute()
+                self.panel.message(str(error))
         except Exception:
-            self.mute()
-            self.panel.message("Microphone off. Check the local Vosk model and audio input.")
+            if current():
+                self.mute()
+                self.panel.message(
+                    "Couldn't load the Vosk model. Check the model folder. Mic off."
+                    if stage == "model"
+                    else "Couldn't start the microphone. Check the input device. Mic off."
+                )
         finally:
-            self.loading = False
-            self.panel.hands_free.setEnabled(s.muted)
-            self.panel.mic.setEnabled(bool(s.grants))
+            if self._opening is attempt:
+                self._opening = None
+                if not self.exit.is_set():
+                    self.panel.hands_free.setEnabled(s.muted)
+                    self.panel.mic.set_mic(not s.muted, self.synthetic)
+                    self.panel.mic.setEnabled(bool(s.grants))
 
     async def responses(self, source):
         while source is self.voice and not self.exit.is_set():
@@ -353,6 +390,8 @@ class Desk:
                 continue
             if self.session.muted and source is self.voice:
                 self.mute()
+                if source.failure:
+                    self.panel.message(source.failure)
             if source is self.voice and answer.message != "Superseded":
                 self.show_result(answer)
 
@@ -486,16 +525,21 @@ class Desk:
             if not self.requested.is_set():
                 return
             name = "compose"
+        if name in {"compose", "editing"} and self._opening is not None:
+            self.mute()
         if name == "compose" or (name == "editing" and not self.composing):
             self.requested.clear()
             self.compose()
             return
         if name == "mic":
-            if self.voice:
+            if self.voice or self._opening is not None:
                 self.mute()
             elif not self.loading and self.model:
-                self.loading = True
-                self.schedule(self.listen())
+                self._opening = object()
+                self.panel.hands_free.setEnabled(False)
+                self.panel.mic.opening()
+                self.panel.message("Loading local speech recognition. Choose Cancel to stop setup.")
+                self.schedule(self.listen(self._opening, self.panel.hands_free.isChecked()))
             return
         if name == "apply":
             if not s.step or not s.step.edit or self.panel.dirty or self.composing or s.gate.paused:

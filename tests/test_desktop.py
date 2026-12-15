@@ -273,11 +273,12 @@ async def test_guided_practice_verifies_the_reopened_image(options):
             await child.wait()
 
 
-async def test_practice_controls():
+@pytest.mark.parametrize("script", ["studio_child", "voice_start_child"])
+async def test_practice_controls(script):
     import asyncio
     import sys
 
-    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "tests.studio_child")
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", f"tests.{script}")
     try:
         assert await asyncio.wait_for(child.wait(), 30) == 0
     finally:

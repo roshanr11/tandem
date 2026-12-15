@@ -139,3 +139,46 @@ final class VoiceTests: XCTestCase {
     XCTAssertEqual(evaluate("there", 101, final: false, held: true), .accept)
   }
 }
+
+extension VoiceTests {
+  func testSpeechErrorCanNeverForwardTextOrPromoteAnEarlierRevision() {
+    for final in [false, true] {
+      for ending in [false, true] {
+        for sound in [false, true] {
+          for revised in [false, true] {
+            for held in [false, true] {
+              for words in [false, true] {
+                let result = SpeechResult.decide(
+                  hasWords: words, final: final, error: true, ending: ending, heardSound: sound,
+                  revised: revised, held: held)
+                let quiet = ending && !sound && !words && !revised && !held
+                XCTAssertEqual(result, quiet ? .quiet : .failed)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  func testQuietMicrophoneAndUnclearSpeechAreDifferentFromADecoderFailure() {
+    func classify(
+      _ words: Bool = false, final: Bool = true, closing: Bool = true,
+      heard: Bool = false, revised: Bool = false, held: Bool = false
+    ) -> SpeechResult {
+      SpeechResult.decide(
+        hasWords: words, final: final, error: false, ending: closing,
+        heardSound: heard, revised: revised, held: held)
+    }
+    XCTAssertEqual(classify(), .quiet)
+    XCTAssertEqual(classify(heard: true), .unclear)
+    XCTAssertEqual(classify(revised: true), .unclear)
+    XCTAssertEqual(classify(held: true), .unclear)
+    XCTAssertEqual(classify(closing: false, heard: true), .failed)
+    XCTAssertEqual(classify(final: false, closing: false, heard: true), .wait)
+    XCTAssertEqual(classify(true, final: false), .words)
+    XCTAssertEqual(classify(true, revised: true), .words)
+    XCTAssertNotEqual(VoiceProblem.recognition.message, VoiceProblem.lostInput.message)
+    XCTAssertNotEqual(VoiceProblem.recognition.message, VoiceProblem.noInput.message)
+  }
+}

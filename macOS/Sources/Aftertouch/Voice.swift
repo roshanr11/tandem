@@ -47,10 +47,10 @@ private final class Feed: @unchecked Sendable {
     return continuity.status(at: DispatchTime.now().uptimeNanoseconds)
   }
 
-  var snapshot: (start: UInt64, interrupted: Bool) {
+  var snapshot: (start: UInt64, interrupted: Bool, heardSound: Bool, ending: Bool) {
     lock.lock()
     defer { lock.unlock() }
-    return (onset ?? first, boundary.interrupted)
+    return (onset ?? first, boundary.interrupted, onset != nil, ended)
   }
 
   func rotate(_ input: SFSpeechAudioBufferRecognitionRequest) {
@@ -130,7 +130,7 @@ private final class Feed: @unchecked Sendable {
   private var installed = false
   private var generation = 0
   private var wanted = false
-  private var failures = 0
+  var onEmpty: ((SpeechResult) -> Void)?
   private var gate: Interlock?
   var onText: ((Utterance) -> Void)?
   var onSignal: ((UInt64, Float, Bool) -> Void)?
@@ -174,7 +174,6 @@ private final class Feed: @unchecked Sendable {
     guard granted else { throw VoiceProblem.microphoneAccess }
     self.recognizer = recognizer
     self.gate = gate
-    failures = 0
     wanted = true
     do {
       let input = Feed(
@@ -212,8 +211,7 @@ private final class Feed: @unchecked Sendable {
           do { try await Task.sleep(nanoseconds: 100_000_000) } catch { return }
           guard let self, expected == self.generation, let feed = self.feed else { return }
           if let issue = Self.problem(feed.status) {
-            self.stop()
-            self.onFailure?(issue)
+            self.fail(issue)
             return
           }
         }
@@ -231,6 +229,13 @@ private final class Feed: @unchecked Sendable {
     case .stalled: return .stalled
     default: return nil
     }
+  }
+
+  private func fail(_ issue: VoiceProblem) {
+    // Teardown can take time. Revoke pending native submissions first.
+    gate?.invalidate()
+    stop()
+    onFailure?(issue)
   }
 
   private func begin() throws {
@@ -256,42 +261,45 @@ private final class Feed: @unchecked Sendable {
     task = recognizer.recognitionTask(with: request) { [weak self, weak input] result, error in
       let text = result?.bestTranscription.formattedString
       let final = result?.isFinal == true
+      let failed = error != nil
       DispatchQueue.main.async {
         guard let self, let input, self.feed === input, self.interval == id,
           self.generation == gen, self.wanted
         else { return }
         let snap = input.snapshot
         guard !snap.interrupted else {
-          if final || error != nil { self.rotate() }
+          if final || failed { self.rotate() }
           return
         }
-        if let text, !text.isEmpty, text != self.previous || final {
+        let hasWords = text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        let decision = SpeechResult.decide(
+          hasWords: hasWords, final: final, error: failed,
+          ending: snap.ending, heardSound: snap.heardSound, revised: self.revision > 0,
+          held: gate.isHeld)
+        switch decision {
+        case .wait: return
+        case .failed:
+          self.fail(.recognition)
+          return
+        case .quiet, .unclear:
+          self.onEmpty?(decision)
+          if self.wanted && self.generation == gen { self.rotate() }
+          return
+        case .words: break
+        }
+        if let text, text != self.previous || final {
           if self.lastStart == nil { self.lastStart = snap.start }
           self.revision += 1
           let samePrefix =
             !self.previous.isEmpty && text.lowercased().hasPrefix(self.previous.lowercased())
           self.previous = text
-          self.failures = 0
           self.onText?(
             Utterance(
               id: id, revision: self.revision,
               start: self.lastStart ?? snap.start, end: DispatchTime.now().uptimeNanoseconds,
               final: final, text: text, stable: samePrefix && self.revision >= 2))
         }
-        if final || error != nil {
-          if !final && error != nil {
-            if self.revision > 0 || gate.isHeld {
-              self.onText?(
-                Utterance(
-                  id: id, revision: self.revision + 1,
-                  start: self.lastStart ?? snap.start,
-                  end: DispatchTime.now().uptimeNanoseconds, final: true, text: "", stable: false))
-            }
-            let age = DispatchTime.now().uptimeNanoseconds - snap.start
-            self.failures = age < 3_000_000_000 ? self.failures + 1 : 0
-          }
-          self.rotate()
-        }
+        if final && self.wanted && self.generation == gen { self.rotate() }
       }
     }
     input.rotate(request)
@@ -316,11 +324,9 @@ private final class Feed: @unchecked Sendable {
     task?.cancel()
     task = nil
     do {
-      guard failures < 3 else { throw VoiceProblem.repeated }
       try begin()
     } catch {
-      stop()
-      onFailure?(error as? VoiceProblem ?? .device)
+      fail(error as? VoiceProblem ?? .device)
     }
   }
 

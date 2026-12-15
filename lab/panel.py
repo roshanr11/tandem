@@ -152,6 +152,12 @@ class Sound(QPushButton):
         self.setFixedWidth(103)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
+    def opening(self):
+        self.set_mic(False, False)
+        self.setText("  Cancel")
+        self.setAccessibleName("Cancel microphone setup")
+        self.setToolTip("Cancel microphone setup  ·  Alt + M")
+
     def set_mic(self, enabled, synthetic):
         self.live = enabled
         self.setText(("  Voice" if synthetic else "  Mic on") if enabled else "  Mic off")

@@ -29,8 +29,29 @@ public struct AudioContinuity {
   }
 }
 
+/// Evaluate callback metadata before exposing any words to the host.
+/// Only a requested, empty rotation on a quiet feed can end without
+/// either words or a visible response. Do not inspect OS error strings.
+public enum SpeechResult: Equatable {
+  case wait, words, quiet, unclear, failed
+
+  public static func decide(
+    hasWords: Bool, final: Bool, error: Bool, ending: Bool, heardSound: Bool,
+    revised: Bool, held: Bool
+  ) -> SpeechResult {
+    let active = heardSound || revised || held
+    if !hasWords && !active && ending && (error || final) { return .quiet }
+    if error { return .failed }
+    if hasWords { return .words }
+    if !final { return .wait }
+    // An unexpected final might split a sentence. Do not start a fresh
+    // request with just the tail of the interrupted instruction.
+    return ending ? .unclear : .failed
+  }
+}
+
 public enum VoiceProblem: Error, Equatable {
-  case language, speechAccess, microphoneAccess, device, noInput, lostInput, stalled, repeated
+  case language, speechAccess, microphoneAccess, device, noInput, lostInput, stalled, recognition
 
   public var message: String {
     switch self {
@@ -42,7 +63,8 @@ public enum VoiceProblem: Error, Equatable {
     case .noInput: return "No audio arrived. Check Sound → Input or type here."
     case .lostInput: return "Audio stopped arriving. Check your microphone, then resume."
     case .stalled: return "Speech recognition stopped responding. Type or restart the microphone."
-    case .repeated: return "Local speech recognition failed repeatedly. Type or try again later."
+    case .recognition:
+      return "Speech recognition failed. Mic off. Type or restart the microphone."
     }
   }
 }

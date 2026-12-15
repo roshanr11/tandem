@@ -811,3 +811,38 @@ def test_overshoot_prompt_matches_bounded_speech_vocabulary(tmp_path, monkeypatc
         assert set(extra).issubset(grammar)
         for phrase in ("earlier sample", "later sample", "back to cue"):
             assert grammar.count(phrase) == 1
+
+
+async def test_decoder_failure_is_distinct_from_silence_and_cannot_reopen_the_session():
+    import asyncio
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    def failed(*args):
+        raise OSError("Sensitive device label")
+
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        closed = asyncio.Event()
+
+        class Input(Device):
+            def close(self):
+                super().close()
+                closed.set()
+
+        source = quiet_input(session, failed)
+        await source.start(stream_factory=Input)
+        device = source.device
+        device.quiet()
+        await asyncio.wait_for(closed.wait(), 2)
+        assert source.terminated
+        assert device.closed == 1 and session.muted and session.gate.paused
+        assert "recognition failed" in source.failure
+        assert "Sensitive" not in source.failure and "device" not in source.failure
+        await session.resume()
+        device.quiet()
+        assert not session.gate.paused and session.muted and not rig.events

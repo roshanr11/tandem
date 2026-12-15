@@ -135,6 +135,10 @@ struct Destination {
   @Published private(set) var summonRegistered = false
   private let priority = Priority()
   private let speech = Voice()
+  #if DEBUG
+    // Optional test veto. The test can prevent a request, never supply access.
+    var beforeMicrophoneRequest: (() throws -> Void)?
+  #endif
   private var voiceWindow = VoiceWindow()
   private var voiceToken = UUID()
   private var practiceTimer: Timer?
@@ -285,6 +289,27 @@ struct Destination {
       self.intervene("pause", ns: ns)
       self.detail = "Speech overlapped. Wait for quiet, then say “Tandem, resume now”."
       self.announce("Overlapping speech. Session paused.")
+    }
+    speech.onEmpty = { [weak self] decision in
+      guard let self, self.microphone else { return }
+      if decision == .quiet {
+        if self.practice != nil {
+          self.detail =
+            "Audio is arriving, but it's quiet. Check the input level or try speaking closer."
+        }
+        return
+      }
+      guard decision == .unclear else { return }
+      if self.practice != nil {
+        self.practice?.overlap()
+        self.detail = "I heard sound but couldn't make out the words. Try the same phrase again."
+        return
+      }
+      self.transcript = ""
+      self.intervene("pause", ns: DispatchTime.now().uptimeNanoseconds)
+      let notice = "I couldn't make out the words. Check the window before you resume."
+      self.voiceNotice = notice
+      self.onAnnounce?(notice)
     }
     speech.onFailure = { [weak self] issue in
       guard let self else { return }
@@ -1062,6 +1087,9 @@ struct Destination {
     Task {
       guard voiceToken == attempt, practice != nil else { return }
       do {
+        #if DEBUG
+          try beforeMicrophoneRequest?()
+        #endif
         try await speech.start(Interlock())
         guard voiceToken == attempt, practice != nil else { return }
         microphone = true
@@ -1354,7 +1382,11 @@ struct Destination {
     voiceNotice = nil
     enablingVoice = true
     Task {
+      guard ready, token == current, voiceToken == attempt, enablingVoice else { return }
       do {
+        #if DEBUG
+          try beforeMicrophoneRequest?()
+        #endif
         try await speech.start(gate)
         guard token == current, voiceToken == attempt, enablingVoice else { return }
         voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)

@@ -56,6 +56,25 @@ extension FirstRunTests {
     XCTAssertFalse(studio.microphone || studio.canPark || studio.remoteActive)
     XCTAssertFalse(studio.readAccess || studio.screenAccess)
     print("Mac check | local picture connected in teaching without desktop permissions")
+    #if DEBUG
+      var starts = 0
+      studio.beforeMicrophoneRequest = {
+        starts += 1
+        throw VoiceProblem.device
+      }
+      studio.toggleMic()
+      XCTAssertTrue(studio.enablingVoice)
+      studio.toggleMic()
+      XCTAssertFalse(studio.enablingVoice || studio.microphone)
+      try await Task.sleep(for: .milliseconds(80))
+      XCTAssertEqual(starts, 0)
+      studio.toggleMic()
+      try await until { !studio.enablingVoice }
+      XCTAssertEqual(starts, 1)
+      XCTAssertFalse(studio.microphone)
+      XCTAssertEqual(studio.voiceNotice, VoiceProblem.device.message)
+      studio.voiceNotice = nil
+    #endif
     func ask(_ command: String) {
       studio.editDraft(command)
       studio.typeCommand()
@@ -110,7 +129,18 @@ extension FirstRunTests {
     try await until { studio.phase == .ready }
     studio.stop()
     try await until { studio.phase == .paused }
+    #if DEBUG
+      studio.toggleMic()
+      XCTAssertTrue(studio.enablingVoice)
+    #endif
     studio.disconnect()
+    #if DEBUG
+      try await Task.sleep(for: .milliseconds(80))
+      XCTAssertEqual(starts, 1)
+      XCTAssertFalse(studio.microphone || studio.enablingVoice)
+      studio.beforeMicrophoneRequest = nil
+      print("Mac check | microphone requests abandoned before start on mute and disconnect")
+    #endif
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertNil(studio.lesson)
     lesson.move(.exposure, to: 1)
