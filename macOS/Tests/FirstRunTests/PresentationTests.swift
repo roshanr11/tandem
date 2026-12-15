@@ -9,7 +9,7 @@ import XCTest
 /// prompts, real documents, live profile keys, connected runtime or recordings.
 final class PresentationTests: XCTestCase {
   @MainActor private func render(_ studio: Studio, as name: String, to folder: URL) throws {
-    let host = NSHostingView(rootView: Bar(studio: studio))
+    let host = NSHostingView(rootView: Bar(studio: studio).environment(\.displayScale, 2))
     let size = host.fittingSize
     XCTAssertEqual(size.width, studio.large ? 680 : 582, accuracy: 1)
     XCTAssertTrue((130...730).contains(size.height), "Keep essential controls on a laptop screen.")
@@ -23,6 +23,7 @@ final class PresentationTests: XCTestCase {
     window.contentView = host
     defer { window.close() }
     host.frame = frame
+    host.layer?.contentsScale = 2
     host.layoutSubtreeIfNeeded()
     host.display()
     let image = try XCTUnwrap(

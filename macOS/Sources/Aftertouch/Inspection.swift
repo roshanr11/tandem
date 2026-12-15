@@ -171,17 +171,26 @@ final class Inspection {
     // Plain insertion is restricted to named, local document editors.
     text = allowText && Self.textApps.contains(choice.bundle)
     app = AXUIElementCreateApplication(choice.pid)
-    AXUIElementSetMessagingTimeout(app, 0.04)
+    // A cold application may still be populating the AX tree. This applies
+    // only to observation. Writing has its own short per-element timeout.
+    AXUIElementSetMessagingTimeout(app, 0.15)
   }
 
   static let textApps: Set<String> = ["com.apple.TextEdit", "com.coteditor.CotEditor"]
 
+  /// Only public AX attribute constants and error numbers, never values.
+  struct ReadFailure: Error {
+    let attribute: String
+    let status: Int32
+  }
+
   static func read(_ element: AXUIElement, _ key: String) throws -> CFTypeRef? {
     var value: CFTypeRef?
-    switch AXUIElementCopyAttributeValue(element, key as CFString, &value) {
+    let status = AXUIElementCopyAttributeValue(element, key as CFString, &value)
+    switch status {
     case .success: return value
     case .attributeUnsupported, .noValue: return nil
-    default: throw FlowError.unavailable
+    default: throw ReadFailure(attribute: key, status: status.rawValue)
     }
   }
 
