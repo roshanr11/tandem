@@ -30,6 +30,8 @@ If you’re unsure where to begin, type `Help me improve this picture`. Choose *
   <img src="../docs/media/mac-topics.png" width="500" alt="An open question with three topics. Color intensity, Light or dark, and Warm or cool.">
 </p>
 
+You can also describe a problem. Type **“The colors look washed out”**. The guide points to Saturation and explains which way to move it. This local hint cannot change the picture. Choose **Finish** before the next request.
+
 Try the following with the guide closed.
 
 1. Type `How do I make it warmer?` and press Return. Ask `What does this do?` and check that the guide explains the highlighted control. Move the **Warmth** slider yourself. Wait for the guide to show the change. It reads the new value without taking another step.

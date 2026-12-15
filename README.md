@@ -222,7 +222,7 @@ On supported moving controls, sound onset can hold the gesture locally before th
 | OS post | 1.95 ms | 8.50 ms |
 | Verified completion | 2.55 s | 2.83 s |
 
-These timings are for the prepared variant in [100 paired GUI trials](results/slider/paired4.json) with a delayed **simulated planner** on a Linux AMD EPYC 9V74 host with a four-core quota. The serial version finished exactly 17/20 times. Concurrent observation and draft reuse each reached 20/20 in this task.
+These timings are for the prepared variant in [100 paired GUI trials](results/slider/paired4.json) with a delayed **simulated planner** on a Linux AMD EPYC 9V74 host with a four-core quota. The serial version finished exactly 17/20 times. Concurrent observation and draft reuse each reached 20/20 in this task. In [another 100 trials on new examples](docs/experiments.md#what-makes-a-cue-feel-immediate) the prepared path finished 20/20 again. Its median first cue took 157 ms.
 
 * **Real inference.** The [local label guide](docs/models.md) took a median 1.39 s per model request. In a separate [40-request development set](results/models/suggestions.json), a 2B model matched 17/18 edit suggestions, 9/9 cues and 13/13 cases where it should hold back. Those are synthetic control lists. On [20 different requests](docs/models.md#finding-a-tool-in-unfamiliar-software) the model misdirected three cues and missed one. [Real editor trials](results/models/guide-review.json) also check saved pixels.
 * **Speech.** In [20 synthetic speech runs](results/speech/inkscape-lightness.json), sound onset to hold was 20.6 ms at p95. Recognizing the word took 1.09 s at p95. Five edits needed correction. A [virtual microphone follow-up](results/speech/loopback-brief.json) finished exactly 16/20 times.

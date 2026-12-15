@@ -69,7 +69,9 @@ The parent opens a 0600 FIFO inside a fresh 0700 directory. In response to a sin
 
 Before the first input on a screen-based connection, one image response may take up to 2.25 seconds to drain, or 3 seconds for startup. A response past the normal 1.1-second limit is discarded. The next image must be fresh. A native tour may wait up to 2.7 seconds per reading. Receipt checks, input deadlines, frame ages and stop processing are unchanged.
 
-A single external AX slider change with a matching posted receipt can wait up to 680 ms for one more fresh observation if no usable post-call frame arrived in 950 ms. Any evaluated frame, hold, expired grant, new fence or stopped session precludes this extra wait. The check cannot issue input. An uncertain outcome requires inspection by the person.
+A stationary external AX slider change or a single typed character with a matching **posted** receipt can wait up to 680 ms for one more fresh observation if no usable post-call frame arrived in 950 ms. Any evaluated frame, hold, expired grant, new fence or stopped session precludes this extra wait. The check cannot issue input. An uncertain outcome requires inspection by the person.
+
+For a delayed character, require the same native window, document, other controls and receipt. Only one observed transition may separate the old and current frames. The entire expected document, focus, field identity, empty selection and exact caret must match. A successful check confirms just that character. The next character still requires the original live ticket and normal preflight. A posted write is never sent again.
 
 Two opt-in, mutually exclusive connections carry **zero JPEG bytes** and still require a header. Set the same flag on `connect` and every `Snapshot`. Each requires one surface, a local planner that works without images, no remote consent, no focus or text grant, pointer `[-1, -1]` and no field content, selection or caret.
 

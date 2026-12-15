@@ -36,8 +36,8 @@ def p95(values):
     return numbers[math.ceil(0.95 * len(numbers)) - 1]
 
 
-def paired():
-    source = read("slider/paired4")
+def paired(file="slider/paired4"):
+    source = read(file)
     seeds = source["seeds"]
     require(len(set(seeds)) == len(seeds) == 20, "Expected 20 different seeds")
     arms = {key: {} for key in ROUTES}
@@ -46,10 +46,25 @@ def paired():
         seed = row["seed"]
         require(seed in seeds and seed not in arm, "Missing or duplicate pairing")
         require(row["provider"] == "simulation", "Unexpected planner")
-        require(0 <= row["cue_ms"] <= 500, "Point outside the chart")
+        require(math.isfinite(row["cue_ms"]) and row["cue_ms"] >= 0, "Missing or invalid cue time")
+        exact = bool(
+            row["passed"]
+            and row.get("document", {}).get("cue_exact")
+            and not row["obsolete"]
+            and not row["wrong_early"]
+        )
+        require(row["exact"] is exact, "Inconsistent task verdict")
         arm[seed] = row
     for key, arm in arms.items():
         require(set(arm) == set(seeds), f"Incomplete {key} arm")
+        for seed, row in arm.items():
+            require(
+                all(
+                    row[field] == arms["serial"][seed][field]
+                    for field in ("latency_ms", "delay_ms", "offset_ms")
+                ),
+                "Mismatched trial timing",
+            )
         exact = [r for r in arm.values() if r["exact"]]
         summary = source["summary"][key]
         require(len(exact) == summary["exact"], f"Exact count changed in {key}")
@@ -134,17 +149,20 @@ def overview(arms, pair):
             label + " · Drag cleanup",
             f"{sum(r['cleanup'] for r in drags)} releases · {sum(r['effects_after_ack'] for r in drags)} drops visible after acknowledgment",
         )
-    prepared = arms["prepared"]
-    delta = [r["cue_ms"] - prepared[k]["cue_ms"] for k, r in arms["serial"].items()]
-    yield (
-        "Prepared vs serial",
-        f"{sum(v > 0 for v in delta)}/{len(delta)} earlier first cues · {statistics.median(delta):.1f} ms median paired difference",
-    )
-    for key, rows in arms.items():
+    fresh = paired("slider/paired-918d280")
+    require(not (arms["serial"].keys() & fresh["serial"].keys()), "Reused seed")
+    for group, series in (("Original", arms), ("New seeds", fresh)):
+        prepared = series["prepared"]
+        delta = [r["cue_ms"] - prepared[k]["cue_ms"] for k, r in series["serial"].items()]
         yield (
-            ROUTES[key],
-            f"{sum(r['exact'] for r in rows.values())}/{len(rows)} exact · {statistics.median(r['cue_ms'] for r in rows.values()):.1f} ms median first cue across all attempts",
+            group + " · Prepared vs serial",
+            f"{sum(v > 0 for v in delta)}/{len(delta)} earlier first cues · {statistics.median(delta):.1f} ms median paired difference",
         )
+        for key, rows in series.items():
+            yield (
+                group + " · " + ROUTES[key],
+                f"{sum(r['exact'] for r in rows.values())}/{len(rows)} exact · {statistics.median(r['cue_ms'] for r in rows.values()):.1f} ms median first cue across all attempts",
+            )
     for experiment, label in (
         ("displayed", "Rounded reading"),
         ("linked", "Linked color"),
@@ -268,6 +286,7 @@ def stack_points(rows):
     """Separate close marks vertically without moving their time on the x axis."""
     drawn = []
     for row in sorted(rows.values(), key=lambda r: r["cue_ms"]):
+        require(row["cue_ms"] <= 500, "Point outside the chart")
         x = round(277 + row["cue_ms"] * 1.16, 1)
         for dy in (0, -12, 12, -24, 24, -36, 36):
             if all((x - u) ** 2 + (dy - v) ** 2 >= 12**2 for u, v in drawn):

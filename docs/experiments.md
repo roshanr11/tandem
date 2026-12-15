@@ -30,6 +30,8 @@ Observing while the planner worked let the guide point sooner. With early cues a
 
 The chart includes every attempt. The [original table](testing.md#compare-interaction-strategies) conditions latency on exact results. That’s why its serial median is 400 ms. [Trial records](../results/slider/paired4.json) · [Run the comparison](../benchmarks/trials.py)
 
+**Did it hold up?** In [another 100 attempts](../results/slider/paired-918d280.json) on 20 new seeds, the prepared path again got there first in every pair. The median gain over serial was **261 ms**. Serial missed the cue value twice. The prepared path finished 20/20, with a slower median first cue this time at **157 ms**. Local tests shared the host for parts of the run. These times describe the experiments, not a speed guarantee.
+
 <details>
 <summary><strong>Can making a gesture slower improve control?</strong></summary>
 
@@ -103,12 +105,18 @@ python3 scripts/evidence.py
 | Prior · Drag cleanup | 32 releases · 31 drops visible after acknowledgment |
 | b650cad · Desktop interventions | 0 stale posts in 64 trials · 0.973 ms p95 from receipt to block |
 | b650cad · Drag cleanup | 32 releases · 28 drops visible after acknowledgment |
-| Prepared vs serial | 20/20 earlier first cues · 279.2 ms median paired difference |
-| Serial | 17/20 exact · 403.3 ms median first cue across all attempts |
-| Concurrent | 20/20 exact · 348.1 ms median first cue across all attempts |
-| Early cue | 19/20 exact · 118.6 ms median first cue across all attempts |
-| Prepared | 20/20 exact · 113.2 ms median first cue across all attempts |
-| Pixel route | 20/20 exact · 117.5 ms median first cue across all attempts |
+| Original · Prepared vs serial | 20/20 earlier first cues · 279.2 ms median paired difference |
+| Original · Serial | 17/20 exact · 403.3 ms median first cue across all attempts |
+| Original · Concurrent | 20/20 exact · 348.1 ms median first cue across all attempts |
+| Original · Early cue | 19/20 exact · 118.6 ms median first cue across all attempts |
+| Original · Prepared | 20/20 exact · 113.2 ms median first cue across all attempts |
+| Original · Pixel route | 20/20 exact · 117.5 ms median first cue across all attempts |
+| New seeds · Prepared vs serial | 20/20 earlier first cues · 261.1 ms median paired difference |
+| New seeds · Serial | 18/20 exact · 421.4 ms median first cue across all attempts |
+| New seeds · Concurrent | 20/20 exact · 394.5 ms median first cue across all attempts |
+| New seeds · Early cue | 20/20 exact · 152.4 ms median first cue across all attempts |
+| New seeds · Prepared | 20/20 exact · 156.7 ms median first cue across all attempts |
+| New seeds · Pixel route | 20/20 exact · 143.2 ms median first cue across all attempts |
 | Inkscape · Rounded reading | 14/20 exact |
 | Inkscape · Linked color | 20/20 exact |
 | Inkscape · New examples | 30/30 exact |

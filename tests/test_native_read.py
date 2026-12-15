@@ -84,3 +84,106 @@ async def test_brief_run_of_old_images_after_a_fast_decision(interruption):
                 assert s.gate.paused
             if interruption == "always_old":
                 assert "Check the window" in outcome.message
+
+
+async def test_old_mac_images_after_one_character_can_confirm_it_without_typing_twice():
+    window = Window()
+
+    def lag(stroke):
+        if len(window.events) == 1:
+            window.delay_until = time.monotonic_ns() + 1090 * MS
+
+    window.after = lag
+    async with Session(window, Rules(), Settings(serial=True)) as session:
+        await session.connect([window.grant()])
+        result = await session.command('type "AB"')
+        assert result.verified and result.steps == 2
+        assert [stroke.text for _, stroke, _ in window.events] == ["A", "B"]
+        assert sum(e.kind == "await_render" for e in session.trace.snapshot()) == 1
+        assert window.items[-1].content == "AB"
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "caret",
+        "selection",
+        "focus",
+        "document",
+        "other_field",
+        "target",
+        "other_writer",
+        "changed_back",
+        "stale_again",
+        "wrong_receipt",
+        "missing_receipt",
+        "denied",
+        "receipt_changed",
+        "takeover",
+        "conflict",
+    ],
+)
+async def test_delayed_character_read_must_be_unambiguous(fault):
+    from aftertouch.perception import NoRecentFrame
+
+    window = Window()
+    async with Session(window, Rules(), Settings(serial=True)) as session:
+        await session.connect([window.grant()])
+        initial = session.obs.fresh
+        calls = 0
+
+        async def timeout(predicate, after, seconds):
+            assert len(window.events) == 1
+            if fault == "missing_receipt":
+                window.receipts.clear()
+            elif fault == "denied":
+                window.receipts[session.gate.epoch].status = "refused"
+            elif fault == "wrong_receipt":
+                window.receipts[session.gate.epoch].frame += 1
+            elif fault == "conflict":
+                # A fresh, contradictory reading rules out a late check.
+                current = window.capture(None)
+                fields = (*current.controls[:-1], replace(current.controls[-1], content="other"))
+                assert not predicate(replace(current, controls=fields))
+            raise NoRecentFrame("Injected screen capture delay")
+
+        async def delayed(**kwargs):
+            nonlocal calls
+            if window.events:
+                calls += 1
+                assert kwargs["after_ns"] >= window.events[0][2]
+                assert kwargs["timeout"] == 0.68
+                field = window.items[-1]
+                if fault == "caret":
+                    window.replace(field, caret=0)
+                if fault == "selection":
+                    window.replace(field, selection=(0, 1))
+                if fault == "focus":
+                    window.focused = False
+                if fault == "document":
+                    window.state = "other"
+                if fault == "other_field":
+                    window.replace(window.items[1], value=4)
+                if fault == "target":
+                    window.replace(field, ref="different")
+                if fault == "other_writer":
+                    window.replace(field, content="B")
+                if fault == "changed_back":
+                    window.replace(field, content="B")
+                    session.timeline.see(window.capture(None))
+                    window.replace(window.items[-1], content="A")
+                if fault == "receipt_changed":
+                    window.receipts.clear()
+                if fault == "takeover":
+                    session.gate.brake("takeover")
+                if fault == "stale_again":
+                    raise NoRecentFrame("Still waiting")
+            return await initial(**kwargs)
+
+        session.obs.until = timeout
+        session.obs.fresh = delayed
+        result = await session.command('type "AB"')
+        assert calls == int(fault not in {"missing_receipt", "denied", "wrong_receipt", "conflict"})
+        assert not result.verified and not result.steps
+        assert [stroke.text for _, stroke, _ in window.events] == ["A"]
+        assert not any(e.kind == "effect" for e in session.trace.snapshot())

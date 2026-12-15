@@ -420,9 +420,10 @@ class Executor:
         predicate,
         timeout: float = 0.95,
         *,
-        stationary_slider: Control | None = None,
+        readback: Control | None = None,
     ):
         posted = self.gate.last_post_ns
+        prior_scene = self.obs.timeline.scene
         denial = None
         evaluated = False
 
@@ -449,7 +450,7 @@ class Executor:
                 # here, never enter the expiry path, never extend a lease.
                 if (
                     evaluated
-                    or not stationary_slider
+                    or not readback
                     or not getattr(self.desktop, "native", False)
                     or getattr(self.desktop, "local_sliders", False)
                     or self.gate.suspended
@@ -459,6 +460,10 @@ class Executor:
                 receipt = self.desktop.delivery(ticket.epoch)
                 if not receipt or receipt.status != "posted" or receipt.frame != frame.seq:
                     raise
+                # For one typed character, the only allowed state transition
+                # is to the exact expected text and caret. A writer that
+                # changes something and then changes it back also invalidates
+                # the extra read. This branch cannot submit an event.
                 self.trace.add("await_render", ticket.epoch)
                 latest = await self.obs.fresh(after_ns=self.clock.now(), timeout=0.68)
                 self._check(ticket)
@@ -466,9 +471,19 @@ class Executor:
                     self.gate.suspended
                     or latest.capture_fence != frame.capture_fence
                     or receipt != self.desktop.delivery(ticket.epoch)
-                    or any(
-                        c != stationary_slider and c not in latest.controls for c in frame.controls
+                    or (
+                        readback.role == Role.TEXT
+                        and (
+                            frame.mode != "mac"
+                            or latest.mode != "mac"
+                            or frame.surface != latest.surface
+                            or frame.state != latest.state
+                            or self.obs.timeline.scene != prior_scene + 1
+                            or latest.modified != frame.modified
+                            or latest.seq <= frame.seq
+                        )
                     )
+                    or any(c != readback and c not in latest.controls for c in frame.controls)
                     or len(frame.controls) != len(latest.controls)
                     or not predicate(latest)
                 ):
@@ -846,9 +861,7 @@ class Executor:
                 and not c.stepper
                 and not c.number
             )
-            return await self._changed(
-                ticket, frame, verified, stationary_slider=c if stationary else None
-            )
+            return await self._changed(ticket, frame, verified, readback=c if stationary else None)
         except _NotEntered as missed:
             # Only one absolute set. The first serial is permanently spent
             # and the host proved it never called the OS. No motion, no
@@ -1227,7 +1240,7 @@ class Executor:
                     self.insertion = progress
                     self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
                     try:
-                        current = await self._changed(ticket, current, exact)
+                        current = await self._changed(ticket, current, exact, readback=editable)
                         break
                     except _NotEntered as missed:
                         if attempt:

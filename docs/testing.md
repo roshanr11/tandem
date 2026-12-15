@@ -53,6 +53,8 @@ On [macOS 26](https://github.com/roshanr11/tandem/actions/runs/49637923697/job/1
 
 These runs also lost the TextEdit window list before the first submission. The observation-side Accessibility app reference now allows 240 ms for a reply. The separate preflight reference still allows 40 ms and a write 32 ms. A slow reply cannot extend a frame's validity or an input deadline. The permission, focus, identity and interruption checks still apply.
 
+In a [separate Intel run](https://github.com/roshanr11/tandem/actions/runs/49639871645/job/152883572864), TextEdit contained nine characters of the expected suffix. Eight were verified along with the caret move. The ninth was uncertain and the session paused. The [regression](../tests/test_native_read.py) reproduces the symptom by delaying fresh images for 1.09 s after one character. With a matching posted receipt and no fresh conflicting reading, one extra observation can now verify that character. The test records exactly two calls to type “AB”. Fifteen negative cases must stop after “A”. This tests a possible cause of the hosted failure.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.
@@ -197,6 +199,8 @@ The [paired comparison](../results/slider/paired4.json) varies placement, instru
 | Concurrent with early cues | 19/20 | 118 ms | 2.56 s | — |
 | Also reuse validated preparation | 20/20 | 113 ms | 2.55 s | 2.83 s |
 | Pixel route | 20/20 | 118 ms | 2.45 s | 2.78 s |
+
+For the [second set](../results/slider/paired-918d280.json) use the same command with `--start 2201 --count 20 --output runs/second`. At [918d280](https://github.com/roshanr11/tandem/commit/918d2809872a44d1a58a67a98426f87cdae2be7b), serial reached 18/20. Seeds 2213 and 2215 stopped without reconstructing the cue. Each other route reached 20/20. Prepared p50/p95 first cue was 157/180 ms, and completion took 2.74/3.20 s. The median of the 20 paired differences across all attempts was 261 ms. A separate test suite shared CPU during part of the run. The earlier table is unchanged to keep the measurement conditions visible.
 
 The prepared arm captured 620 frames and sent 100 observations to the planner. It reused 20 drafts and drew 20 early cues. Its median cue preceded the scripted final by 118 ms. A typical frame was 56.8 ms old at dispatch, with p95 128 ms. Median planner delay was 109 ms, policy 0.07 ms and input post 1.95 ms. Median app rendering was 12.2 ms and measured visible feedback 38.0 ms. Stages overlap. Do not sum them. Residual movement before correction had median one step. This arm exercised an explicitly enabled **disposable-only** automatic correction 17 times and a requested correction twice. The small differences between strategies do not establish general superiority.
 
