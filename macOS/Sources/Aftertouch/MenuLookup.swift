@@ -16,14 +16,30 @@ enum MenuLookup {
     guard target.labelsOnly else { throw FlowError.refused }
     let index = try MenuIndex(data: Data(contentsOf: catalogue))
     guard index.valid(words) else { throw FlowError.invalid }
-    guard index.supports(words) else { return [] }
+    let titles = index.matchingTitles(words)
+    guard !titles.isEmpty else { return [] }
     let search = Reader(target: target, index: index)
-    let first = try search.lookFor(words)
-    if !first.isEmpty {
-      guard first == (try search.lookFor(words)) else { throw FlowError.stale }
+    func verified() throws -> [MenuIndex.Match] {
+      let first = try search.lookFor(words, uniqueTitle: titles.count == 1)
+      if !first.isEmpty {
+        guard first == (try search.lookFor(words, uniqueTitle: titles.count == 1)) else {
+          throw FlowError.stale
+        }
+      }
+      try Task.checkCancellation()
+      return first
     }
-    try Task.checkCancellation()
-    return first
+    do {
+      return try verified()
+    } catch let failure as Inspection.ReadFailure
+      where failure.status == AXError.cannotComplete.rawValue
+    {
+      // Some apps build the closed menu lazily. Discard *both* readings
+      // on a transport timeout. Only a new agreeing pair on the original
+      // window, within the original deadline, can yield a path.
+      try await Task.sleep(for: .milliseconds(55))
+      return try verified()
+    }
   }
 
   private struct Reader {
@@ -102,7 +118,7 @@ enum MenuLookup {
       return try children(container, limit: 80)
     }
 
-    func lookFor(_ query: String) throws -> [MenuIndex.Match] {
+    func lookFor(_ query: String, uniqueTitle: Bool) throws -> [MenuIndex.Match] {
       let app = AXUIElementCreateApplication(target.pid)
       try verify(app)
       guard let bar = try Inspection.object(app, "AXMenuBar"), try owned(bar),
@@ -110,7 +126,9 @@ enum MenuLookup {
       else { return [] }
       var matches = [MenuIndex.Match]()
       var remaining = 256
-      for item in try children(bar, limit: 32) {
+      // For an unambiguous command name one real path is sufficient.
+      // Avoid reading the rest of the app's menus after finding it.
+      headings: for item in try children(bar, limit: 32) {
         guard let heading = try name(item, role: "AXMenuBarItem"), index.headings.contains(heading)
         else {
           continue
@@ -128,11 +146,15 @@ enum MenuLookup {
                 let match = index.match([heading, label, child])
               {
                 matches.append(match)
+                if uniqueTitle && !index.find(query, in: [match]).isEmpty { break headings }
               }
             }
             if !entries.isEmpty { continue }
           }
-          if let match = index.match([heading, label]) { matches.append(match) }
+          if let match = index.match([heading, label]) {
+            matches.append(match)
+            if uniqueTitle && !index.find(query, in: [match]).isEmpty { break headings }
+          }
         }
       }
       try verify(app)

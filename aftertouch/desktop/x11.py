@@ -134,11 +134,19 @@ class Target:
     pixmap: object
 
 
-def _state(controls: tuple[Control, ...]) -> str:
+def _state(controls: tuple[Control, ...], *, slider_scope=False) -> str:
     import hashlib
 
     local = tuple(
-        (c.anchor, c.value, c.native_value, c.checked, c.focused, c.content, c.caret, c.selection)
+        (
+            c.anchor,
+            None if slider_scope and c.role == Role.SLIDER else (c.value, c.native_value),
+            c.checked,
+            c.focused,
+            c.content,
+            c.caret,
+            c.selection,
+        )
         for c in controls
     )
     return hashlib.sha256(repr(local).encode("utf-8")).hexdigest()
@@ -313,6 +321,10 @@ class XDesktop:
             # Deliberate opt-in for inert local review. Bind actual control state
             # including exact text rather than a model's description of the document.
             state=_state(controls) if review else "",
+            # This inert host includes rendered size in the approved payload.
+            # Preserve the full digest above. A heading-size gesture alone can
+            # change its numeric value while the draft and destination stay put.
+            slider_scope=_state(controls, slider_scope=True) if review else None,
             focused=focus == int(surface.window),
             bar_focused=bool(self.compose and focus == self.compose[0]),
             modified=modified,

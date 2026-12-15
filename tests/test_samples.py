@@ -142,3 +142,20 @@ async def test_observed_round_trip_does_not_reinstate_binding(action):
             )
             assert not result.verified
         assert len(rig.events) == count
+
+
+def test_inert_draft_keeps_exact_payload_review_when_heading_size_changes():
+    from dataclasses import replace
+
+    from aftertouch.desktop.x11 import _state
+
+    rig = Rig()
+    a, b, text = rig.items
+    resized = (replace(a, value=2), b, text)
+    assert _state(rig.items) != _state(resized)
+    scope = _state(resized, slider_scope=True)
+    assert scope == _state(rig.items, slider_scope=True)
+    assert scope != _state((a, b, replace(text, content="another draft")), slider_scope=True)
+    assert scope != _state((replace(a, ref="other"), b, text), slider_scope=True)
+    assert scope != _state((a, b, replace(text, selection=(1, 2))), slider_scope=True)
+    assert scope != _state((a, b, replace(text, caret=1)), slider_scope=True)

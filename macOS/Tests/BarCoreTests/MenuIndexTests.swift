@@ -23,7 +23,7 @@ final class MenuIndexTests: XCTestCase {
       ("How do I make the colors pop?", ["Tools", "Adjust Color…"]),
       ("Where are line numbers?", ["View", "Line Numbers"]),
     ] {
-      XCTAssertTrue(menu.supports(query))
+      XCTAssertFalse(menu.matchingTitles(query).isEmpty)
       let expected = try XCTUnwrap(menu.match(observed))
       let other = try XCTUnwrap(menu.match(["Edit", "Select All"]))
       XCTAssertTrue(menu.find(query, in: [other]).isEmpty)
@@ -49,12 +49,14 @@ final class MenuIndexTests: XCTestCase {
   func testNoLookupForUnknownTasks() throws {
     let menu = try index()
     for query in ["show recent files", "rotate and send", "change my password", "", "find\n"] {
-      XCTAssertFalse(menu.supports(query))
+      XCTAssertTrue(menu.matchingTitles(query).isEmpty)
     }
   }
 
   func testNoGuessedDirection() throws {
     let menu = try index()
+    XCTAssertEqual(menu.matchingTitles("select everything"), ["select all"])
+    XCTAssertTrue(menu.matchingTitles("rotate").isSuperset(of: ["rotate left", "rotate right"]))
     let left = try XCTUnwrap(menu.match(["Tools", "Rotate Left"]))
     let right = try XCTUnwrap(menu.match(["Tools", "Rotate Right"]))
     XCTAssertTrue(menu.find("turn picture left", in: [right]).isEmpty)

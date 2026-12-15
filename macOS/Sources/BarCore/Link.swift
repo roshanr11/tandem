@@ -40,14 +40,20 @@ public final class Link: @unchecked Sendable {
     return cause
   }
   private let onError: () -> Void
+  public typealias PictureReader = @Sendable ([String: Any]) throws -> Data?
+  private let readPicture: PictureReader?
   private let onMessage: Callback
   private let interlock: Interlock
   public var mediaPath: String { folder.appendingPathComponent("window").path }
 
-  public init(interlock: Interlock, onMessage: @escaping Callback, onError: @escaping () -> Void)
+  public init(
+    interlock: Interlock, readPicture: PictureReader? = nil, onMessage: @escaping Callback,
+    onError: @escaping () -> Void
+  )
     throws
   {
     self.interlock = interlock
+    self.readPicture = readPicture
     self.onMessage = onMessage
     self.onError = onError
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -100,6 +106,10 @@ public final class Link: @unchecked Sendable {
           if let event = message["event"] as? String,
             let values = message["data"] as? [String: Any]
           {
+            if event == "host.capture", let readPicture, let header = try readPicture(values) {
+              frame(header: header, jpeg: Data(), labelsOnly: true)
+              continue
+            }
             if event == "host.epoch", let epoch = values["epoch"] as? Int,
               let blocked = values["blocked"] as? Bool
             {

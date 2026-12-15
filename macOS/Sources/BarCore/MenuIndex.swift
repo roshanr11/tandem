@@ -57,12 +57,14 @@ public struct MenuIndex: Sendable {
 
   /// Avoid even reading the menu bar when none of the approved names can
   /// answer this question. A positive result still needs two live readings.
-  public func supports(_ query: String) -> Bool {
-    guard valid(query) else { return false }
+  public func matchingTitles(_ query: String) -> Set<String> {
+    guard valid(query) else { return [] }
     let words = keywords(query)
-    return topics.values.contains { topic in
-      (topic.titles + topic.terms).contains { words.isSubset(of: keywords($0)) }
-    }
+    return Set(
+      topics.compactMap { title, topic in
+        let possible = (topic.titles + topic.terms).contains { words.isSubset(of: keywords($0)) }
+        return possible ? title : nil
+      })
   }
 
   private func label(_ text: String) -> String {

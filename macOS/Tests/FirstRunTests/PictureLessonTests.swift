@@ -24,6 +24,7 @@ extension FirstRunTests {
     let before = (AXIsProcessTrusted(), CGPreflightScreenCaptureAccess())
     defer {
       report(studio)
+      print("Mac check | picture reads off UI thread \(lesson.independentReads)")
       studio.quit()
       panels.clear()
       panels.window.orderOut(nil)
@@ -156,6 +157,7 @@ extension FirstRunTests {
     #endif
     // PNG compression and disk IO stay out of the live session.
     try save(illustration)
+    XCTAssertGreaterThan(lesson.independentReads, 0)
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertNil(studio.lesson)
     lesson.move(.exposure, to: 1)

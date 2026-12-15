@@ -56,7 +56,9 @@ class Change:
     )
 
     def belongs(self, frame: Frame) -> bool:
-        return not self.retired and frame.surface == self.surface and frame.state == self.state
+        return (
+            not self.retired and frame.surface == self.surface and frame.slider_state == self.state
+        )
 
     def readings(self, token=None):
         """Match transient tokens only to verified steps of this gesture.
@@ -301,13 +303,13 @@ class Executor:
 
     def refresh(self, frame: Frame):
         """The cue can follow a stable OS element. An old input ticket cannot."""
-        context = (frame.surface, frame.state)
+        context = (frame.surface, frame.slider_state)
         if self._context != context:
             # Another document can expose the same slider at the same coordinates.
             # Once a change of identity was observed, switching back is not proof
             # of continuity. Only retire history on the affected surface.
             for edit in self.history:
-                if edit.surface == frame.surface and edit.state != frame.state:
+                if edit.surface == frame.surface and edit.state != frame.slider_state:
                     edit.retired = True
             if self.moving and not self.moving.belongs(frame):
                 self.moving.retired = True
@@ -748,7 +750,7 @@ class Executor:
             )
 
         def verified(f: Frame):
-            if f.state != frame.state:
+            if f.slider_state != frame.slider_state:
                 raise Refused("Document changed during the edit")
             observed = same(f, c)
             if not (
@@ -816,7 +818,7 @@ class Executor:
             c.value,
             c.value,
             ticket.epoch,
-            state=frame.state,
+            state=frame.slider_state,
             origin_ns=self.clock.now(),
             after_precision=c.precision,
         )
@@ -1074,7 +1076,7 @@ class Executor:
                     for s in timeline.samples
                     if cue_ns < s.ns <= cue_ns + 180 * MS
                     and s.surface == change.surface
-                    and s.state == change.state
+                    and s.slider_state == change.state
                     and change.key in s.values
                 ),
                 None,

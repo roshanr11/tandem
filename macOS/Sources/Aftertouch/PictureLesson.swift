@@ -7,13 +7,11 @@ import SwiftUI
 /// receives the three rows over the native bridge. It never receives a
 /// picture, a pointer, a path, or the ability to act outside these rows.
 @MainActor final class PictureLesson: ObservableObject {
-  private let controls = PictureControls()
+  private let controls: PictureSurface
   private let renderer: PhotoRenderer
   private let original: NSImage
   private let originalHash: String
-  private var renderHash: String
   private var drawing = false
-  private var rendered: UInt64 = 0
   private var closed = false
   weak var rows: NSView?
   var onError: (() -> Void)?
@@ -23,7 +21,9 @@ import SwiftUI
   @Published private(set) var gold = false
   @Published private(set) var large = false
 
-  var complete: Bool { rendered == controls.revision }
+  var complete: Bool { controls.complete }
+  var independentReads: Int { controls.independentReads }
+  func open() throws { try controls.open() }
   var revision: UInt64 { controls.revision }
   var selection: Choice {
     // The app-local surface is only the slider stack, in points.
@@ -42,7 +42,7 @@ import SwiftUI
     let frame = try photo.render(Grade())
     let digest = try PhotoRenderer.fingerprint(frame)
     let source = NSImage(cgImage: frame, size: .zero)
-    renderHash = digest
+    controls = PictureSurface(original: digest)
     originalHash = digest
     original = source
     image = source
@@ -74,9 +74,8 @@ import SwiftUI
       saturation: controls[.saturation], exposure: controls[.exposure],
       warmth: controls[.warmth])
     if grade == Grade() {
-      renderHash = originalHash
       image = original
-      rendered = revision
+      controls.publish(originalHash, revision: revision)
       return
     }
     guard !drawing else { return }
@@ -93,30 +92,46 @@ import SwiftUI
           onError?()
           return
         }
-        renderHash = preview.fingerprint
         image = NSImage(cgImage: preview.image, size: .zero)
-        rendered = target
+        controls.publish(preview.fingerprint, revision: target)
       }
     }
   }
 
+  func reader(gate: Interlock) -> BarCore.Link.PictureReader {
+    let surface = controls
+    return { data in
+      try Self.header(Capture(data), surface: surface, gate: gate, immediate: true)
+    }
+  }
+
   func snapshot(_ request: Capture, gate: Interlock) throws -> Data {
-    guard !closed, request.fence <= gate.fence else { throw FlowError.stale }
-    let started = DispatchTime.now().uptimeNanoseconds
-    let receipt = try controls.observe(
-      window: request.window, sequence: request.sequence,
-      after: request.after, fence: request.fence, rendered: complete)
-    let fields = PictureControl.allCases.map { key in
-      Field(
+    guard let header = try Self.header(request, surface: controls, gate: gate, immediate: false)
+    else { throw FlowError.stale }
+    return header
+  }
+
+  private nonisolated static func header(
+    _ request: Capture, surface: PictureSurface, gate: Interlock, immediate: Bool
+  ) throws -> Data? {
+    guard request.fence <= gate.fence else { throw FlowError.stale }
+    guard
+      let reading = try surface.read(
+        window: request.window, sequence: request.sequence,
+        after: request.after, fence: request.fence, immediate: immediate)
+    else { return nil }
+    let fields = try PictureControl.allCases.map { key -> Field in
+      guard let value = reading.values[key] else { throw FlowError.invalid }
+      return Field(
         name: key.rawValue, role: "slider", ref: key.id, rect: key.rect,
-        focused: false, enabled: true, value: Double(controls[key]), low: -Double(key.limit),
+        focused: false, enabled: true, value: Double(value), low: -Double(key.limit),
         high: Double(key.limit), step: 1)
     }
     let header = Header(
-      seq: request.sequence, window: request.window, ns: started,
+      seq: request.sequence, window: request.window, ns: reading.started,
       fence: request.fence, focused: true, controls: fields, pointer: [-1, -1],
-      state: controls.identity, receipt: receipt, coherent: complete, local_sliders: true,
-      render_hash: renderHash)
+      state: reading.identity, receipt: reading.receipt, coherent: reading.coherent,
+      local_sliders: true, render_hash: reading.digest)
     return try JSONEncoder().encode(header)
   }
 
@@ -137,12 +152,13 @@ import SwiftUI
       ).insetBy(dx: 2, dy: 2)
       visible = !row.isEmpty && rows.visibleRect.contains(row)
     }
-    if try controls.apply(request, gate: gate, visible: visible && complete) {
+    if try controls.apply(request, gate: gate, visible: visible) {
       updatePreview()
     }
   }
 
   func close() {
+    controls.close()
     closed = true
     onError = nil
     rows = nil

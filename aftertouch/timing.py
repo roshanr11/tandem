@@ -111,6 +111,7 @@ class Sample:
     seq: int
     digest: str
     state: str
+    slider_state: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,7 +196,15 @@ class Timeline:
             if c.role == Role.SLIDER and c.value is not None
         }
         self.samples.append(
-            Sample(frame.ns, frame.surface, values, frame.seq, frame.digest, frame.state)
+            Sample(
+                frame.ns,
+                frame.surface,
+                values,
+                frame.seq,
+                frame.digest,
+                frame.state,
+                frame.slider_state,
+            )
         )
         self.prune()
         return True
@@ -213,7 +222,7 @@ class Timeline:
             if s.ns <= ns:
                 if (
                     s.surface == surface
-                    and (state is None or s.state == state)
+                    and (state is None or s.slider_state == state)
                     and ns - s.ns <= max_age_ms * MS
                     and key in s.values
                 ):

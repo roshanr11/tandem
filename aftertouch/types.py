@@ -223,6 +223,14 @@ class Frame:
     bar_focused: bool = False
     # A narrower screen-space sample, padded with black in window coordinates.
     capture_region: Rect | None = None
+    # A host whose state covers *all* approval payloads can also bind the
+    # context that stays stable across the intended slider edit. This never
+    # substitutes for state in policy, consent, reviews or preflight.
+    slider_scope: str | None = field(default=None, repr=False)
+
+    @property
+    def slider_state(self) -> str:
+        return self.state if self.slider_scope is None else self.slider_scope
 
     @property
     def oldest_ns(self):

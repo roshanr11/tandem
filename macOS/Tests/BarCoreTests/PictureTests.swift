@@ -103,3 +103,85 @@ final class PictureTests: XCTestCase {
       try host.observe(window: "external", sequence: 2, after: 0, fence: 0, rendered: true))
   }
 }
+
+extension PictureTests {
+  func testIndependentReadsKeepReceiptOrderAndWaitForRender() throws {
+    let surface = PictureSurface(original: "original")
+    func read(_ seq: Int, _ serial: Int, immediate: Bool = true) throws -> PictureSurface.Reading? {
+      try surface.read(
+        window: "0", sequence: seq, after: serial, fence: gate.fence,
+        immediate: immediate)
+    }
+    XCTAssertThrowsError(try read(1, 0))
+    try start()
+    enable()
+    try surface.open()
+    XCTAssertThrowsError(try surface.open())
+    let before = try XCTUnwrap(read(1, 0))
+    XCTAssertTrue(before.coherent)
+    XCTAssertEqual(before.values[.warmth], 0)
+    XCTAssertEqual(before.digest, "original")
+    XCTAssertNil(try read(2, 1))
+    XCTAssertThrowsError(try read(2, 1, immediate: false))
+    XCTAssertTrue(try surface.apply(request(1), gate: gate, visible: true))
+    let dirty = try XCTUnwrap(read(2, 1, immediate: false))
+    XCTAssertEqual(dirty.receipt?.status, .posted)
+    XCTAssertFalse(dirty.coherent)
+    XCTAssertFalse(surface.publish("old", revision: 0))
+    XCTAssertTrue(surface.publish("one", revision: 1))
+    XCTAssertThrowsError(
+      try surface.apply(request(2, frame: 2, serial: 2), gate: gate, visible: true))
+    let seen = try XCTUnwrap(read(3, 1))
+    XCTAssertTrue(seen.coherent)
+    XCTAssertEqual(seen.digest, "one")
+    XCTAssertEqual(seen.values[.warmth], 1)
+    XCTAssertEqual(seen.identity, before.identity)
+    XCTAssertEqual(before.values[.warmth], 0)
+    XCTAssertEqual(surface.independentReads, 2)
+    let late = request(2, frame: 3, serial: 2)
+    gate.invalidate()
+    XCTAssertFalse(try surface.apply(late, gate: gate, visible: true))
+    XCTAssertEqual(try read(4, 2)?.receipt?.status, .refused)
+    XCTAssertEqual(surface[.warmth], 1)
+    surface.close()
+    XCTAssertFalse(surface.move(.warmth, to: 2))
+    XCTAssertFalse(surface.publish("late", revision: 1))
+    XCTAssertThrowsError(try read(5, 2))
+    XCTAssertThrowsError(try surface.open())
+  }
+
+  func testObserverAndManualChangesNeverMixRenderVersions() throws {
+    let surface = PictureSurface(original: "0")
+    try surface.open()
+    let writer = DispatchGroup()
+    writer.enter()
+    DispatchQueue.global().async {
+      defer { writer.leave() }
+      for i in 1...2500 {
+        let v = i % 40
+        surface.move(.saturation, to: v)
+        surface.publish(String(v), revision: surface.revision)
+      }
+    }
+    var next = 1
+    for _ in 0..<2000 {
+      guard
+        let sample = try surface.read(
+          window: "0", sequence: next, after: 0, fence: 0, immediate: true
+        )
+      else { continue }
+      next += 1
+      if sample.coherent {
+        XCTAssertEqual(sample.digest, String(try XCTUnwrap(sample.values[.saturation])))
+      }
+    }
+    XCTAssertEqual(writer.wait(timeout: .now() + 2), .success)
+    XCTAssertEqual(surface.revision, 2500)
+    XCTAssertTrue(surface.complete)
+    let last = try XCTUnwrap(
+      surface.read(
+        window: "0", sequence: next, after: 0, fence: 0, immediate: false))
+    XCTAssertEqual(last.values[.saturation], 20)
+    XCTAssertEqual(last.digest, "20")
+  }
+}

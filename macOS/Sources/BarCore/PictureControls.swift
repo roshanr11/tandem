@@ -46,7 +46,7 @@ public final class PictureControls {
   public init() {}
   public subscript(_ key: PictureControl) -> Int { values[key, default: 0] }
 
-  // The owner calls these methods on the same actor as the UI. Any
+  // The owner serializes every call, including the observer. Any
   // manual change permanently invalidates earlier observations, including
   // a change immediately followed by its inverse.
   @discardableResult public func move(_ key: PictureControl, to value: Int) -> Bool {

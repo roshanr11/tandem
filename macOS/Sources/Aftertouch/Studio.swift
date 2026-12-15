@@ -605,6 +605,7 @@ struct Destination {
       progress = .launch
       frameCount = 0
       slowestMS = 0
+      scopeDiagnostic = .none
       observations = 0
       lateObservations = 0
       slowestAgeMS = 0
@@ -620,7 +621,7 @@ struct Destination {
     #endif
     do {
       let pipe = try BarCore.Link(
-        interlock: gate,
+        interlock: gate, readPicture: lesson?.reader(gate: gate),
         onMessage: { [weak self] message in
           DispatchQueue.main.async {
             guard let self, self.token == ticket else { return }
@@ -675,6 +676,7 @@ struct Destination {
       }
       try gate.connect(
         windows: accepted.map(\.id), authority: selectedGrant, teaching: internalOnly)
+      try lesson?.open()
       priority.scope = internalOnly ? [] : accepted
       priority.switchKey = UInt16(exactly: keyCode) ?? 100
       try priority.start(keysOnly: accepted.first?.labelsOnly == true, insideApp: internalOnly)
