@@ -30,6 +30,13 @@ enum FrontProblem: String, Error, CaseIterable {
 
   static func reason(for error: Error) -> Self {
     if let problem = error as? Self { return problem }
+    if let refusal = error as? FrontSelection.Refusal {
+      switch refusal {
+      case .changed: return .changed
+      case .ambiguous: return .ambiguous
+      case .busy: return .busy
+      }
+    }
     if let read = error as? Inspection.ReadFailure, read.status == AXError.cannotComplete.rawValue {
       return .busy
     }
@@ -96,49 +103,6 @@ struct Choice: Identifiable {
           scale: scale, bounds: win.frame.integral))
     }
     return choices
-  }
-
-  /// AX supplies the title and actual window object. The public CG list
-  /// supplies PID, geometry and a window number even without recording access.
-  /// Only an explicit request for the front app takes this path.
-  @MainActor static func frontLabels() throws -> Choice {
-    guard AXIsProcessTrusted() else { throw FrontProblem.access }
-    guard let owner = NSWorkspace.shared.frontmostApplication,
-      owner.processIdentifier != getpid(), !owner.isTerminated,
-      let app = owner.localizedName, let bundle = owner.bundleIdentifier
-    else { throw FrontProblem.activate }
-    guard !Inspection.excluded(app), !Inspection.excluded(bundle)
-    else { throw FrontProblem.excluded }
-
-    let pid = owner.processIdentifier
-    let application = AXUIElementCreateApplication(pid)
-    guard AXUIElementSetMessagingTimeout(application, 0.12) == .success
-    else { throw FrontProblem.busy }
-    guard let active = try Inspection.object(application, "AXFocusedWindow")
-    else { throw FrontProblem.activate }
-    guard let title = try Inspection.attribute(active, "AXTitle", String.self), !title.isEmpty
-    else { throw FrontProblem.document }
-    guard !Inspection.excluded(title),
-      try Inspection.attribute(active, "AXSubrole", String.self) == "AXStandardWindow",
-      try Inspection.attribute(active, "AXModal", Bool.self) != true
-    else { throw FrontProblem.excluded }
-    guard let area = try Inspection.shape(active), area.width >= 160, area.height >= 100
-    else { throw FrontProblem.document }
-    guard let (display, scale) = try? coordinateSpace(area),
-      area.width * area.height * CGFloat(scale * scale) <= 24_000_000
-    else { throw FrontProblem.display }
-    guard
-      let rows = CGWindowListCopyWindowInfo(
-        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
-      let number = uniqueWindow(in: rows, pid: pid, bounds: area)
-    else { throw FrontProblem.ambiguous }
-    // Never follow a different document if focus moved during the lookup.
-    guard owner.isActive, let confirmed = try Inspection.object(application, "AXFocusedWindow"),
-      CFEqual(confirmed, active), owner.isActive
-    else { throw FrontProblem.changed }
-    return Choice(
-      window: nil, front: active, number: number, pid: pid, app: app, title: title, bundle: bundle,
-      display: display, scale: scale, bounds: area)
   }
 
   static func uniqueWindow(in rows: [[String: Any]], pid: pid_t, bounds: CGRect) -> CGWindowID? {
@@ -459,7 +423,7 @@ final class Inspection {
     try shape(in: attributes(element, ["AXPosition", "AXSize"]))
   }
 
-  private static func shape(in values: [String: CFTypeRef]) -> CGRect? {
+  static func shape(in values: [String: CFTypeRef]) -> CGRect? {
     guard let p = values["AXPosition"], let s = values["AXSize"],
       CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID()
     else { return nil }

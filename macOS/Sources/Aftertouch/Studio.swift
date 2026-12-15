@@ -68,6 +68,7 @@ private final class SessionActivity {
   @Published var profile = "offline" {
     didSet {
       if profile != oldValue {
+        cancelFront()
         cancelModelCheck()
         clearModels()
         setup = ModelSetup()
@@ -128,7 +129,10 @@ private final class SessionActivity {
         cancelModelCheck()
         clearModels()
       }
-      if showingOptions { discardQuestion() }
+      if showingOptions {
+        cancelFront()
+        discardQuestion()
+      }
       if showingOptions && loadingPicture { cancelPicture() }
       if showingOptions && lesson != nil && gate.active { stop() }
     }
@@ -188,7 +192,15 @@ private final class SessionActivity {
   private var voiceWindow = VoiceWindow()
   private var voiceToken = UUID()
   private var practiceTimer: Timer?
-  private var choiceToken = UUID()
+  @Published private var frontTask: Task<Void, Never>?
+  var pickingFront: Bool { frontTask != nil }
+  private var choiceToken = UUID() {
+    willSet {
+      guard let task = frontTask else { return }
+      task.cancel()
+      frontTask = nil
+    }
+  }
   private var gate = Interlock()
   private(set) var openingTimeout: BarCore.Link.Opening?
   #if DEBUG
@@ -694,9 +706,26 @@ private final class SessionActivity {
     chooseFrontWindow(Choice.frontLabels)
   }
 
-  func chooseFrontWindow(_ read: () throws -> Choice) {
-    guard !ready, !connecting, !openingExample, practice == nil, canTeachFromLabels else { return }
+  func cancelFront() {
+    guard pickingFront else { return }
     choiceToken = UUID()
+    detail = "Cancelled. No window selected."
+  }
+
+  private func frontFailed(_ error: Error) {
+    let problem = FrontProblem.reason(for: error)
+    #if DEBUG
+      frontProblem = problem
+    #endif
+    detail = problem.hint
+  }
+
+  func chooseFrontWindow(_ prepare: () throws -> Choice.FrontRead) {
+    guard !ready, !connecting, !openingExample, !showingOptions, practice == nil,
+      canTeachFromLabels, link == nil, lesson == nil
+    else { return }
+    let ticket = UUID()
+    choiceToken = ticket
     choices = []
     selected = ""
     secondary = ""
@@ -708,17 +737,28 @@ private final class SessionActivity {
     #endif
     do {
       guard readAccess else { throw FrontProblem.access }
-      let choice = try read()
-      choices = [choice]
-      selected = choice.id
-      detail = "Check the window name before connecting."
-    } catch {
-      let problem = FrontProblem.reason(for: error)
-      #if DEBUG
-        frontProblem = problem
-      #endif
-      detail = problem.hint
-    }
+      let read = try prepare()
+      detail = "Checking the front window…"
+      frontTask = Task { [weak self] in
+        let result: Result<Choice, Error>
+        do {
+          try Task.checkCancellation()
+          result = .success(try await read())
+        } catch { result = .failure(error) }
+        guard let self, choiceToken == ticket, !Task.isCancelled else { return }
+        frontTask = nil
+        guard !ready, !connecting, !openingExample, !showingOptions, practice == nil,
+          link == nil, lesson == nil, canTeachFromLabels
+        else { return }
+        do {
+          let choice = try result.get()
+          guard choice.labelsOnly else { throw FrontProblem.excluded }
+          choices = [choice]
+          selected = choice.id
+          detail = "Check the window name before connecting."
+        } catch { frontFailed(error) }
+      }
+    } catch { frontFailed(error) }
   }
 
   func choose() {
@@ -1778,6 +1818,7 @@ private final class SessionActivity {
   }
 
   func intervene(_ reason: String, ns: UInt64, point: CGPoint? = nil) {
+    cancelFront()
     guard link != nil else { return }
     if connecting {
       // There is no running task to resume. Close the interlock and retire

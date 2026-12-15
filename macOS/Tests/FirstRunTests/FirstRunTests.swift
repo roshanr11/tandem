@@ -112,6 +112,75 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(Choice.uniqueWindow(in: [duplicate, row], pid: 91, bounds: bounds), 21)
   }
 
+  func testFrontmostWindowMetadataPreservesOrderAndRejectsAnUnreadableWindow() throws {
+    let bounds = CGRect(x: 40, y: 80, width: 500, height: 220)
+    let row: [String: Any] = [
+      kCGWindowOwnerPID as String: 91,
+      kCGWindowNumber as String: 21,
+      kCGWindowLayer as String: 0,
+      kCGWindowIsOnscreen as String: true,
+      kCGWindowBounds as String: bounds.dictionaryRepresentation,
+    ]
+    var foreign = row
+    foreign[kCGWindowOwnerPID as String] = 92
+    var floating = row
+    floating[kCGWindowLayer as String] = 3
+    var second = row
+    second[kCGWindowNumber as String] = 62
+    second[kCGWindowBounds as String] = bounds.offsetBy(dx: 4, dy: 6).dictionaryRepresentation
+    let rows = try Choice.frontWindows(in: [foreign, floating, row, second], pid: 91)
+    XCTAssertEqual(rows.map(\.number), [21, 62])
+    XCTAssertEqual(rows.first?.bounds, bounds)
+    for key in [kCGWindowLayer, kCGWindowNumber, kCGWindowBounds, kCGWindowIsOnscreen] {
+      var malformed = row
+      malformed.removeValue(forKey: key as String)
+      XCTAssertThrowsError(try Choice.frontWindows(in: [malformed, second], pid: 91))
+    }
+  }
+
+  /// Return the verified read-only choice through a deliberately suspended
+  /// lookup. No extra AX selections, grants, connections or edits.
+  @MainActor @nonobjc func delayedFrontReplies(_ choice: Choice) async throws {
+    for change in 0..<7 {
+      for fail in [false, true] {
+        let isolated = Studio(runtime: "/unused")
+        defer { isolated.quit() }
+        var proceed: CheckedContinuation<Void, Never>?
+        var finished = false
+        isolated.chooseFrontWindow {
+          return {
+            await withCheckedContinuation { proceed = $0 }
+            finished = true
+            if fail { throw FrontProblem.document }
+            return choice
+          }
+        }
+        try await until { proceed != nil }
+        XCTAssertTrue(isolated.pickingFront)
+        XCTAssertFalse(isolated.canStart)
+        switch change {
+        case 0: isolated.cancelFront()
+        case 1: isolated.stop()
+        case 2: isolated.disconnect()
+        case 3: isolated.showingOptions = true
+        case 4: isolated.beginPractice()
+        case 5: isolated.chooseFrontWindow { throw FrontProblem.changed }
+        default: isolated.intervene("takeover", ns: DispatchTime.now().uptimeNanoseconds)
+        }
+        let notice = isolated.detail
+        XCTAssertFalse(isolated.pickingFront)
+        proceed?.resume()
+        try await until { finished }
+        XCTAssertEqual(isolated.detail, notice)
+        XCTAssertNil(isolated.target)
+        XCTAssertTrue(isolated.choices.isEmpty && isolated.sharingScope.isEmpty)
+        XCTAssertFalse(isolated.canStart || isolated.plainText || isolated.sliders)
+        XCTAssertFalse(isolated.microphone || isolated.ready || isolated.connecting)
+      }
+    }
+    print("Mac check | 14 late selection replies discarded across seven changes")
+  }
+
   @MainActor func testDisposableTextEdit() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -280,6 +349,7 @@ final class FirstRunTests: XCTestCase {
     defer { report(studio) }
     print("Mac check | selecting the front window by Accessibility")
     studio.chooseLabels()
+    try await until { !studio.pickingFront }
     #if DEBUG
       if let cause = studio.frontProblem {
         print("Mac check | front selection \(cause.rawValue) | editor active \(editor.isActive)")
@@ -462,6 +532,7 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(
       try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, expected)
     print("Mac check | one verified insertion, takeover callback, explicit resume, disconnect")
+    try await delayedFrontReplies(quick)
   }
 }
 

@@ -52,11 +52,16 @@ In [one Intel run](https://github.com/roshanr11/tandem/actions/runs/49637923697/
 
 The revised [native gate](../macOS/Tests/BarCoreTests/BoundaryTests.swift) can report that exact non-delivery after the earlier character has posted. A new check can finish the remaining text once. We count 24 requests, 23 simulated writes and one declined call. The test peer’s text must match exactly. A second expiry, changed pixels, selection, caret, takeover or missing receipt prevents completion. The [protocol](protocol.md#native-route) still forbids a late call or a repeat of uncertain input.
 
-The [Mac check](../macOS/Tests/FirstRunTests/FirstRunTests.swift) now exercises eight selection failures before the real lookup. Each must clear the old selection and text grant. The picker checks the same focused window again and logs only a fixed failure category in test builds. No automatic switch to another document.
+**Can we isolate a refusal before the first input?** Both Macs [passed on `6c6d58e`](https://github.com/roshanr11/tandem/actions/runs/49667007600). On the [Apple silicon repeat](https://github.com/roshanr11/tandem/actions/runs/49668825930/job/152996837499), the new diagnostic said `busy` while TextEdit was still active. That narrowed it to timeout setup or a blocked Accessibility read. Zero submissions. It doesn’t establish which call failed.
+
+The [picker](../macOS/Sources/Aftertouch/FrontWindow.swift) now separates those cases. While **disconnected**, it pins the front window at the click and checks focus, document details and focus again. Only a busy read may repeat once across all three steps, with one visible normal window of that app, the same identity and bounds, and less than 400 ms elapsed. A reply at one second is too late. Nothing here can reconnect, grant access or issue input.
+
+The [portable tests](../macOS/Tests/BarCoreTests/FrontSelectionTests.swift) force timeouts at each step, move or replace the window, withdraw permission, cancel and advance the clock to each cutoff. The [host test](../macOS/Tests/FirstRunTests/FirstRunTests.swift) checks eight refusals before a real lookup. Separately, it holds a successful and a failed response across each of seven interruptions. All 14 must leave the new state alone. These delayed replies are injected. Only the stage and numeric status of an Accessibility failure can enter that diagnostic.
 
 ```sh
 ./scripts/offline pytest -q tests/test_delayed_text.py
 swift test --package-path macOS --filter BoundaryTests.testConsecutiveCharacter
+swift test --package-path macOS --filter FrontSelectionTests
 ```
 
 These two focused commands exercise the transport and the portable Swift gate. Only the hosted check opens TextEdit. Inspect a partial edit before continuing. Never repeat uncertain text.

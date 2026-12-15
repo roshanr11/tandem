@@ -213,11 +213,18 @@ struct Bar: View {
           }.buttonStyle(ActionButton())
             .accessibilityIdentifier("permission.access")
         } else if studio.canTeachFromLabels {
-          Button(action: studio.chooseLabels) {
-            Label("Use front window", systemImage: "text.viewfinder")
-          }.buttonStyle(ActionButton()).disabled(studio.openingExample)
-            .accessibilityIdentifier("windows.front")
-            .help("Teach from control names in the front window. No screen capture or edits.")
+          if studio.pickingFront {
+            Button(action: studio.cancelFront) {
+              Label("Cancel lookup", systemImage: "xmark")
+            }.buttonStyle(ActionButton()).keyboardShortcut(.cancelAction)
+              .accessibilityIdentifier("windows.cancelFront")
+          } else {
+            Button(action: studio.chooseLabels) {
+              Label("Use front window", systemImage: "text.viewfinder")
+            }.buttonStyle(ActionButton()).disabled(studio.openingExample)
+              .accessibilityIdentifier("windows.front")
+              .help("Teach from control names in the front window. No screen capture or edits.")
+          }
         }
         Button(action: studio.choose) {
           Label(
