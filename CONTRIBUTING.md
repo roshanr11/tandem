@@ -12,62 +12,32 @@ For a [reproducible problem](https://github.com/roshanr11/tandem/issues/new?temp
 
 ## Add a planner
 
-Keep the package separate. The public command is `tandem`. The Python import, extension group and environment variable prefix retain the original `aftertouch` names to keep integrations compatible. Plugins run as trusted local code.
+The [Marker example](examples/marker) is a small, separately installable planner. It can point to a slider by name or ask a question. It has no instructions for editing. From the repository root, with [uv](https://docs.astral.sh/uv/) installed, try
 
-Implement `propose(Request)` and `close()`. For example, a small teaching-only planner in `marker.py` can return a hint for one exactly named visible slider.
-
-```python
-from aftertouch.adapters.base import Capabilities
-from aftertouch.types import Op, Proposal, Role
-
-
-class Marker:
-    capabilities = Capabilities(
-        "marker",
-        ("text", "controls"),
-        "typed proposal",
-        "window pixels",
-        "cooperative",
-        "in process",
-        4096,
-        0,
-        True,
-        "on device",
-    )
-
-    def __init__(self, profile):
-        self.profile = profile
-
-    async def propose(self, request):
-        words = request.instruction.strip().rstrip(".?").casefold()
-        name = words.removeprefix("show me ")
-        c = request.frame.find(name, Role.SLIDER)
-        if c and words.startswith("show me "):
-            return Proposal(op=Op.ANNOTATE, target=c.name)
-        return Proposal(op=Op.ASK, text="Which visible slider should I show?")
-
-    async def close(self):
-        pass
+```sh
+./scripts/check-planner
 ```
 
-Register the factory in your distribution’s `pyproject.toml`.
+This builds Tandem as a wheel, installs both packages into a temporary environment and loads the planner through its installed entry point. The [check](examples/check_marker.py) runs outside the checkout with Python's isolated mode. Expect two correct hints and five questions. No desktop, model or key is needed. Initial dependency and build tool downloads need network access. Your current environment and profile stay unchanged.
 
-```toml
-[project.entry-points."aftertouch.planners"]
-marker = "marker:Marker"
+To write a planner, copy [the three files](examples/marker) to a separate directory. Choose a unique distribution, module and entry point name.
+
+1. In [the planner](examples/marker/tandem_marker.py), declare `capabilities`, implement `async propose(self, request)` and release resources in `async close(self)`. A proposal can request a cue or ask for clarification.
+2. In [pyproject.toml](examples/marker/pyproject.toml), register your factory under `aftertouch.planners`. The entry named `marker` points to `tandem_marker:Marker`. The factory receives the operator's [provider configuration](aftertouch/config.py).
+3. Set `adapter = "plugin-marker"` in [the local profile](examples/marker/profile.toml) or use your new name after `plugin-`. Keep `local_only = true` for on-device use.
+
+To experiment with this example in a development checkout, use a dedicated environment.
+
+```sh
+UV_PROJECT_ENVIRONMENT=.venv-marker uv sync --locked --no-dev --python 3.12
+uv pip install --python .venv-marker/bin/python -e examples/marker
+.venv-marker/bin/tandem doctor --config examples/marker/profile.toml
+.venv-marker/bin/python -I examples/check_marker.py examples/marker/profile.toml
 ```
 
-Install your reviewed package into the same environment, for example `uv pip install --python .venv/bin/python -e ../marker`. Put the following in `runs/marker.toml` after creating the directory.
+**Review a plugin before installing it.** It runs as trusted Python code with access to the request, including its frame. Even `doctor` constructs the planner. The declared modalities and local-only setting cannot sandbox an extension. The separate `check-model` probe only supports built-in request and response adapters.
 
-```toml
-[planner]
-adapter = "plugin-marker"
-
-[session]
-local_only = true
-```
-
-Check the profile with `.venv/bin/tandem doctor --config runs/marker.toml`. The [profile loader](aftertouch/config.py) accepts a single installed entry point. A control packet cannot supply a Python module path. The Mac app bundles a fixed list of trusted profiles.
+The public command is `tandem`. The import, entry point group and environment prefix retain the original `aftertouch` names. The profile loader requires exactly one matching entry point. A control packet cannot supply a module name. The Mac app bundles a fixed list of trusted profiles.
 
 For model-backed planners use [the adapter interface](aftertouch/adapters/base.py) and one strict, complete proposal. Submit no OS events. Declare the true destination, limits and cancellation behavior. Do not forward the entire frame object. Serialize only the explicitly allowed context. Missing targets should produce a question. Test a cancellation-resistant response, a changed target, a malformed or duplicate call and an uncertain effect. Extend [the common contract cases](tests/test_adapters.py) and check that replayed outputs cannot dispatch twice. The [SDK example](examples/session.py) shows event consumption, review, cancellation and disconnect.
 

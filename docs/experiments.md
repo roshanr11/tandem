@@ -109,6 +109,7 @@ We tuned on this workbook. Only 17 turns per model profile used inference. [All 
 
 * In a [pointer study](../results/pointer/wayfinder.json), direct and accessibility routes each finished 24/24 tasks. All 24 Dexter CPU predictions missed the 100 ms cutoff. None was posted. Fresh direct attempts were scored separately.
 * [A closed policy set](../results/review/watch-direct.json) allowed 130 intended actions and zero of 920 risky ones. [Review tests](../results/review/guard-extended.json) use inert destinations. Neither measures attack resistance in arbitrary software.
+* [One external planner](../CONTRIBUTING.md#add-a-planner) installed alongside the Tandem wheel correctly proposed two highlights. It asked about an unknown, duplicate, disabled or offscreen control and an edit request. Run `./scripts/check-planner` to repeat all seven cases on a synthetic frame.
 * [Provider tests](../tests/test_adapters.py) reject a valid-looking proposal inside an error or refusal. Hosted protocol tests use local stand-ins. No paid endpoint was needed.
 
 </details>

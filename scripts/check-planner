@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Install a separate planner and the actual wheel in a disposable environment.
+# Leave the caller's packages and default profile alone.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/tandem planner.XXXXXXXX")"
+trap 'rm -rf -- "$tmp"' EXIT
+tmp="$(cd "$tmp" && pwd)"
+unset VIRTUAL_ENV
+export UV_PROJECT_ENVIRONMENT="$tmp/env"
+export UV_PYTHON="${UV_PYTHON:-3.12}"
+uv sync --locked --no-dev --no-install-project --quiet
+uv build --wheel --out-dir "$tmp/dist" --quiet
+python="$UV_PROJECT_ENVIRONMENT/bin/python"
+uv pip install --quiet --python "$python" --no-deps "$tmp"/dist/*.whl ./examples/marker
+cd "$tmp"
+"$python" -I "$root/examples/check_marker.py" "$root/examples/marker/profile.toml"

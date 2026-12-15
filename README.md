@@ -201,6 +201,8 @@ flowchart TD
 
 **The model-agnostic harness** lives in the `aftertouch` Python package. Implement the [planner interface](CONTRIBUTING.md#add-a-planner) to try another model while keeping the same policy, stop gate and evaluator. A new desktop host can connect through the [native protocol](docs/protocol.md).
 
+**Try a planner swap.** Run `./scripts/check-planner` with uv on Mac or Linux. It builds Tandem, installs [a separate teaching planner](examples/marker) in a temporary environment and checks seven requests. No desktop connection, model weights or account needed.
+
 Observation continues while the planner is busy. The host checks the grant, target, value, timing and current session before posting input. An interruption invalidates old work. An **Apply once** decision belongs to one observed state and expires. The next step needs a new decision.
 
 On supported moving controls, sound onset can hold the gesture locally before the recognizer has a complete word. Tandem compares the samples near “there” with the settled value. Asking for an earlier value starts a new, verified edit. Automatic correction is limited to explicitly configured disposable tasks with agreeing samples.
