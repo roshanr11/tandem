@@ -717,3 +717,59 @@ async def test_mousepad_interrupted_insertion_reports_a_verified_prefix(tmp_path
             await wait_until(lambda: file.read_text() == text[: len(sent)])
         finally:
             driver.close()
+
+
+async def test_command_finder_reads_real_paths_only_on_request(monkeypatch):
+    import io
+    import sys
+    from contextlib import redirect_stdout
+
+    from Xlib.ext import xtest
+    from Xlib.xobject import drawable
+
+    from aftertouch.cli import find_menu
+    from aftertouch.desktop.atspi import Accessibility
+    from aftertouch.desktop.tools import ToolDesktop, ToolLabels
+    from aftertouch.types import Refused
+    from lab.tools import selected
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Unexpected capture, event, menu read or write connection")
+
+    async with selected("mousepad") as (target, file):
+        original = file.read_bytes()
+        monkeypatch.setattr(xtest, "fake_input", unexpected)
+        monkeypatch.setattr(drawable.Drawable, "get_image", unexpected)
+        monkeypatch.setattr(Accessibility, "__init__", unexpected)
+        host = ToolDesktop(target)
+        try:
+            with monkeypatch.context() as mask:
+                mask.setattr(ToolLabels, "menu_paths", unexpected)
+                assert host.capture(target).focused
+                with pytest.raises(Refused):
+                    host.find_menu(target, " ")
+            for phrase, path in (
+                ("How do I look for a word?", "Search → Find"),
+                ("Select everything", "Edit → Select All"),
+                ("Where are line numbers?", "View → Line Numbers"),
+                ("Where do I turn on word wrap?", "Document → Word Wrap"),
+            ):
+                hits = host.find_menu(target, phrase)
+                assert [hit.title for hit in hits] == [path]
+            assert not host.find_menu(target, "Email the file")
+            assert host.overlay.id is None and host.seq == 1
+            assert host.capture(target).focused
+            queries = iter([host.ax.menu_paths(target, float("inf")), ()])
+            monkeypatch.setattr(host.ax, "menu_paths", lambda *_: next(queries))
+            with pytest.raises(Refused, match="changed"):
+                host.find_menu(target, "word wrap")
+        finally:
+            host.close()
+        monkeypatch.setattr(sys, "stdin", io.StringIO("word wrap\n"))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            find_menu(target.window)
+        assert output.getvalue().startswith("Document → Word Wrap")
+        assert original.decode().strip() not in output.getvalue()
+        assert target.document not in output.getvalue()
+        assert file.read_bytes() == original

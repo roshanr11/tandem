@@ -25,6 +25,19 @@ Linux can read visible top-level menus and toolbar controls in tested versions o
 
 Use `--interactive` to type requests in the terminal. The isolated display is headless. The runner checks the selected control and leaves the synthetic file unchanged. These lessons do not open menus, change files or select arbitrary destinations.
 
+### Look inside a menu without opening it
+
+Choose **Local commands** on Mac. Keep a disposable TextEdit document in front, choose **Use front window** and check its name. **Find a menu command** takes a short description such as `select everything`. Choose **Find**. The search stays on your Mac and needs only Accessibility. It works before you connect.
+
+Try the same lookup in a private Linux window. The first example in Mousepad found **Document → Word Wrap**. In Thunar the tested version exposed no commands under View. Tandem can still point to a visible heading.
+
+```sh
+./scripts/offline ./scripts/isolated python -m lab.tools --menu "How do I wrap long lines?"
+./scripts/offline ./scripts/isolated python -m lab.tools --app thunar --menu "word wrap"
+```
+
+In an existing isolated X11 lab, run `tandem windows`, then `tandem find-menu --window ID` and type your query at the prompt. No planner, screen capture or interaction with the menu is involved. A verified title tells you where to look. An item can be dimmed until you change the selection.
+
 ### Make two decisions, one at a time
 
 In the Linux picture editor, choose **Connect**. Select **Allow edits** if you want to try approving a change. Choose **Guide** or press Alt G, type `make it warmer then bring out the colors`, and press Return. Check that Warmth is outlined. Nothing has changed. **Apply once** accepts exactly the displayed edit. **Next step** asks for the second suggestion. You can also work manually in teaching mode. If you take over an editing session, a fresh request is needed after Resume.

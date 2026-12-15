@@ -191,6 +191,23 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(quick.bounds, target.bounds)
     XCTAssertNil(quick.window)
     XCTAssertNotNil(quick.front)
+    // Search the menu of this non-private synthetic window but never open
+    // the menu, supply a shortcut, share a path with a model or connect.
+    let installed = try XCTUnwrap(env["TANDEM_HOST_APP"])
+    let catalogue = URL(fileURLWithPath: installed).appendingPathComponent(
+      "Contents/Resources/menu_topics.json")
+    let start = ContinuousClock.now
+    let commands = try await MenuLookup.find("select everything", in: quick, catalogue: catalogue)
+    let lookup = start.duration(to: .now)
+    XCTAssertTrue(commands.contains { $0.parts == ["Edit", "Select All"] })
+    let unsafe = try await MenuLookup.find("show recent files", in: quick, catalogue: catalogue)
+    XCTAssertTrue(unsafe.isEmpty)
+    XCTAssertTrue(studio.sharingScope.isEmpty)
+    XCTAssertEqual(studio.phase, .disconnected)
+    XCTAssertFalse(studio.microphone)
+    XCTAssertTrue(editor.isActive)
+    XCTAssertEqual(try Data(contentsOf: file), original)
+    print("Mac check | local menu matches \(commands.count) | search time \(lookup)")
     let labels = try Inspection(choice: quick, allowText: true).inspect()
     let teachable = try XCTUnwrap(
       labels.fields.first { $0.role == "text" && $0.focused })

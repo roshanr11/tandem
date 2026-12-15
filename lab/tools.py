@@ -13,6 +13,7 @@ from Xlib import X, display
 from aftertouch.adapters.rules import Rules
 from aftertouch.desktop.tools import ToolDesktop
 from aftertouch.desktop.x11 import windows
+from aftertouch.menus import describe
 from aftertouch.policy import Grant
 from aftertouch.session import Session
 
@@ -49,10 +50,18 @@ async def selected(app):
             yield target, path
 
 
-async def run(app: str, interactive=False):
+async def run(app: str, interactive=False, menu=None):
     async with selected(app) as (target, path):
         original = path.read_bytes()
         host = ToolDesktop(target)
+        if menu:
+            try:
+                print(describe(host.find_menu(target, menu)))
+                assert path.read_bytes() == original
+                assert windows(pid=target.pid) == [target]
+            finally:
+                host.close()
+            return
         async with Session(host, Rules()) as session:
             first = await session.connect([Grant(target)])
             print(f"{app} · {len(first.controls)} controls · local teaching")
@@ -97,5 +106,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", choices=tuple(TASKS), default="mousepad")
     parser.add_argument("--interactive", action="store_true")
+    parser.add_argument("--menu", help="Read a menu path for a sample query without opening it")
     args = parser.parse_args()
-    asyncio.run(run(args.app, args.interactive))
+    asyncio.run(run(args.app, args.interactive, args.menu))

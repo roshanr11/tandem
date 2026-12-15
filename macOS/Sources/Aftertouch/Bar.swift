@@ -248,6 +248,9 @@ struct Bar: View {
             "Local teaching uses control names, positions and settings. No screenshots or edits."
           )
           .foregroundStyle(Color.sea).fixedSize(horizontal: false, vertical: true)
+          if studio.readAccess && studio.canTeachFromLabels {
+            MenuFinder(choice: front, announce: studio.announce).id(front.selectionID)
+          }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

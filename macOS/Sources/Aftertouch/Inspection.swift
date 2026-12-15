@@ -11,6 +11,7 @@ struct Choice: Identifiable {
   // A label-only choice has an AX window identity and no capturable window.
   let window: SCWindow?
   let front: AXUIElement?
+  let selectionID = UUID()
   let number: CGWindowID
   var labelsOnly: Bool { window == nil && front != nil }
   var builtIn: Bool { window == nil && front == nil }

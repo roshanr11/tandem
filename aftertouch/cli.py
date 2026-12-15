@@ -103,6 +103,30 @@ def available():
     return windows()
 
 
+def find_menu(window: str):
+    seen = {win.window: win for win in available()}
+    if window not in seen:
+        raise Refused("Choose one private window from tandem windows.")
+    from .desktop.tools import ToolDesktop
+    from .menus import describe
+
+    if sys.stdin.isatty():
+        print("Search command names locally. No menu will open. Enter a few words.", flush=True)
+    words = sys.stdin.readline(164).rstrip("\r\n")
+    if not words:
+        return
+    host = ToolDesktop(seen[window])
+    try:
+        print(describe(host.find_menu(seen[window], words)))
+    except Exception as error:
+        # Never print accessibility transport errors, menu paths or window titles.
+        raise Refused(
+            "I couldn't verify that menu. Check the front window and try again."
+        ) from error
+    finally:
+        host.close()
+
+
 def _launch(args):
     profile = _profile(args)
     aliases = {}
@@ -281,6 +305,10 @@ def main():
     _model_flags(probe)
     commands.add_parser("schema", help="Print v1 control schemas")
     commands.add_parser("windows", help="List visible windows on the private lab display")
+    finder = commands.add_parser(
+        "find-menu", help="Look up a command by name in the selected app’s menus. Local, read-only"
+    )
+    finder.add_argument("--window", required=True, help="Selected window id from windows")
     for name in ("serve", "shell"):
         ap = commands.add_parser(
             name, help="Local stdio protocol" if name == "serve" else "Keyboard client"
@@ -329,6 +357,8 @@ def main():
             )
         if args.name == "windows":
             print(json.dumps([asdict(w) for w in available()], indent=2))
+        if args.name == "find-menu":
+            find_menu(args.window)
         if args.name == "serve":
             asyncio.run(serve(_launch(args)))
         if args.name == "shell":

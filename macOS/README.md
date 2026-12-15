@@ -50,6 +50,7 @@ In a session, toggle the mic separately with Shift Command M. Say “Tandem” b
 
 | What you want | What to allow in macOS | What to choose in Tandem |
 | --- | --- | --- |
+| Find a menu command | Accessibility | Choose **Local commands**, **Use front window**, then **Find a menu command**. No connection needed. |
 | A cue from local control names | Accessibility | Bring the other window forward. Choose **Use front window**, check its name, then **Connect to teach**. |
 | Screen-based teaching | Accessibility and Screen Recording | **List windows**, select one and leave both edit switches off. |
 | A specific kind of edit | Both of the above | Choose the window, enable only the kind of edit you need and check the scope before connecting. |
@@ -58,6 +59,12 @@ In a session, toggle the mic separately with Shift Command M. Say “Tandem” b
 Desktop permissions apply system-wide. Use **Allow Accessibility** and **Allow Screen Recording** separately, only as needed. Look in System Settings → Privacy & Security → Accessibility and Screen & System Audio Recording (Screen Recording on some versions). macOS may require a quit and reopen. **Refresh windows** updates an existing list.
 
 Local front-window teaching reads accessible names, positions and settings. It cannot use images, send edits or switch windows. Names can contain private information. Screen-based connections can capture the selected window for verification even if the planner sees only labels. [What the system shares](../SECURITY.md)
+
+## Search the front app’s menus
+
+In TextEdit, try `select everything` or `check spelling` in **Find a menu command**. Press Return or choose **Find**. Check the path in the actual menu. A command might be dimmed. Use **Close search** to clear the query and results.
+
+This separate search can read the names of commands in closed menus. It looks for [common English commands](../aftertouch/menu_topics.json) in selected headings. It does not open the menu, run a command or send anything to a model. Apps may hide their commands until a menu opens. Choose **Use front window** again if you change documents.
 
 ## First live document
 

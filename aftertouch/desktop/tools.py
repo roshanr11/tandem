@@ -7,16 +7,18 @@ capture, media or input interface. The overlay is a separate shaped window.
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import replace
 
 from jeepney import new_method_call
 from PIL import Image
 from Xlib import X, display
 
+from ..menus import BRANCHES, HEADINGS, CommandPath, MenuQuery, command_path
 from ..timing import RealClock
 from ..tour import safe_label
 from ..types import Control, Frame, Rect, Refused, Role, Surface
-from .atspi import A11Y, ACCESS, PROPS, ROLES, TreeReader
+from .atspi import A11Y, ACCESS, PROPS, ROLES, Element, TreeReader
 from .overlay import Overlay
 from .x11 import _focus, _verify_surface
 
@@ -83,6 +85,56 @@ class ToolLabels(TreeReader):
                 if isinstance(name, str) and 1 <= len(name) <= 80 and name.isprintable()
             )
 
+    def menu_paths(self, surface: Surface, deadline: float) -> tuple[CommandPath, ...]:
+        """An explicit one-off lookup. The normal capture path never calls this."""
+        menus = [
+            (Element(*c.ref.split("|", 1)), (c.name,))
+            for c in self.read(surface)
+            if c.role == Role.MENU and c.name in HEADINGS
+        ]
+        results = []
+        with self.guard:
+            root = self._selected_root(surface)
+            remaining = 256
+            visited = set()
+            while menus:
+                node, parents = menus.pop()
+                if (
+                    node in visited
+                    or len(visited) >= 32
+                    or node.bus != root.bus
+                    or time.monotonic() >= deadline
+                ):
+                    raise Refused("I couldn't verify this menu.")
+                visited.add(node)
+                children = self._children(node)
+                remaining -= len(children)
+                if remaining < 0 or any(child.bus != root.bus for child in children):
+                    raise Refused("I couldn't verify the menu items.")
+                roles = self._batch(
+                    [new_method_call(child.addr(ACCESS), "GetRoleName") for child in children]
+                )
+                items = [
+                    (child, role)
+                    for child, role in zip(children, roles, strict=True)
+                    if role in ("menu item", "radio menu item", "check menu item", "menu")
+                ]
+                names = self._batch(
+                    [
+                        new_method_call(c.addr(PROPS), "Get", "ss", (ACCESS, "Name"))
+                        for c, _ in items
+                    ]
+                )
+                for (child, role), (_, name) in zip(items, names, strict=True):
+                    if not isinstance(name, str) or len(name) > 80:
+                        continue
+                    if role == "menu":
+                        if len(parents) == 1 and name.strip(" ") in BRANCHES:
+                            menus.append((child, parents + (name.strip(" "),)))
+                    elif hit := command_path(parents + (name,)):
+                        results.append(hit)
+        return tuple(results)
+
 
 class ToolDesktop:
     """One-window label-only teaching. No listener for global keystrokes."""
@@ -143,6 +195,23 @@ class ToolDesktop:
         )
 
         return replace(frame, controls=tuple(c for c in frame.controls if safe_label(frame, c)))
+
+    def find_menu(self, surface: Surface, text: str) -> tuple[CommandPath, ...]:
+        query = MenuQuery(text)
+        deadline = time.monotonic() + 2.5
+        if not self._front(surface):
+            raise Refused("Bring the selected window to the front.")
+        first = query.matches(self.ax.menu_paths(surface, deadline))
+        if not first:
+            return ()
+        if (
+            not self._front(surface)
+            or first != query.matches(self.ax.menu_paths(surface, deadline))
+            or time.monotonic() >= deadline
+            or not self._front(surface)
+        ):
+            raise Refused("The window or menu changed. Try again.")
+        return first
 
     def pointer(self):
         raise Refused("No pointer in the teaching view")

@@ -40,6 +40,7 @@ install -m 644 macOS/Art/Point-Reyes.png "$TANDEM_COVE_APP/Contents/Resources/Po
 /usr/bin/codesign --verify --strict "$TANDEM_COVE_APP"
 install -m 755 "$bin/Tandem" "$app/Contents/MacOS/Tandem"
 install -m 644 macOS/Info.plist "$app/Contents/Info.plist"
+install -m 644 aftertouch/menu_topics.json "$app/Contents/Resources/menu_topics.json"
 /usr/bin/plutil -insert TandemRuntime -string "$AFTERTOUCH_PYTHON" "$app/Contents/Info.plist"
 for name in offline llama-guide llama llama-labels ollama ollama-labels responses gemini compatible chat-private anthropic openrouter; do
     if [[ -f "configs/$name.toml" ]]; then

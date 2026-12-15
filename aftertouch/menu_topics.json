@@ -1,0 +1,701 @@
+{
+  "headings": [
+    "Edit",
+    "View",
+    "Search",
+    "Document",
+    "Format",
+    "Text",
+    "Tools",
+    "Insert",
+    "Arrange",
+    "Select",
+    "Object",
+    "Path",
+    "Image",
+    "Colors",
+    "Layer",
+    "Filters",
+    "Transform",
+    "Canvas",
+    "Table"
+  ],
+  "submenus": [
+    "Find",
+    "Font",
+    "Text",
+    "Convert",
+    "Spelling and Grammar",
+    "Transformations",
+    "Alignment",
+    "Align",
+    "Zoom",
+    "Arrange",
+    "Rotate",
+    "Flip",
+    "Transform",
+    "Show",
+    "Adjustments",
+    "Sort",
+    "Style",
+    "Paragraph",
+    "Indentation"
+  ],
+  "fillers": [
+    "a",
+    "an",
+    "the",
+    "my",
+    "i",
+    "we",
+    "me",
+    "you",
+    "do",
+    "does",
+    "can",
+    "could",
+    "how",
+    "where",
+    "which",
+    "what",
+    "is",
+    "are",
+    "there",
+    "this",
+    "these",
+    "here",
+    "it",
+    "please",
+    "help",
+    "command",
+    "menu",
+    "option",
+    "let",
+    "lets",
+    "to",
+    "for",
+    "in",
+    "on",
+    "off",
+    "turn",
+    "use",
+    "using",
+    "want",
+    "need",
+    "make",
+    "change",
+    "set",
+    "should",
+    "s"
+  ],
+  "topics": [
+    {
+      "titles": [
+        "Find",
+        "Find Text",
+        "Find in Document",
+        "Show Find Bar"
+      ],
+      "terms": [
+        "search",
+        "search text",
+        "look for a word",
+        "find a word",
+        "locate text",
+        "search this document",
+        "search for a phrase",
+        "look up a word",
+        "look for text",
+        "search for a word",
+        "find a phrase"
+      ],
+      "hint": "Search within the document for a word or phrase."
+    },
+    {
+      "titles": [
+        "Find Next"
+      ],
+      "terms": [
+        "next match",
+        "next occurrence"
+      ],
+      "hint": "Jump to the next match."
+    },
+    {
+      "titles": [
+        "Find Previous"
+      ],
+      "terms": [
+        "previous match",
+        "previous occurrence"
+      ],
+      "hint": "Jump to the previous match."
+    },
+    {
+      "titles": [
+        "Find and Replace",
+        "Replace",
+        "Replace Text"
+      ],
+      "terms": [
+        "swap a word",
+        "replace a word",
+        "search and replace",
+        "replace every occurrence",
+        "change a word everywhere",
+        "replace all"
+      ],
+      "hint": "Look for matching text and choose what to put in its place."
+    },
+    {
+      "titles": [
+        "Select All"
+      ],
+      "terms": [
+        "select everything",
+        "highlight all the text",
+        "select all text",
+        "highlight everything"
+      ],
+      "hint": "Select all the items in the current area."
+    },
+    {
+      "titles": [
+        "Go to",
+        "Go to Line"
+      ],
+      "terms": [
+        "jump to a line",
+        "go to line number",
+        "jump to line number"
+      ],
+      "hint": "Jump to a location in the document."
+    },
+    {
+      "titles": [
+        "Line Numbers",
+        "Show Line Numbers",
+        "Hide Line Numbers"
+      ],
+      "terms": [
+        "show line numbers",
+        "hide line numbers",
+        "number each line",
+        "numbers by the lines",
+        "see line numbers"
+      ],
+      "hint": "Look for numbers beside the lines of text."
+    },
+    {
+      "titles": [
+        "Word Wrap",
+        "Wrap Lines",
+        "Wrap to Window",
+        "Wrap to Page",
+        "Wrap Text",
+        "Line Wrap",
+        "Soft Wrap"
+      ],
+      "terms": [
+        "wrap long lines",
+        "stop text going off the edge",
+        "fit text to window",
+        "keep text on screen",
+        "text wraps",
+        "wrap words",
+        "wrap lines of text",
+        "fit long lines",
+        "wrap text",
+        "word wrap"
+      ],
+      "hint": "Control how long lines fit the window or page."
+    },
+    {
+      "titles": [
+        "Auto Indent",
+        "Automatic Indentation"
+      ],
+      "terms": [
+        "automatic indent",
+        "indent new lines"
+      ],
+      "hint": "Start new lines at the same indentation as the surrounding text."
+    },
+    {
+      "titles": [
+        "Increase Indent",
+        "Indent"
+      ],
+      "terms": [
+        "indent more",
+        "move paragraph right"
+      ],
+      "hint": "Move the selected lines farther from the margin."
+    },
+    {
+      "titles": [
+        "Decrease Indent",
+        "Outdent"
+      ],
+      "terms": [
+        "indent less",
+        "move paragraph left",
+        "remove indentation"
+      ],
+      "hint": "Move the selected lines closer to the margin."
+    },
+    {
+      "titles": [
+        "Select Font",
+        "Show Fonts",
+        "Fonts",
+        "Font"
+      ],
+      "terms": [
+        "different typeface",
+        "choose font",
+        "typeface",
+        "font family",
+        "font style",
+        "change font"
+      ],
+      "hint": "Choose how the letters look."
+    },
+    {
+      "titles": [
+        "Bigger",
+        "Larger",
+        "Increase Font Size",
+        "Bigger Text",
+        "Increase Size"
+      ],
+      "terms": [
+        "bigger font",
+        "bigger text",
+        "bigger letters",
+        "increase text size",
+        "enlarge text",
+        "larger letters",
+        "larger font",
+        "text larger"
+      ],
+      "hint": "Increase the size of text."
+    },
+    {
+      "titles": [
+        "Smaller",
+        "Decrease Font Size",
+        "Smaller Text",
+        "Decrease Size"
+      ],
+      "terms": [
+        "smaller font",
+        "smaller text",
+        "smaller letters",
+        "decrease text size",
+        "shrink text",
+        "reduce font size"
+      ],
+      "hint": "Reduce the size of text."
+    },
+    {
+      "titles": [
+        "Bold"
+      ],
+      "terms": [
+        "bold text",
+        "thicker letters",
+        "bold letters"
+      ],
+      "hint": "Use heavier lettering for emphasis."
+    },
+    {
+      "titles": [
+        "Italic",
+        "Italics"
+      ],
+      "terms": [
+        "italic text",
+        "slant letters",
+        "slanted letters",
+        "italicize text"
+      ],
+      "hint": "Slant the letters for emphasis."
+    },
+    {
+      "titles": [
+        "Underline"
+      ],
+      "terms": [
+        "underline text",
+        "line under text",
+        "underline words"
+      ],
+      "hint": "Draw a line under the letters."
+    },
+    {
+      "titles": [
+        "Strikethrough",
+        "Strike Through"
+      ],
+      "terms": [
+        "cross out text",
+        "strike out",
+        "line through text"
+      ],
+      "hint": "Draw a line through the letters."
+    },
+    {
+      "titles": [
+        "Center",
+        "Align Center",
+        "Center Text"
+      ],
+      "terms": [
+        "center paragraph",
+        "center text",
+        "center heading",
+        "middle of line",
+        "centre text"
+      ],
+      "hint": "Place the text in the middle of the line."
+    },
+    {
+      "titles": [
+        "Align Left",
+        "Left Align"
+      ],
+      "terms": [
+        "left align text",
+        "flush left"
+      ],
+      "hint": "Line up text along the left margin."
+    },
+    {
+      "titles": [
+        "Align Right",
+        "Right Align"
+      ],
+      "terms": [
+        "right align text",
+        "flush right"
+      ],
+      "hint": "Line up text along the right margin."
+    },
+    {
+      "titles": [
+        "Make Rich Text",
+        "Rich Text"
+      ],
+      "terms": [
+        "format text",
+        "enable formatting",
+        "allow formatting",
+        "convert to rich text"
+      ],
+      "hint": "Switch to a format that supports fonts and styles."
+    },
+    {
+      "titles": [
+        "Make Plain Text",
+        "Plain Text"
+      ],
+      "terms": [
+        "convert to plain text",
+        "remove formatting",
+        "text only"
+      ],
+      "hint": "Convert to unstyled text. This can remove formatting."
+    },
+    {
+      "titles": [
+        "Show Spelling and Grammar",
+        "Check Spelling",
+        "Check Document Now",
+        "Spell Check",
+        "Spelling"
+      ],
+      "terms": [
+        "check my spelling",
+        "spellcheck",
+        "spelling mistakes",
+        "find typos",
+        "check grammar",
+        "spelling and grammar"
+      ],
+      "hint": "Look for possible mistakes in the document."
+    },
+    {
+      "titles": [
+        "Check Spelling While Typing",
+        "Check Spelling as You Type"
+      ],
+      "terms": [
+        "check spelling as i type",
+        "underline misspelled words",
+        "check spelling while typing",
+        "live spell check"
+      ],
+      "hint": "Check words as you type."
+    },
+    {
+      "titles": [
+        "Show Ruler",
+        "Hide Ruler",
+        "Ruler"
+      ],
+      "terms": [
+        "ruler",
+        "see margins"
+      ],
+      "hint": "Look above the document for margins and tab stops."
+    },
+    {
+      "titles": [
+        "Uppercase",
+        "Make Upper Case",
+        "To Uppercase",
+        "Upper Case"
+      ],
+      "terms": [
+        "all caps",
+        "capital letters",
+        "uppercase text"
+      ],
+      "hint": "Change the selected letters to capitals."
+    },
+    {
+      "titles": [
+        "Lowercase",
+        "Make Lower Case",
+        "To Lowercase",
+        "Lower Case"
+      ],
+      "terms": [
+        "small letters",
+        "lowercase text"
+      ],
+      "hint": "Change the selected letters to lowercase."
+    },
+    {
+      "titles": [
+        "Zoom In"
+      ],
+      "terms": [
+        "zoom closer",
+        "magnify",
+        "bigger view",
+        "zoom in on picture"
+      ],
+      "hint": "Look more closely without resizing the document."
+    },
+    {
+      "titles": [
+        "Zoom Out"
+      ],
+      "terms": [
+        "zoom back",
+        "smaller view",
+        "see more at once"
+      ],
+      "hint": "See a larger area of the document."
+    },
+    {
+      "titles": [
+        "Actual Size",
+        "Zoom to 100%",
+        "Reset Zoom",
+        "Normal Size"
+      ],
+      "terms": [
+        "normal zoom",
+        "zoom to actual size",
+        "original zoom",
+        "100 percent"
+      ],
+      "hint": "Return the view to its standard scale."
+    },
+    {
+      "titles": [
+        "Fullscreen",
+        "Full Screen",
+        "Enter Full Screen",
+        "Exit Full Screen"
+      ],
+      "terms": [
+        "full screen",
+        "fill the screen",
+        "leave full screen",
+        "whole screen"
+      ],
+      "hint": "Change how much of the display the app uses."
+    },
+    {
+      "titles": [
+        "Toolbar",
+        "Show Toolbar",
+        "Hide Toolbar",
+        "Show Tool Bar",
+        "Hide Tool Bar"
+      ],
+      "terms": [
+        "show toolbar",
+        "hide toolbar",
+        "bring back toolbar",
+        "tool bar"
+      ],
+      "hint": "Find the strip of tools near the top of the window."
+    },
+    {
+      "titles": [
+        "Statusbar",
+        "Status Bar",
+        "Show Status Bar",
+        "Hide Status Bar"
+      ],
+      "terms": [
+        "status bar",
+        "show status bar",
+        "hide status bar"
+      ],
+      "hint": "Find the strip of information at the bottom of the window."
+    },
+    {
+      "titles": [
+        "Crop",
+        "Crop Image",
+        "Crop to Selection"
+      ],
+      "terms": [
+        "trim a picture",
+        "crop a photo",
+        "trim edges",
+        "crop a picture",
+        "crop an image"
+      ],
+      "hint": "Keep a chosen part of the picture."
+    },
+    {
+      "titles": [
+        "Resize",
+        "Resize Image",
+        "Scale Image",
+        "Adjust Size",
+        "Image Size"
+      ],
+      "terms": [
+        "resize a picture",
+        "resize a photo",
+        "image dimensions",
+        "resize an image",
+        "shrink picture",
+        "image size"
+      ],
+      "hint": "Change the dimensions of the picture."
+    },
+    {
+      "titles": [
+        "Rotate Left",
+        "Rotate Counterclockwise",
+        "Rotate 90° Counterclockwise"
+      ],
+      "terms": [
+        "rotate left",
+        "turn picture left",
+        "rotate image left"
+      ],
+      "hint": "Rotate a quarter turn to the left."
+    },
+    {
+      "titles": [
+        "Rotate Right",
+        "Rotate Clockwise",
+        "Rotate 90° Clockwise"
+      ],
+      "terms": [
+        "rotate right",
+        "turn picture right",
+        "rotate image right"
+      ],
+      "hint": "Rotate a quarter turn to the right."
+    },
+    {
+      "titles": [
+        "Flip Horizontal",
+        "Flip Horizontally"
+      ],
+      "terms": [
+        "mirror image",
+        "horizontal flip",
+        "flip picture sideways"
+      ],
+      "hint": "Reflect the image from left to right."
+    },
+    {
+      "titles": [
+        "Adjust Color",
+        "Adjust Colors",
+        "Color Balance",
+        "Hue-Saturation",
+        "Hue and Saturation"
+      ],
+      "terms": [
+        "adjust colors",
+        "fix colors",
+        "saturation",
+        "make colors pop",
+        "colour",
+        "picture warmer",
+        "colors richer"
+      ],
+      "hint": "Look for controls that change the colors in the picture."
+    },
+    {
+      "titles": [
+        "Bring to Front",
+        "Raise to Top"
+      ],
+      "terms": [
+        "put on top",
+        "move to front",
+        "bring forward"
+      ],
+      "hint": "Move the selected object in front of the others."
+    },
+    {
+      "titles": [
+        "Send to Back",
+        "Lower to Bottom"
+      ],
+      "terms": [
+        "move behind",
+        "put behind",
+        "move to back"
+      ],
+      "hint": "Move the selected object behind the others."
+    },
+    {
+      "titles": [
+        "Group",
+        "Group Objects"
+      ],
+      "terms": [
+        "group together",
+        "group selected items",
+        "move objects together"
+      ],
+      "hint": "Keep selected objects together as a group."
+    },
+    {
+      "titles": [
+        "Ungroup",
+        "Ungroup Objects"
+      ],
+      "terms": [
+        "separate objects",
+        "break group apart"
+      ],
+      "hint": "Work with the individual objects again."
+    }
+  ]
+}
