@@ -145,7 +145,17 @@ struct Grab: NSViewRepresentable {
     }
   }
 
+  #if DEBUG
+    private(set) var longestLayout = Duration.zero
+    private(set) var layoutCount = 0
+  #endif
+
   private func resize() {
+    #if DEBUG
+      layoutCount += 1
+      let started = ContinuousClock.now
+      defer { longestLayout = max(longestLayout, started.duration(to: .now)) }
+    #endif
     let size = host.intrinsicContentSize
     guard size.width > 100, size.height > 40, let screen = window.screen ?? NSScreen.main else {
       return

@@ -12,6 +12,17 @@ import XCTest
 /// contributor's desktop. No grant prompts, simulated human input or captures
 /// of the display. Logs consist only of test milestones and permission flags.
 final class FirstRunTests: XCTestCase {
+  // Measure existing sleeps. Adding a separate timer or message pump
+  // could itself change scheduling on a background Mac test process.
+  @MainActor @nonobjc func waitForUI(for duration: Duration, line: UInt = #line) async throws {
+    let started = ContinuousClock.now
+    try await Task.sleep(for: duration)
+    let extra = started.duration(to: .now) - duration
+    if extra > .milliseconds(500) {
+      print("Mac check | UI wake late by \(extra) at test line \(line)")
+    }
+  }
+
   @MainActor @nonobjc func until(
     line: UInt = #line, _ predicate: @escaping @MainActor () -> Bool
   ) async throws {
@@ -21,12 +32,15 @@ final class FirstRunTests: XCTestCase {
         print("Mac check | deadline at test line \(line)")
         throw FlowError.unavailable
       }
-      try await Task.sleep(for: .milliseconds(80))
+      try await waitForUI(for: .milliseconds(80), line: line)
     }
   }
 
   @MainActor @nonobjc func report(_ studio: Studio) {
     #if DEBUG
+      print(
+        "Mac check | longest main delivery \(studio.longestDelivery) | handler \(studio.longestHandler)"
+      )
       print(
         "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS) | transport \(studio.transport?.rawValue ?? "ok") | scope \(studio.scopeDiagnostic.rawValue)"
       )

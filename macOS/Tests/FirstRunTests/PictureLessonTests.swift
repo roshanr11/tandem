@@ -112,6 +112,7 @@ extension FirstRunTests {
       print("Mac check | lesson elapsed \(began.duration(to: .now))")
       report(studio)
       #if DEBUG
+        print("Mac check | layouts \(panels.layoutCount) | longest \(panels.longestLayout)")
         print(
           "Mac check | preview \(lesson.previewCheck.rawValue) | offer \(studio.guide?.picture != nil) | retirement \(studio.retirement.rawValue) | draft \(studio.draft.active) | revision \(lesson.revision)"
         )
@@ -155,6 +156,7 @@ extension FirstRunTests {
     XCTAssertFalse(studio.readAccess || studio.screenAccess)
     print("Mac check | local picture connected in teaching without desktop permissions")
     #if DEBUG
+      XCTAssertTrue(studio.reportingActivity)
       var starts = 0
       studio.beforeMicrophoneRequest = {
         starts += 1
@@ -164,7 +166,7 @@ extension FirstRunTests {
       XCTAssertTrue(studio.enablingVoice)
       studio.toggleMic()
       XCTAssertFalse(studio.enablingVoice || studio.microphone)
-      try await Task.sleep(for: .milliseconds(80))
+      try await waitForUI(for: .milliseconds(80))
       XCTAssertEqual(starts, 0)
       studio.toggleMic()
       try await until { !studio.enablingVoice }
@@ -190,7 +192,7 @@ extension FirstRunTests {
     let index = try XCTUnwrap(choices.titles.firstIndex(of: "Color intensity"))
     XCTAssertTrue(question.edit.isEmpty && question.token.isEmpty)
     let budget = studio.remaining
-    try await Task.sleep(for: .milliseconds(240))
+    try await waitForUI(for: .milliseconds(240))
     let topicsImage = try example()
     studio.showOption(index, in: question)
     try await until {
@@ -256,9 +258,12 @@ extension FirstRunTests {
     try await until { studio.guide?.edit == "Saturation  0 → 1" && studio.phase == .ready }
     print("Mac check | saturation offer after \(proposedAt.duration(to: .now))")
     let preview = try XCTUnwrap(studio.guide)
-    try await Task.sleep(for: .milliseconds(250))
+    try await waitForUI(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, manualRevisions)
     try await until { lesson.comparison != nil }
+    #if DEBUG
+      print("Mac check | saturation preview task \(try XCTUnwrap(lesson.previewTime))")
+    #endif
     XCTAssertNil(lesson.previewMessage)
     print("Mac check | saturation comparison ready after \(proposedAt.duration(to: .now))")
     let proof = try XCTUnwrap(lesson.comparison)
@@ -303,7 +308,7 @@ extension FirstRunTests {
     studio.changePace(0.48)
     ask("raise saturation slowly")
     try await until { lesson.value(.saturation) == 2 && lesson.complete }
-    try await Task.sleep(for: .milliseconds(120))
+    try await waitForUI(for: .milliseconds(120))
     let cue = DispatchTime.now().uptimeNanoseconds
     try await until { lesson.value(.saturation) >= 3 && lesson.complete }
     studio.intervene("there", ns: cue)
@@ -312,7 +317,7 @@ extension FirstRunTests {
     let choice = try XCTUnwrap(offer.options.first { $0.side == .earlier })
     XCTAssertEqual(choice.value, "2")
     let settled = lesson.revision
-    try await Task.sleep(for: .milliseconds(250))
+    try await waitForUI(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, settled)
     let readings = try example()
     studio.choose(choice, in: offer)
@@ -322,7 +327,7 @@ extension FirstRunTests {
     }
     try checkImage(Grade(saturation: 2, warmth: 12))
     studio.choose(choice, in: offer)
-    try await Task.sleep(for: .milliseconds(150))
+    try await waitForUI(for: .milliseconds(150))
     XCTAssertEqual(lesson.revision, settled + 1)
     print("Mac check | delayed cue, one fresh correction, stale choice ignored")
     studio.changePace(initialPace)
@@ -338,11 +343,11 @@ extension FirstRunTests {
     let light = try XCTUnwrap(lesson.comparison)
     XCTAssertEqual(light.proposal.control, .exposure)
     let skipped = try XCTUnwrap(studio.guide)
-    try await Task.sleep(for: .milliseconds(250))
+    try await waitForUI(for: .milliseconds(250))
     XCTAssertFalse(lesson.showingPreview)
     let currentLight = try example()
     studio.comparePicture(light)
-    try await Task.sleep(for: .milliseconds(250))
+    try await waitForUI(for: .milliseconds(250))
     XCTAssertTrue(lesson.showingPreview)
     let proposedLight = try example()
     try checkImage(Grade(saturation: 2, warmth: 12))
@@ -358,9 +363,15 @@ extension FirstRunTests {
     try await until { studio.phase == .paused && lesson.complete }
     try checkImage(Grade(saturation: 5, warmth: 12))
     XCTAssertEqual(lesson.revision, settled + 2)
-    try await Task.sleep(for: .milliseconds(240))
+    try await waitForUI(for: .milliseconds(240))
+    #if DEBUG
+      XCTAssertFalse(studio.reportingActivity)
+    #endif
     studio.resume()
     try await until { studio.phase == .ready }
+    #if DEBUG
+      XCTAssertTrue(studio.reportingActivity)
+    #endif
     studio.stop()
     try await until { studio.phase == .paused }
     #if DEBUG
@@ -369,7 +380,8 @@ extension FirstRunTests {
     #endif
     studio.disconnect()
     #if DEBUG
-      try await Task.sleep(for: .milliseconds(80))
+      XCTAssertFalse(studio.reportingActivity)
+      try await waitForUI(for: .milliseconds(80))
       XCTAssertEqual(starts, 1)
       XCTAssertFalse(studio.microphone || studio.enablingVoice)
       studio.beforeMicrophoneRequest = nil

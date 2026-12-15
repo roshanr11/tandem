@@ -296,3 +296,9 @@ On the [hosted Intel Mac](https://github.com/roshanr11/tandem/actions/runs/49629
 ## One shortcut in the disposable workbook
 
 Typing a question returns focus to the worksheet so the person can act. With no window manager inside Xephyr, Alt+H then goes to Gnumeric. F2 also belongs to the editor. The practice desktop now reserves only F6 on the exercise window to return focus to the bar. It does not hook the root window or install an input watcher for this session. Disconnect leaves the sheet open. F6 can still reach **End practice**, but cannot renew the grant. The formula in the hint describes a known exercise we generated. It is never inferred from the person's cell contents.
+
+## The cost of waiting for a preview
+
+In [one Apple silicon check](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889677) the first offer was observed after 9.28 seconds and the comparison after 26.68 seconds. On [Intel](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540) the same two waits were 0.09 and 0.40 seconds. These totals include XCTest scheduling and a deliberate 250 ms pause. The Apple silicon run passed its assertions, but the delay is unacceptable for interactive use. The comparison runs off the main actor. Its measured latency includes returning to that actor.
+
+A nonactivating panel needs to remain responsive when the document is in front. The Mac host now reports a user-initiated activity for a live session, allowing idle system sleep. It releases the activity on pause and disconnect. There is an energy tradeoff while connected. We have not established that App Nap caused the stall. To distinguish slow work from delayed delivery, debug tests separately time dispatch to the main queue, processing, panel layout and existing test sleeps. They add no background poll, document values or raw messages. Performance work never relaxes a preview’s binding to the current picture or its approval deadline.

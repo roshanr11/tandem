@@ -19,10 +19,29 @@ struct Destination {
   let remote: Bool
 }
 
+/// Real-time guidance happens while another app may be in front. Tell
+/// macOS this is user-initiated work. Do not keep the machine awake.
+/// A pause or disconnect releases the activity, even on a failed start.
+private final class SessionActivity {
+  private let token = ProcessInfo.processInfo.beginActivity(
+    options: .userInitiatedAllowingIdleSystemSleep,
+    reason: "Keep live desktop guidance and interruption controls responsive")
+  deinit { ProcessInfo.processInfo.endActivity(token) }
+}
+
 /// All printed content and the correction buffer stay in this in-memory model.
 /// Preferences include presentation settings only.
 @MainActor final class Studio: ObservableObject {
-  @Published var phase: Phase = .disconnected
+  private var activity: SessionActivity?
+  @Published var phase: Phase = .disconnected {
+    didSet {
+      if phase == .disconnected || phase == .paused || link == nil {
+        activity = nil
+      } else if activity == nil {
+        activity = SessionActivity()
+      }
+    }
+  }
   @Published var detail = "Nothing is shared until you connect."
   @Published var choices: [Choice] = []
   @Published var selected = "" {
@@ -195,6 +214,9 @@ struct Destination {
     private(set) var scopeDiagnostic: ScopeDiagnostic = .none
     private(set) var observations = 0
     private(set) var lateObservations = 0
+    private(set) var longestDelivery = Duration.zero
+    private(set) var longestHandler = Duration.zero
+    var reportingActivity: Bool { activity != nil }
     private(set) var slowestAgeMS = 0
     private(set) var verifiedPosts = 0
     private(set) var lateRenderChecks = 0
@@ -751,6 +773,8 @@ struct Destination {
       scopeDiagnostic = .none
       observations = 0
       lateObservations = 0
+      longestDelivery = .zero
+      longestHandler = .zero
       slowestAgeMS = 0
       verifiedPosts = 0
       expiredBeforeCall = 0
@@ -767,9 +791,19 @@ struct Destination {
       let pipe = try BarCore.Link(
         interlock: gate, readPicture: lesson?.reader(gate: gate),
         onMessage: { [weak self] message in
+          #if DEBUG
+            let arrived = ContinuousClock.now
+          #endif
           DispatchQueue.main.async {
             guard let self, self.token == ticket else { return }
+            #if DEBUG
+              let handling = ContinuousClock.now
+              self.longestDelivery = max(self.longestDelivery, arrived.duration(to: handling))
+            #endif
             self.receive(message)
+            #if DEBUG
+              self.longestHandler = max(self.longestHandler, handling.duration(to: .now))
+            #endif
           }
         },
         onError: { [weak self] in
