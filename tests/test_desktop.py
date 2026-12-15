@@ -559,3 +559,49 @@ async def test_kdenlive_grading_strip_with_only_keys():
         if child.returncode is None:
             child.terminate()
             await child.wait()
+
+
+async def test_literal_status_words_in_an_unmodified_editor(tmp_path):
+    """The document can say 'error'. Only observations determine the result."""
+    import asyncio
+    import shutil
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.desktop.x11 import XDesktop
+    from aftertouch.policy import Grant
+    from aftertouch.session import Session
+    from lab.environment import Driver, process, wait_until
+
+    if not shutil.which("mousepad"):
+        pytest.skip("Mousepad is needed for the independent file check")
+    text = "Busy, skipped, denied. Error. Stop and resume."
+    file = tmp_path / "Status.txt"
+    file.write_text("")
+    async with process("mousepad", "--disable-server", str(file)) as surface:
+        driver = Driver()
+        try:
+            driver.focus(surface)
+        finally:
+            driver.close()
+        host = XDesktop([surface], text_windows=(surface,))
+        grant = Grant(
+            surface,
+            control=True,
+            editable=True,
+            disposable=True,
+            shortcuts=frozenset([("ctrl", "s")]),
+        )
+        async with Session(host, Rules()) as session:
+            await session.connect([grant])
+            first = await session.command(f'Help me type "{text}"')
+            assert first.status == "guided" and session.step and session.step.edit
+            token = session.step.edit.token
+            assert text in session.step.edit.label
+            assert file.read_text() == ""
+            # Repeated callbacks may race. Only one can consume the review.
+            attempts = await asyncio.gather(*(session.apply_step(token) for _ in range(4)))
+            assert sum(result.verified for result in attempts) == 1
+            assert not (await session.apply_step(token)).verified
+            assert (await session.command("Save")).verified
+            await wait_until(lambda: file.read_text() == text)
+        assert file.read_text() == text

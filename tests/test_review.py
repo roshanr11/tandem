@@ -293,3 +293,47 @@ async def test_approval_must_survive_the_last_native_check(monkeypatch):
         result = await send
         assert result.status == "held" and not r.events and invoked == [True]
         assert s.reviews.pending is None
+
+
+@pytest.mark.parametrize("accept", [True, False])
+async def test_replacing_a_review_while_an_answer_is_queued(accept):
+    # Neither the old answer nor a late copy can leak into a fresh request.
+    r = Rig()
+    async with Session(r, Rules(), consequence=effect) as s:
+        await s.connect([r.grant(inert=True)])
+        first = asyncio.create_task(s.command("Press ctrl+return to send"))
+        await before(lambda: s.phase == Phase.REVIEW)
+        old = s.reviews.pending.nonce
+        assert s.answer(old, accept)
+        # Submit in this task, before the first coroutine gets its next turn.
+        assert (await s.command("Show me Body")).status == "shown"
+        assert (await first).status == "stopped"
+        assert not r.events
+        second = asyncio.create_task(s.command("Press ctrl+return to send"))
+        await before(lambda: s.phase == Phase.REVIEW)
+        fresh = s.reviews.pending.nonce
+        assert fresh != old and not s.answer(old, True)
+        assert not r.events
+        assert s.answer(fresh, True)
+        assert not s.answer(fresh, True)
+        assert (await second).status == "observed"
+        assert len(r.events) == 1 and r.events[0][1].reviewed
+
+
+async def test_restarting_with_duplicate_ids_cannot_accept_a_prior_review():
+    old = None
+    for _ in range(2):
+        r = Rig()
+        async with Session(r, Rules(), consequence=effect) as s:
+            await s.connect([r.grant(inert=True)])
+            task = asyncio.create_task(s.command("Press ctrl+return to send"))
+            await before(lambda: s.phase == Phase.REVIEW)
+            card = s.reviews.pending
+            if old:
+                assert old.ticket == replace(card.ticket, expires_ns=old.ticket.expires_ns)
+                assert old.nonce != card.nonce
+                assert not s.answer(old.nonce, True)
+            old = card
+            await s.disconnect()
+            assert (await task).status == "stopped"
+            assert not s.answer(card.nonce, True) and not r.events

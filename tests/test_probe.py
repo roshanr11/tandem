@@ -15,7 +15,7 @@ from aftertouch.config import Profile, Provider, load
 from aftertouch.probe import Status, check
 from aftertouch.types import Refused
 
-from .test_chat import ENDPOINT, LOOPBACK, reply
+from .test_chat import ENDPOINT, LOOPBACK, SHOW, reply
 
 
 def install(monkeypatch, handler, endpoint=ENDPOINT, images=False):
@@ -94,7 +94,6 @@ async def test_only_sample_sliders_and_no_reply_echo(monkeypatch, images):
 @pytest.mark.parametrize(
     "proposal",
     [
-        {"op": "click", "target": "Saturation"},
         {"op": "adjust", "target": "Exposure", "amount": 1},
         {"op": "adjust", "target": "Saturation", "amount": -1},
         {"op": "adjust", "target": "Saturation", "amount": 20},
@@ -239,3 +238,90 @@ async def test_registry_id_stays_in_the_body(mode):
     for invalid in ["../folders", "a//b", "/absolute", "remote/cloud-model", "a b", "a?key"]:
         with pytest.raises((ValueError, Refused)):
             Vision(mode, invalid)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"op": "click", "target": "Saturation"},
+        {"op": "focus", "target": "Saturation"},
+        {"op": "adjust_continuously", "target": "Saturation", "amount": 1},
+        {"op": "point", "target": "Saturation", "text": "Use this one."},
+        {"op": "annotate", "target": "Saturation", "keys": []},
+        {"op": "annotate", "target": "Saturation", "point": [0, 0]},
+    ],
+)
+async def test_guided_schema_refuses_direct_operations_even_if_server_ignores_it(monkeypatch, bad):
+    profile, _ = install(
+        monkeypatch, lambda _: httpx.Response(200, json=reply({"amount": 0, **bad}))
+    )
+    assert (await check(profile, consent=ENDPOINT)).status == Status.FORMAT
+
+
+@pytest.mark.parametrize(
+    "vendor,params",
+    [
+        ("responses", {}),
+        ("anthropic", {}),
+        ("openrouter", {}),
+        ("chat", {"endpoint": ENDPOINT}),
+        ("ollama", {}),
+        ("llama", {"socket": "/unused"}),
+    ],
+)
+@pytest.mark.parametrize("labels", [False, True])
+async def test_suggestion_schemas_are_narrower_than_actions(vendor, params, labels):
+    from dataclasses import replace
+
+    from aftertouch.adapters.format import pack
+    from aftertouch.probe import sample
+
+    planner = Vision(vendor, "test", labels_only=labels, **params)
+    try:
+        req = sample()
+        for guided in [True, False]:
+            _, body = planner._request(pack(replace(req, guided=guided), labels_only=labels))
+            if vendor == "responses":
+                schema = body["tools"][0]["parameters"]
+                assert set(schema["properties"]) == set(schema["required"])
+            elif vendor == "anthropic":
+                schema = body["tools"][0]["input_schema"]
+            elif vendor == "ollama":
+                schema = body["format"]
+            else:
+                schema = body["response_format"]["json_schema"]["schema"]
+            props = schema["properties"]
+            if guided:
+                assert set(props["op"]["enum"]) == {"annotate", "adjust", "insert", "ask"}
+                assert set(props) == {"op", "text", "target", "amount"} | (
+                    set() if labels else {"point"}
+                )
+            else:
+                assert "restore" in props["op"]["enum"]
+                assert "keys" in props
+    finally:
+        await planner.close()
+
+
+async def test_strict_guide_uses_its_own_required_fields():
+    planner = Vision("responses", "test")
+    try:
+
+        def packet(**extra):
+            return {
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "function_call",
+                        "name": "propose",
+                        "arguments": json.dumps({**SHOW, "text": None, "point": None, **extra}),
+                    }
+                ],
+            }
+
+        assert planner._parse(packet(), guided=True)[0].target == "Saturation"
+        for extra in ({"keys": None}, {"op": "click"}, {"op": "point"}):
+            with pytest.raises(ModelError):
+                planner._parse(packet(**extra), guided=True)
+    finally:
+        await planner.close()

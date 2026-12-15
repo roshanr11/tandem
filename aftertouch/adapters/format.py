@@ -84,6 +84,24 @@ STRICT = {
 }
 
 
+# A request/response guide needs four kinds of suggestion. Giving small
+# models the entire action vocabulary invites e.g. "point" with instructional
+# text, an invalid combination. The parser enforces this subset as well.
+GUIDE_OPS = ("annotate", "adjust", "insert", "ask")
+
+
+def guide_schema(*, images: bool, strict: bool) -> dict:
+    source = STRICT if strict else SCHEMA
+    fields = ("op", "target", "amount", "text") + (("point",) if images else ())
+    properties = {k: source["properties"][k] for k in fields}
+    properties["op"] = {"type": "string", "enum": list(GUIDE_OPS)}
+    return {
+        **source,
+        "properties": properties,
+        "required": list(fields) if strict else source["required"],
+    }
+
+
 @dataclass(frozen=True)
 class View:
     prompt: str

@@ -18,7 +18,17 @@ from ..types import Frame, Proposal, Refused
 from . import dials
 from .base import Capabilities, ModelError, Request, decode, strict_json
 from .chat import PROTOCOLS, ChatProtocol
-from .format import DIRECTIONS, GUIDE_DIRECTIONS, LOCAL_DIRECTIONS, SCHEMA, STRICT, View, pack
+from .format import (
+    DIRECTIONS,
+    GUIDE_DIRECTIONS,
+    GUIDE_OPS,
+    LOCAL_DIRECTIONS,
+    SCHEMA,
+    STRICT,
+    View,
+    guide_schema,
+    pack,
+)
 from .selection import Menu, classification
 
 MAX_RESPONSE = 1024 * 1024
@@ -229,6 +239,12 @@ class Vision:
         # the exact same finite answer set inside a one-field envelope.
         return self.protocol is not None and self.protocol.output in {"json", "prompt"}
 
+    def _schema(self, guided: bool) -> dict:
+        strict = self.mode == "responses"
+        if guided:
+            return guide_schema(images=not self.labels_only, strict=strict)
+        return STRICT if strict else SCHEMA
+
     def _request(self, view: View, menu: Menu | None = None):
         directions = DIRECTIONS if self.mode == "responses" else LOCAL_DIRECTIONS
         if view.guided:
@@ -243,7 +259,7 @@ class Vision:
                 "Use names only. No coordinates or drags.",
             )
         )
-        schema = menu.schema if menu else SCHEMA
+        schema = menu.schema if menu else self._schema(view.guided)
         system = {"role": "system", "content": menu.instruction if menu else prompt}
         if self.protocol:
             path = "/v1/chat/completions" if self.socket else self.protocol.destination
@@ -329,7 +345,7 @@ class Vision:
                     "type": "function",
                     "name": "propose",
                     "description": "Propose one desktop action for local policy.",
-                    "parameters": STRICT,
+                    "parameters": schema,
                     "strict": True,
                 }
             ],
@@ -337,7 +353,8 @@ class Vision:
             "parallel_tool_calls": False,
         }
 
-    def _parse(self, obj, menu: Menu | None = None):
+    def _parse(self, obj, menu: Menu | None = None, *, guided: bool = False):
+        schema = self._schema(guided)
         usage = obj.get("usage", {})
         if self.protocol:
             body, inp, out = self.protocol.parse(obj)
@@ -375,7 +392,7 @@ class Vision:
             if call["name"] != "propose" or call.get("status", "completed") != "completed":
                 raise ModelError("Unknown or unfinished call")
             arguments = strict_json(call["arguments"])
-            if not isinstance(arguments, dict) or set(arguments) != set(STRICT["required"]):
+            if not isinstance(arguments, dict) or set(arguments) != set(schema["required"]):
                 raise ModelError("Incomplete function arguments")
             body = json.dumps(
                 {k: v for k, v in arguments.items() if v is not None}, allow_nan=False
@@ -390,19 +407,22 @@ class Vision:
             draft = strict_json(body)
             if (
                 not isinstance(draft, dict)
-                or not set(SCHEMA["required"]) <= draft.keys()
-                or draft.keys() - SCHEMA["properties"].keys()
+                or not set(schema["required"]) <= draft.keys()
+                or draft.keys() - schema["properties"].keys()
             ):
                 raise ModelError("Invalid local proposal")
             if draft["op"] == "adjust_continuously":
                 draft.update(op="adjust", continuous=True)
             body = json.dumps(draft, allow_nan=False)
-        return decode(body), _int(inp), _int(out), wall
+        result = decode(body)
+        if guided and (result.op.value not in GUIDE_OPS or result.continuous):
+            raise ModelError("Expected one guided suggestion")
+        return result, _int(inp), _int(out), wall
 
     async def _exchange(self, seq: int, start: int, view: View, menu: Menu | None):
         path, body = self._request(view, menu)
         obj, n, m = await self._json(path, body)
-        result, inp, out, wall = self._parse(obj, menu)
+        result, inp, out, wall = self._parse(obj, menu, guided=view.guided)
         self.history.append(
             Inference(seq, (time.monotonic_ns() - start) / 1e6, n, m, inp, out, wall)
         )
