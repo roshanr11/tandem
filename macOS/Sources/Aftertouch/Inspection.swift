@@ -301,6 +301,19 @@ final class Inspection {
     let status: Int32
   }
 
+  /// A busy app can time out on either read. Only the disarmed teaching
+  /// path may discard that entire pair and start once more. Never combine
+  /// two sides of a failed read or use this helper around input.
+  static func teachingPair<T>(stillTeaching: () -> Bool, read: () throws -> T) throws -> (T, T) {
+    do {
+      return (try read(), try read())
+    } catch let failure as ReadFailure
+      where failure.status == AXError.cannotComplete.rawValue && stillTeaching()
+    {
+      return (try read(), try read())
+    }
+  }
+
   static func read(_ element: AXUIElement, _ key: String) throws -> CFTypeRef? {
     var value: CFTypeRef?
     let status = AXUIElementCopyAttributeValue(element, key as CFString, &value)

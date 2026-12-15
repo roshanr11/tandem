@@ -107,6 +107,8 @@ class Panel:
         # has a single solid RGB swatch and can deliberately freeze it.
         rgb = tuple(int(value) + 4 for value in self.settings.values())
         picture = Image.new("RGB", (4, 4), (4, 4, 4) if self.bad == "frozen" else rgb)
+        if self.bad == "different":
+            picture.putpixel((0, 0), (255, 255, 255))
         header = dict(
             v=1,
             seq=values["seq"],
@@ -263,6 +265,76 @@ async def test_value_without_changed_output_is_uncertain_and_never_resent(tmp_pa
         assert len(panel.posts) == 1 and panel.settings["Saturation"] == 2
         assert (await s.apply_step(token)).status == "held"
         assert len(panel.posts) == 1 and not s.actions.history
+    finally:
+        await service.close()
+        os.close(panel.fd)
+
+
+class LatePanel(Panel):
+    """The host declines before touching a slider. No delay in the input lock."""
+
+    def __init__(self, tmp_path, fault):
+        super().__init__(tmp_path)
+        self.fault = fault
+        self.declined = []
+        self.pending = None
+        self.interrupt = None
+
+    def emit(self, kind, values):
+        if kind == "host.input" and (not self.declined or self.fault == "twice"):
+            self.pending = values
+            self.declined.append(values)
+            return
+        if kind == "host.capture" and self.pending and values["after"] == self.pending["serial"]:
+            op, self.pending = self.pending, None
+            stamp = op["expires_ns"] + (151 if self.fault == "too_late" else 90) * 1_000_000
+            # Simulate a slow native preflight in the observation worker.
+            time.sleep(max(0, (stamp + 10 - time.monotonic_ns()) / 1e9))
+            self.receipt = {k: op[k] for k in ("serial", "frame", "window", "fence", "epoch")}
+            self.receipt.update(status="expired", started_ns=stamp, finished_ns=stamp)
+            if self.fault == "changed":
+                self.settings["Warmth"] = 1
+            if self.fault == "render":
+                self.bad = "different"
+            if self.fault == "elapsed":
+                self.receipt["finished_ns"] += 1
+            if self.fault == "unrelated":
+                self.receipt["frame"] += 1
+            if self.interrupt:
+                self.interrupt()
+        super().emit(kind, values)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["none", "twice", "changed", "render", "stop", "too_late", "elapsed", "unrelated", "motion"],
+)
+async def test_only_unchanged_single_slider_can_follow_proven_non_delivery(tmp_path, fault):
+    panel = LatePanel(tmp_path, fault)
+    service = Service(panel.send, Profile(), native_pipe=panel.path)
+    try:
+        await service.connect(p.Connect(**CONNECT), 0)
+        s = service.session
+        s.set_control(True)
+        if fault == "stop":
+            panel.interrupt = lambda: s.interrupt("stop")
+        if fault == "motion":
+            result = await s.command("raise saturation slowly")
+        else:
+            await s.command("Help me raise saturation by two")
+            token = s.step.edit.token
+            result = await s.apply_step(token)
+            assert (await s.apply_step(token)).status == "held"
+        assert len(panel.declined) == (2 if fault == "twice" else 1)
+        assert panel.declined[0]["report_expiry"] is True
+        if fault == "none":
+            assert result.verified and panel.settings["Saturation"] == 2
+            assert len(panel.posts) == 1
+            first, last = panel.declined[0], panel.posts[0]
+            assert last["serial"] == first["serial"] + 1 and last["frame"] > first["frame"]
+            assert all(first[k] == last[k] for k in ("epoch", "fence", "ref", "window", "stroke"))
+        else:
+            assert not result.verified and not panel.posts and panel.settings["Saturation"] == 0
     finally:
         await service.close()
         os.close(panel.fd)

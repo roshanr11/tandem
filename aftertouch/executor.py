@@ -156,10 +156,10 @@ class Insertion:
 
 
 class _NotEntered(Refused):
-    """A matching, expired text receipt from the locked native preflight."""
+    """A matching expiry from the locked native preflight, before any call."""
 
     def __init__(self, observation: Frame):
-        super().__init__("Typing held before delivery. Check the control.")
+        super().__init__("Input held before delivery. Check the control.")
         self.observation = observation
 
 
@@ -428,7 +428,7 @@ class Executor:
         if denial is not None:
             if self.gate.suspended:
                 raise SpeechHold("Held at the native host")
-            check = getattr(self.desktop, "missed_text_preflight", None)
+            check = getattr(self.desktop, "missed_preflight", None)
             if (
                 denial.status == "expired"
                 and seen is not None
@@ -784,7 +784,34 @@ class Executor:
                 return frame.image.crop(box).tobytes() != f.image.crop(box).tobytes()
             return True
 
-        return await self._changed(ticket, frame, verified)
+        try:
+            return await self._changed(ticket, frame, verified)
+        except _NotEntered as missed:
+            # Only one absolute set. The first serial is permanently spent
+            # and the host proved it never called the OS. No motion, no
+            # stale image, no changed control, no new ticket. A second miss
+            # fails closed. A posted or uncertain call never reaches here.
+            fresh = missed.observation
+            if (
+                self.route != Route.AX
+                or self.continuous
+                or native is not None
+                or group
+                or not c.ref
+                or c.linked
+                or c.stepper
+                or c.number
+                or not frame.digest
+                or fresh.digest != frame.digest
+                or not 0 <= self.clock.now() - fresh.oldest_ns <= 88 * MS
+            ):
+                raise
+            self._unchanged(frame, fresh)
+            self._check(ticket)
+            frame = fresh
+            self.trace.add("slider_recheck", ticket.epoch, frame=fresh.seq)
+            self.gate.post(ticket, fresh, c, Stroke(Kind.SET, value=value))
+            return await self._changed(ticket, fresh, verified)
 
     async def _finish_hold(self, ticket: Ticket) -> Outcome:
         """A word can finish after movement permission has expired.

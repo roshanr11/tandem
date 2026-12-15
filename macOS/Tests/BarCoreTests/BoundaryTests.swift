@@ -286,3 +286,67 @@ extension BoundaryTests {
     XCTAssertEqual(entered, 1)
   }
 }
+
+extension BoundaryTests {
+  func testBoundedExpiryReportConsumesTheSliderSerialAndCannotEnterTheWriter() throws {
+    var now: UInt64 = 400_000_000
+    let gate = Interlock(now: { now })
+    try gate.connect(windows: ["a"], authority: .slider)
+    gate.runtimeEpoch(2, blocked: false)
+    var calls = 0
+    func set(_ serial: Int, _ expiry: UInt64, proof: Bool? = true, ref: String = "slider")
+      -> Submission
+    {
+      Submission(
+        window: "a", frame: serial, serial: serial, epoch: 2, fence: gate.fence,
+        expires: expiry, ref: ref, stroke: sample, reportExpiry: proof)
+    }
+    for invalid in [
+      set(1, now - 150_000_001), set(1, now, proof: nil), set(1, now, proof: false),
+      set(1, now, ref: ""),
+    ] {
+      XCTAssertThrowsError(try gate.commit(invalid) { calls += 1 })
+    }
+    let expired = set(1, now - 150_000_000)
+    let receipt = try gate.commit(expired) { calls += 1 }
+    XCTAssertEqual(receipt.status, .expired)
+    XCTAssertEqual(receipt.started_ns, now)
+    XCTAssertEqual(receipt.finished_ns, now)
+    XCTAssertThrowsError(try gate.commit(expired) { calls += 1 })
+    XCTAssertEqual(calls, 0)
+    let second = set(2, now + 1)
+    let posted = try gate.commit(second) {
+      calls += 1
+      now += 100_000_000
+    }
+    XCTAssertEqual(posted.status, .posted)
+    XCTAssertThrowsError(try gate.commit(second) { calls += 1 })
+    XCTAssertEqual(calls, 1)
+    let stopped = set(3, now + 1)
+    gate.invalidate()
+    XCTAssertThrowsError(try gate.commit(stopped) { calls += 1 })
+    XCTAssertEqual(gate.retireIfRevoked(stopped)?.status, .refused)
+    XCTAssertEqual(calls, 1)
+  }
+
+  func testAThrowInsideTheSliderWriterCanNeverProduceNonDeliveryProof() throws {
+    var now: UInt64 = 100_000_000
+    let gate = Interlock(now: { now })
+    try gate.connect(windows: ["a"], authority: .slider)
+    gate.runtimeEpoch(2, blocked: false)
+    let op = Submission(
+      window: "a", frame: 1, serial: 1, epoch: 2, fence: gate.fence, expires: now + 1,
+      ref: "slider", stroke: sample, reportExpiry: true)
+    var posts = 0
+    XCTAssertThrowsError(
+      try gate.commit(op) {
+        posts += 1
+        now += 10_000_000
+        throw FlowError.stale
+      })
+    XCTAssertTrue(gate.paused)
+    XCTAssertNil(gate.retireIfRevoked(op))
+    XCTAssertThrowsError(try gate.commit(op) { posts += 1 })
+    XCTAssertEqual(posts, 1)
+  }
+}

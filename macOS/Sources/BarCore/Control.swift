@@ -34,10 +34,12 @@ public struct Submission: Codable, Equatable {
   public let expires_ns: UInt64
   public let ref: String
   public let stroke: Stroke
+  /// Optional receipt for a declined absolute set. Grants no additional time to act.
+  public let report_expiry: Bool?
 
   public init(
     window: String, frame: Int, serial: Int, epoch: Int, fence: Int,
-    expires: UInt64, ref: String, stroke: Stroke
+    expires: UInt64, ref: String, stroke: Stroke, reportExpiry: Bool? = nil
   ) {
     self.window = window
     self.frame = frame
@@ -47,6 +49,7 @@ public struct Submission: Codable, Equatable {
     self.expires_ns = expires
     self.ref = ref
     self.stroke = stroke
+    self.report_expiry = reportExpiry
   }
 }
 
@@ -265,8 +268,14 @@ public final class Interlock: @unchecked Sendable {
       // and strictly BEFORE calling the OS. Consume this serial forever.
       // No post failure, cancellation or stale identity can arrive here.
       if time >= request.expires_ns {
-        guard request.stroke.kind == "text", !request.ref.isEmpty,
-          request.expires_ns > 0, time - request.expires_ns <= 50_000_000
+        let limit: UInt64
+        switch request.stroke.kind {
+        case "text": limit = 50_000_000
+        case "set" where request.report_expiry == true: limit = 150_000_000
+        default: throw FlowError.stale
+        }
+        guard !request.ref.isEmpty,
+          request.expires_ns > 0, time - request.expires_ns <= limit
         else { throw FlowError.stale }
         serial = request.serial
         return InputReceipt(request, .expired, start: time, finish: time)

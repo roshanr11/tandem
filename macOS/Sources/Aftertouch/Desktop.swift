@@ -93,8 +93,9 @@ actor Desktop {
         throw FlowError.refused
       }
       let started = DispatchTime.now().uptimeNanoseconds
-      let before = try inspector.inspect()
-      let after = try inspector.inspect()
+      let (before, after) = try Inspection.teachingPair(
+        stillTeaching: { !closed && !gate.active && !gate.paused && gate.fence == request.fence },
+        read: { try inspector.inspect() })
       guard CFEqual(before.window, after.window), before.document == after.document,
         !after.fields.contains(where: {
           $0.content != nil || $0.caret != nil || $0.selection != nil

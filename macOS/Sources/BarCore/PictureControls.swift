@@ -107,6 +107,6 @@ public final class PictureControls {
     receipt = try gate.commit(request) {
       guard self.move(key, to: value) else { throw FlowError.refused }
     }
-    return true
+    return receipt?.status == .posted
   }
 }

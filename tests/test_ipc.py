@@ -589,7 +589,7 @@ def test_expired_text_requires_a_bound_pre_call_receipt(tmp_path, monkeypatch, f
         if fault == "not_first":
             host._report(1, report.model_copy(update={"seq": 15}))
             seen = replace(seen, seq=15)
-        assert host.missed_text_preflight(task, frame, seen) == (fault == "none")
+        assert host.missed_preflight(task, frame, seen) == (fault == "none")
     finally:
         host.close()
 

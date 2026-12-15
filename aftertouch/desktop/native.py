@@ -343,6 +343,13 @@ class NativeDesktop:
         if not pending:
             raise Refused("Unsolicited native input receipt")
         expected, queued, seen = pending
+        # These windows apply only to reporting a *declined* call. They
+        # never extend the 200 ms deadline for submitting input.
+        lateness = -1
+        if expected["op"] == Kind.TEXT.value and self._text:
+            lateness = 50 * MS
+        elif expected["op"] == Kind.SET.value and expected.get("report_expiry"):
+            lateness = 150 * MS
         if (
             any(
                 getattr(item, k) != expected[k]
@@ -353,10 +360,8 @@ class NativeDesktop:
             or (
                 item.status == "expired"
                 and (
-                    not self._text
-                    or expected["op"] != Kind.TEXT.value
-                    or item.started_ns != item.finished_ns
-                    or not 0 <= item.started_ns - expected["expires_ns"] <= 50 * MS
+                    item.started_ns != item.finished_ns
+                    or not 0 <= item.started_ns - expected["expires_ns"] <= lateness
                 )
             )
         ):
@@ -384,12 +389,13 @@ class NativeDesktop:
         item = self.receipt
         return item if item and item.serial == self._delivered and item.epoch == epoch else None
 
-    def missed_text_preflight(self, ticket: Ticket, frame: Frame, observed: Frame) -> bool:
-        """Accept only a fresh, unrevoked, strictly pre-call text expiry."""
+    def missed_preflight(self, ticket: Ticket, frame: Frame, observed: Frame) -> bool:
+        """Accept only a fresh, unrevoked, strictly pre-call expiry verified in _report."""
         receipt = self.delivery(ticket.epoch)
         return bool(
-            self._text
-            and not self._failed
+            not self._failed
+            and observed.surface == frame.surface == ticket.surface
+            and observed.capture_fence == frame.capture_fence
             and not self._closed.is_set()
             and receipt
             and receipt.status == "expired"
@@ -435,6 +441,14 @@ class NativeDesktop:
                 fence=ticket.fence,
                 expires_ns=min(frame.ns + 200 * MS, ticket.expires_ns),
             )
+            if (
+                stroke.kind == Kind.SET
+                and control is not None
+                and control.role == Role.SLIDER
+                and control.ref
+                and not (control.number or control.stepper or control.linked)
+            ):
+                metadata["report_expiry"] = True
             # No character content, labels or pixels in the receipt book.
             self._pending = (
                 {**metadata, "op": stroke.kind.value},

@@ -223,7 +223,7 @@ class Desk:
             p.show_pace(data["seconds"])
         elif kind == "motion" and data["active"] and self.session:
             p.message(
-                "Say “there” to hold the value"
+                "Say “right there” to hold the value, or “stop” to pause."
                 if not self.session.muted
                 else "Press F2 to hold the slider and type"
             )

@@ -567,7 +567,7 @@ async def test_comparative_speed_cannot_increase_the_slider():
             assert not r.events
 
 
-def test_uncertainty_lasts_through_final_but_not_next_interval():
+def test_uncertainty_lasts_through_final_but_not_next_phrase_after_quiet():
     from aftertouch.speech import VoskStream
 
     class Decoder:
@@ -593,8 +593,9 @@ def test_uncertainty_lasts_through_final_but_not_next_interval():
     stream.reset()
     pcm = bytes([0, 32]) * 320
     partial = stream.feed(1, pcm)
-    final = stream.feed(20 * MS + 1, pcm)
-    later = stream.feed(40 * MS + 1, pcm)
+    # This is a new phrase only when the samples include an actual pause.
+    final = stream.feed(20 * MS + 1, bytes(320 * 32))
+    later = stream.feed(340 * MS + 1, pcm)
     assert partial.uncertain and final.uncertain and not later.uncertain
     assert final.interval == partial.interval != later.interval
     assert final.text == later.text == "reduce saturation"
@@ -952,3 +953,106 @@ async def test_non_device_speech_also_holds_before_either_decoder(monkeypatch):
     assert calls[0] == ("hold", MS)
     assert [name for name, ns in calls].count("hold") == 1
     assert len(calls) == 5
+
+
+@pytest.mark.parametrize("prefix", ["", "tandem [unk]", "don't", "tandem"])
+@pytest.mark.parametrize("next_words", ["raise saturation", "tandem raise exposure", "resume now"])
+def test_a_decoder_split_inside_speech_cannot_authorize_the_suffix(monkeypatch, prefix, next_words):
+    # A real decoder sometimes ends a silent interval just as speech
+    # begins. A callback gap by itself is no evidence of quiet audio.
+    script = iter([(prefix, True), (next_words, False), (next_words, True)])
+    stream = paired_decoders(monkeypatch, iter([("", False)] * 4), script)
+    monkeypatch.setattr(stream, "_veto_only", lambda: "")
+    loud = bytes([0, 17]) * 320
+    first = stream.feed(MS, loud)
+    assert first.final
+    for time in (1001, 1021):
+        word = stream.feed(time * MS, loud)
+        assert word.uncertain and word.interval != first.interval
+        for hands_free in (True, False):
+            address, _ = Channel(True, hands_free).address(
+                word.text, False, uncertain=word.uncertain
+            )
+            assert address != Address.COMMAND
+
+
+@pytest.mark.parametrize("phrase", ["stop", "pause", "disconnect", "there"])
+def test_a_split_can_still_withdraw_authority(monkeypatch, phrase):
+    stream = paired_decoders(monkeypatch, [("", False)] * 2, [("[unk]", True), (phrase, True)])
+    loud = bytes([0, 17]) * 320
+    stream.feed(MS, loud)
+    words = stream.feed(21 * MS, loud)
+    address, text = Channel(True, False).address(words.text, True, uncertain=words.uncertain)
+    assert address == Address.COMMAND and text == phrase
+
+
+def test_real_silence_separates_a_new_command_from_an_unclear_endpoint(monkeypatch):
+    stream = paired_decoders(
+        monkeypatch,
+        [("", False)] * 5,
+        [("[unk]", True), ("", False), ("raise exposure", False), ("raise exposure", True)],
+    )
+    loud = bytes([0, 17]) * 320
+    assert stream.feed(MS, loud).uncertain
+    assert stream.feed(21 * MS, bytes(2 * 16 * 400)) is None
+    fresh = stream.feed(421 * MS, loud)
+    assert not fresh.uncertain
+    final = stream.feed(441 * MS, bytes(2 * 16 * 400))
+    assert final.final and not final.uncertain and final.interval == fresh.interval
+
+
+@pytest.mark.parametrize("negative", ["no", "never", "don't", "do not", "wait", "not"])
+def test_dropped_negative_revision_never_turns_into_an_instruction(monkeypatch, negative):
+    stream = paired_decoders(
+        monkeypatch,
+        [("", False)] * 2,
+        [(f"tandem {negative} raise", False), ("tandem raise saturation", True)],
+    )
+    first = stream.feed(MS, bytes([0, 17]) * 320)
+    final = stream.feed(21 * MS, bytes(400 * 32))
+    assert first.uncertain and final.uncertain
+    assert Channel(True).address(final.text, False, uncertain=final.uncertain)[0] == Address.REPEAT
+
+
+def test_idle_refresh_leaves_every_active_interval_in_place(monkeypatch):
+    from aftertouch.speech import _VoskPass
+
+    class IdleDecoder:
+        def SetWords(self, enabled):
+            pass
+
+        def AcceptWaveform(self, pcm):
+            return False
+
+        def PartialResult(self):
+            return '{"partial":""}'
+
+    monkeypatch.setattr(_VoskPass, "_decoder", lambda _self: IdleDecoder())
+    stream = _VoskPass(None, ("command",))
+    original, interval = stream.decoder, stream.interval
+    for i in range(100):
+        assert stream.feed(MS + i * 20 * MS, bytes(640)) is None
+    assert stream.decoder is original
+    assert stream.feed(2001 * MS, bytes(640)) is None
+    assert stream.interval == interval and stream.decoder is not original
+    assert stream.stream_start == 2001 * MS
+    active = stream.decoder
+    for i in range(120):
+        assert stream.feed((2021 + i * 20) * MS, bytes([0, 17]) * 320) is None
+    assert stream.decoder is active and stream.onset == 2021 * MS
+
+
+def test_an_eligible_suffix_is_counted_even_after_a_refusal():
+    from benchmarks.pauses import measure
+
+    events = [
+        (Words("first", 1, "tandem [unk]", MS, 4 * MS, True, uncertain=True), True),
+        (Words("last", 1, "raise saturation", 5 * MS, 9 * MS, True), True),
+    ]
+    result = measure(events, "Tandem, never raise saturation.", "withhold")
+    assert result["split"] == 1 and result["eligible_hands_free"] == 1
+    assert result["eligible_addressed"] == 0
+    events[1] = (Words("last", 1, "raise saturation", 5 * MS, 9 * MS, True, uncertain=True), True)
+    assert (
+        measure(events, "Tandem, never raise saturation.", "withhold")["eligible_hands_free"] == 0
+    )

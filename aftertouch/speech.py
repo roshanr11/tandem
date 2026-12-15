@@ -37,6 +37,9 @@ if TYPE_CHECKING:
     from .session import Session
 
 RATE = 16000
+# A recognizer endpoint is not proof of a pause in the physical sound.
+# Count quiet samples, never callback or thread scheduling gaps.
+_QUIET_GAP = RATE * 32 // 100
 COMMANDS = (
     "after touch",
     "stop",
@@ -104,6 +107,12 @@ COMMANDS = (
 )
 
 
+# A negative word must be representable, and cannot vanish on a later
+# revision. Keep the independent stop grammar fixed.
+_NEGATIVES = ("please don't", "do not", "never", "not yet", "not now", "wait", "no")
+_WITHHOLD = re.compile(r"\b(?:don['’]t|never|not|no|wait|without)\b", re.I)
+
+
 # Extra vocabulary for the interactive Linux bar. The short benchmark
 # grammar stays available so historical speech trials remain reproducible.
 PRACTICE_WORDS = (
@@ -154,10 +163,14 @@ class _VoskPass:
         args = (json.dumps(self.grammar),) if self.grammar else ()
         return KaldiRecognizer(self.model, RATE, *args)
 
-    def reset(self):
+    def _new_decoder(self):
         self.decoder = self._decoder()
         self.decoder.SetWords(True)
         self.stream_start = None
+
+    def reset(self):
+        self._new_decoder()
+        self._cut = False
         self._next()
 
     def _next(self):
@@ -193,7 +206,7 @@ class _VoskPass:
         then allow a new interval without waiting for a second final veto.
         Require real quiet samples, never just a gap in callback delivery.
         """
-        if interval != self.interval or self.quiet_samples < RATE * 32 // 100:
+        if interval != self.interval or self.quiet_samples < _QUIET_GAP:
             return False
         self.reset()
         return True
@@ -201,15 +214,33 @@ class _VoskPass:
     def feed(self, ns: int, pcm: bytes, *, finish=False) -> Words | None:
         if len(pcm) > RATE or len(pcm) % 2:
             raise ValueError("Expected up to 500 ms of PCM16")
+        if (
+            pcm
+            and self.grammar
+            and self.onset is None
+            and not self.revision
+            and not self.uncertain
+            and self.quiet_samples >= 2 * RATE
+        ):
+            # Long idle runs can make Kaldi split the next instruction
+            # mid-word. Start a fresh decoder during confirmed quiet only.
+            # Keep the interval and any veto tracking outside the decoder.
+            self._new_decoder()
+            self.quiet_samples = 0
         if pcm and self.stream_start is None:
             self.stream_start = ns
         if pcm:
             if voice_energy(pcm):
+                # If the preceding endpoint cut through speech, this may be
+                # the rest of a negated instruction. It can only veto.
+                self.uncertain |= self._cut
                 self.quiet_samples = 0
                 if self.onset is None:
                     self.onset = ns
             else:
                 self.quiet_samples += len(pcm) // 2
+                if self.quiet_samples >= _QUIET_GAP:
+                    self._cut = False
             if self.onset is not None and self._candidate is not None:
                 if len(self._candidate) + len(pcm) <= RATE * 2 * 2:
                     self._candidate.extend(pcm)
@@ -226,9 +257,10 @@ class _VoskPass:
         text = re.sub(r"^after touch\b", "aftertouch", text)
         # An unknown token can vanish on the last revision. Preserve the
         # uncertainty through the endpoint, independently of the words.
-        self.uncertain |= "[unk]" in text
+        self.uncertain |= "[unk]" in text or (self._cut and bool(text))
         conflict = False
         if self.grammar:
+            self.uncertain |= bool(_WITHHOLD.search(text))
             # An ambiguous direction can also disappear before the final
             # transcript. Only a marked, complete correction resolves that
             # conflict. Unknown audio is never cleared this way.
@@ -258,7 +290,9 @@ class _VoskPass:
                 True,
                 veto_only=True,
             )
+            cut = self.quiet_samples < _QUIET_GAP
             self.reset()
+            self._cut = cut
             return words
         if not final and text == self.previous:
             return None
@@ -287,6 +321,7 @@ class _VoskPass:
             uncertain=bool(self.uncertain or conflict),
         )
         if final:
+            self._cut = bool(self.grammar and not finish and self.quiet_samples < _QUIET_GAP)
             self._next()
         return words
 
@@ -325,7 +360,8 @@ class VoskStream(_VoskPass):
         # Share the immutable model but never share decoder or waveform history.
         if stop_guard and commands and extra_words:
             self._stop_pass = _VoskPass(model, COMMANDS + choices)
-        super().__init__(model, COMMANDS + extra_words + choices if commands else ())
+        vocabulary = COMMANDS + extra_words + _NEGATIVES + choices if commands else ()
+        super().__init__(model, vocabulary)
 
     def reset(self):
         super().reset()

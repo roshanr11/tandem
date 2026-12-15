@@ -247,3 +247,23 @@ extension PictureTests {
     XCTAssertEqual(last.digest, "20")
   }
 }
+
+extension PictureTests {
+  func testExpiredLocalSliderIssuesNoEditOrRender() throws {
+    try start()
+    enable()
+    try sample()
+    let old = Submission(
+      window: "0", frame: 1, serial: 1, epoch: 2, fence: gate.fence,
+      expires: 90, ref: PictureControl.warmth.id, stroke: Stroke(kind: "set", value: 1),
+      reportExpiry: true)
+    XCTAssertFalse(try host.apply(old, gate: gate, visible: true))
+    XCTAssertEqual(host.revision, 0)
+    XCTAssertEqual(host[.warmth], 0)
+    XCTAssertEqual(try sample(2, after: 1)?.status, .expired)
+    XCTAssertTrue(try host.apply(request(1, frame: 2, serial: 2), gate: gate, visible: true))
+    XCTAssertEqual(host.revision, 1)
+    XCTAssertEqual(host[.warmth], 1)
+    XCTAssertEqual(try sample(3, after: 2)?.status, .posted)
+  }
+}

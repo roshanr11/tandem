@@ -418,3 +418,32 @@ extension FirstRunTests {
     XCTAssertEqual(studio.phase, .disconnected)
   }
 }
+
+extension FirstRunTests {
+  func testTeachingTimeoutDiscardsBothSidesButPermissionErrorsRemainTerminal() throws {
+    var calls = 0
+    func fail(_ attempts: Set<Int>, status: AXError = .cannotComplete) throws -> Int {
+      calls += 1
+      if attempts.contains(calls) {
+        throw Inspection.ReadFailure(attribute: "AXWindows", status: status.rawValue)
+      }
+      return calls
+    }
+    let pair = try Inspection.teachingPair(stillTeaching: { true }, read: { try fail([2]) })
+    XCTAssertEqual(pair.0, 3)
+    XCTAssertEqual(pair.1, 4)
+    calls = 0
+    XCTAssertThrowsError(
+      try Inspection.teachingPair(stillTeaching: { true }, read: { try fail([1, 2]) }))
+    XCTAssertEqual(calls, 2)
+    calls = 0
+    XCTAssertThrowsError(
+      try Inspection.teachingPair(stillTeaching: { false }, read: { try fail([1]) }))
+    XCTAssertEqual(calls, 1)
+    calls = 0
+    XCTAssertThrowsError(
+      try Inspection.teachingPair(
+        stillTeaching: { true }, read: { try fail([1], status: .apiDisabled) }))
+    XCTAssertEqual(calls, 1)
+  }
+}
