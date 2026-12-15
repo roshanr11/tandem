@@ -52,6 +52,10 @@ struct Destination {
         cancelModelCheck()
         setup = ModelSetup()
         if profile == "chat-private" { setup.format = "schema" }
+        if target?.labelsOnly == true {
+          choices = []
+          selected = ""
+        }
         providerKey = ""
       }
     }
@@ -185,10 +189,17 @@ struct Destination {
 
   var ready: Bool { phase != .disconnected && !connecting }
   var target: Choice? { choices.first { $0.id == selected } }
+  var canTeachFromLabels: Bool {
+    plannerInfo.remote == false && !ModelCheck.includesImage(for: profile, setup: setup)
+  }
   var canStart: Bool {
-    phase == .disconnected && !connecting && !openingExample && !checkingModel
-      && practice == nil && link == nil
-      && readAccess && screenAccess && target != nil && setupProblem == nil
+    guard phase == .disconnected && !connecting && !openingExample && !checkingModel,
+      practice == nil && link == nil, readAccess, let target, setupProblem == nil
+    else { return false }
+    if target.labelsOnly {
+      return canTeachFromLabels && !plainText && !sliders && secondary.isEmpty && choices.count == 1
+    }
+    return screenAccess
   }
   var timeLeft: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
   var plannerInfo: PlannerInfo { PlannerInfo(profile) }
@@ -229,7 +240,9 @@ struct Destination {
     }
     priority.onPoint = { [weak self] point, ns in
       guard let self, !self.gate.paused,
-        self.accepted.contains(where: { $0.id == self.currentWindow && $0.bounds.contains(point) })
+        self.accepted.contains(where: {
+          !$0.labelsOnly && $0.id == self.currentWindow && $0.bounds.contains(point)
+        })
       else { return }
       self.link?.send([
         "type": "physical", "event": "button", "ns": ns,
@@ -381,7 +394,14 @@ struct Destination {
         guard choiceToken == ticket, !ready, !connecting, practice == nil else { return }
         checkAccess()
         guard screenAccess else {
-          detail = "Point Reyes is open. Allow Screen Recording when you want to select the window."
+          if canTeachFromLabels {
+            detail =
+              readAccess
+              ? "Point Reyes is open. Choose Use front window to learn the controls."
+              : "Point Reyes is open. Allow Accessibility to learn the controls."
+          } else {
+            detail = "Point Reyes is open. Choose Local commands to teach without screen capture."
+          }
           return
         }
         var last: Choice?
@@ -409,6 +429,29 @@ struct Destination {
       } catch {
         if choiceToken == ticket { detail = "Check Cove and refresh the window list." }
       }
+    }
+  }
+
+  func chooseLabels() {
+    guard !ready, !connecting, !openingExample, practice == nil, canTeachFromLabels else { return }
+    choiceToken = UUID()
+    choices = []
+    selected = ""
+    secondary = ""
+    sliders = false
+    plainText = false
+    checkAccess()
+    guard readAccess else {
+      detail = "Allow Accessibility before choosing a window."
+      return
+    }
+    do {
+      let choice = try Choice.frontLabels()
+      choices = [choice]
+      selected = choice.id
+      detail = "Check the window name before connecting."
+    } catch {
+      detail = "Bring one document to the front, close any dialogs and try again."
     }
   }
 
@@ -450,7 +493,7 @@ struct Destination {
     guard canStart, let primary = target,
       let executable = runtime
     else {
-      detail = setupProblem ?? "Choose a window and check both permissions."
+      detail = setupProblem ?? "Choose a window and check the requested permissions."
       return
     }
     choiceToken = UUID()
@@ -462,7 +505,7 @@ struct Destination {
     token = ticket
     accepted = scope
     currentWindow = primary.id
-    activeScope = primary.app + " · " + primary.title
+    activeScope = primary.app + " · " + primary.title + (primary.labelsOnly ? " · Labels only" : "")
     selectedGrant = []
     if sliders { selectedGrant.insert(.slider) }
     if plainText && scope.allSatisfy({ Inspection.textApps.contains($0.bundle) }) {
@@ -530,7 +573,7 @@ struct Destination {
       try gate.connect(windows: accepted.map(\.id), authority: selectedGrant)
       priority.scope = accepted
       priority.switchKey = UInt16(exactly: keyCode) ?? 100
-      try priority.start()
+      try priority.start(keysOnly: accepted.first?.labelsOnly == true)
       availableControl = !selectedGrant.isEmpty
       teaching = !availableControl
       consent = nil
@@ -543,6 +586,12 @@ struct Destination {
         "focus": selectedGrant.contains(.focus), "request_budget": remaining,
         "session_seconds": seconds,
       ]
+      if accepted.contains(where: { $0.labelsOnly }) {
+        guard accepted.count == 1, selectedGrant.isEmpty, !destination.remote,
+          !sharesImages, canTeachFromLabels
+        else { throw FlowError.invalid }
+        action["teaching_labels"] = true
+      }
       if let confirmed { action["consent"] = confirmed }
       #if DEBUG
         progress = .bind
@@ -610,6 +659,10 @@ struct Destination {
       modelID = values["model"] as? String ?? ""
       sharesImages =
         (p["modalities"] as? [String])?.contains(where: { $0.hasPrefix("image") }) ?? true
+      if accepted.contains(where: { $0.labelsOnly }) && (!local || sharesImages) {
+        disconnect("This window supports only local teaching from control names.")
+        return
+      }
       if profile == "compatible" && (setup.endpoint != location || local) {
         disconnect("The server address changed. Check Model settings.")
         return
@@ -714,7 +767,8 @@ struct Destination {
       #if DEBUG
         boundary = .malformed
       #endif
-      guard let desktop, let raw = try? JSONSerialization.data(withJSONObject: values),
+      guard !accepted.contains(where: { $0.labelsOnly }), let desktop,
+        let raw = try? JSONSerialization.data(withJSONObject: values),
         let req = try? JSONDecoder().decode(Submission.self, from: raw)
       else {
         disconnect()

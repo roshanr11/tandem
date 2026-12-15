@@ -142,7 +142,12 @@ class Service:
                     raise Refused("The Mac host requires accessibility control")
                 surfaces = [w.surface() for w in a.windows]
                 self.desktop = NativeDesktop(
-                    surfaces, self.native_pipe, self.emit, text=a.text, fence=fence
+                    surfaces,
+                    self.native_pipe,
+                    self.emit,
+                    text=a.text,
+                    fence=fence,
+                    teaching_labels=a.teaching_labels,
                 )
                 self.grants = tuple(
                     Grant(

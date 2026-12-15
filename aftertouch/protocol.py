@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .adapters.base import strict_json
 from .types import FrozenModel, Rect, Surface
@@ -46,6 +46,21 @@ class Connect(FrozenModel):
     navigation: bool = False
     request_budget: int | None = Field(default=None, ge=1, le=2000)
     session_seconds: int | None = Field(default=None, ge=1, le=86400)
+    teaching_labels: bool = False
+
+    @model_validator(mode="after")
+    def read_only_view(self):
+        if self.teaching_labels and (
+            len(self.windows) != 1
+            or self.consent is not None
+            or self.control
+            or self.sliders
+            or self.text
+            or self.focus
+            or self.navigation
+        ):
+            raise ValueError("Use one native window with local, read-only teaching")
+        return self
 
 
 class Command(FrozenModel):

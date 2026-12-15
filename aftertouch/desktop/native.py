@@ -78,6 +78,7 @@ class Snapshot(FrozenModel):
     modified: bool | None = None
     receipt: InputReceipt | None = None
     coherent: bool = True
+    teaching_labels: bool = False
 
 
 class Marks:
@@ -121,7 +122,19 @@ class NativeDesktop:
     unicode = True
     native = True
 
-    def __init__(self, surfaces: list[Surface], path: Path, emit, *, text=False, fence=0):
+    def __init__(
+        self,
+        surfaces: list[Surface],
+        path: Path,
+        emit,
+        *,
+        text=False,
+        fence=0,
+        teaching_labels=False,
+    ):
+        if teaching_labels and (text or len(surfaces) != 1):
+            raise Refused("Choose one window for read-only teaching")
+        self.teaching_labels = teaching_labels
         self.allowed = tuple(surfaces)
         if not surfaces or any(
             PRIVATE.search(s.document)
@@ -194,13 +207,17 @@ class NativeDesktop:
             if opening:
                 deadline = min(deadline, time.monotonic() + 1.1)
             meta, length = struct.unpack(">II", sizes)
-            if not (0 < meta <= MAX_META and 0 < length <= MAX_JPEG):
+            if not (
+                0 < meta <= MAX_META
+                and (length == 0 if self.teaching_labels else 0 < length <= MAX_JPEG)
+            ):
                 raise Refused("Invalid frame size")
             raw = self._exactly(meta, deadline)
             jpeg = self._exactly(length, deadline)
             header = Snapshot.model_validate_json(json.dumps(strict_json(raw)))
             if (
                 header.v != 1
+                or header.teaching_labels != self.teaching_labels
                 or header.seq != self._seq
                 or header.window != surface.window
                 or header.fence > self.fence
@@ -223,11 +240,19 @@ class NativeDesktop:
                 for c in controls
             ) or len({c.ref for c in controls}) != len(controls):
                 raise Refused("Unverified control")
-            with Image.open(io.BytesIO(jpeg), formats=("JPEG",)) as im:
-                b = surface.bounds
-                if im.size != (round(b.w * surface.scale), round(b.h * surface.scale)):
-                    raise Refused("Display scale changed")
-                image = im.convert("RGB")
+            if self.teaching_labels:
+                if header.pointer != (-1, -1) or any(
+                    c.content is not None or c.selection is not None or c.caret is not None
+                    for c in controls
+                ):
+                    raise Refused("Unexpected data for read-only teaching")
+                image = Image.new("RGB", (1, 1))
+            else:
+                with Image.open(io.BytesIO(jpeg), formats=("JPEG",)) as im:
+                    b = surface.bounds
+                    if im.size != (round(b.w * surface.scale), round(b.h * surface.scale)):
+                        raise Refused("Display scale changed")
+                    image = im.convert("RGB")
             self._pointer = header.pointer
             self._latest_fence = header.fence
             return Frame(
@@ -236,8 +261,8 @@ class NativeDesktop:
                 surface,
                 controls,
                 image,
-                Frame.fingerprint(jpeg),
-                mode="mac",
+                "" if self.teaching_labels else Frame.fingerprint(jpeg),
+                mode="labels" if self.teaching_labels else "mac",
                 state=header.state,
                 focused=header.focused,
                 modified=header.modified,
@@ -298,6 +323,8 @@ class NativeDesktop:
         return item if item and item.serial == self._delivered and item.epoch == epoch else None
 
     def check(self, frame: Frame, c: Control | None, stroke: Stroke):
+        if self.teaching_labels:
+            raise Refused("This view is read-only")
         if self._closed.is_set() or self._failed or frame.surface not in self.allowed:
             raise Refused("Native host unavailable")
         if self._pending:
@@ -312,6 +339,8 @@ class NativeDesktop:
             raise Refused("Wait for a fresh window image")
 
     def post(self, frame, control, stroke: Stroke, ticket: Ticket):
+        if self.teaching_labels:
+            raise Refused("This view is read-only")
         with self._outbox:
             if self._pending:
                 raise Refused("Previous post unconfirmed")

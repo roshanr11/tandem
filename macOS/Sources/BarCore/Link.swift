@@ -139,11 +139,11 @@ public final class Link: @unchecked Sendable {
     }
   }
 
-  public func frame(header: Data, jpeg: Data) {
+  public func frame(header: Data, jpeg: Data, labelsOnly: Bool = false) {
     mediaWriter.async { [weak self] in
       guard let self, !self.closed else { return }
       do {
-        let data = try Lines.media(metadata: header, jpeg: jpeg)
+        let data = try Lines.media(metadata: header, jpeg: jpeg, labelsOnly: labelsOnly)
         try data.withUnsafeBytes { bytes in
           guard let start = bytes.baseAddress else { throw FlowError.invalid }
           var offset = 0

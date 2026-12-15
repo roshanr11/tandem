@@ -8,7 +8,11 @@ import ScreenCaptureKit
 // No private window-number attributes. An ambiguous AX-to-window match is
 // unusable. Visible duplicate titles are never resolved just by their text.
 struct Choice: Identifiable {
-  let window: SCWindow
+  // A label-only choice has an AX window identity and no capturable window.
+  let window: SCWindow?
+  let front: AXUIElement?
+  let number: CGWindowID
+  var labelsOnly: Bool { window == nil }
   let pid: pid_t
   let app: String
   let title: String
@@ -16,7 +20,7 @@ struct Choice: Identifiable {
   let display: CGDirectDisplayID
   let scale: Int
   let bounds: CGRect
-  var id: String { String(window.windowID) }
+  var id: String { String(number) }
   var label: String { "\(app) · \(title)" }
 
   var wire: [String: Any] {
@@ -52,11 +56,58 @@ struct Choice: Identifiable {
       else { continue }
       choices.append(
         Choice(
-          window: win, pid: owner.processID, app: owner.applicationName,
+          window: win, front: nil, number: win.windowID, pid: owner.processID,
+          app: owner.applicationName,
           title: title, bundle: owner.bundleIdentifier, display: display,
           scale: scale, bounds: win.frame.integral))
     }
     return choices
+  }
+
+  /// AX supplies the title and actual window object. The public CG list
+  /// supplies PID, geometry and a window number even without recording access.
+  /// Only an explicit request for the front app takes this path.
+  @MainActor static func frontLabels() throws -> Choice {
+    guard AXIsProcessTrusted(), let owner = NSWorkspace.shared.frontmostApplication,
+      owner.processIdentifier != getpid(), !owner.isTerminated,
+      let app = owner.localizedName, let bundle = owner.bundleIdentifier,
+      !Inspection.excluded(app), !Inspection.excluded(bundle)
+    else { throw FlowError.unavailable }
+    let pid = owner.processIdentifier
+    let application = AXUIElementCreateApplication(pid)
+    AXUIElementSetMessagingTimeout(application, 0.12)
+    guard let active = try Inspection.object(application, "AXFocusedWindow"),
+      let title = try Inspection.attribute(active, "AXTitle", String.self),
+      !title.isEmpty, !Inspection.excluded(title),
+      try Inspection.attribute(active, "AXSubrole", String.self) == "AXStandardWindow",
+      try Inspection.attribute(active, "AXModal", Bool.self) != true,
+      let area = try Inspection.shape(active), area.width >= 160, area.height >= 100
+    else { throw FlowError.privateWindow }
+    let (display, scale) = try coordinateSpace(area)
+    guard area.width * area.height * CGFloat(scale * scale) <= 24_000_000,
+      let rows = CGWindowListCopyWindowInfo(
+        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
+      let number = uniqueWindow(in: rows, pid: pid, bounds: area), owner.isActive
+    else { throw FlowError.stale }
+    return Choice(
+      window: nil, front: active, number: number, pid: pid, app: app, title: title, bundle: bundle,
+      display: display, scale: scale, bounds: area)
+  }
+
+  static func uniqueWindow(in rows: [[String: Any]], pid: pid_t, bounds: CGRect) -> CGWindowID? {
+    let matches = rows.filter { row in
+      guard (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
+        (row[kCGWindowLayer as String] as? NSNumber)?.intValue == 0,
+        row[kCGWindowIsOnscreen as String] as? Bool == true,
+        let dict = row[kCGWindowBounds as String] as? NSDictionary,
+        let frame = CGRect(dictionaryRepresentation: dict as CFDictionary)
+      else { return false }
+      return bounds == frame.integral
+    }
+    guard matches.count == 1,
+      let number = (matches[0][kCGWindowNumber as String] as? NSNumber)?.uint32Value, number != 0
+    else { return nil }
+    return number
   }
 
   @MainActor var dockSurface: DockSurface? {
@@ -92,14 +143,14 @@ struct Choice: Identifiable {
         let dict = row[kCGWindowBounds as String] as? NSDictionary,
         let frame = CGRect(dictionaryRepresentation: dict as CFDictionary)
       else { throw FlowError.covered }
-      if id.uint32Value == window.windowID || !frame.intersection(region).isEmpty {
+      if id.uint32Value == number || !frame.intersection(region).isEmpty {
         layers.append(
           VisibleLayer(
             window: id.uint32Value, pid: owner.int32Value,
             bounds: frame, alpha: alpha.doubleValue,
             level: (row[kCGWindowLayer as String] as? NSNumber)?.intValue))
       }
-      if id.uint32Value == window.windowID { break }
+      if id.uint32Value == number { break }
     }
     return layers
   }
@@ -133,7 +184,7 @@ struct Choice: Identifiable {
     let layers = try overlapping(region)
     guard
       VisibleLayer.visible(
-        region, in: window.windowID, pid: pid, layers: layers,
+        region, in: number, pid: pid, layers: layers,
         ink: ink, host: getpid(), dock: dock,
         confirmWindow: {
           hitsWindow(region, bound: bound) && (try? overlapping(region)) == layers
@@ -142,7 +193,7 @@ struct Choice: Identifiable {
   }
 
   func current() throws {
-    guard CGPreflightScreenCaptureAccess(), AXIsProcessTrusted() else {
+    guard AXIsProcessTrusted(), labelsOnly || CGPreflightScreenCaptureAccess() else {
       throw FlowError.unavailable
     }
     // Resolve only the exact captured window number among visible windows.
@@ -151,12 +202,19 @@ struct Choice: Identifiable {
         [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
         as? [[String: Any]],
       let row = info.first(where: {
-        ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value == window.windowID
+        ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value == number
       })
     else { throw FlowError.stale }
-    guard (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
-      row[kCGWindowName as String] as? String == title
-    else { throw FlowError.stale }
+    guard (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid else {
+      throw FlowError.stale
+    }
+    if labelsOnly {
+      guard front != nil, Self.uniqueWindow(in: info, pid: pid, bounds: bounds) == number else {
+        throw FlowError.stale
+      }
+    } else if row[kCGWindowName as String] as? String != title {
+      throw FlowError.stale
+    }
     guard row[kCGWindowIsOnscreen as String] as? Bool == true else { throw FlowError.stale }
     guard let dict = row[kCGWindowBounds as String] as? NSDictionary,
       let frame = CGRect(dictionaryRepresentation: dict as CFDictionary),
@@ -224,7 +282,7 @@ final class Inspection {
   init(choice: Choice, allowText: Bool) {
     target = choice
     // Plain insertion is restricted to named, local document editors.
-    text = allowText && Self.textApps.contains(choice.bundle)
+    text = !choice.labelsOnly && allowText && Self.textApps.contains(choice.bundle)
     app = AXUIElementCreateApplication(choice.pid)
     AXUIElementSetMessagingTimeout(app, 0.04)
   }
@@ -329,7 +387,8 @@ final class Inspection {
       (try Self.attribute(window, "AXSheets", [AXUIElement].self) ?? []).isEmpty
     else { throw FlowError.privateWindow }
     let path = try Self.attribute(window, "AXDocument", String.self) ?? ""
-    guard !Self.excluded(path), bound.map({ CFEqual($0, window) }) ?? true,
+    guard !Self.excluded(path), target.front.map({ CFEqual($0, window) }) ?? true,
+      bound.map({ CFEqual($0, window) }) ?? true,
       document.map({ $0 == path }) ?? true
     else { throw FlowError.stale }
     bound = window
@@ -486,6 +545,7 @@ final class Inspection {
     #if DEBUG
       stage = .window
     #endif
+    guard !target.labelsOnly else { throw FlowError.refused }
     let fresh = try inspect()
     guard CFEqual(seen.window, fresh.window), seen.document == fresh.document,
       seen.identity == fresh.identity

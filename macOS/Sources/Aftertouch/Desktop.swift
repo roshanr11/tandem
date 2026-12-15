@@ -19,6 +19,7 @@ private struct Header: Encodable {
   let state: String
   let receipt: InputReceipt?
   let coherent: Bool
+  var teaching_labels: Bool? = nil
 }
 
 struct Capture {
@@ -82,6 +83,30 @@ actor Desktop {
     lastFrame = request.sequence
     let receipt = receipts[request.after]
     guard request.after == 0 || receipt != nil else { throw FlowError.stale }
+    if choice.labelsOnly {
+      // A different contract on both sides of the wire. No SCContentFilter,
+      // cursor lookup, image bytes, saved dispatch tree or receipt.
+      guard selected.count == 1, request.after == 0, !gate.active else {
+        throw FlowError.refused
+      }
+      let started = DispatchTime.now().uptimeNanoseconds
+      let before = try inspector.inspect()
+      let after = try inspector.inspect()
+      guard CFEqual(before.window, after.window), before.document == after.document,
+        !after.fields.contains(where: {
+          $0.content != nil || $0.caret != nil || $0.selection != nil
+        })
+      else { throw FlowError.stale }
+      let header = Header(
+        seq: request.sequence, window: choice.id, ns: started, fence: request.fence,
+        focused: before.focused && after.focused, controls: after.fields, pointer: [-1, -1],
+        state: after.identity, receipt: nil,
+        coherent: before.fields == after.fields && before.focused == after.focused,
+        teaching_labels: true)
+      link.frame(header: try JSONEncoder().encode(header), jpeg: Data(), labelsOnly: true)
+      return
+    }
+    guard let window = choice.window else { throw FlowError.refused }
     let before = try inspector.inspect()
     let config = SCStreamConfiguration()
     config.width = Int(choice.bounds.width) * choice.scale
@@ -89,7 +114,7 @@ actor Desktop {
     config.showsCursor = false
     config.ignoreShadowsSingleWindow = true
     config.scalesToFit = true
-    let filter = SCContentFilter(desktopIndependentWindow: choice.window)
+    let filter = SCContentFilter(desktopIndependentWindow: window)
     let start = DispatchTime.now().uptimeNanoseconds
     let image = try await SCScreenshotManager.captureImage(
       contentFilter: filter, configuration: config)
@@ -124,7 +149,7 @@ actor Desktop {
   #endif
 
   func perform(_ request: Submission, dock: DockSurface?) throws {
-    guard !closed, request.serial == lastInput + 1,
+    guard !closed, selected[request.window]?.labelsOnly == false, request.serial == lastInput + 1,
       let inspector = inspect[request.window],
       let (id, tree) = views[request.frame], request.window == id
     else { throw FlowError.stale }
@@ -177,7 +202,7 @@ actor Desktop {
     return summonRegistration != nil
   }
 
-  func start() throws {
+  func start(keysOnly: Bool = false) throws {
     end()
     stopRegistration = ATRegisterStop(UInt32(switchKey), Unmanaged.passUnretained(self).toOpaque())
     {
@@ -188,10 +213,13 @@ actor Desktop {
       }
     }
     guard stopRegistration != nil else { throw FlowError.refused }
-    let mask: NSEvent.EventTypeMask = [
-      .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
-      .leftMouseDragged, .rightMouseDragged, .scrollWheel, .mouseMoved,
-    ]
+    let mask: NSEvent.EventTypeMask =
+      keysOnly
+      ? [.keyDown]
+      : [
+        .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+        .leftMouseDragged, .rightMouseDragged, .scrollWheel, .mouseMoved,
+      ]
     global = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
       MainActor.assumeIsolated { _ = self?.receive(event, external: true) }
     }

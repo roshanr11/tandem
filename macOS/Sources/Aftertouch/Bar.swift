@@ -185,29 +185,51 @@ struct Bar: View {
           .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       }
       Divider()
-      Text(studio.target == nil ? "Connect a window" : "What can I do in this window?")
-        .font(.system(size: font + 3, weight: .semibold, design: .rounded))
+      Text(
+        studio.target == nil
+          ? "Connect a window"
+          : studio.target?.labelsOnly == true
+            ? "Teach from control names" : "What can I do in this window?"
+      )
+      .font(.system(size: font + 3, weight: .semibold, design: .rounded))
       if !studio.screenAccess || !studio.readAccess {
         Text(
-          "Screen Recording lets me see the window you choose. Accessibility helps me check controls and avoid protected fields. Both are system-wide permissions."
+          studio.canTeachFromLabels
+            ? "Accessibility lets Tandem read controls. For edits or images, add Screen Recording. Both are system-wide permissions."
+            : "Screen Recording and Accessibility cover all windows. Local commands can teach with Accessibility alone."
+
         )
         .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       }
       HStack(spacing: 9) {
-        Button(action: studio.choose) {
-          Label(
-            studio.screenAccess
-              ? (studio.choices.isEmpty ? "Choose a window" : "Refresh windows")
-              : "Allow Screen Recording",
-            systemImage: "macwindow")
-        }.buttonStyle(ActionButton()).disabled(studio.openingExample)
-          .accessibilityIdentifier(studio.screenAccess ? "windows.list" : "permission.screen")
         if !studio.readAccess {
           Button(action: studio.inspectPermission) {
             Label("Allow Accessibility", systemImage: "accessibility")
           }.buttonStyle(ActionButton())
             .accessibilityIdentifier("permission.access")
+        } else if studio.canTeachFromLabels {
+          Button(action: studio.chooseLabels) {
+            Label("Use front window", systemImage: "text.viewfinder")
+          }.buttonStyle(ActionButton()).disabled(studio.openingExample)
+            .accessibilityIdentifier("windows.front")
+            .help("Teach from control names in the front window. No screen capture or edits.")
         }
+        Button(action: studio.choose) {
+          Label(
+            studio.screenAccess
+              ? (studio.choices.isEmpty || studio.target?.labelsOnly == true
+                ? "List windows" : "Refresh windows")
+              : "Allow Screen Recording",
+            systemImage: "macwindow")
+        }.buttonStyle(ActionButton()).disabled(studio.openingExample)
+          .accessibilityIdentifier(studio.screenAccess ? "windows.list" : "permission.screen")
+          .help("List windows for screen-based teaching or editing.")
+      }
+      if studio.canTeachFromLabels && studio.readAccess && studio.target == nil {
+        Text(
+          "Use front window for local teaching without screen capture. For editing, choose the full window list."
+        )
+        .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       }
       if let issue = studio.setupProblem {
         Button {
@@ -218,7 +240,19 @@ struct Bar: View {
             .foregroundStyle(Color.honey).fixedSize(horizontal: false, vertical: true)
         }.buttonStyle(.plain)
       }
-      if !studio.choices.isEmpty {
+      if let front = studio.target, front.labelsOnly {
+        VStack(alignment: .leading, spacing: 7) {
+          Label(front.label, systemImage: "macwindow")
+            .fontWeight(.medium).lineLimit(2).truncationMode(.middle).help(front.label)
+          Text(
+            "Local teaching uses control names, positions and settings. No screenshots or edits."
+          )
+          .foregroundStyle(Color.sea).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.sea.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+      } else if !studio.choices.isEmpty {
         Picker("Window", selection: $studio.selected) {
           Text("Select a window").tag("")
           ForEach(studio.choices) { c in

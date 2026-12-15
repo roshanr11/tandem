@@ -330,3 +330,104 @@ async def test_typing_without_a_microphone_vetoes_single_step_before_main_loop()
         assert following["status"] == "verified"
         assert r.items[0].value == 1 and r.items[1].value == 0
         assert len(r.events) == 1
+
+
+@pytest.mark.parametrize(
+    "violation",
+    [
+        "",
+        "jpeg",
+        "missing_flag",
+        "wrong_flag",
+        "pointer",
+        "caret",
+        "text",
+        "selection",
+        "wrong_scope",
+    ],
+)
+def test_teaching_frame_is_a_distinct_image_free_contract(tmp_path, monkeypatch, violation):
+    surface = Surface("9", 45, "15", "Editor", "View", Rect(-100, 30, 50, 80), scale=2)
+    pipe = tmp_path / "media"
+    os.mkfifo(pipe, 0o600)
+    events = []
+    parent = os.open(pipe, os.O_RDWR)
+    labels = violation != "wrong_scope"
+    host = NativeDesktop([surface], pipe, lambda *x: events.append(x), teaching_labels=labels)
+    try:
+        field = dict(name="Body", role="text", rect=[-100, 40, 27, 22], ref="z", focused=True)
+        meta = dict(
+            v=1,
+            seq=1,
+            window=surface.window,
+            ns=time.monotonic_ns(),
+            fence=0,
+            focused=True,
+            controls=[field],
+            pointer=[-1, -1],
+            state="untitled",
+            teaching_labels=True,
+        )
+        jpeg = b""
+        if violation == "jpeg":
+            pic = io.BytesIO()
+            Image.new("RGB", (100, 160)).save(pic, "JPEG")
+            jpeg = pic.getvalue()
+        if violation == "missing_flag":
+            meta.pop("teaching_labels")
+        if violation == "wrong_flag":
+            meta["teaching_labels"] = False
+        if violation == "pointer":
+            meta["pointer"] = [-80, 40]
+        if violation == "text":
+            field["content"] = "Synthetic selection"
+        if violation == "caret":
+            field["caret"] = 0
+        if violation == "selection":
+            field["selection"] = [1, 2]
+        wire = json.dumps(meta).encode()
+        os.write(parent, struct.pack(">II", len(wire), len(jpeg)) + wire + jpeg)
+        monkeypatch.setattr(Image, "open", lambda *a, **kwargs: pytest.fail("No image decoder"))
+        if violation:
+            with pytest.raises(Refused):
+                host.capture(surface)
+            with pytest.raises(Refused):
+                host.capture(surface)
+        else:
+            f = host.capture(surface)
+            assert f.mode == "labels" and not f.digest and f.image.size == (1, 1)
+            assert host.pointer() == (-1, -1) and f.find("Body").content is None
+            for stroke in (Stroke(Kind.TEXT, text="x"), Stroke(Kind.SET, value=3)):
+                with pytest.raises(Refused):
+                    host.check(f, f.controls[0], stroke)
+                with pytest.raises(Refused):
+                    host.post(
+                        f,
+                        f.controls[0],
+                        stroke,
+                        Ticket(1, 1, surface, time.monotonic_ns() + 10**9, 0),
+                    )
+        assert [k for k, _ in events] == ["host.capture"]
+    finally:
+        host.close()
+        os.close(parent)
+
+
+@pytest.mark.parametrize(
+    "option", ["control", "text", "sliders", "navigation", "focus", "consent", "multiple"]
+)
+def test_labels_connection_must_be_explicit_and_read_only(option):
+    view = p.Window(
+        display="9", pid=99, window="31", app="Cove", document="Photo", bounds=(0, 0, 400, 360)
+    )
+    kwargs = {option: True}
+    if option == "multiple":
+        kwargs = {"windows": (view, view.model_copy(update={"window": "32"}))}
+    elif option == "consent":
+        kwargs = {"consent": "example"}
+    with pytest.raises(ValueError):
+        p.Connect(**{"windows": (view,), "teaching_labels": True, **kwargs})
+    assert p.Connect(windows=(view,), teaching_labels=True).teaching_labels
+    assert not p.Connect().teaching_labels
+    with pytest.raises(ValueError):
+        p.Connect(teaching_labels=True)

@@ -1,9 +1,10 @@
 import XCTest
+
+@testable import BarCore
+
 #if canImport(CoreGraphics)
   import CoreGraphics
 #endif
-
-@testable import BarCore
 
 final class BoundaryTests: XCTestCase {
   let sample = Stroke(kind: "set", value: 1)
@@ -221,6 +222,10 @@ final class BoundaryTests: XCTestCase {
     XCTAssertEqual(results.count, 2)
     XCTAssertThrowsError(try reader.accept(Data(repeating: 3, count: 65536)))
     XCTAssertThrowsError(try Lines.media(metadata: Data(), jpeg: Data([9])))
+    XCTAssertThrowsError(try Lines.media(metadata: Data([9]), jpeg: Data()))
+    XCTAssertThrowsError(try Lines.media(metadata: Data([9]), jpeg: Data([1]), labelsOnly: true))
+    let labels = try Lines.media(metadata: Data([9]), jpeg: Data(), labelsOnly: true)
+    XCTAssertEqual([UInt8](labels), [0, 0, 0, 1, 0, 0, 0, 0, 9])
     let media = try Lines.media(metadata: Data([9]), jpeg: Data([8, 7]))
     XCTAssertEqual([UInt8](media), [0, 0, 0, 1, 0, 0, 0, 2, 9, 8, 7])
   }

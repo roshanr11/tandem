@@ -39,6 +39,27 @@ final class FirstRunTests: XCTestCase {
     #endif
   }
 
+  func testFrontWindowRequiresOneGeometryMatchFromTheSameProcess() {
+    let bounds = CGRect(x: 40, y: 80, width: 500, height: 220)
+    let row: [String: Any] = [
+      kCGWindowOwnerPID as String: 91,
+      kCGWindowNumber as String: 21,
+      kCGWindowLayer as String: 0,
+      kCGWindowIsOnscreen as String: true,
+      kCGWindowBounds as String: bounds.dictionaryRepresentation,
+    ]
+    // No CG window name. Title and identity are checked through AX.
+    XCTAssertEqual(Choice.uniqueWindow(in: [row], pid: 91, bounds: bounds), 21)
+    XCTAssertNil(Choice.uniqueWindow(in: [row], pid: 92, bounds: bounds))
+    XCTAssertNil(Choice.uniqueWindow(in: [row], pid: 91, bounds: bounds.offsetBy(dx: 1, dy: 0)))
+    var duplicate = row
+    duplicate[kCGWindowNumber as String] = 22
+    XCTAssertNil(Choice.uniqueWindow(in: [row, duplicate], pid: 91, bounds: bounds))
+    duplicate[kCGWindowIsOnscreen as String] = false
+    XCTAssertNil(Choice.uniqueWindow(in: [duplicate], pid: 91, bounds: bounds))
+    XCTAssertEqual(Choice.uniqueWindow(in: [duplicate, row], pid: 91, bounds: bounds), 21)
+  }
+
   @MainActor func testDisposableTextEdit() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -159,6 +180,56 @@ final class FirstRunTests: XCTestCase {
       panel.window.orderOut(nil)
     }
     defer { report(studio) }
+    print("Mac check | selecting the front window by Accessibility")
+    studio.chooseLabels()
+    let quick = try XCTUnwrap(studio.target)
+    XCTAssertEqual(quick.id, target.id)
+    XCTAssertEqual(quick.pid, editor.processIdentifier)
+    XCTAssertEqual(quick.bounds, target.bounds)
+    XCTAssertNil(quick.window)
+    XCTAssertNotNil(quick.front)
+    let labels = try Inspection(choice: quick, allowText: true).inspect()
+    XCTAssertFalse(labels.fields.isEmpty)
+    XCTAssertTrue(
+      labels.fields.allSatisfy {
+        $0.content == nil && $0.caret == nil && $0.selection == nil
+      })
+    // This toggles only a view property. Don't change the runner's TCC grants.
+    studio.screenAccess = false
+    XCTAssertTrue(studio.canStart)
+    studio.sliders = true
+    XCTAssertFalse(studio.canStart)
+    studio.sliders = false
+    studio.plainText = true
+    XCTAssertFalse(studio.canStart)
+    studio.plainText = false
+    studio.readAccess = false
+    XCTAssertFalse(studio.canStart)
+    studio.checkAccess()
+    var taughtFromLabels = false
+    let renderer = studio.onCue
+    studio.onCue = { cue in
+      renderer?(cue)
+      taughtFromLabels = true
+    }
+    studio.connect()
+    try await until { studio.ready && studio.teaching }
+    XCTAssertFalse(studio.availableControl)
+    studio.editDraft("Show me " + field.name)
+    studio.typeCommand()
+    try await until { taughtFromLabels }
+    XCTAssertTrue(editor.isActive)
+    #if DEBUG
+      XCTAssertFalse(studio.armed)
+      XCTAssertEqual(studio.serial, 0)
+    #endif
+    studio.disconnect()
+    studio.onCue = renderer
+    XCTAssertEqual(try Data(contentsOf: file), original)
+    XCTAssertEqual(
+      try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, field.content)
+    print("Mac check | front-window teaching used only control details and no image payload")
+
     print("Mac check | testing read-only connection")
     selectWindow()
     studio.screenAccess = false

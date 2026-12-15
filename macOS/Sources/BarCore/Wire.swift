@@ -32,9 +32,9 @@ public struct Lines {
     return data
   }
 
-  public static func media(metadata: Data, jpeg: Data) throws -> Data {
+  public static func media(metadata: Data, jpeg: Data, labelsOnly: Bool = false) throws -> Data {
     guard !metadata.isEmpty, metadata.count <= 256 * 1024,
-      !jpeg.isEmpty, jpeg.count <= 12 * 1024 * 1024
+      jpeg.isEmpty == labelsOnly, jpeg.count <= 12 * 1024 * 1024
     else { throw FlowError.oversize }
     var data = Data()
     for size in [metadata.count, jpeg.count] {
