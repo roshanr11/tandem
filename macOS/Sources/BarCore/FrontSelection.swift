@@ -37,10 +37,17 @@ import Foundation
     self.elapsed = elapsed
   }
 
-  private func confirm() throws {
+  private func checkTime() throws {
     try Task.checkCancellation()
-    let rows = try visible()
     guard elapsed() < .seconds(1) else { throw Refusal.busy }
+  }
+
+  private func confirm() throws {
+    // Even scheduling the first task can take longer than the lookup.
+    // Do not ask the window server again on behalf of a stale click.
+    try checkTime()
+    let rows = try visible()
+    try checkTime()
     guard rows.first == window,
       !rows.dropFirst().contains(where: { $0.bounds == window.bounds || $0.number == window.number }
       ),

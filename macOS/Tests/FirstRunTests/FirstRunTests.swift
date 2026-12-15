@@ -157,6 +157,10 @@ final class FirstRunTests: XCTestCase {
         }
         try await until { proceed != nil }
         XCTAssertTrue(isolated.pickingFront)
+        #if DEBUG
+          XCTAssertTrue(isolated.reportingLookup)
+          XCTAssertFalse(isolated.reportingActivity)
+        #endif
         XCTAssertFalse(isolated.canStart)
         switch change {
         case 0: isolated.cancelFront()
@@ -169,6 +173,9 @@ final class FirstRunTests: XCTestCase {
         }
         let notice = isolated.detail
         XCTAssertFalse(isolated.pickingFront)
+        #if DEBUG
+          XCTAssertFalse(isolated.reportingLookup)
+        #endif
         proceed?.resume()
         try await until { finished }
         XCTAssertEqual(isolated.detail, notice)
@@ -334,6 +341,9 @@ final class FirstRunTests: XCTestCase {
       XCTAssertFalse(studio.canStart)
       XCTAssertEqual(studio.phase, .disconnected)
       XCTAssertEqual(studio.detail, cause.hint)
+      #if DEBUG
+        XCTAssertFalse(studio.reportingLookup)
+      #endif
     }
     let busy = Inspection.ReadFailure(
       attribute: "AXFocusedWindow", status: AXError.cannotComplete.rawValue)
@@ -347,10 +357,28 @@ final class FirstRunTests: XCTestCase {
       panel.window.orderOut(nil)
     }
     defer { report(studio) }
+    // Start the single real selection only once the button has a visible
+    // hit area. Measure initial presentation separately from the lookup.
+    #if DEBUG
+      let showing = ContinuousClock.now
+      try await until {
+        guard let button = studio.frontMarker, let area = studio.viewport,
+          button.window === panel.window, area.window === panel.window,
+          panel.window.isVisible, !button.isHiddenOrHasHiddenAncestor,
+          button.bounds.width > 60, button.bounds.height > 28
+        else { return false }
+        let center = CGPoint(x: button.bounds.midX, y: button.bounds.midY)
+        return button.visibleRect.contains(center)
+          && area.visibleRect.contains(button.convert(center, to: area))
+      }
+      print("Mac check | front button visible after \(showing.duration(to: .now))")
+    #endif
+    XCTAssertTrue(editor.isActive)
     print("Mac check | selecting the front window by Accessibility")
     studio.chooseLabels()
     try await until { !studio.pickingFront }
     #if DEBUG
+      XCTAssertFalse(studio.reportingLookup || studio.reportingActivity)
       if let cause = studio.frontProblem {
         print("Mac check | front selection \(cause.rawValue) | editor active \(editor.isActive)")
       }

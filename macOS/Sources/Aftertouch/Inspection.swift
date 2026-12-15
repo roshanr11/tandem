@@ -17,7 +17,7 @@ enum FrontProblem: String, Error, CaseIterable {
     case .excluded: return "Choose a regular document without private fields or dialogs."
     case .busy:
       return
-        "The app didn’t answer in time. Wait for it to finish opening, then choose the window again."
+        "The lookup took too long. Bring the document forward and choose the window again."
     case .document: return "Open a named document and make its window larger before choosing it."
     case .display: return "Keep the whole window on one supported display, then choose it again."
     case .ambiguous:
@@ -454,9 +454,6 @@ final class Inspection {
       where error.attribute == "AXTitle" && error.status == AXError.cannotComplete.rawValue
     {
       guard let observation else { throw error }
-      #if DEBUG
-        print("Mac check | busy title during character observation")
-      #endif
       try validate()
       let result = try observation.rereadBusyTitle(read)
       try validate()
@@ -467,9 +464,18 @@ final class Inspection {
   private func title(_ element: AXUIElement, during check: Interlock.TextObservation?) throws
     -> String?
   {
-    try Self.checkedTitle(
+    #if DEBUG
+      var first = true
+    #endif
+    return try Self.checkedTitle(
       during: check, validate: { try target.current() },
-      read: { try Self.attribute(element, "AXTitle", String.self) })
+      read: {
+        #if DEBUG
+          if !first { print("Mac check | rechecking a busy title in a real window") }
+          first = false
+        #endif
+        return try Self.attribute(element, "AXTitle", String.self)
+      })
   }
 
   private func bind(_ app: AXUIElement, during check: Interlock.TextObservation?) throws -> (

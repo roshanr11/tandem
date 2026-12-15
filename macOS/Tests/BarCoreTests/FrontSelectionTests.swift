@@ -79,6 +79,25 @@ final class FrontSelectionTests: XCTestCase {
     }
   }
 
+  @MainActor func testDelayedTaskCannotConsultWindowServerOrReadAControl() async throws {
+    let item = window()
+    var age = Duration.zero
+    var lists = 0
+    let probe = try FrontSelection(
+      visible: {
+        lists += 1
+        return [item]
+      }, elapsed: { age })
+    XCTAssertEqual(lists, 1)
+    // The 80 ms test wait on a hosted Mac woke 1,222 ms late.
+    age = .milliseconds(1302)
+    do {
+      try await probe.read { XCTFail("Stale click reached the app") }
+      XCTFail("Stale click accepted")
+    } catch Refusal.busy {}
+    XCTAssertEqual(lists, 1)
+  }
+
   @MainActor func testMultipleDocumentsAllowOnlyAnUninterruptedRead() async throws {
     let rows = [window(), window(52, x: 90)]
     let probe = try FrontSelection(visible: { rows }, elapsed: { .zero })

@@ -224,6 +224,9 @@ struct Bar: View {
             }.buttonStyle(ActionButton()).disabled(studio.openingExample)
               .accessibilityIdentifier("windows.front")
               .help("Teach from control names in the front window. No screen capture or edits.")
+              #if DEBUG
+                .background(BarRegion { studio.frontMarker = $0 })
+              #endif
           }
         }
         Button(action: studio.choose) {

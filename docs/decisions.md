@@ -305,6 +305,12 @@ In [one Apple silicon check](https://github.com/roshanr11/tandem/actions/runs/49
 
 A nonactivating panel needs to remain responsive when the document is in front. The Mac host now reports a user-initiated activity for a live session, allowing idle system sleep. It releases the activity on pause and disconnect. There is an energy tradeoff while connected. We have not established that App Nap caused the stall. To distinguish slow work from delayed delivery, debug tests separately time dispatch to the main queue, processing, panel layout and existing test sleeps. They add no background poll, document values or raw messages. Performance work never relaxes a preview’s binding to the current picture or its approval deadline.
 
+### Before connecting a window
+
+In the [Apple silicon test at 0a92212](https://github.com/roshanr11/tandem/actions/runs/49677763479/job/153018600204), an 80 ms wait woke 1.22 seconds late with only 23 ms of main-thread CPU. TextEdit was active. No timeout setup or Accessibility read error was recorded. The lookup expired before a window was selected. Unlike a stalled layout, this observation points to time spent waiting. It does not identify the scheduler or power management as the cause.
+
+An explicit **Use front window** request now declares a separate user-initiated activity that allows idle sleep. It expires with the lookup and conveys no control. [The host test](../macOS/Tests/FirstRunTests/FirstRunTests.swift) checks that the activity ends on success, refusal and cancellation, even when an old reply is still pending. A real user has to see the button before pressing it. The test now measures the wait for a visible button separately and still makes one selection attempt. The [one-second limit](../macOS/Sources/BarCore/FrontSelection.swift) starts at selection and never restarts.
+
 ## Can a complete proposal come from a failed generation?
 
 [Opensky PR 62](https://github.com/saadkamal/opensky/pull/62) raised a useful test case. A gateway can report a failed generation alongside a syntactically complete action. Our Chat Completions reader already required one choice ending in `stop`. It still accepted an error inside that choice. Local formats disagreed about which messages could carry proposals.

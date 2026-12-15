@@ -64,6 +64,10 @@ The [picker](../macOS/Sources/Aftertouch/FrontWindow.swift) now separates those 
 
 The [portable tests](../macOS/Tests/BarCoreTests/FrontSelectionTests.swift) force timeouts at each step, move or replace the window, withdraw permission, cancel and advance the clock to each cutoff. The [host test](../macOS/Tests/FirstRunTests/FirstRunTests.swift) checks eight refusals before a real lookup. Separately, it holds a successful and a failed response across each of seven interruptions. All 14 must leave the new state alone. These delayed replies are injected. Only the stage and numeric status of an Accessibility failure can enter that diagnostic.
 
+**Was the window slow or did the task start late?** [On Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49677763479/job/153018600204), an 80 ms wait woke **1,223 ms late** during front selection. The process used 26 ms of CPU during that wait. No Accessibility failure was logged. The lookup expired. Zero submissions. We can’t conclude why the process waited.
+
+The hosted test now checks that the button is visible before starting its single lookup. It reports the delay until the task starts separately from the total lookup time. The portable test advances the clock by 1,302 ms before the task runs. We require zero further window lists and zero reads of the document. The cutoff is still one second.
+
 **Test the test.** The [sequence check](../macOS/Tests/BarCoreTests/FrontSweepTests.swift) starts with one or two documents. It explores thirteen possible replies at each read until the first refusal or the third successful read. There is room for one additional busy read. Stop generating once the answer is known so unused replies don’t inflate the count. Of 434 distinct histories, 150 used a second read and 36 included cancellation. These categories can overlap.
 
 On Linux, we ran it against eleven temporary mutations of [FrontSelection.swift](../macOS/Sources/BarCore/FrontSelection.swift). Each compiled. Each failed the test.

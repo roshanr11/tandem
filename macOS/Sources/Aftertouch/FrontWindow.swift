@@ -34,6 +34,12 @@ extension Choice {
     let window = selection.window
     let application = AXUIElementCreateApplication(pid)
     return {
+      #if DEBUG
+        let delay = start.duration(to: .now)
+        defer {
+          print("Mac check | front lookup before task \(delay) | total \(start.duration(to: .now))")
+        }
+      #endif
       let active = try await selection.read { try await focused(application, stage: .focus) }
       let title = try await selection.read { try await document(active, in: window.bounds) }
       let confirmed = try await selection.read { try await focused(application, stage: .confirm) }

@@ -19,13 +19,13 @@ struct Destination {
   let remote: Bool
 }
 
-/// Real-time guidance happens while another app may be in front. Tell
-/// macOS this is user-initiated work. Do not keep the machine awake.
-/// A pause or disconnect releases the activity, even on a failed start.
+/// The selected document may stay in front while we work. Allow idle
+/// system sleep. A disconnected lookup and a live session have separate
+/// lifetimes. Neither activity grants access or can hold an input ticket.
 private final class SessionActivity {
   private let token = ProcessInfo.processInfo.beginActivity(
     options: .userInitiatedAllowingIdleSystemSleep,
-    reason: "Keep live desktop guidance and interruption controls responsive")
+    reason: "Keep window selection, live guidance and interruption controls responsive")
   deinit { ProcessInfo.processInfo.endActivity(token) }
 }
 
@@ -181,6 +181,8 @@ private final class SessionActivity {
   weak var restMarker: NSView?
   #if DEBUG
     weak var stopMarker: NSView?
+    weak var frontMarker: NSView?
+    var reportingLookup: Bool { frontActivity != nil }
   #endif
   @Published private(set) var summonRegistered = false
   private let priority = Priority()
@@ -192,7 +194,10 @@ private final class SessionActivity {
   private var voiceWindow = VoiceWindow()
   private var voiceToken = UUID()
   private var practiceTimer: Timer?
-  @Published private var frontTask: Task<Void, Never>?
+  private var frontActivity: SessionActivity?
+  @Published private var frontTask: Task<Void, Never>? {
+    didSet { if frontTask == nil { frontActivity = nil } }
+  }
   var pickingFront: Bool { frontTask != nil }
   private var choiceToken = UUID() {
     willSet {
@@ -737,9 +742,10 @@ private final class SessionActivity {
     #endif
     do {
       guard readAccess else { throw FrontProblem.access }
+      frontActivity = SessionActivity()
       let read = try prepare()
       detail = "Checking the front window…"
-      frontTask = Task { [weak self] in
+      frontTask = Task(priority: .userInitiated) { [weak self] in
         let result: Result<Choice, Error>
         do {
           try Task.checkCancellation()
@@ -758,7 +764,10 @@ private final class SessionActivity {
           detail = "Check the window name before connecting."
         } catch { frontFailed(error) }
       }
-    } catch { frontFailed(error) }
+    } catch {
+      frontActivity = nil
+      frontFailed(error)
+    }
   }
 
   func choose() {
