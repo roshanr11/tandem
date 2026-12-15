@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Refresh and check the Mac helper after a source update. Give TextEdit time to answer a busy window-list request on the first screen capture.
+* Test an installed planner against Cove with `./scripts/check-planner --desktop` on Linux. Check the position and click-through region of actual cues.
 * Read menu hints, command help and the experiment table on terminals that cannot print arrows or typographic punctuation.
 * Install and test [an independent teaching planner](CONTRIBUTING.md#add-a-planner) in a temporary environment with `./scripts/check-planner`.
 * Wait for a fresh view before the next character in a verified Mac insertion. Stop on a changed selection or document. [Reproducing a partial insertion](docs/testing.md#why-the-picture-lesson-stalled).

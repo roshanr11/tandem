@@ -110,18 +110,35 @@ actor Desktop {
       link.frame(header: try JSONEncoder().encode(header), jpeg: Data(), labelsOnly: true)
       return
     }
-    do {
-      try await screen(request, choice: choice, inspector: inspector, receipt: receipt, link: link)
-    } catch let failure as Inspection.ReadFailure
-      where failure.mayRepeatObservation(
-        after: request.after, submitted: lastInput,
-        current: !closed && !gate.paused && lastFrame == request.sequence
-          && gate.fence == request.fence)
-    {
-      // A busy app can time out before or after ScreenCaptureKit returns.
-      // Discard the entire sample. Never share a tree with the next attempt.
-      try await screen(request, choice: choice, inspector: inspector, receipt: receipt, link: link)
+    let began = ContinuousClock.now
+    var retry = ObservationRetry(sequence: request.sequence)
+    while true {
+      do {
+        try await screen(
+          request, choice: choice, inspector: inspector, receipt: receipt, link: link)
+        return
+      } catch let failure as Inspection.ReadFailure {
+        // Discard the whole failed sample, even if the screenshot was ready.
+        // A new session can find TextEdit busy returning its window list.
+        // The delay suspends this task, never the interlock or the main actor.
+        guard canObserveAgain(failure, request),
+          let wait = retry.delay(
+            windowList: failure.attribute == "AXWindows", elapsed: began.duration(to: .now))
+        else { throw failure }
+        if wait > .zero { try await Task.sleep(for: wait) }
+        try Task.checkCancellation()
+        guard retry.mayStart(elapsed: began.duration(to: .now)),
+          canObserveAgain(failure, request)
+        else { throw failure }
+      }
     }
+  }
+
+  private func canObserveAgain(_ failure: Inspection.ReadFailure, _ request: Capture) -> Bool {
+    failure.mayRepeatObservation(
+      after: request.after, submitted: lastInput,
+      current: !closed && !gate.paused && !gate.isHeld && lastFrame == request.sequence
+        && gate.fence == request.fence)
   }
 
   private func screen(

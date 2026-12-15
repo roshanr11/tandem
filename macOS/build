@@ -7,8 +7,11 @@ if [[ "$(uname -s)" != Darwin ]]; then
     exit 2
 fi
 export UV_PROJECT_ENVIRONMENT="$PWD/macOS/.build-python"
-uv sync --locked --no-dev --no-editable
+# Changes under aftertouch/ need not change the package metadata or lock.
+# Rebuild this local wheel even if the version and environment still match.
+uv sync --locked --no-dev --no-editable --reinstall-package tandem-computer-use
 export AFTERTOUCH_PYTHON="$UV_PROJECT_ENVIRONMENT/bin/python"
+"$AFTERTOUCH_PYTHON" -I scripts/verify_runtime.py
 swift build --package-path macOS --configuration release --product Tandem
 swift build --package-path macOS --configuration release --product Cove
 bin="$(swift build --package-path macOS --configuration release --show-bin-path)"

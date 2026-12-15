@@ -4,15 +4,28 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
+sync_options=(--locked --no-dev --no-install-project --quiet)
+if [[ "$#" == 1 && "$1" == --desktop && "$(uname -s)" == Linux ]]; then
+    sync_options+=(--extra lab --extra x11)
+elif [[ "$#" != 0 ]]; then
+    echo 'Use ./scripts/check-planner or add --desktop on Linux for the isolated X11 lesson.' >&2
+    exit 2
+fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/tandem planner.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 tmp="$(cd "$tmp" && pwd)"
 unset VIRTUAL_ENV
 export UV_PROJECT_ENVIRONMENT="$tmp/env"
 export UV_PYTHON="${UV_PYTHON:-3.12}"
-uv sync --locked --no-dev --no-install-project --quiet
+uv sync "${sync_options[@]}"
 uv build --wheel --out-dir "$tmp/dist" --quiet
+uv build --wheel --out-dir "$tmp/dist" --quiet ./examples/marker
 python="$UV_PROJECT_ENVIRONMENT/bin/python"
-uv pip install --quiet --python "$python" --no-deps "$tmp"/dist/*.whl ./examples/marker
+uv pip install --quiet --python "$python" --no-deps "$tmp"/dist/*.whl
+"$python" -I scripts/verify_runtime.py
 cd "$tmp"
 "$python" -I "$root/examples/check_marker.py" "$root/examples/marker/profile.toml"
+if [[ "$#" == 1 ]]; then
+    cd "$root"
+    ./scripts/offline ./scripts/isolated "$python" -m examples.marker_lesson
+fi

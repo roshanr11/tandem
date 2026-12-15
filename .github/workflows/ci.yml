@@ -21,7 +21,7 @@ jobs:
       - run: uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
       - run: .venv/bin/ruff check && .venv/bin/ruff format --check
       - name: Install and check a separate planner against the wheel
-        run: ./scripts/offline ./scripts/check-planner
+        run: ./scripts/offline ./scripts/check-planner --desktop
         env:
           UV_OFFLINE: "1"
       - run: ./scripts/offline ./scripts/isolated pytest -q --tb=short

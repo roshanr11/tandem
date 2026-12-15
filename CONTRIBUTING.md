@@ -20,6 +20,8 @@ The [Marker example](examples/marker) is a small, separately installable planner
 
 This builds Tandem as a wheel, installs both packages into a temporary environment and loads the planner through its installed entry point. The [check](examples/check_marker.py) runs outside the checkout with Python's isolated mode. Expect two correct hints and five questions. No desktop, model or key is needed. Initial dependency and build tool downloads need network access. Your current environment and profile stay unchanged.
 
+With the [Linux headless packages](docs/testing.md#install-on-linux), add `--desktop` to run a [real SDK session](examples/marker_lesson.py) in a private X11 display. Check where the outline appears, whether clicks can pass through it and what the editor received. The plugin has no grant to change the picture.
+
 To write a planner, copy [the three files](examples/marker) to a separate directory. Choose a unique distribution, module and entry point name.
 
 1. In [the planner](examples/marker/tandem_marker.py), declare `capabilities`, implement `async propose(self, request)` and release resources in `async close(self)`. A proposal can request a cue or ask for clarification.

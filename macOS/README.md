@@ -18,7 +18,7 @@ cd tandem
 
 If you received a source ZIP, unpack it, open Terminal in the folder containing `pyproject.toml`, and run `./start`. Use `./start --check` to check the tools without changing anything, or `./start --test` to build and test without opening the app.
 
-To build and launch separately, run `UV_PYTHON=3.12 ./macOS/build` followed by `open macOS/.build/Tandem.app`. The build installs the locked Python child, runs Swift tests with a real Python interop check, builds a release app and ad-hoc signs it. It requires network access for initial provisioning. The executable references the checkout. Rebuild after moving it. There is no notarization, installation in Applications, background service or updater.
+To build and launch separately, run `UV_PYTHON=3.12 ./macOS/build` followed by `open macOS/.build/Tandem.app`. The build installs the locked Python child, runs Swift tests with a real Python interop check, builds a release app and ad-hoc signs it. It requires network access for initial provisioning. The executable references the checkout. After updating or moving it, quit Tandem and rebuild. A [runtime check](../docs/testing.md#does-a-rebuild-pick-up-the-changes) verifies that the installed Python code and menu data match this checkout. There is no notarization, installation in Applications, background service or updater.
 
 ## Start inside Tandem
 
