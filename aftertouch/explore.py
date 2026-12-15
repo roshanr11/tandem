@@ -12,7 +12,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 
 from .gate import Ticket
-from .meanings import TOOLS, meaning
+from .meanings import TOOLS, meaning, vague
 from .policy import control_snapshot
 from .tour import EFFECTS, Tour, safe_label
 from .types import Control, Frame, Refused, Role
@@ -44,6 +44,14 @@ SLIDERS = {
 # Short titles are paired with the same conventional label definitions
 # that teach a tool. Aliases of one concept can never compete for a slot.
 BUTTONS = {
+    "sum": "Add numbers",
+    "average": "Find average",
+    "chart": "Make a graph",
+    "accounting": "Money",
+    "percentage": "Percent",
+    "thousands separator": "Group digits",
+    "increase precision": "More decimals",
+    "decrease precision": "Fewer decimals",
     "sort ascending": "Low to high",
     "sort descending": "High to low",
     "align left": "Left edge",
@@ -70,6 +78,22 @@ BUTTONS = {
     "fit page": "Whole page",
 }
 _TITLES = {TOOLS[name]: title for name, title in BUTTONS.items()}
+# When a window has many tools, keep a pair of opposites together.
+# User words can only filter the local vocabulary. Never echo them.
+_TOPICS = (
+    (
+        re.compile(r"\b(?:sort|reorder|order)\b|\barrange\b.*\bby\b"),
+        ("sort ascending", "sort descending"),
+    ),
+    (re.compile(r"\b(?:decimals?|precision)\b"), ("increase precision", "decrease precision")),
+    (
+        re.compile(r"\b(?:format|display|show)\b.*\b(?:numbers?|cells?|values?|amounts?)\b"),
+        ("accounting", "percentage", "thousands separator"),
+    ),
+    (re.compile(r"\b(?:align|alignment)\b"), ("align left", "align center", "align right")),
+    (re.compile(r"\brotate\b"), ("rotate left", "rotate right")),
+    (re.compile(r"\b(?:letters?|text|font|words?)\b"), ("bold", "italic", "underline")),
+)
 _ORDINAL = re.compile(r"(?:(?:show|explain)(?: me)? )?option (one|two|three|[123])")
 
 
@@ -100,7 +124,9 @@ class Options:
     expires_ns: int
 
     @classmethod
-    def offer(cls, frame: Frame, ticket: Ticket, expires_ns: int) -> Options | None:
+    def offer(
+        cls, frame: Frame, ticket: Ticket, expires_ns: int, *, words: str = ""
+    ) -> Options | None:
         if not frame.focused or frame.bar_focused:
             return None
         candidates = [
@@ -112,7 +138,20 @@ class Options:
         candidates.sort(
             key=lambda pair: (pair[1].role != Role.SLIDER, pair[1].rect.y, pair[1].rect.x, pair[0])
         )
-        unique = [(title, c) for title, c in candidates if counts[title] == 1][:3]
+        unique = [(title, c) for title, c in candidates if counts[title] == 1]
+        for pattern, labels in _TOPICS:
+            if pattern.search(words):
+                titles = {BUTTONS[name] for name in labels}
+                # A lone opposite can imply that it is the correct one.
+                # Leave the question open for a free-text reply instead.
+                unique = [(title, c) for title, c in unique if title in titles]
+                break
+        else:
+            # The first three buttons of a large unrelated toolbar do not
+            # help a person looking for a missing tool. Allow a free reply.
+            if frame.mode == "labels" and len(unique) > 3 and words and not vague(words):
+                return None
+        unique = unique[:3]
         if len(unique) < 2:
             return None
         return cls(

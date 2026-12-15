@@ -1,0 +1,21 @@
+{
+  "system": "stock Gnumeric in an isolated X11 desktop",
+  "seed": 429,
+  "scope": "menu headings and toolbar buttons",
+  "actions_by_tandem": 0,
+  "visible_labels": 54,
+  "format": "Money → Accounting",
+  "topic_extra_requests": 0,
+  "stop_and_resume": "teaching only",
+  "request": "How do I add these up?",
+  "cue": "Sum",
+  "time_from_first_key_ms": 149.2,
+  "after_disconnect": "external participant clicked Sum, selected the cells and saved",
+  "cell": "B8",
+  "formula": "=SUM(B3:B7)",
+  "original_cells_unchanged": 32,
+  "expected": 102,
+  "reopened": 102,
+  "version": "Gnumeric 1.12.57, Debian 13",
+  "participant": "Scripted X11 input from a separate test driver. After clicking Sum, press Up, hold Shift for four more Up keys, then press Return and save. Verify using ssconvert."
+}

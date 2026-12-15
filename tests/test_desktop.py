@@ -875,3 +875,52 @@ async def test_command_finder_reads_real_paths_only_on_request(monkeypatch):
         assert original.decode().strip() not in output.getvalue()
         assert target.document not in output.getvalue()
         assert file.read_bytes() == original
+
+
+async def test_stock_gnumeric_keeps_its_cells_and_input_device():
+    import asyncio
+    import json
+    import shutil
+    import sys
+
+    if not (shutil.which("gnumeric") and shutil.which("ssconvert")):
+        pytest.skip("Install Gnumeric with ssconvert for the spreadsheet check")
+    # Use another application process and its own Qt event loop. The
+    # returned values are from a separately reopened disposable workbook.
+    child = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-m",
+        "lab.sheet_check",
+        "--seed",
+        "924",
+        stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, _ = await asyncio.wait_for(child.communicate(), 40)
+        assert child.returncode == 0
+        report = json.loads(out)
+        assert report["actions_by_tandem"] == report["topic_extra_requests"] == 0
+        assert report["cue"] == "Sum"
+        assert report["formula"] == "=SUM(B3:B7)"
+        assert report["original_cells_unchanged"] == 32
+        assert report["reopened"] == report["expected"] > 0
+    finally:
+        if child.returncode is None:
+            child.terminate()
+            await child.wait()
+
+
+def test_spreadsheet_profile_requires_private_toolbar_guidance():
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.config import Profile, Provider
+    from lab.sheet import accepts_tools
+
+    config = Profile()
+    assert accepts_tools(config, Rules())
+    assert not accepts_tools(Profile(planner=Provider(options={"sliders_only": True})), Rules())
+    for change in [dict(local=False), dict(modalities=("text", "image/jpeg"))]:
+        capabilities = replace(Rules.capabilities, **change)
+        assert not accepts_tools(config, SimpleNamespace(capabilities=capabilities))

@@ -17,7 +17,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb xauth dbus-x11 at-spi2-core libxcb-cursor0 libxkbcommon-x11-0 \
             libxcb-icccm4 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-shape0 \
-            fonts-dejavu-core fonts-open-sans libgl1 libegl1 tesseract-ocr-eng mousepad espeak-ng ffmpeg libseccomp2
+            fonts-dejavu-core fonts-open-sans libgl1 libegl1 tesseract-ocr-eng mousepad gnumeric espeak-ng ffmpeg libseccomp2
       - run: uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
       - run: .venv/bin/ruff check && .venv/bin/ruff format --check
       - run: ./scripts/offline ./scripts/isolated pytest -q --tb=short

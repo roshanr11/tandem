@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from . import explore as options
 from . import steering as s
 from .gate import Ticket
-from .meanings import effects, meaning, vague
+from .meanings import effects, meaning, normalize, vague
 from .policy import CONSEQUENCE, PRIVATE, control_snapshot, resolve
 from .timing import MS, SECOND
 from .tour import Tour
@@ -145,7 +145,21 @@ def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
         if re.search(r"\b(?:except|either|or)\b", words):
             return True
         matching = effects(frame.controls, words)
-        return bool(matching) and matching != [c]
+        if matching:
+            return matching != [c]
+        if frame.mode == "labels":
+            # A menu heading cannot establish what is inside it. A generic
+            # noun in the goal need not identify the identically named tool.
+            name = normalize(c.name)
+            if c.role == Role.MENU:
+                return not re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", words)
+            if name in {"button", "line", "list", "frame", "function"}:
+                return not re.fullmatch(
+                    r"(?:(?:show|point to|highlight|find|insert|add|draw|use|choose|select) "
+                    r"(?:me )?)?(?:the |a )?" + name + r"(?: tool| button)?",
+                    words,
+                )
+        return False
     if not c or c.role != Role.SLIDER:
         return False
     if p.op == Op.ADJUST:

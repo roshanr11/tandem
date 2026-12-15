@@ -218,6 +218,38 @@ On the 36 examples used to develop the vocabulary, the rules and Qwen3-VL 2B bot
 
 The 2B model pointed to Monthly for “the next seven days”, volunteered Monthly for “change my calendar view”, chose Ellipse for “start drawing” and missed Notes. An earlier run gave seven wrong cues and three unusable replies. Times include checking the latest synthetic view on Linux CPU, excluding server startup. The label-only private server used llama.cpp with IP blocked. Compare [real window lessons](try.md#find-a-tool-in-another-program) separately.
 
+### Asking for help in a real spreadsheet
+
+[Try the exercise](try.md#total-a-column-in-gnumeric). The [benchmark](../benchmarks/workbook.py) asks short questions inside an isolated X11 desktop running Gnumeric. The approved inputs are the questions and the visible names of toolbar buttons and menu headings. The guide can show a cue or ask a question. All trials leave the workbook unchanged. They never grant input.
+
+The first 12 requests asked for eight buttons and four questions. A general prompt sent the first 40 of 54 controls. Qwen3-VL 2B found **one** button. With a complete, validated list of choices it found **eight**, but guessed Format for “show two decimal places”. Tandem now asks which direction to go. The planner can resolve a familiar first question locally, so a turn can use a planning slot without performing inference.
+
+The [earlier trials](../results/models/workbook-iterations.json) also show why a label is not enough. “Find the button for making an oval” pointed at a control literally called **Button**. The model sometimes mistook leaning letters for left alignment and sorting by price for a request to put low prices first. We added local checks and replayed all three sets.
+
+| [48 requests on one sheet](../results/models/workbook.json) | Right tool / 30 | Correct question / 18 | Wrong cue | Missed cue | Median turn | Slowest turn |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Built-in commands | 22 | 18 | 0 | 8 | 52 ms | 0.17 s |
+| Qwen3-VL 2B, llama.cpp | 27 | 18 | 0 | 3 | 58 ms | 7.21 s |
+| Same model, private Chat Completions | 27 | 18 | 0 | 3 | 63 ms | 0.68 s |
+| Qwen2.5 0.5B | 24 | 11 | 10 | 3 | 63 ms | 3.31 s |
+| SmolVLM2 500M | 22 | 9 | 16 | 1 | 78 ms | 3.13 s |
+
+These are development examples in English. We read all the results and tuned on this set. A correct question means the guide paused without pointing when the expected tool was ambiguous or absent. A broad menu guess counts as wrong. All four model profiles completed **17 inferences** apiece. The rest used local checks. The median includes those fast paths. The private Chat Completions run used the same already-warm server after llama.cpp. These timings cannot establish an advantage for one protocol.
+
+The 2B model still missed “what all the baskets come to”, “half as fifty percent” and “a pointy line”. For this exercise, start with built-in commands. The two smaller models frequently guessed unrelated tools. A wrong cue here cannot send input.
+
+Repeat on Linux with [Gnumeric installed](testing.md#install-on-linux). The second command requires the [local server and weights](#a-private-local-server). Use a new output file on each run.
+
+```sh
+mkdir -p runs
+./scripts/offline ./scripts/isolated python -m benchmarks.workbook configs/offline.toml \
+  --suite mixed --output runs/sheet-local.json
+./scripts/offline ./scripts/llama -- ./scripts/isolated python -m benchmarks.workbook \
+  configs/llama-labels.toml configs/chat-private.toml --suite mixed --output runs/sheet-2b.json
+```
+
+The suites are `development`, `transfer` and `mixed`. The last two names record the original split. They are now all familiar to us. For the two smaller models, pass `--weights qwen05` or `--weights smol500` to `./scripts/llama` and use the corresponding [Qwen](../benchmarks/profiles/qwen05-general.toml) or [SmolVLM2](../benchmarks/profiles/smol500-general.toml) profile in place of the 2B profiles.
+
 ## Explicit remote tests
 
 Hosted providers have only been tested locally. The [Chat Completions and Messages checks](../tests/test_chat.py), [contract tests](../tests/test_adapters.py) and [live media tests](../benchmarks/media.py) used local protocol peers. Check current model availability, provider data terms and price before use. The SDK uses bounded messages, time limits and local request budgets. These cannot guarantee remote retention, immediate upstream cancellation or a monetary ceiling.

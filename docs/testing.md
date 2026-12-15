@@ -29,6 +29,8 @@ The two preceding Apple silicon checks also held a topic selection before the hi
 
 These are automated checks on hosted Mac desktops. They cannot establish physical switch or mouse behavior, permission dialog choices, actual microphone quality, screen reader usability or a reliability rate. Captured UI artifacts contain only isolated test views with fixture content. The test host and bundled app have different permission identities. Inspect skip counts and job logs before drawing conclusions about a new build.
 
+In the [following run on Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49614126961/job/152791228824) TextEdit did not reach agreement on the active window before the first inspection. The picture lesson separately timed out waiting for a second comparison. At teardown the guide had a current offer, six effects had been verified and the render had been scheduled. These signals cannot distinguish a scheduling delay from a slow render. The test now requires two consecutive matches between the window and Accessibility APIs **before** selecting a document, waits for the preceding editor to exit and reports where it waited. It never changes an existing selection to get a match. The preview test records offer and render times separately. It also delays one preview to check that the picture does not change while the person waits.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.
@@ -46,7 +48,7 @@ uv sync --locked --python 3.12 --extra lab --extra x11
 For the interactive desktop, editor tests and voice paths add the following packages. Distribution versions matter. The grading lens targets Kdenlive 24.12.3, English Breeze Dark at 96 dpi. The print tests used Inkscape 1.4. For the optional public speech evaluation add `--extra corpus --extra recognition` to the sync command. Extra recognition dependencies are platform specific.
 
 ```sh
-sudo apt-get install -y xserver-xephyr mousepad thunar inkscape kdenlive melt ffmpeg tesseract-ocr-eng \
+sudo apt-get install -y xserver-xephyr mousepad thunar gnumeric inkscape kdenlive melt ffmpeg tesseract-ocr-eng \
   espeak-ng libportaudio2 libsndfile1
 uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
 .venv/bin/ruff check
@@ -75,6 +77,18 @@ At `v0.1.0-alpha.1` the release preparation run passed **702 Python tests** and 
 An independent keyboard and pointer driver operates the same practice bar a person uses. The first run approves [two separate edits](../results/models/guide-take.json). The second [answers a question and declines a suggestion](../results/models/clarification.json) before those edits. The third moves the controls itself and checks that teaching reports the stable values without issuing edits. All three compare settings and rendered pixels after saving and reopening. The two tool runs check six top-level tools in real applications with the synthetic file unchanged. The [wayfinding study](models.md#finding-a-tool-in-unfamiliar-software) evaluates new language separately.
 
 **Picking an effect.** [Three topic runs](../results/models/topics.json) covered five choices. Each led to the intended control with no new planner request, no dispatch and no shift in the Stop button. One run used a private Qwen 2B server. Each finished by verifying the reopened picture after manual changes or separately authorized edits. Before the fixes, typing in the bar could retire manual feedback, and a model could point to Exposure when asked simply to improve the picture.
+
+### Who entered the formula?
+
+Tandem only points. The [spreadsheet check](../lab/sheet_check.py) uses a separate X11 driver as a test participant. It opens an [invented workbook](../lab/sheet.py) in unmodified Gnumeric, types into Tandem, selects a topic, stops, resumes and asks for the total. It checks the cue against the **Sum** button and the initial file against the original bytes. Only **after disconnect**, the driver clicks the button, selects five cells, presses Return and saves.
+
+```sh
+./scripts/offline ./scripts/isolated python -m lab.sheet_check --seed 429
+```
+
+To save test screenshots, add `--capture runs/sheet-429` and use a new directory. This optional driver sees the isolated test desktop. The guide itself receives no screenshots or cell content. [The recorded run](../results/models/sheet.json) used Gnumeric 1.12.57 on Debian 13. The saved formula was `=SUM(B3:B7)` and `ssconvert` independently reopened the workbook and returned **102**. All 32 original cells were intact. The timing starts with the first scripted keystroke and includes typing. It is one run.
+
+In an early trial, accepting the inserted formula without selecting the range produced zero. The exercise now explains the range and the check requires both the formula and the value. The early local planner also missed “How do I add these up?” even though the Sum button was visible. The test waits for focus in the entry field, types that question through the window system and checks the outline against the button’s actual location.
 
 ### Voice checks
 

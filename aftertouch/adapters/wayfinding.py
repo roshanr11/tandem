@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from .. import steering
-from ..meanings import meaning
+from ..meanings import effects, meaning, vague
 from ..tour import safe_label
 from ..types import Op, Proposal, Role
 from .base import Request
@@ -24,13 +24,41 @@ Examples for ["Move up","Move down","Copy"]:
 Answer only the exact label or "ask" as one JSON string."""
 
 
+def _headings_only(request: Request) -> bool:
+    frame = request.frame
+    return frame.mode == "labels" and frame.image.size == (1, 1) and not frame.digest
+
+
+def known_answer(request: Request, buttons: Menu[Proposal]) -> Proposal | None:
+    """Keep an unambiguous first question local on a labels-only panel."""
+    if (
+        not _headings_only(request)
+        or not request.guided
+        or request.history
+        or request.reference
+        or request.cue
+        or request.partial
+        or steering.content(request.instruction) is not None
+    ):
+        return None
+    words = steering.normal(request.instruction)
+    if steering.NEGATE.search(words) or vague(words):
+        return buttons.choices["ask"]
+    matches = effects(request.frame.controls, words)
+    if len(matches) > 1:
+        return buttons.choices["ask"]
+    if matches:
+        return buttons.choices.get(matches[0].name)
+    return None
+
+
 def menu(request: Request) -> Menu[Proposal] | None:
     if not request.guided or (
         not request.learn and steering.content(request.instruction) is not None
     ):
         return None
     controls = [c for c in request.frame.controls if c.enabled and c.role != Role.LABEL]
-    if not 1 <= len(controls) <= 24 or any(
+    if not 1 <= len(controls) <= (64 if _headings_only(request) else 24) or any(
         c.role not in (Role.BUTTON, Role.MENU, Role.LINK)
         or not safe_label(request.frame, c)
         or c.name.casefold() == "ask"

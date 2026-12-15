@@ -33,7 +33,7 @@ Tandem’s main tradeoff is coverage. The Mac host supports a narrow set of veri
 
 ## What the comparison establishes
 
-Reviewed on 15 December 2026 against [Freefall at d6441f0](https://github.com/walidboulanouar/freefall/tree/d6441f0ec08c0d4b77a02e72ca30c2a4633e9010) and [Opensky at c7f018d](https://github.com/saadkamal/opensky/tree/c7f018d4268166dc1564f22382d44ef410f1755a). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
+Reviewed on 15 December 2026 against [Freefall at 7709dd5](https://github.com/walidboulanouar/freefall/tree/7709dd5c5a5d68bbaaaa2611b922a22fd5af9868) and [Opensky at c7f018d](https://github.com/saadkamal/opensky/tree/c7f018d4268166dc1564f22382d44ef410f1755a). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
 
 We have no equivalent end-to-end speed, safety or user preference study across the three. A time to first token, a time to first visible hint and a time to verified completion measure different things. Tandem publishes its [own measurements and misses](testing.md) and a [contract for independent evaluations](peer.md).
 

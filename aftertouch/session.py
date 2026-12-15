@@ -2271,7 +2271,9 @@ class Session:
             )
         options = None
         if question and not self._live and control_snapshot(observed) == control_snapshot(latest):
-            options = explore.Options.offer(latest, ticket, self.clock.now() + guidance.LIFETIME)
+            options = explore.Options.offer(
+                latest, ticket, self.clock.now() + guidance.LIFETIME, words=s.normal(guide.current)
+            )
         self._set_step(
             guidance.Step(
                 guide,

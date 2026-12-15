@@ -105,7 +105,8 @@ TOOLS = _index(
     (
         "italic|italics",
         "slant the letters",
-        r"italicize|italicise|italics?|slant(?:ed)? (?:the )?(?:type|font|letters|text|words?)",
+        r"italicize|italicise|italics?|slant(?:ed)? (?:the )?(?:type|font|letters|text|words?)"
+        r"|(?:letters?|text|words?|writing) (?:look )?(?:lean|slant|tilt)(?:ed|ing)?",
     ),
     (
         "underline",
@@ -155,7 +156,8 @@ TOOLS = _index(
     (
         "indent|increase indent|increase indentation",
         "move a paragraph away from the starting margin",
-        r"indent(?:ation)?|move .{0,18}(?:paragraph|text) inwards?",
+        r"indent(?:ation)?|move .{0,18}(?:paragraph|text) inwards?"
+        r"|(?:text|writing|paragraph|words?) (?:further )?(?:in|away) from the left (?:edge|margin)",
     ),
     (
         "superscript",
@@ -165,7 +167,8 @@ TOOLS = _index(
     (
         "subscript",
         "set small letters or numbers below the line",
-        r"(?:lowered|small) (?:letters?|numbers?) below",
+        r"(?:lowered|small) (?:letters?|numbers?) below"
+        r"|(?:\d+|letter|number|digit) (?:sit )?(?:under|below) (?:the )?(?:baseline|line of text|line)",
     ),
     (
         "word count|count words|word statistics",
@@ -200,18 +203,40 @@ TOOLS = _index(
     (
         "link|insert link|hyperlink",
         "connect selected words to a web address",
-        r"hyperlink|link (?:the |this )?(?:text|word|address)|make .{0,16}clickable",
+        r"hyperlink|link (?:the |this )?(?:text|word|address)|make .{0,16}clickable"
+        r"|(?:put|add|insert|stick) (?:a |the )?(?:web )?link (?:in|into|on|to)",
+    ),
+    # Drawing tools and page layout
+    (
+        "ellipse|oval",
+        "draw an oval or circle",
+        r"(?:draw|make|create|insert|add|drawing|making) (?:an? )?(?:ellipse|oval|circle|round shape)",
+    ),
+    (
+        "rectangle",
+        "draw a rectangle or square",
+        r"(?:draw|make|create|insert|add) (?:an? )?(?:rectangle|square|box around)",
+    ),
+    (
+        "line|straight line",
+        "draw a straight line between two points",
+        r"(?:draw|make|create|insert|add) (?:a )?(?:straight (?:stroke|line)|line segment|line$)",
+    ),
+    (
+        "print preview",
+        "check how the pages will look before printing",
+        r"print preview|preview .{0,22}print(?:ing)?|(?:look at|see|check) .{0,36}before (?:printing|i print)",
     ),
     # Tables
     (
         "sort ascending|sort a to z|sort smallest to largest",
         "put the smallest number, earliest date or A first",
-        r"ascend\w*|a to z|(?:smallest|lowest|earliest|oldest) (?:\w+ )?first|low to high|small to large",
+        r"ascend\w*|a to z|(?:smallest|lowest|earliest|oldest|cheapest|least expensive) (?:\w+ )?(?:first|(?:to |at |on )?the top)|low to high|small to large|cheapest to (?:most expensive|priciest)",
     ),
     (
         "sort descending|sort z to a|sort largest to smallest",
         "put the largest number, latest date or Z first",
-        r"descend\w*|z to a|(?:largest|biggest|highest|latest|newest|most recent) (?:\w+ )?first|high to low|large to small",
+        r"descend\w*|z to a|(?:largest|biggest|highest|latest|newest|most recent|priciest|most expensive) (?:\w+ )?(?:first|(?:to |at |on )?the top)|high to low|large to small",
     ),
     (
         "freeze row|freeze top row|freeze rows",
@@ -241,7 +266,39 @@ TOOLS = _index(
     (
         "sum|autosum|auto sum",
         "add numbers together to find the total",
-        r"add up|sum|total (?:\w+ ){0,2}(?:numbers|column|row|cells)",
+        r"sum|add (?:up|(?:these|those|them|it|these numbers|these cells|the numbers|this column|this row) (?:all )?(?:up|together))"
+        r"|total (?:\w+ ){0,2}(?:numbers|column|row|cells|values|amounts|costs)"
+        r"|(?:get|find|calculate|see|want|need) (?:the |a |my )?total$",
+    ),
+    (
+        "chart|insert chart|create chart|chart wizard",
+        "turn a range of cells into a graph",
+        r"(?:chart|graph)s?$|(?:make|create|draw|plot|build|insert|add) (?:a |an )?(?:bar |line |pie )?(?:graph|chart)|plot (?:these|this|the) (?:data|values|numbers)",
+    ),
+    (
+        "accounting|currency|currency format|format as currency",
+        "display numbers as money while keeping their values",
+        r"(?:as|like|in) (?:money|dollars|currency)|currency (?:symbol|format)|dollar signs?",
+    ),
+    (
+        "percentage|percent style|percent format|format as percent",
+        "display a fraction as a percentage, so 0.5 appears as 50%",
+        r"(?:(?:as|to|in|like) (?:a )?)?percentages?|(?:as|to|in) (?:a )?percent|percent signs?",
+    ),
+    (
+        "thousands separator|comma style",
+        "group digits in large numbers to make them easier to read",
+        r"thousands separators?|group (?:the )?digits|commas? (?:in|between|for) (?:big |large |the )?(?:numbers|digits|thousands)",
+    ),
+    (
+        "increase precision|increase decimal|increase decimals|add decimal place",
+        "show another digit after the decimal point without changing the value",
+        r"(?:more|extra|another|add(?: a)?) (?:decimal places?|decimals?)|more digits? after the (?:decimal|point)",
+    ),
+    (
+        "decrease precision|decrease decimal|decrease decimals|remove decimal place",
+        "show one fewer decimal place without changing the value",
+        r"(?:less|fewer|hide|remove) (?:a )?(?:decimal places?|decimals?)|fewer digits? after the (?:decimal|point)",
     ),
     (
         "average|mean",
@@ -391,7 +448,7 @@ UNSPECIFIED = re.compile(
     r"(?:edit|change|alter|check|fix|improve|adjust|modify|turn|move|mark|format|enhance)"
     r"(?: (?:a|an|the|this|that|it|my|these|some|those|our|current))*"
     r"(?: (?:sound|audio|picture|image|video|clip|photo|file|document|view|page|screen|"
-    r"word|paragraph|title|item|text|heading|numbers?|settings|color|list|layout))?"
+    r"word|paragraph|title|item|text|heading|numbers?|settings|color|list|layout|table|worksheet|spreadsheet))?"
 )
 OPPOSITES = re.compile(
     r"(?:sort|arrange|reorder|rotate|move|flip|shift|align)(?: (?:the|a|these|those|"
@@ -400,5 +457,32 @@ OPPOSITES = re.compile(
 )
 
 
+# A requested precision does not say whether to raise or lower the current
+# precision. In particular, the labels-only host never reads any cell.
+PRECISION = re.compile(
+    r"\b(?:\d{1,3}|zero|one|two|three|four|five|six|seven|eight|nine|ten)"
+    r" (?:decimals?|decimal places?|digits? after the decimal(?: point)?)\b"
+)
+
+
+def needs_sort_direction(words: str) -> bool:
+    """A sort key alone does not choose which end of a list comes first."""
+    return bool(
+        re.search(
+            r"\bsort\b(?! of)|\b(?:reorder|arrange)\b.*\b(?:by|list|rows|entries|dates|prices)\b",
+            words,
+        )
+        and not any(
+            TOOLS[name].hints.search(words) for name in ("sort ascending", "sort descending")
+        )
+        and not re.search(r"\b(?:alphabetic\w*|reverse|random\w*|ascending|descending)\b", words)
+    )
+
+
 def vague(words: str) -> bool:
-    return bool(UNSPECIFIED.fullmatch(words) or OPPOSITES.fullmatch(words))
+    return bool(
+        UNSPECIFIED.fullmatch(words)
+        or OPPOSITES.fullmatch(words)
+        or PRECISION.search(words)
+        or needs_sort_direction(words)
+    )

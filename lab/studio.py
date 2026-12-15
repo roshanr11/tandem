@@ -1,4 +1,4 @@
-"""Use the Tandem practice bar with Cove, Night Passage or Inkscape in a private Linux desktop."""
+"""Use the Tandem practice bar with an editor, a spreadsheet or Night Passage in a private Linux desktop."""
 
 from __future__ import annotations
 
@@ -49,6 +49,7 @@ class Desk:
         inkscape=False,
         video=False,
         passage=False,
+        sheet=False,
         exact_color=False,
         skip_missing=False,
         keep=False,
@@ -60,6 +61,8 @@ class Desk:
         self.video = video
         self.lens = None
         self.passage = passage
+        self.sheet = sheet
+        self.sheet_hint = ""
         self.exact_color = exact_color
         self.skip_missing = skip_missing
         self.keep = keep
@@ -85,7 +88,9 @@ class Desk:
         self.backdrop.show()
         self.backdrop.lower()
         scope = (
-            "Kdenlive  /  Dawn"
+            "Gnumeric  /  Market"
+            if self.sheet
+            else "Kdenlive  /  Dawn"
             if self.video
             else "Night Passage"
             if self.passage
@@ -100,13 +105,24 @@ class Desk:
             synthetic=self.synthetic,
             with_voice=bool(self.model),
             steering=self.passage,
+            labels_only=self.sheet,
         )
         self.panel.show()
         self.app.processEvents()
         self.editor_id = int(surface.window)
         self.panel_id = int(self.panel.winId())
         self.panel.hint.setText("Alt + H  Connect    ·    Alt + Q  End")
-        if self.passage:
+        if self.sheet:
+            self.panel.lesson_note.setText(
+                "How many baskets did the market sell? Learn to total a column in Gnumeric."
+            )
+            self.panel.leave.setText("End practice")
+            self.panel.leave.setToolTip("Close and discard this copy  ·  Alt + Q")
+            self.panel.leave.setAccessibleDescription(self.panel.leave.toolTip())
+            self.panel.message(
+                "Connect to share toolbar and menu names only. This copy will be discarded."
+            )
+        elif self.passage:
             self.panel.entry.setPlaceholderText("Try “show me the next move”")
             self.panel.message("Connect for local hints. Steering and microphone start off.")
         elif self.video:
@@ -149,10 +165,18 @@ class Desk:
             session.composing(ns)
             self.requested.set()
 
-        session.desktop.compose = (self.panel_id, request)
         session.on_update = self.on_event
-        self.panel.show_pace(session.actions.pace)
-        self.panel.hint.setText("F2  Type     ·     Esc twice  Stop")
+        if not self.sheet:
+            session.desktop.compose = (self.panel_id, request)
+            self.panel.show_pace(session.actions.pace)
+        self.hint()
+
+    def hint(self):
+        self.panel.hint.setText(
+            "Tools only   ·   No cell access"
+            if self.sheet
+            else "F2  Type     ·     Esc twice  Stop"
+        )
 
     async def open(self, session):
         name = session.planner.capabilities.name
@@ -209,7 +233,18 @@ class Desk:
                 self.attached = False
                 self.generation += 1
                 p.hint.clear()
-                self.exit.set()
+                if self.sheet and not self.exit.is_set():
+                    # Returning the sheet to the person must leave it open.
+                    p.delegate.hide()
+                    p.lesson_note.setText(
+                        self.sheet_hint
+                        or "Keep working in Gnumeric. Tandem has stopped reading the toolbar."
+                    )
+                    p.message("End practice closes and discards this copy.")
+                    p.hint.setText("Guide disconnected")
+                    p.appearance()
+                else:
+                    self.exit.set()
         elif kind == "guide":
             p.show_step(data)
         elif kind == "microphone":
@@ -403,6 +438,23 @@ class Desk:
         if self.session.gate.paused and answer.status != "paused":
             return
         self.panel.message(answer.message)
+        if self.sheet:
+            self.sheet_hint = ""
+            mark = self.session.desktop.overlay.mark
+            if (
+                mark
+                and mark.owner
+                and mark.owner[0] == "Sum"
+                and answer.status in {"shown", "guided"}
+            ):
+                self.sheet_hint = "Select the empty total under Baskets sold. Choose ∑, drag across the five counts and press Enter."
+                self.panel.message(self.sheet_hint)
+            elif answer.status == "question" or (
+                self.session.step and self.session.step.question and not self.session.step.explore
+            ):
+                self.panel.message(
+                    "I can point out tools. I can’t read the numbers. Try “How do I add these up?”"
+                )
         self.panel.receipt(
             answer.status,
             mark=self.session.desktop.overlay.mark,
@@ -536,6 +588,11 @@ class Desk:
             return
         if not self.attached:
             return
+        if self.sheet and name in {"park", "apply", "mic", "sample"}:
+            return
+        if self.sheet and name == "control":
+            self.release_sheet()
+            return
         if name == "park":
             self.park()
             return
@@ -626,11 +683,14 @@ class Desk:
         self.generation += 1
         self.composing = False
         now = time.monotonic_ns()
-        self.panel.hint.setText("F2  Type     ·     Esc twice  Stop")
+        self.hint()
         signal = local_signal(value, moving=bool(s.actions.moving))
         if signal in {"stop", "pause", "cancel", "cancel task", "there"}:
             reason = "cancel" if signal.startswith("cancel") else signal
             self.schedule(self.settle(s.brake_now(reason, cue_ns=now), self.generation))
+            return
+        if self.sheet and (signal in {"disconnect", "end session"} or asks_for_control_back(value)):
+            self.release_sheet()
             return
         if signal in {"disconnect", "end session"}:
             self.action("leave")
@@ -645,13 +705,26 @@ class Desk:
         self.focus(self.editor_id)
         self.schedule(self.submit(value, self.generation, now))
 
+    def release_sheet(self):
+        self.session.brake_now("disconnect")
+        self.generation += 1
+        self.attached = False
+        self.schedule(self.session.disconnect())
+        with contextlib.suppress(Refused):
+            self.focus(self.editor_id)
+
     async def start(self):
         if self.exit.is_set():
             return
         # XComposite redirection and the input watcher both start only after Connect.
         settings = self.profile.settings()
         expectation = None
-        if self.passage:
+        if self.sheet:
+            from aftertouch.desktop.tools import ToolDesktop
+
+            desktop = ToolDesktop(self.surface)
+            scope = Grant(self.surface)
+        elif self.passage:
             from .chart_host import chart_desktop, expected_move
 
             settings = replace(settings, route=Route.PIXEL, fps=15, pace=0.32, lease_seconds=32)
@@ -678,7 +751,11 @@ class Desk:
         await s.connect([scope], teaching=True)
         self.attached = True
         self.loading = False
-        if self.passage:
+        if self.sheet:
+            self.panel.message(
+                "The empty total is selected. Ask “How do I add these up?” or “How do I make a graph?”"
+            )
+        elif self.passage:
             self.panel.message("Try “show me the next move”. Allow arrows lets me steer the boat.")
         elif self.video:
             self.panel.message(
@@ -721,6 +798,17 @@ class Desk:
         ):
             await self.planner.close()
             raise Refused("The practice desktop requires an on-device AX or pixel profile")
+        if self.sheet:
+            from .sheet import accepts_tools
+
+            if (
+                trial.surface.app != "Gnumeric"
+                or self.model
+                or self.synthetic
+                or not accepts_tools(profile, self.planner)
+            ):
+                await self.planner.close()
+                raise Refused("Use a local planner that only needs toolbar names for this lesson.")
         if self.inkscape and (
             trial.surface.app != "Inkscape" or profile.settings().route != Route.AX
         ):
@@ -793,11 +881,17 @@ async def main(args):
         inkscape=args.inkscape,
         video=args.video,
         passage=args.passage,
+        sheet=args.sheet,
         exact_color=args.exact_color,
         keep=bool(args.new_print or args.new_cut),
         skip_missing=args.skip_missing,
     )
-    if args.passage:
+    if args.sheet:
+        from .sheet import open_sheet
+
+        async with open_sheet(args.seed if args.seed is not None else 429) as trial:
+            await desk.practice(trial, profile)
+    elif args.passage:
         from .chart_host import open_chart
 
         async with open_chart(args.seed if args.seed is not None else 716, staged=True) as trial:
@@ -856,6 +950,9 @@ if __name__ == "__main__":
         metavar="NEW_FOLDER",
         help="Create footage and a fresh Kdenlive project. Save your edits using Ctrl + S.",
     )
+    workspace.add_argument(
+        "--sheet", action="store_true", help="Learn the tools in a new Gnumeric workbook"
+    )
     workspace.add_argument("--passage", action="store_true", help="Steer the boat in Night Passage")
     workspace.add_argument(
         "--inkscape", action="store_true", help="Use a new print in stock Inkscape"
@@ -885,6 +982,8 @@ if __name__ == "__main__":
         ap.error("--utc-minutes and --new-drawing apply only to --clock")
     if args.clock and (args.config or args.model or not -720 <= (args.utc_minutes or 0) <= 840):
         ap.error("Use the local clock tools with an offset from -720 to 840 minutes")
+    if args.sheet and args.model:
+        ap.error("The toolbar lesson uses typed questions. Omit --model.")
     if args.passage and args.config:
         ap.error("Night Passage uses its local chart planner. Omit --config.")
     try:

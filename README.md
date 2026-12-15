@@ -29,6 +29,7 @@ Ask it to point, approve one change, or take over mid-edit. Start offline or bri
 | --- | --- |
 | **“How do I make it warmer?”** | A cue points to Warmth. Ask “What does this do?” or move it yourself and see what changed. |
 | **“Where can I select everything?”** | In TextEdit, [search by what you want to do](macOS/README.md#search-the-front-apps-menus). Tandem can show **Edit → Select All** without opening a menu or starting a session. |
+| **“How do I add these up?”** | [Find ∑ in a spreadsheet](#how-do-i-add-these-up). The guide sees toolbar names and menu headings. You choose the cells and enter the formula. |
 | **“Help me bring out the colors.”** | With edits enabled, you get a specific suggestion. Check the value, apply it once or do it yourself. |
 | **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, [pick a reading](docs/try.md#which-value-looked-right) or keep the result. |
 | **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |
@@ -102,6 +103,16 @@ In this [Linux test](results/control/readings.json), the cue fell between two re
 
 In Kdenlive, the figure above is where Tandem hands the clip back. A test participant saved the project. A separate check [rendered and compared 300 frames](docs/testing.md#ordinary-editors). The reader depends on this layout and version.
 
+### “How do I add these up?”
+
+You know what you need from the spreadsheet. You don’t know that the little **∑** means **Sum**.
+
+[![A Gnumeric worksheet with a blank total under Baskets sold. Tandem outlines the ∑ button, labels it Sum and explains how to select the five numbers.](docs/media/sheet-sum.png)](docs/media/sheet-sum.png)
+
+In this Linux lesson, Tandem can read toolbar names and menu headings. It has no view of the cells and no way to click the button. **Disconnect** leaves the instructions on screen so you can finish on your own.
+
+[Try the lesson](docs/try.md#total-a-column-in-gnumeric) · [See the finished sheet](docs/media/sheet-finished.png) · [How the test verified 102 baskets](docs/testing.md#who-entered-the-formula) · [Compare 48 questions](docs/models.md#asking-for-help-in-a-real-spreadsheet)
+
 <details>
 <summary><strong>Try a different task · navigate a reef with the arrow keys</strong></summary>
 
@@ -124,7 +135,7 @@ You can read the rules, run inference locally, replace a planner and replay a mi
 | Status | Scope |
 | --- | --- |
 | **Mac** | Built and tested on hosted Macs. In-app picture edits without desktop permissions, disconnected voice preview, live TextEdit teaching and insertion, independent Cove editor, takeover callback, resume and disconnect. [Evidence and failures](docs/testing.md#macos) |
-| **Linux** | Guide, approve and reopen a picture in Cove. Find tools in Mousepad and Thunar. Write across two Mousepad windows. Adjust color in Inkscape and grade a clip in Kdenlive. Specific versions and layouts. |
+| **Linux** | Guide, approve and reopen a picture in Cove. Find tools in Gnumeric, Mousepad and Thunar. Write across two Mousepad windows. Adjust color in Inkscape and grade a clip in Kdenlive. Specific versions and layouts. |
 | **Controlled studies** | Streaming speech from synthetic and public recordings, local model inference, interventions, selective correction, SDK and protocol tests. |
 | **Experimental** | Layout-specific pixel readers, short gestures, inferred positions and approval tests with inert destinations. |
 | **Open work** | Physical speech and switch testing, evaluation with people who rely on accessible input, more apps, Windows and native Wayland hosts. |

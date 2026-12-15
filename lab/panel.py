@@ -202,13 +202,23 @@ def strip(gap=10):
 
 class Panel(QWidget):
     def __init__(
-        self, scope, provider, callback, *, synthetic=False, with_voice=False, steering=False
+        self,
+        scope,
+        provider,
+        callback,
+        *,
+        synthetic=False,
+        with_voice=False,
+        steering=False,
+        labels_only=False,
     ):
         super().__init__(None, DESK_FLAGS | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
         self.callback = callback
         self.synthetic = synthetic
         self.with_voice = synthetic or with_voice
         self.steering = steering
+        self.labels_only = labels_only
+        self.run_title = "Ask" if labels_only else "Run"
         self.drag = None
         self.docked: bool | None = False
         self.grow_down = False
@@ -264,8 +274,9 @@ class Panel(QWidget):
         self.pace.setValue(25)
         self.pace.valueChanged.connect(self.change_pace)
         self.show_pace(0.25)
-        tune.addWidget(self.period)
-        tune.addWidget(self.pace)
+        if not labels_only:
+            tune.addWidget(self.period)
+            tune.addWidget(self.pace)
         tune.addStretch(1)
         self.hands_free = Check("Hands-free")
         self.hands_free.setToolTip(
@@ -294,16 +305,22 @@ class Panel(QWidget):
             "Move once to an empty spot outside the editor  ·  Alt + P",
             small=True,
         )
-        if not synthetic:
+        if not synthetic and not labels_only:
             tune.addWidget(self.park)
         self.body.addWidget(self.settings)
         self.settings.hide()
         row = strip(9)
+        if labels_only:
+            self.lesson_note = label("advice")
+            self.lesson_note.setMinimumWidth(1)
+            self.lesson_note.setWordWrap(True)
+            row.addWidget(self.lesson_note, 1)
         self.mic = Sound()
         self.mic.clicked.connect(lambda: self.callback("mic"))
         self.mic.setEnabled(synthetic or with_voice)
         self.mic.setObjectName("microphone")
-        row.addWidget(self.mic)
+        if not labels_only:
+            row.addWidget(self.mic)
         self.entry = QLineEdit()
         self.entry.setAccessibleName("Instruction. Press Return to send.")
         self.entry.setMaxLength(512)
@@ -317,8 +334,9 @@ class Panel(QWidget):
         )
         self.guide.setCheckable(True)
         self.guide.setAccessibleName("Guide my next typed request")
-        row.addWidget(self.guide)
-        self.submit_button = self.button("Run", "run", "Send this instruction  ·  Return")
+        if not labels_only:
+            row.addWidget(self.guide)
+        self.submit_button = self.button(self.run_title, "run", "Send this instruction  ·  Return")
         row.addWidget(self.submit_button)
         self.delegate = self.button("My turn", "control", "Return editing to me  ·  Alt + H")
         row.addWidget(self.delegate)
@@ -421,6 +439,8 @@ class Panel(QWidget):
             ("Alt+Up", "top"),
             ("Alt+Down", "bottom"),
         ]:
+            if labels_only and action in {"park", "mic", "guide-key", "correct"}:
+                continue
             shortcut = QShortcut(key, self)
             shortcut.activated.connect(lambda a=action: self.action(a))
             shortcut.setAutoRepeat(False)
@@ -486,12 +506,18 @@ class Panel(QWidget):
         self.hands_free.setEnabled(muted)
         if not self.with_voice:
             self.mic.setToolTip("Launch with --model and a local Vosk model for speech recognition")
-        grant = "Allow arrows" if self.steering else "Allow edits"
+        grant = (
+            "Disconnect" if self.labels_only else "Allow arrows" if self.steering else "Allow edits"
+        )
         self.delegate.setText("Connect" if off else grant if teaching else "My turn")
-        self.delegate.setEnabled(not paused)
+        self.delegate.setEnabled(not paused or self.labels_only)
         self.park.setEnabled(not off and phase in ("paused", "teaching"))
         self.delegate.setToolTip(
-            "Share the practice window with the local runtime  ·  Alt + H"
+            "Share toolbar and menu names only  ·  Alt + H"
+            if self.labels_only and off
+            else "Stop reading tools and leave the practice window open  ·  Alt + H"
+            if self.labels_only
+            else "Share the practice window with the local runtime  ·  Alt + H"
             if off
             else "Allow the four arrow keys on this disposable chart  ·  Alt + H"
             if teaching and self.steering
@@ -500,9 +526,19 @@ class Panel(QWidget):
             else "Return editing to me  ·  Alt + H"
         )
         self.delegate.setAccessibleDescription(self.delegate.toolTip())
+        if self.labels_only and (off or previous == "disconnected"):
+            for item in (self.tour, self.entry, self.submit_button, self.cancel, self.stop):
+                item.setVisible(not off)
+            self.lesson_note.setVisible(off)
+            self.delegate.setProperty("tone", "sea" if off else "normal")
+            self.appearance()
         self.stop.setText("Resume" if paused else "Stop")
         self.stop.setToolTip(
-            "Resume for a new instruction" if paused else "Block input locally  ·  Escape twice"
+            "Resume for a new instruction"
+            if paused
+            else "Pause the guide  ·  Ctrl + . in this bar"
+            if self.labels_only
+            else "Block input locally  ·  Escape twice"
         )
         self.stop.setAccessibleDescription(self.stop.toolTip())
         self.stop.setProperty("tone", "sea" if paused else "stop")
@@ -514,7 +550,7 @@ class Panel(QWidget):
             phase in {"ready", "teaching"} and not self.dirty and not self.steering
         )
         if off or paused:
-            self.submit_button.setText("Run")
+            self.submit_button.setText(self.run_title)
             self.guide.setChecked(False)
             self.show_step({"active": False})
             self.show_samples({"active": False})
@@ -531,6 +567,8 @@ class Panel(QWidget):
             if off
             else "Answer the guide…"
             if self.question
+            else "Ask about a tool in this window…"
+            if self.labels_only
             else "Try “Show me the next move”"
             if teaching and self.steering
             else "Try “move left” or “sail to the beacon”"
@@ -648,7 +686,9 @@ class Panel(QWidget):
             self.guide.setEnabled(
                 not self.question and self.active not in {"disconnected", "paused"}
             )
-            self.submit_button.setText("Reply" if self.question or self.reply_draft else "Run")
+            self.submit_button.setText(
+                "Reply" if self.question or self.reply_draft else self.run_title
+            )
             self.entry.setPlaceholderText(
                 "Answer the guide…" if self.question else "Type an instruction"
             )
@@ -684,7 +724,8 @@ class Panel(QWidget):
         edit = data["edit"]
         can_apply = bool(edit and data["token"]) and not (data["from_model"] or data["applied"])
         can_apply &= (
-            not reading
+            not self.labels_only
+            and not reading
             and not tour
             and not self.question
             and self.change.fontMetrics().horizontalAdvance(edit) <= self.width() // 4
@@ -839,7 +880,7 @@ class Panel(QWidget):
         elif name == "tour":
             if self.tour.isEnabled() and not self.dirty and self.active in {"teaching", "ready"}:
                 self.guide.setChecked(False)
-                self.submit_button.setText("Run")
+                self.submit_button.setText(self.run_title)
                 self.show_words("Show me around")
                 self.callback("command", "Show me around")
         elif name == "correct":
@@ -901,16 +942,16 @@ class Panel(QWidget):
         self.transcript = ""
         answering, self.reply_draft = self.question or self.reply_draft, False
         if answering:
-            self.submit_button.setText("Run")
+            self.submit_button.setText(self.run_title)
             if (
                 not local_signal(text, moving=True)
                 and not is_guide(text)
                 and not ANSWER.match(text)
             ):
                 text = "Reply to guide " + text
-        elif self.guide.isChecked():
+        elif self.guide.isChecked() or self.labels_only:
             self.guide.setChecked(False)
-            self.submit_button.setText("Run")
+            self.submit_button.setText(self.run_title)
             if not local_signal(text, moving=True) and not is_guide(text):
                 text = "Help me " + text
         if is_guide(text):

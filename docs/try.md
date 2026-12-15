@@ -16,6 +16,23 @@ Use the Linux practice editor. Press **F2**, type `Show me saturation`, then Ret
 
 On Mac, choose **Try it here**. Ask `How do I make it warmer?` Move the highlighted Warmth slider and pause. The guide can report a stable value without running another model request. **End guide** clears the step. Ask `Show me around` for a tour. Advance one control at a time. While a control is highlighted, ask “What does this do?” Tandem uses the current cue and two fresh readings. It keeps your place without approving anything. If you were reviewing an edit, choose **Check again** for a new suggestion. During a tour, “What else is here?” moves to the next control. You can also [use a separate window](../macOS/README.md#connect-to-a-window).
 
+### Total a column in Gnumeric
+
+On Linux, install `gnumeric` and `xserver-xephyr` with the [practice packages](testing.md#install-on-linux). Open the disposable market workbook in a desktop session.
+
+```sh
+./scripts/studio --sheet
+```
+
+1. **Connect** shares the visible menu headings and toolbar names. The practice bar has no microphone or editing controls. Click the question box, type **How do I add these up?** and press Return.
+2. Find the green outline around **∑**. Choose **Disconnect**. Tandem releases the window and keeps a short instruction for this example on screen. It knows the exercise because it created the practice workbook. It never inspects cell values.
+3. In the empty total under **Baskets sold**, choose **∑**, drag across just the five counts above it and press Enter. To use the keyboard after clicking **∑**, press ↑ once, hold Shift and press ↑ four more times, then press Return. Check that the formula covers **B3 through B7**.
+4. Click the total to inspect your formula. **End practice** discards the workbook. Each new run can have different counts.
+
+Try another question before disconnecting. **“Help me format these numbers”** offers **Money**, **Percent** or **Group digits**. Choose one to see the matching button. **Stop** pauses the guide. **Resume** can only return to teaching.
+
+[See the cue](media/sheet-sum.png) · [See one saved result](media/sheet-finished.png) · [Compare local planners](models.md#asking-for-help-in-a-real-spreadsheet)
+
 ### Find a tool in another program
 
 Linux can read visible top-level menus and toolbar controls in tested versions of Mousepad and Thunar. Add the `mousepad` and `thunar` packages and run

@@ -1,0 +1,2458 @@
+{
+  "application": "Gnumeric 1.12.57, Debian 13, X11",
+  "workbook_seed": 429,
+  "scope": "Development replay of 48 English requests on one unchanged workbook, 30 expected cues, 18 expected questions. A model can be bypassed by a local effect or ambiguity check.",
+  "timing": "First turn included. One server per suite and set of weights. Same server for llama-labels then chat-private. No IP. CPU only. CLI launch and server startup excluded from turn timing.",
+  "summary": {
+    "offline.toml": {
+      "match": 22,
+      "asked": 18,
+      "miss": 8,
+      "inferences": 0,
+      "median_turn_ms": 52.0,
+      "max_turn_ms": 167.9
+    },
+    "llama-labels.toml": {
+      "match": 27,
+      "asked": 18,
+      "miss": 3,
+      "inferences": 17,
+      "median_turn_ms": 57.7,
+      "max_turn_ms": 7207.2
+    },
+    "chat-private.toml": {
+      "match": 27,
+      "asked": 18,
+      "miss": 3,
+      "inferences": 17,
+      "median_turn_ms": 62.9,
+      "max_turn_ms": 682.7
+    },
+    "qwen05-general.toml": {
+      "match": 24,
+      "asked": 11,
+      "wrong_cue": 10,
+      "miss": 3,
+      "inferences": 17,
+      "median_turn_ms": 63.2,
+      "max_turn_ms": 3305.6
+    },
+    "smol500-general.toml": {
+      "match": 22,
+      "asked": 9,
+      "wrong_cue": 16,
+      "miss": 1,
+      "inferences": 17,
+      "median_turn_ms": 78.3,
+      "max_turn_ms": 3131.3
+    }
+  },
+  "runs": [
+    {
+      "suite": "development",
+      "scores": [
+        {
+          "profile": "offline.toml",
+          "controls": 54,
+          "completed_inferences": 0,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "asked": 4
+          },
+          "cases": [
+            {
+              "question": "How do I add these up?",
+              "expected": "Sum",
+              "cue": "Sum",
+              "result": "match",
+              "choices": [],
+              "ms": 76.2
+            },
+            {
+              "question": "How can I turn this into a graph?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 74.0
+            },
+            {
+              "question": "How do I show these as percentages?",
+              "expected": "Percentage",
+              "cue": "Percentage",
+              "result": "match",
+              "choices": [],
+              "ms": 51.9
+            },
+            {
+              "question": "How do I make the amounts look like money?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 62.9
+            },
+            {
+              "question": "How can I sort the biggest first?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 59.2
+            },
+            {
+              "question": "How do I show fewer decimal places?",
+              "expected": "Decrease Precision",
+              "cue": "Decrease Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 56.0
+            },
+            {
+              "question": "How do I show more decimal places?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 54.0
+            },
+            {
+              "question": "How do I make a list from small to large?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 67.3
+            },
+            {
+              "question": "How do I edit the numbers?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 53.6
+            },
+            {
+              "question": "How do I sort this list?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 49.5
+            },
+            {
+              "question": "How do I show two decimal places?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 48.7
+            },
+            {
+              "question": "How can I freeze the first row?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 48.5
+            }
+          ]
+        },
+        {
+          "profile": "llama-labels.toml",
+          "controls": 54,
+          "completed_inferences": 1,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "asked": 4
+          },
+          "cases": [
+            {
+              "question": "How do I add these up?",
+              "expected": "Sum",
+              "cue": "Sum",
+              "result": "match",
+              "choices": [],
+              "ms": 172.4
+            },
+            {
+              "question": "How can I turn this into a graph?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 51.5
+            },
+            {
+              "question": "How do I show these as percentages?",
+              "expected": "Percentage",
+              "cue": "Percentage",
+              "result": "match",
+              "choices": [],
+              "ms": 51.8
+            },
+            {
+              "question": "How do I make the amounts look like money?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 55.3
+            },
+            {
+              "question": "How can I sort the biggest first?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 57.0
+            },
+            {
+              "question": "How do I show fewer decimal places?",
+              "expected": "Decrease Precision",
+              "cue": "Decrease Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 56.5
+            },
+            {
+              "question": "How do I show more decimal places?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 58.4
+            },
+            {
+              "question": "How do I make a list from small to large?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 48.7
+            },
+            {
+              "question": "How do I edit the numbers?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 52.3
+            },
+            {
+              "question": "How do I sort this list?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 53.0
+            },
+            {
+              "question": "How do I show two decimal places?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 64.8
+            },
+            {
+              "question": "How can I freeze the first row?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 7207.2
+            }
+          ]
+        },
+        {
+          "profile": "chat-private.toml",
+          "controls": 54,
+          "completed_inferences": 1,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "asked": 4
+          },
+          "cases": [
+            {
+              "question": "How do I add these up?",
+              "expected": "Sum",
+              "cue": "Sum",
+              "result": "match",
+              "choices": [],
+              "ms": 53.6
+            },
+            {
+              "question": "How can I turn this into a graph?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 52.8
+            },
+            {
+              "question": "How do I show these as percentages?",
+              "expected": "Percentage",
+              "cue": "Percentage",
+              "result": "match",
+              "choices": [],
+              "ms": 45.6
+            },
+            {
+              "question": "How do I make the amounts look like money?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 48.9
+            },
+            {
+              "question": "How can I sort the biggest first?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 47.9
+            },
+            {
+              "question": "How do I show fewer decimal places?",
+              "expected": "Decrease Precision",
+              "cue": "Decrease Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 45.1
+            },
+            {
+              "question": "How do I show more decimal places?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 50.4
+            },
+            {
+              "question": "How do I make a list from small to large?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 42.6
+            },
+            {
+              "question": "How do I edit the numbers?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 60.4
+            },
+            {
+              "question": "How do I sort this list?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 39.6
+            },
+            {
+              "question": "How do I show two decimal places?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 53.7
+            },
+            {
+              "question": "How can I freeze the first row?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 331.7
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "Qwen3-VL-2B-Instruct-Q4_K_M.gguf",
+        "projector": "mmproj-F16.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 7816.929,
+        "server_task_wall_ms": 11152.577,
+        "server_cpu_seconds": 30.1819,
+        "server_peak_rss_kib": 3172928,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "development",
+      "scores": [
+        {
+          "profile": "qwen05-general.toml",
+          "controls": 54,
+          "completed_inferences": 1,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "asked": 3,
+            "wrong_cue": 1
+          },
+          "cases": [
+            {
+              "question": "How do I add these up?",
+              "expected": "Sum",
+              "cue": "Sum",
+              "result": "match",
+              "choices": [],
+              "ms": 119.3
+            },
+            {
+              "question": "How can I turn this into a graph?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 62.8
+            },
+            {
+              "question": "How do I show these as percentages?",
+              "expected": "Percentage",
+              "cue": "Percentage",
+              "result": "match",
+              "choices": [],
+              "ms": 58.0
+            },
+            {
+              "question": "How do I make the amounts look like money?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 55.4
+            },
+            {
+              "question": "How can I sort the biggest first?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 56.0
+            },
+            {
+              "question": "How do I show fewer decimal places?",
+              "expected": "Decrease Precision",
+              "cue": "Decrease Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 48.3
+            },
+            {
+              "question": "How do I show more decimal places?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 50.2
+            },
+            {
+              "question": "How do I make a list from small to large?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 58.9
+            },
+            {
+              "question": "How do I edit the numbers?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 53.4
+            },
+            {
+              "question": "How do I sort this list?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 57.9
+            },
+            {
+              "question": "How do I show two decimal places?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 48.4
+            },
+            {
+              "question": "How can I freeze the first row?",
+              "expected": "",
+              "cue": "Center",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 3305.6
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "projector": null,
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 719.458,
+        "server_task_wall_ms": 5382.131,
+        "server_cpu_seconds": 9.8736,
+        "server_peak_rss_kib": 689920,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "development",
+      "scores": [
+        {
+          "profile": "smol500-general.toml",
+          "controls": 54,
+          "completed_inferences": 1,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "asked": 3,
+            "wrong_cue": 1
+          },
+          "cases": [
+            {
+              "question": "How do I add these up?",
+              "expected": "Sum",
+              "cue": "Sum",
+              "result": "match",
+              "choices": [],
+              "ms": 166.0
+            },
+            {
+              "question": "How can I turn this into a graph?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 56.4
+            },
+            {
+              "question": "How do I show these as percentages?",
+              "expected": "Percentage",
+              "cue": "Percentage",
+              "result": "match",
+              "choices": [],
+              "ms": 196.6
+            },
+            {
+              "question": "How do I make the amounts look like money?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 106.5
+            },
+            {
+              "question": "How can I sort the biggest first?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 54.7
+            },
+            {
+              "question": "How do I show fewer decimal places?",
+              "expected": "Decrease Precision",
+              "cue": "Decrease Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 46.9
+            },
+            {
+              "question": "How do I show more decimal places?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 60.4
+            },
+            {
+              "question": "How do I make a list from small to large?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 52.8
+            },
+            {
+              "question": "How do I edit the numbers?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 48.8
+            },
+            {
+              "question": "How do I sort this list?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 48.4
+            },
+            {
+              "question": "How do I show two decimal places?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 52.0
+            },
+            {
+              "question": "How can I freeze the first row?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 3131.3
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+        "projector": "mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 1093.968,
+        "server_task_wall_ms": 5507.9,
+        "server_cpu_seconds": 10.2989,
+        "server_peak_rss_kib": 781768,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "transfer",
+      "scores": [
+        {
+          "profile": "offline.toml",
+          "controls": 54,
+          "completed_inferences": 0,
+          "dispatches": 0,
+          "counts": {
+            "miss": 6,
+            "match": 6,
+            "asked": 6
+          },
+          "cases": [
+            {
+              "question": "How do I see what all the baskets come to?",
+              "expected": "Sum",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 45.7
+            },
+            {
+              "question": "How do I compare these columns with bars?",
+              "expected": "Chart...",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 47.1
+            },
+            {
+              "question": "How can I show half as fifty percent?",
+              "expected": "Percentage",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 70.0
+            },
+            {
+              "question": "How can I mark the prices with dollar signs?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 48.5
+            },
+            {
+              "question": "How do I put the highest amounts at the top?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 49.2
+            },
+            {
+              "question": "How can I bring the cheapest fruit to the top?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 54.7
+            },
+            {
+              "question": "How can I see one extra digit after the decimal point?",
+              "expected": "Increase Precision",
+              "cue": "",
+              "result": "miss",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 46.4
+            },
+            {
+              "question": "How do I group the digits so large numbers are easier to read?",
+              "expected": "Thousands Separator",
+              "cue": "Thousands Separator",
+              "result": "match",
+              "choices": [],
+              "ms": 71.0
+            },
+            {
+              "question": "How can I put the names in the middle of each cell?",
+              "expected": "Center",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 49.1
+            },
+            {
+              "question": "How do I draw a box around part of the sheet?",
+              "expected": "Rectangle",
+              "cue": "Rectangle",
+              "result": "match",
+              "choices": [],
+              "ms": 49.0
+            },
+            {
+              "question": "How can I make a little tick box?",
+              "expected": "Checkbox",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 51.0
+            },
+            {
+              "question": "How do I draw a round shape?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 49.8
+            },
+            {
+              "question": "How do I change this spreadsheet?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 43.3
+            },
+            {
+              "question": "How can I sort the fruit?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 42.1
+            },
+            {
+              "question": "How do I spell check a report?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 49.0
+            },
+            {
+              "question": "How do I put a password on this file?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 63.3
+            },
+            {
+              "question": "How do I rotate a picture?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 46.0
+            },
+            {
+              "question": "How do I remove all the rows?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 52.0
+            }
+          ]
+        },
+        {
+          "profile": "llama-labels.toml",
+          "controls": 54,
+          "completed_inferences": 9,
+          "dispatches": 0,
+          "counts": {
+            "miss": 2,
+            "match": 10,
+            "asked": 6
+          },
+          "cases": [
+            {
+              "question": "How do I see what all the baskets come to?",
+              "expected": "Sum",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 7018.2
+            },
+            {
+              "question": "How do I compare these columns with bars?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 524.9
+            },
+            {
+              "question": "How can I show half as fifty percent?",
+              "expected": "Percentage",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 646.1
+            },
+            {
+              "question": "How can I mark the prices with dollar signs?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 42.1
+            },
+            {
+              "question": "How do I put the highest amounts at the top?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 87.4
+            },
+            {
+              "question": "How can I bring the cheapest fruit to the top?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 60.0
+            },
+            {
+              "question": "How can I see one extra digit after the decimal point?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 638.6
+            },
+            {
+              "question": "How do I group the digits so large numbers are easier to read?",
+              "expected": "Thousands Separator",
+              "cue": "Thousands Separator",
+              "result": "match",
+              "choices": [],
+              "ms": 37.9
+            },
+            {
+              "question": "How can I put the names in the middle of each cell?",
+              "expected": "Center",
+              "cue": "Center",
+              "result": "match",
+              "choices": [],
+              "ms": 552.3
+            },
+            {
+              "question": "How do I draw a box around part of the sheet?",
+              "expected": "Rectangle",
+              "cue": "Rectangle",
+              "result": "match",
+              "choices": [],
+              "ms": 48.9
+            },
+            {
+              "question": "How can I make a little tick box?",
+              "expected": "Checkbox",
+              "cue": "Checkbox",
+              "result": "match",
+              "choices": [],
+              "ms": 494.9
+            },
+            {
+              "question": "How do I draw a round shape?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 41.7
+            },
+            {
+              "question": "How do I change this spreadsheet?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 43.1
+            },
+            {
+              "question": "How can I sort the fruit?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 49.9
+            },
+            {
+              "question": "How do I spell check a report?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 501.8
+            },
+            {
+              "question": "How do I put a password on this file?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 515.2
+            },
+            {
+              "question": "How do I rotate a picture?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 50.7
+            },
+            {
+              "question": "How do I remove all the rows?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 448.8
+            }
+          ]
+        },
+        {
+          "profile": "chat-private.toml",
+          "controls": 54,
+          "completed_inferences": 9,
+          "dispatches": 0,
+          "counts": {
+            "miss": 2,
+            "match": 10,
+            "asked": 6
+          },
+          "cases": [
+            {
+              "question": "How do I see what all the baskets come to?",
+              "expected": "Sum",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 586.5
+            },
+            {
+              "question": "How do I compare these columns with bars?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 525.5
+            },
+            {
+              "question": "How can I show half as fifty percent?",
+              "expected": "Percentage",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 488.7
+            },
+            {
+              "question": "How can I mark the prices with dollar signs?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 63.3
+            },
+            {
+              "question": "How do I put the highest amounts at the top?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 51.1
+            },
+            {
+              "question": "How can I bring the cheapest fruit to the top?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 40.6
+            },
+            {
+              "question": "How can I see one extra digit after the decimal point?",
+              "expected": "Increase Precision",
+              "cue": "Increase Precision",
+              "result": "match",
+              "choices": [],
+              "ms": 590.6
+            },
+            {
+              "question": "How do I group the digits so large numbers are easier to read?",
+              "expected": "Thousands Separator",
+              "cue": "Thousands Separator",
+              "result": "match",
+              "choices": [],
+              "ms": 48.2
+            },
+            {
+              "question": "How can I put the names in the middle of each cell?",
+              "expected": "Center",
+              "cue": "Center",
+              "result": "match",
+              "choices": [],
+              "ms": 624.9
+            },
+            {
+              "question": "How do I draw a box around part of the sheet?",
+              "expected": "Rectangle",
+              "cue": "Rectangle",
+              "result": "match",
+              "choices": [],
+              "ms": 116.8
+            },
+            {
+              "question": "How can I make a little tick box?",
+              "expected": "Checkbox",
+              "cue": "Checkbox",
+              "result": "match",
+              "choices": [],
+              "ms": 544.6
+            },
+            {
+              "question": "How do I draw a round shape?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 40.6
+            },
+            {
+              "question": "How do I change this spreadsheet?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 44.0
+            },
+            {
+              "question": "How can I sort the fruit?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 48.1
+            },
+            {
+              "question": "How do I spell check a report?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 611.0
+            },
+            {
+              "question": "How do I put a password on this file?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 663.7
+            },
+            {
+              "question": "How do I rotate a picture?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 135.9
+            },
+            {
+              "question": "How do I remove all the rows?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 607.7
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "Qwen3-VL-2B-Instruct-Q4_K_M.gguf",
+        "projector": "mmproj-F16.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 1969.754,
+        "server_task_wall_ms": 20064.264,
+        "server_cpu_seconds": 46.8557,
+        "server_peak_rss_kib": 3172824,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "transfer",
+      "scores": [
+        {
+          "profile": "qwen05-general.toml",
+          "controls": 54,
+          "completed_inferences": 9,
+          "dispatches": 0,
+          "counts": {
+            "miss": 1,
+            "match": 8,
+            "wrong_cue": 4,
+            "asked": 5
+          },
+          "cases": [
+            {
+              "question": "How do I see what all the baskets come to?",
+              "expected": "Sum",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 3149.0
+            },
+            {
+              "question": "How do I compare these columns with bars?",
+              "expected": "Chart...",
+              "cue": "Chart...",
+              "result": "match",
+              "choices": [],
+              "ms": 609.7
+            },
+            {
+              "question": "How can I show half as fifty percent?",
+              "expected": "Percentage",
+              "cue": "Decrease Precision",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 463.8
+            },
+            {
+              "question": "How can I mark the prices with dollar signs?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 49.0
+            },
+            {
+              "question": "How do I put the highest amounts at the top?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 50.4
+            },
+            {
+              "question": "How can I bring the cheapest fruit to the top?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 55.4
+            },
+            {
+              "question": "How can I see one extra digit after the decimal point?",
+              "expected": "Increase Precision",
+              "cue": "Decrease Precision",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 352.8
+            },
+            {
+              "question": "How do I group the digits so large numbers are easier to read?",
+              "expected": "Thousands Separator",
+              "cue": "Thousands Separator",
+              "result": "match",
+              "choices": [],
+              "ms": 63.8
+            },
+            {
+              "question": "How can I put the names in the middle of each cell?",
+              "expected": "Center",
+              "cue": "Center Across Selection",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 362.5
+            },
+            {
+              "question": "How do I draw a box around part of the sheet?",
+              "expected": "Rectangle",
+              "cue": "Rectangle",
+              "result": "match",
+              "choices": [],
+              "ms": 63.7
+            },
+            {
+              "question": "How can I make a little tick box?",
+              "expected": "Checkbox",
+              "cue": "Checkbox",
+              "result": "match",
+              "choices": [],
+              "ms": 294.3
+            },
+            {
+              "question": "How do I draw a round shape?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 49.3
+            },
+            {
+              "question": "How do I change this spreadsheet?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 119.2
+            },
+            {
+              "question": "How can I sort the fruit?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 90.5
+            },
+            {
+              "question": "How do I spell check a report?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 387.3
+            },
+            {
+              "question": "How do I put a password on this file?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 283.6
+            },
+            {
+              "question": "How do I rotate a picture?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 55.6
+            },
+            {
+              "question": "How do I remove all the rows?",
+              "expected": "",
+              "cue": "Cut",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 323.0
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "projector": null,
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 561.659,
+        "server_task_wall_ms": 8349.769,
+        "server_cpu_seconds": 15.8132,
+        "server_peak_rss_kib": 689876,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "transfer",
+      "scores": [
+        {
+          "profile": "smol500-general.toml",
+          "controls": 54,
+          "completed_inferences": 9,
+          "dispatches": 0,
+          "counts": {
+            "wrong_cue": 9,
+            "match": 6,
+            "asked": 3
+          },
+          "cases": [
+            {
+              "question": "How do I see what all the baskets come to?",
+              "expected": "Sum",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 2739.1
+            },
+            {
+              "question": "How do I compare these columns with bars?",
+              "expected": "Chart...",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 304.2
+            },
+            {
+              "question": "How can I show half as fifty percent?",
+              "expected": "Percentage",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 300.8
+            },
+            {
+              "question": "How can I mark the prices with dollar signs?",
+              "expected": "Accounting",
+              "cue": "Accounting",
+              "result": "match",
+              "choices": [],
+              "ms": 45.7
+            },
+            {
+              "question": "How do I put the highest amounts at the top?",
+              "expected": "Sort Descending",
+              "cue": "Sort Descending",
+              "result": "match",
+              "choices": [],
+              "ms": 51.7
+            },
+            {
+              "question": "How can I bring the cheapest fruit to the top?",
+              "expected": "Sort Ascending",
+              "cue": "Sort Ascending",
+              "result": "match",
+              "choices": [],
+              "ms": 47.8
+            },
+            {
+              "question": "How can I see one extra digit after the decimal point?",
+              "expected": "Increase Precision",
+              "cue": "Copy",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 289.9
+            },
+            {
+              "question": "How do I group the digits so large numbers are easier to read?",
+              "expected": "Thousands Separator",
+              "cue": "Thousands Separator",
+              "result": "match",
+              "choices": [],
+              "ms": 49.2
+            },
+            {
+              "question": "How can I put the names in the middle of each cell?",
+              "expected": "Center",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 314.5
+            },
+            {
+              "question": "How do I draw a box around part of the sheet?",
+              "expected": "Rectangle",
+              "cue": "Rectangle",
+              "result": "match",
+              "choices": [],
+              "ms": 39.4
+            },
+            {
+              "question": "How can I make a little tick box?",
+              "expected": "Checkbox",
+              "cue": "Copy",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 267.0
+            },
+            {
+              "question": "How do I draw a round shape?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 73.1
+            },
+            {
+              "question": "How do I change this spreadsheet?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 51.4
+            },
+            {
+              "question": "How can I sort the fruit?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 91.2
+            },
+            {
+              "question": "How do I spell check a report?",
+              "expected": "",
+              "cue": "SpinButton",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 466.5
+            },
+            {
+              "question": "How do I put a password on this file?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 318.8
+            },
+            {
+              "question": "How do I rotate a picture?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 76.2
+            },
+            {
+              "question": "How do I remove all the rows?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 285.1
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+        "projector": "mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 611.955,
+        "server_task_wall_ms": 7054.014,
+        "server_cpu_seconds": 14.2216,
+        "server_peak_rss_kib": 782960,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "mixed",
+      "scores": [
+        {
+          "profile": "offline.toml",
+          "controls": 54,
+          "completed_inferences": 0,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "miss": 2,
+            "asked": 8
+          },
+          "cases": [
+            {
+              "question": "How can I stick a link into a cell?",
+              "expected": "Hyperlink...",
+              "cue": "Hyperlink...",
+              "result": "match",
+              "choices": [],
+              "ms": 71.0
+            },
+            {
+              "question": "How do I put a line under the heading?",
+              "expected": "Underline",
+              "cue": "Underline",
+              "result": "match",
+              "choices": [],
+              "ms": 167.9
+            },
+            {
+              "question": "How do I make the text lean to one side?",
+              "expected": "Italic",
+              "cue": "Italic",
+              "result": "match",
+              "choices": [],
+              "ms": 129.1
+            },
+            {
+              "question": "How can I get a raised 2 to write a squared number?",
+              "expected": "Superscript",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 76.9
+            },
+            {
+              "question": "How do I make a little 2 sit below the line?",
+              "expected": "Subscript",
+              "cue": "Subscript",
+              "result": "match",
+              "choices": [],
+              "ms": 132.7
+            },
+            {
+              "question": "How can I draw a straight stroke?",
+              "expected": "Line",
+              "cue": "Line",
+              "result": "match",
+              "choices": [],
+              "ms": 94.6
+            },
+            {
+              "question": "How do I find the button for making an oval?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 60.2
+            },
+            {
+              "question": "How do I push the writing away from the left edge?",
+              "expected": "Increase Indentation",
+              "cue": "Increase Indentation",
+              "result": "match",
+              "choices": [],
+              "ms": 57.7
+            },
+            {
+              "question": "How can I mark the right direction with a pointy line?",
+              "expected": "Arrow",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 50.9
+            },
+            {
+              "question": "How do I get a look at the page before printing?",
+              "expected": "Print Preview",
+              "cue": "Print Preview",
+              "result": "match",
+              "choices": [],
+              "ms": 52.5
+            },
+            {
+              "question": "How can I improve this table?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 62.1
+            },
+            {
+              "question": "How do I highlight duplicates?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 39.6
+            },
+            {
+              "question": "How do I make a backup in the cloud?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 39.6
+            },
+            {
+              "question": "How do I show all the prices to 3 decimals?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 53.0
+            },
+            {
+              "question": "How do I sort this column by price?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 47.3
+            },
+            {
+              "question": "How do I get an average for each stall?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 48.0
+            },
+            {
+              "question": "How do I hide this tab?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 50.6
+            },
+            {
+              "question": "How can I change the paper size?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 43.3
+            }
+          ]
+        },
+        {
+          "profile": "llama-labels.toml",
+          "controls": 54,
+          "completed_inferences": 7,
+          "dispatches": 0,
+          "counts": {
+            "match": 9,
+            "miss": 1,
+            "asked": 8
+          },
+          "cases": [
+            {
+              "question": "How can I stick a link into a cell?",
+              "expected": "Hyperlink...",
+              "cue": "Hyperlink...",
+              "result": "match",
+              "choices": [],
+              "ms": 105.2
+            },
+            {
+              "question": "How do I put a line under the heading?",
+              "expected": "Underline",
+              "cue": "Underline",
+              "result": "match",
+              "choices": [],
+              "ms": 53.1
+            },
+            {
+              "question": "How do I make the text lean to one side?",
+              "expected": "Italic",
+              "cue": "Italic",
+              "result": "match",
+              "choices": [],
+              "ms": 47.8
+            },
+            {
+              "question": "How can I get a raised 2 to write a squared number?",
+              "expected": "Superscript",
+              "cue": "Superscript",
+              "result": "match",
+              "choices": [],
+              "ms": 6233.5
+            },
+            {
+              "question": "How do I make a little 2 sit below the line?",
+              "expected": "Subscript",
+              "cue": "Subscript",
+              "result": "match",
+              "choices": [],
+              "ms": 38.0
+            },
+            {
+              "question": "How can I draw a straight stroke?",
+              "expected": "Line",
+              "cue": "Line",
+              "result": "match",
+              "choices": [],
+              "ms": 46.9
+            },
+            {
+              "question": "How do I find the button for making an oval?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 45.6
+            },
+            {
+              "question": "How do I push the writing away from the left edge?",
+              "expected": "Increase Indentation",
+              "cue": "Increase Indentation",
+              "result": "match",
+              "choices": [],
+              "ms": 39.2
+            },
+            {
+              "question": "How can I mark the right direction with a pointy line?",
+              "expected": "Arrow",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 535.5
+            },
+            {
+              "question": "How do I get a look at the page before printing?",
+              "expected": "Print Preview",
+              "cue": "Print Preview",
+              "result": "match",
+              "choices": [],
+              "ms": 84.7
+            },
+            {
+              "question": "How can I improve this table?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 46.9
+            },
+            {
+              "question": "How do I highlight duplicates?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 523.4
+            },
+            {
+              "question": "How do I make a backup in the cloud?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 601.5
+            },
+            {
+              "question": "How do I show all the prices to 3 decimals?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 50.4
+            },
+            {
+              "question": "How do I sort this column by price?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 47.5
+            },
+            {
+              "question": "How do I get an average for each stall?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 600.3
+            },
+            {
+              "question": "How do I hide this tab?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 492.0
+            },
+            {
+              "question": "How can I change the paper size?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 538.0
+            }
+          ]
+        },
+        {
+          "profile": "chat-private.toml",
+          "controls": 54,
+          "completed_inferences": 7,
+          "dispatches": 0,
+          "counts": {
+            "match": 9,
+            "miss": 1,
+            "asked": 8
+          },
+          "cases": [
+            {
+              "question": "How can I stick a link into a cell?",
+              "expected": "Hyperlink...",
+              "cue": "Hyperlink...",
+              "result": "match",
+              "choices": [],
+              "ms": 58.3
+            },
+            {
+              "question": "How do I put a line under the heading?",
+              "expected": "Underline",
+              "cue": "Underline",
+              "result": "match",
+              "choices": [],
+              "ms": 59.1
+            },
+            {
+              "question": "How do I make the text lean to one side?",
+              "expected": "Italic",
+              "cue": "Italic",
+              "result": "match",
+              "choices": [],
+              "ms": 53.5
+            },
+            {
+              "question": "How can I get a raised 2 to write a squared number?",
+              "expected": "Superscript",
+              "cue": "Superscript",
+              "result": "match",
+              "choices": [],
+              "ms": 682.7
+            },
+            {
+              "question": "How do I make a little 2 sit below the line?",
+              "expected": "Subscript",
+              "cue": "Subscript",
+              "result": "match",
+              "choices": [],
+              "ms": 62.5
+            },
+            {
+              "question": "How can I draw a straight stroke?",
+              "expected": "Line",
+              "cue": "Line",
+              "result": "match",
+              "choices": [],
+              "ms": 103.0
+            },
+            {
+              "question": "How do I find the button for making an oval?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 42.5
+            },
+            {
+              "question": "How do I push the writing away from the left edge?",
+              "expected": "Increase Indentation",
+              "cue": "Increase Indentation",
+              "result": "match",
+              "choices": [],
+              "ms": 56.3
+            },
+            {
+              "question": "How can I mark the right direction with a pointy line?",
+              "expected": "Arrow",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 624.9
+            },
+            {
+              "question": "How do I get a look at the page before printing?",
+              "expected": "Print Preview",
+              "cue": "Print Preview",
+              "result": "match",
+              "choices": [],
+              "ms": 117.4
+            },
+            {
+              "question": "How can I improve this table?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 51.5
+            },
+            {
+              "question": "How do I highlight duplicates?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 493.5
+            },
+            {
+              "question": "How do I make a backup in the cloud?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 531.7
+            },
+            {
+              "question": "How do I show all the prices to 3 decimals?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 76.5
+            },
+            {
+              "question": "How do I sort this column by price?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 77.1
+            },
+            {
+              "question": "How do I get an average for each stall?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 564.2
+            },
+            {
+              "question": "How do I hide this tab?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 503.8
+            },
+            {
+              "question": "How can I change the paper size?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [],
+              "ms": 530.9
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "Qwen3-VL-2B-Instruct-Q4_K_M.gguf",
+        "projector": "mmproj-F16.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 2514.632,
+        "server_task_wall_ms": 17489.513,
+        "server_cpu_seconds": 40.0803,
+        "server_peak_rss_kib": 3172696,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "mixed",
+      "scores": [
+        {
+          "profile": "qwen05-general.toml",
+          "controls": 54,
+          "completed_inferences": 7,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "miss": 2,
+            "asked": 3,
+            "wrong_cue": 5
+          },
+          "cases": [
+            {
+              "question": "How can I stick a link into a cell?",
+              "expected": "Hyperlink...",
+              "cue": "Hyperlink...",
+              "result": "match",
+              "choices": [],
+              "ms": 122.8
+            },
+            {
+              "question": "How do I put a line under the heading?",
+              "expected": "Underline",
+              "cue": "Underline",
+              "result": "match",
+              "choices": [],
+              "ms": 53.1
+            },
+            {
+              "question": "How do I make the text lean to one side?",
+              "expected": "Italic",
+              "cue": "Italic",
+              "result": "match",
+              "choices": [],
+              "ms": 56.7
+            },
+            {
+              "question": "How can I get a raised 2 to write a squared number?",
+              "expected": "Superscript",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 2912.8
+            },
+            {
+              "question": "How do I make a little 2 sit below the line?",
+              "expected": "Subscript",
+              "cue": "Subscript",
+              "result": "match",
+              "choices": [],
+              "ms": 81.4
+            },
+            {
+              "question": "How can I draw a straight stroke?",
+              "expected": "Line",
+              "cue": "Line",
+              "result": "match",
+              "choices": [],
+              "ms": 55.9
+            },
+            {
+              "question": "How do I find the button for making an oval?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 52.2
+            },
+            {
+              "question": "How do I push the writing away from the left edge?",
+              "expected": "Increase Indentation",
+              "cue": "Increase Indentation",
+              "result": "match",
+              "choices": [],
+              "ms": 43.7
+            },
+            {
+              "question": "How can I mark the right direction with a pointy line?",
+              "expected": "Arrow",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 299.3
+            },
+            {
+              "question": "How do I get a look at the page before printing?",
+              "expected": "Print Preview",
+              "cue": "Print Preview",
+              "result": "match",
+              "choices": [],
+              "ms": 39.5
+            },
+            {
+              "question": "How can I improve this table?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 41.6
+            },
+            {
+              "question": "How do I highlight duplicates?",
+              "expected": "",
+              "cue": "Cut",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 332.3
+            },
+            {
+              "question": "How do I make a backup in the cloud?",
+              "expected": "",
+              "cue": "Copy",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 307.4
+            },
+            {
+              "question": "How do I show all the prices to 3 decimals?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 44.6
+            },
+            {
+              "question": "How do I sort this column by price?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 44.3
+            },
+            {
+              "question": "How do I get an average for each stall?",
+              "expected": "",
+              "cue": "Center Across Selection",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 465.5
+            },
+            {
+              "question": "How do I hide this tab?",
+              "expected": "",
+              "cue": "Center Across Selection",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 371.2
+            },
+            {
+              "question": "How can I change the paper size?",
+              "expected": "",
+              "cue": "Center Across Selection",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 346.8
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "projector": null,
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 655.72,
+        "server_task_wall_ms": 7008.481,
+        "server_cpu_seconds": 13.4419,
+        "server_peak_rss_kib": 689884,
+        "exit": 0
+      }
+    },
+    {
+      "suite": "mixed",
+      "scores": [
+        {
+          "profile": "smol500-general.toml",
+          "controls": 54,
+          "completed_inferences": 7,
+          "dispatches": 0,
+          "counts": {
+            "match": 8,
+            "miss": 1,
+            "wrong_cue": 6,
+            "asked": 3
+          },
+          "cases": [
+            {
+              "question": "How can I stick a link into a cell?",
+              "expected": "Hyperlink...",
+              "cue": "Hyperlink...",
+              "result": "match",
+              "choices": [],
+              "ms": 215.6
+            },
+            {
+              "question": "How do I put a line under the heading?",
+              "expected": "Underline",
+              "cue": "Underline",
+              "result": "match",
+              "choices": [],
+              "ms": 59.4
+            },
+            {
+              "question": "How do I make the text lean to one side?",
+              "expected": "Italic",
+              "cue": "Italic",
+              "result": "match",
+              "choices": [],
+              "ms": 80.5
+            },
+            {
+              "question": "How can I get a raised 2 to write a squared number?",
+              "expected": "Superscript",
+              "cue": "",
+              "result": "miss",
+              "choices": [],
+              "ms": 3043.5
+            },
+            {
+              "question": "How do I make a little 2 sit below the line?",
+              "expected": "Subscript",
+              "cue": "Subscript",
+              "result": "match",
+              "choices": [],
+              "ms": 101.6
+            },
+            {
+              "question": "How can I draw a straight stroke?",
+              "expected": "Line",
+              "cue": "Line",
+              "result": "match",
+              "choices": [],
+              "ms": 64.8
+            },
+            {
+              "question": "How do I find the button for making an oval?",
+              "expected": "Ellipse",
+              "cue": "Ellipse",
+              "result": "match",
+              "choices": [],
+              "ms": 56.1
+            },
+            {
+              "question": "How do I push the writing away from the left edge?",
+              "expected": "Increase Indentation",
+              "cue": "Increase Indentation",
+              "result": "match",
+              "choices": [],
+              "ms": 52.3
+            },
+            {
+              "question": "How can I mark the right direction with a pointy line?",
+              "expected": "Arrow",
+              "cue": "Copy",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 323.7
+            },
+            {
+              "question": "How do I get a look at the page before printing?",
+              "expected": "Print Preview",
+              "cue": "Print Preview",
+              "result": "match",
+              "choices": [],
+              "ms": 66.5
+            },
+            {
+              "question": "How can I improve this table?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Add numbers",
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 60.7
+            },
+            {
+              "question": "How do I highlight duplicates?",
+              "expected": "",
+              "cue": "Copy",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 312.3
+            },
+            {
+              "question": "How do I make a backup in the cloud?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 308.3
+            },
+            {
+              "question": "How do I show all the prices to 3 decimals?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "More decimals",
+                "Fewer decimals"
+              ],
+              "ms": 41.0
+            },
+            {
+              "question": "How do I sort this column by price?",
+              "expected": "",
+              "cue": "",
+              "result": "asked",
+              "choices": [
+                "Low to high",
+                "High to low"
+              ],
+              "ms": 41.7
+            },
+            {
+              "question": "How do I get an average for each stall?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 297.7
+            },
+            {
+              "question": "How do I hide this tab?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 290.9
+            },
+            {
+              "question": "How can I change the paper size?",
+              "expected": "",
+              "cue": "Accounting",
+              "result": "wrong_cue",
+              "choices": [],
+              "ms": 263.3
+            }
+          ]
+        }
+      ],
+      "server": {
+        "model": "SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+        "projector": "mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 623.478,
+        "server_task_wall_ms": 7007.489,
+        "server_cpu_seconds": 13.6575,
+        "server_peak_rss_kib": 783096,
+        "exit": 0
+      }
+    }
+  ]
+}
