@@ -293,6 +293,39 @@ class Executor:
         if not self.gate.current(ticket):
             raise Refused("Stopped or expired")
 
+    async def _before_input(self, ticket: Ticket, frame: Frame) -> Frame:
+        """Reserve time for native visibility and identity checks before queuing input.
+
+        An observation can be fresh enough to plan with but leave almost no
+        time for a second process to preflight an AX write. Ask for a new
+        sample of the same state before the first post, never after it.
+        """
+        if not getattr(self.desktop, "native", False):
+            return frame
+        candidate = frame
+        for attempt in range(4):
+            self._check(ticket)
+            if self.gate.suspended:
+                raise SpeechHold("Held before native input")
+            if 0 <= self.clock.now() - candidate.oldest_ns <= 88 * MS:
+                if attempt:
+                    self.trace.add("preflight_refresh", ticket.epoch, frame=candidate.seq)
+                return candidate
+            if attempt < 3:
+                candidate = await self.obs.fresh(after_ns=candidate.ns, timeout=0.46)
+                if (
+                    not candidate.focused
+                    or candidate.focused != frame.focused
+                    or candidate.surface != frame.surface
+                    or candidate.state != frame.state
+                    or candidate.controls != frame.controls
+                    or candidate.capture_fence != frame.capture_fence
+                    or candidate.mode != frame.mode
+                    or candidate.modified != frame.modified
+                ):
+                    raise Refused("The document changed while checking the control.")
+        raise Refused("The window is updating slowly. Check the result before continuing.")
+
     async def _changed(self, ticket: Ticket, frame: Frame, predicate, timeout: float = 0.95):
         posted = self.gate.last_post_ns
         refused = False
@@ -600,6 +633,7 @@ class Executor:
                         self.obs.worker, self.gate.post, ticket, frame, c, stroke
                     )
             else:
+                frame = await self._before_input(ticket, frame)
                 self.gate.post(ticket, frame, c, stroke)
         elif c.number:
             frame = await self._number(ticket, frame, c, value)
@@ -1015,6 +1049,7 @@ class Executor:
                     or editable.caret != start + index
                 ):
                     raise Refused("The selection changed")
+                current = await self._before_input(ticket, current)
                 self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
                 expected = source[:start] + p.text[: index + 1] + source[start:]
                 end = start + index + 1
@@ -1041,6 +1076,7 @@ class Executor:
             saving = p.keys in (("ctrl", "s"), ("cmd", "s"))
             if saving and frame.modified is False:
                 return Outcome("verified", "No pending edits", frame.seq)
+            frame = await self._before_input(ticket, frame)
             self.gate.post(ticket, frame, c, Stroke(Kind.KEY, keys=p.keys, reviewed=reviewed))
             if saving and frame.modified is True:
                 clean = await self._changed(ticket, frame, lambda f: f.modified is False)

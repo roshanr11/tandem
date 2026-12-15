@@ -431,3 +431,72 @@ def test_labels_connection_must_be_explicit_and_read_only(option):
     assert not p.Connect().teaching_labels
     with pytest.raises(ValueError):
         p.Connect(teaching_labels=True)
+
+
+@pytest.mark.parametrize(
+    "during",
+    [
+        "equal",
+        "stop",
+        "slow",
+        "replaced",
+        "different",
+        "focus",
+        "selection",
+        "state",
+        "fence",
+        "target",
+    ],
+)
+async def test_native_deadline_reserve_is_before_post_and_only_for_the_same_controls(during):
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session, Settings
+    from aftertouch.timing import MS
+
+    from .rig import Rig
+
+    r = Rig()
+    r.native = True
+    async with Session(r, Rules(), Settings(serial=True)) as s:
+        await s.connect([r.grant()])
+        ticket = s.gate.begin(r.surface, 2000)
+        # Simulate a round trip with 70 ms left of the 200 ms deadline.
+        first = replace(r.capture(None), ns=s.clock.now() - 130 * MS, capture_fence=0)
+        samples = 0
+
+        async def sample(**options):
+            nonlocal samples
+            samples += 1
+            assert not r.events
+            if during == "stop":
+                s.gate.brake("stop")
+            if during == "replaced":
+                r.replace(r.items[0], ref="replacement")
+            if during == "different":
+                r.replace(r.items[1], value=8)
+            if during == "focus":
+                r.focused = False
+            if during == "selection":
+                r.replace(r.items[2], selection=(0, 1))
+            if during == "state":
+                r.state = "document-2"
+            if during == "target":
+                r.replace(r.items[0], value=2)
+            frame = r.capture(None)
+            return replace(
+                frame,
+                ns=frame.ns - (118 * MS if during == "slow" else 0),
+                capture_fence=1 if during == "fence" else 0,
+            )
+
+        s.obs.fresh = sample
+        if during == "equal":
+            fresh = await s.actions._before_input(ticket, first)
+            assert fresh.seq > first.seq and fresh.oldest_ns > first.oldest_ns
+            s.gate.post(ticket, fresh, fresh.controls[0], Stroke(Kind.SET, value=1))
+            assert len(r.events) == 1
+        else:
+            with pytest.raises(Refused):
+                await s.actions._before_input(ticket, first)
+            assert not r.events
+        assert samples == (3 if during == "slow" else 1)
