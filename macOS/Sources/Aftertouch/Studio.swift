@@ -63,6 +63,7 @@ struct Destination {
   @Published private(set) var practiceSeconds = 0
   @Published var showingOptions = false
   @Published var expanded = true
+  @Published var dockTop = false
   @Published var review: ReviewCard?
   @Published var guide: GuideStep?
   @Published var guideDraft = false

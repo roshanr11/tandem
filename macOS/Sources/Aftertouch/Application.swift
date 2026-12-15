@@ -69,12 +69,14 @@ struct Grab: NSViewRepresentable {
   }
 }
 
-@MainActor final class Panels {
+@MainActor final class Panels: NSObject, NSWindowDelegate {
   let window: BarWindow
   private let studio: Studio
   private let host: NSHostingView<Bar>
   private var inkWindow: NSPanel?
   private var initialized = false
+  private var markedControl: CGRect?
+  private var dragging = false
   private var resizing = false
 
   init(_ studio: Studio) {
@@ -97,8 +99,10 @@ struct Grab: NSViewRepresentable {
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     panel.sharingType = .none
     host = NSHostingView(rootView: Bar(studio: studio))
+    super.init()
     host.sizingOptions = []
     panel.contentView = host
+    panel.delegate = self
 
     studio.onResize = { [weak self] in self?.scheduleSize() }
     studio.summon = { [weak self] in self?.show(focus: true) }
@@ -137,17 +141,25 @@ struct Grab: NSViewRepresentable {
       return
     }
     let work = screen.visibleFrame.insetBy(dx: 12, dy: 12)
-    let old = window.frame
-    var box = CGRect(origin: old.origin, size: size)
-    if !initialized {
-      box.origin = CGPoint(x: work.midX - box.width / 2, y: work.minY + 18)
-      initialized = true
-    } else {
-      box.origin.x = old.midX - box.width / 2
+    var box = BarPlacement.fit(
+      size: size, previous: initialized ? window.frame : nil, work: work, top: studio.dockTop)
+    initialized = true
+    if let mark = markedControl, let next = BarPlacement.avoiding(mark, panel: box, work: work) {
+      box = next
+      if next.minY == work.minY || next.maxY == work.maxY {
+        studio.dockTop = next.maxY == work.maxY
+      }
     }
-    box.origin.x = max(work.minX, min(box.minX, work.maxX - box.width))
-    box.origin.y = max(work.minY, min(box.minY, work.maxY - box.height))
-    window.setFrame(box.integral, display: true)
+    if window.frame != box { window.setFrame(box, display: true) }
+  }
+
+  func windowWillMove(_ notification: Notification) { dragging = true }
+
+  func windowDidMove(_ notification: Notification) {
+    guard dragging, let screen = window.screen else { return }
+    if NSEvent.pressedMouseButtons == 0 { dragging = false }
+    let high = window.frame.midY > screen.visibleFrame.midY
+    if studio.dockTop != high { studio.dockTop = high }
   }
 
   func show(focus: Bool) {
@@ -164,11 +176,13 @@ struct Grab: NSViewRepresentable {
   func moveToOtherEdge() {
     guard let screen = window.screen else { return }
     let bounds = screen.visibleFrame.insetBy(dx: 22, dy: 22)
-    let y = window.frame.midY > bounds.midY ? bounds.minY : bounds.maxY - window.frame.height
+    studio.dockTop = window.frame.midY <= bounds.midY
+    let y = studio.dockTop ? bounds.maxY - window.frame.height : bounds.minY
     window.setFrameOrigin(CGPoint(x: window.frame.minX, y: y))
   }
 
   func clear() {
+    markedControl = nil
     inkWindow?.orderOut(nil)
     inkWindow = nil
     studio.markInk(nil)
@@ -225,7 +239,9 @@ struct Grab: NSViewRepresentable {
     canvas.needsDisplay = true
     panel.orderFrontRegardless()
     studio.markInk(panel.windowNumber)
-    if window.frame.intersects(rect.insetBy(dx: -20, dy: -65)) { moveToOtherEdge() }
+    markedControl = rect.insetBy(dx: -12, dy: -12)
+    // Include the guide's new dimensions before deciding whether to move.
+    scheduleSize()
     let marker = CGRect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
     if let window = studio.sharingScope.first(where: { $0.id == studio.currentWindow }),
       let location = Feedback.marker(

@@ -87,6 +87,18 @@ struct Bar: View {
     default: return studio.microphone ? .sea : .white
     }
   }
+  private var stopButton: some View {
+    Button(action: studio.stop) {
+      Label("Stop", systemImage: "stop.fill")
+    }.buttonStyle(ActionButton(tint: .coral))
+      .keyboardShortcut(".", modifiers: [.command])
+      .help("Block control locally. Press Escape twice or use your switch.")
+      .accessibilityHint(
+        "Pauses control immediately. Say Tandem, resume now or choose Resume."
+      )
+      .accessibilitySortPriority(10)
+  }
+
   private var header: some View {
     HStack(spacing: 9) {
       HStack(spacing: 7) {
@@ -118,13 +130,10 @@ struct Bar: View {
             "\(studio.remaining) requests and \(studio.seconds) seconds remaining"
           )
           .help("Planner requests left and time left in this session")
-        Button(action: studio.stop) {
-          Label("Stop", systemImage: "stop.fill")
-        }.buttonStyle(ActionButton(tint: .coral))
-          .keyboardShortcut(".", modifiers: [.command])
-          .help("Block control locally. Press Escape twice or use your switch.")
-          .accessibilityHint(
-            "Pauses control immediately. Say Tandem, resume now or choose Resume.")
+        Button("Clear cue", action: studio.clear)
+          .buttonStyle(ActionButton(compact: true))
+          .keyboardShortcut("k", modifiers: .command)
+        if studio.dockTop { stopButton }
       } else {
         Button {
           studio.showingOptions.toggle()
@@ -192,7 +201,7 @@ struct Bar: View {
       }
       if !studio.readAccess {
         Text(
-          "Accessibility lets the host check for protected fields before capturing. Editing still needs your permission below."
+          "Accessibility lets Tandem check for protected fields. You decide whether to allow edits after choosing a window."
         )
         .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       }
@@ -362,6 +371,48 @@ struct Bar: View {
     return studio.plainText ? "Show me Document…" : "Ask about this window…"
   }
 
+  private func example(_ title: String, draft: String, guide: Bool = false) -> some View {
+    Button {
+      guard !studio.draft.active, studio.ready, !studio.adjusting,
+        studio.phase == .ready || studio.phase == .teaching
+      else { return }
+      studio.guideDraft = guide
+      studio.editDraft(draft)
+      writing = true
+    } label: {
+      Label(title, systemImage: guide ? "signpost.right" : "viewfinder")
+    }
+    .buttonStyle(ActionButton(compact: true))
+    .help("Fill in “\(draft)”. You can edit it before sending.")
+    .accessibilityHint("Places the example in the input box. Press Return when ready.")
+  }
+
+  @ViewBuilder private var invitations: some View {
+    if !studio.draft.active && !studio.guideDraft && studio.transcript.isEmpty
+      && studio.guide == nil && !studio.microphone && !studio.adjusting
+      && (studio.phase == .teaching || studio.phase == .ready),
+      let window = studio.sharingScope.first(where: { $0.id == studio.currentWindow })
+    {
+      if window.bundle == "org.tandem.computeruse.cove" {
+        HStack(spacing: 9) {
+          Text("Try").foregroundStyle(subdued)
+          example("Show me saturation", draft: "Show me saturation")
+          example(
+            "Warm up the picture", draft: "make it warmer then bring out the colors",
+            guide: true)
+        }
+      } else if Inspection.textApps.contains(window.bundle) {
+        HStack(spacing: 9) {
+          Text("Try").foregroundStyle(subdued)
+          example("Find the document", draft: "Show me Document")
+          if studio.plainText {
+            example("Insert a line", draft: "type \"A morning by the sea.\"", guide: true)
+          }
+        }
+      }
+    }
+  }
+
   private var input: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) {
@@ -418,6 +469,7 @@ struct Bar: View {
           Button(correction, action: studio.correct).buttonStyle(ActionButton(tint: .honey))
         }
       }
+      invitations
       if studio.guideDraft {
         Label("Your next request will show a suggestion first.", systemImage: "signpost.right")
           .foregroundStyle(Color.sea)
@@ -490,7 +542,6 @@ struct Bar: View {
         Button("My turn", action: studio.handoff).disabled(studio.phase == .paused)
           .keyboardShortcut("h", modifiers: [.command, .shift])
       }
-      Button("Clear cue", action: studio.clear).keyboardShortcut("k", modifiers: .command)
       if studio.phase == .working || studio.review != nil {
         Button("Cancel task", action: studio.cancel)
       }
@@ -506,6 +557,7 @@ struct Bar: View {
       } label: {
         Label("Disconnect", systemImage: "power")
       }.keyboardShortcut("d", modifiers: [.command, .shift])
+      if !studio.dockTop { stopButton }
     }.buttonStyle(ActionButton(compact: true))
   }
 
@@ -626,7 +678,6 @@ struct Bar: View {
         .font(.system(size: font, weight: .medium))
         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel("Status, \(studio.detail)")
-      if studio.ready { footer }
       if studio.ready && studio.showRest && !studio.showingOptions {
         Divider()
         HStack(spacing: 14) {
@@ -652,6 +703,7 @@ struct Bar: View {
             .help("Choose My turn or Stop first. Option Command P.")
         }
       }
+      if studio.ready { footer }
     }
   }
 

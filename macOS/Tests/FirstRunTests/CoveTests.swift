@@ -88,7 +88,15 @@ extension FirstRunTests {
       print("Mac check | unexpected slider set | count \(initial.count)")
       throw FlowError.lost
     }
-    print("Mac check | found three named sliders")
+    print("Mac check | found three named sliders, before any window image")
+    let startup = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
+    visibility(choice, startup)
+    do {
+      try choice.requireVisible(startup.rect, ink: nil)
+      print("Mac check | uncovered before capture")
+    } catch {
+      print("Mac check | obscured before capture")
+    }
     studio.choices = [choice]
     studio.selected = choice.id
     studio.sliders = true

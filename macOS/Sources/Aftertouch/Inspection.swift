@@ -282,8 +282,20 @@ final class Inspection {
     if label.isEmpty {
       if role == "AXTextArea" { label = "Document" } else { return nil }
     }
-    let enabled = try Self.attribute(element, "AXEnabled", Bool.self) ?? false
+    let rawEnabled = try Self.read(element, "AXEnabled")
+    if let rawEnabled, CFGetTypeID(rawEnabled) != CFBooleanGetTypeID() {
+      throw FlowError.invalid
+    }
+    let declared = rawEnabled as? Bool
     let focus = try Self.attribute(element, "AXFocused", Bool.self) ?? false
+    // Some NSTextViews omit AXEnabled. Require positive support for *both*
+    // editing operations on a focused local document in that case. An
+    // explicit disabled value is final. A failed read still propagates.
+    let enabled =
+      declared
+      ?? (role == "AXTextArea" && text && focus
+        && Self.settable(element, "AXSelectedText")
+        && Self.settable(element, "AXSelectedTextRange"))
     var result = Field(
       name: String(label.prefix(128)), role: kind, ref: token(for: element),
       rect: r.logical, focused: focus, enabled: enabled)

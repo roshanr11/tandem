@@ -69,17 +69,20 @@ final class PresentationTests: XCTestCase {
     studio.phase = .ready
     studio.teaching = false
     studio.availableControl = true
-    studio.activeScope = "Editor · Late afternoon"
-    studio.transcript = "Help me make the light warmer then bring out the colors"
+    studio.activeScope = "Cove · Point Reyes"
+    studio.transcript = "Help me make it warmer then bring out the colors"
     studio.detail = "Suggestion ready. You decide what happens next."
     studio.guide = try XCTUnwrap(
       GuideStep([
         "number": 1, "total": 2, "active": true,
         "advice": "Move “Warmth” up a little and check the result.",
-        "from_model": false, "applied": false, "goal": "Make the light warmer",
-        "edit": "Warmth  12 → 13", "token": String(repeating: "0", count: 32),
+        "from_model": false, "applied": false, "goal": "Make it warmer",
+        "edit": "Warmth  0 → 1", "token": String(repeating: "0", count: 32),
       ]))
     try render(studio, as: "guide", to: folder)
+    studio.dockTop = true
+    try render(studio, as: "upper-guide", to: folder)
+    studio.dockTop = false
     studio.guide = nil
     studio.phase = .paused
     studio.detail = "You have control. Resume when ready."

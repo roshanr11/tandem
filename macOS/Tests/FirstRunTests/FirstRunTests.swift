@@ -83,6 +83,14 @@ final class FirstRunTests: XCTestCase {
         continue
       }
       let min = (row[kCGWindowLayer as String] as? NSNumber)?.intValue ?? -1
+      let system = [
+        "Window Server", "WindowServer", "WindowManager", "Control Center",
+        "Notification Center", "Dock", "SystemUIServer", "Screen Recording",
+        "ScreenCaptureKit", "loginwindow", "TextInputMenuAgent", "Screenshot",
+      ]
+      let category =
+        system.first { $0 == (row[kCGWindowOwnerName as String] as? String) } ?? "other"
+      print("Mac check | layer type \(category)")
       print(
         "Mac check | occluder | same app \(owner == target.pid) | own \(owner == getpid()) | level \(min) | opaque \((alpha ?? 0) >= 0.99) | covers entire control \(rect.contains(area)) | spans screen \(rect.contains(CGDisplayBounds(target.display)))"
       )
@@ -220,6 +228,12 @@ final class FirstRunTests: XCTestCase {
     print(
       "Mac check | text enabled \(field.enabled) | focused fields \(first.fields.filter { $0.focused }.count)"
     )
+    if let element = first.elements[field.ref] {
+      let enabled = try Inspection.attribute(element, "AXEnabled", Bool.self)
+      print(
+        "Mac check | AXEnabled \(String(describing: enabled)) | text settable \(Inspection.settable(element, "AXSelectedText")) | range settable \(Inspection.settable(element, "AXSelectedTextRange"))"
+      )
+    }
     print("Mac check | testing read-only connection")
     selectWindow()
     studio.connect()
