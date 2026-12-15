@@ -103,6 +103,19 @@ def available():
     return windows()
 
 
+def _say(text: str):
+    """Keep guidance readable on basic terminals. Never re-encode user input or JSON."""
+    encoding = sys.stdout.encoding or "utf-8"
+    try:
+        text.encode(encoding)
+    except UnicodeEncodeError:
+        plain_symbols = str.maketrans(
+            {"→": "->", "°": " deg", "…": "...", "•": "-", "·": "/", "“": '"', "”": '"', "’": "'"}
+        )
+        text = text.translate(plain_symbols).encode(encoding, "backslashreplace").decode(encoding)
+    print(text, flush=True)
+
+
 def find_menu(window: str):
     seen = {win.window: win for win in available()}
     if window not in seen:
@@ -117,7 +130,7 @@ def find_menu(window: str):
         return
     host = ToolDesktop(seen[window])
     try:
-        print(describe(host.find_menu(seen[window], words)))
+        _say(describe(host.find_menu(seen[window], words)))
     except Exception as error:
         # Never print accessibility transport errors, menu paths or window titles.
         raise Refused(
@@ -204,19 +217,11 @@ async def shell(args):
             focus="focus" in args.allow,
             navigation="scroll" in args.allow,
         )
-        print(
-            f"Window {initial['window']} • {initial['provider']['name']} • {initial['phase']}",
-            flush=True,
-        )
+        _say(f"Window {initial['window']} • {initial['provider']['name']} • {initial['phase']}")
         if args.tools_only:
-            print(
-                "Local teaching · no images or input. Try “Show me around” or /disconnect.",
-                flush=True,
-            )
+            _say("Local teaching · no images or input. Try “Show me around” or /disconnect.")
         else:
-            print(
-                "Type instructions, /status, /enable, /pause, /resume or /disconnect.", flush=True
-            )
+            _say("Type instructions, /status, /enable, /pause, /resume or /disconnect.")
         tasks = set()
 
         async def submit(line):
@@ -229,30 +234,27 @@ async def shell(args):
                     response = await client.send(protocol.Simple(type=line[1:]))
                 else:
                     response = await client.command(line)
-                print(response.get("message", json.dumps(response)), flush=True)
+                _say(response.get("message", json.dumps(response)))
             except (Refused, ConnectionError) as err:
-                print(str(err), flush=True)
+                _say(str(err))
 
         async def updates():
             async for m in client.events():
                 if m.event == "state" and m.data["phase"] in ("paused", "disconnected"):
-                    print(m.data["message"], flush=True)
+                    _say(m.data["message"])
                 elif m.event == "guide" and m.data.get("active"):
                     # CLI guidance is advisory. Never echo or accept a review token.
                     source = "Planner suggestion" if m.data["from_model"] else "Guide"
-                    print(
-                        f"{source} · step {m.data['number']} · " + plain(m.data["advice"]),
-                        flush=True,
-                    )
+                    _say(f"{source} · step {m.data['number']} · " + plain(m.data["advice"]))
                     if m.data.get("question"):
                         if topics := m.data.get("explore"):
                             for i, label in enumerate(topics["titles"], 1):
-                                print(f"Show option {i} · {plain(label)}", flush=True)
-                        print("Reply in your own words or type “end guide”.", flush=True)
+                                _say(f"Show option {i} · {plain(label)}")
+                        _say("Reply in your own words or type “end guide”.")
                     elif m.data.get("tour"):
-                        print("Try “next control” or “end tour”.", flush=True)
+                        _say("Try “next control” or “end tour”.")
                     else:
-                        print("Try “next step”, “check again” or “end guide”.", flush=True)
+                        _say("Try “next step”, “check again” or “end guide”.")
 
         reader = asyncio.StreamReader(limit=8192)
         transport, _ = await asyncio.get_running_loop().connect_read_pipe(
@@ -316,7 +318,7 @@ def main():
     commands.add_parser("schema", help="Print v1 control schemas")
     commands.add_parser("windows", help="List visible windows on the private lab display")
     finder = commands.add_parser(
-        "find-menu", help="Look up a command by name in the selected app’s menus. Local, read-only"
+        "find-menu", help="Find a command in the selected app. Local, read-only"
     )
     finder.add_argument("--window", required=True, help="Selected window id from windows")
     for name in ("serve", "shell"):

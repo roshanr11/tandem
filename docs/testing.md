@@ -100,6 +100,10 @@ To run the model examples, activate this environment in your terminal with `sour
 
 At `v0.1.0-alpha.1` the release preparation run passed **702 Python tests** and **34 portable Swift tests**. A later Linux run at `d67c359` passed **1,164 Python tests** with optional extras and **72 portable Swift tests** with Swift 6.2. Other hosts can skip unavailable desktop tests. Check the reasons. The Swift run on Linux tests the interlock and protocol with a live Python child and synthetic observations. It cannot test Apple’s frameworks.
 
+**What ships in the package?** At [0b6c247 on Ubuntu](https://github.com/roshanr11/tandem/actions/runs/49653073361/job/152930887477) the [planner swap](../CONTRIBUTING.md#add-a-planner) passed with IP sockets blocked after provisioning. The test installs the built wheel and a separate extension, loads its entry point from outside the checkout and checks the bundled menu vocabulary. On a sample frame the planner correctly proposed two highlights. It asked for clarification in all five remaining cases. The Ubuntu job passed 1,803 tests with seven skipped. The local Linux suite with additional editors passed 1,810.
+
+**Does the guide still work in a basic terminal?** A [Freefall locale report](https://github.com/walidboulanouar/freefall/issues/515) prompted us to try a plain C locale with automatic UTF-8 mode disabled. Our CLI help and printed measurements both failed on punctuation. [Regression tests](../tests/test_terminal.py) compare every row in three output encodings. A separate Mousepad run found Word Wrap and Select All in all three, six lookups in total. The file stayed unchanged. A terminal that cannot print an arrow gets `Edit -> Select All`. The JSON output and saved study files keep their original formats.
+
 ## A guide you can interrupt
 
 ```sh

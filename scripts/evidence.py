@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import statistics
+import sys
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -523,6 +524,12 @@ def main():
         ]
     )
     if not args.write and not args.check:
+        # Keep the saved Markdown exact. A plain C terminal can still
+        # display every number using a simple ASCII separator.
+        try:
+            table.encode(sys.stdout.encoding or "utf-8")
+        except UnicodeEncodeError:
+            table = table.replace(" · ", " / ")
         print(table)
         return
     page = DOCS / "experiments.md"

@@ -38,7 +38,7 @@ async def main(path: Path) -> None:
             response = await planner.propose(request)
             assert response.op == (Op.ANNOTATE if expected else Op.ASK)
             assert response.target == expected
-        print("Marker · 2 correct hints and 5 questions. No desktop connected.")
+        print("Marker returned 2 correct hints and 5 questions. No desktop connected.")
     finally:
         await planner.close()
 

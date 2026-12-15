@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Read menu hints, command help and the experiment table on terminals that cannot print arrows or typographic punctuation.
 * Install and test [an independent teaching planner](CONTRIBUTING.md#add-a-planner) in a temporary environment with `./scripts/check-planner`.
 * Wait for a fresh view before the next character in a verified Mac insertion. Stop on a changed selection or document. [Reproducing a partial insertion](docs/testing.md#why-the-picture-lesson-stalled).
 * Ask for a menu command on the whole image or just one layer. Compare [the GIMP experiment](docs/testing.md#the-same-command-in-two-menus) and [240 tests of changing intent](docs/experiments.md#what-if-i-change-my-mind).
