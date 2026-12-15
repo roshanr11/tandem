@@ -684,8 +684,9 @@ struct Bar: View {
           in: 0.08...0.70, step: 0.02
         )
         .accessibilityLabel("Adjustment pace")
-        .accessibilityValue("\(Int(studio.pace*1000)) milliseconds per step")
-        Text("\(Int(studio.pace*1000)) ms / step").monospacedDigit()
+        .accessibilityValue(
+          "\(Int((studio.pace * 1000).rounded())) milliseconds to inspect each change")
+        Text("\(Int((studio.pace * 1000).rounded())) ms pause").monospacedDigit()
       }
       Text("Escape twice to stop · Shift ⌘ M for mic · Shift ⌘ D to leave")
         .foregroundStyle(subdued).font(.system(size: font - 1))

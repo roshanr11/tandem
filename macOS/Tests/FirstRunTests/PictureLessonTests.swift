@@ -89,6 +89,10 @@ extension FirstRunTests {
       let bytes = try XCTUnwrap(lesson.image.tiffRepresentation)
       XCTAssertTrue(try bytes == XCTUnwrap(expected.tiffRepresentation))
     }
+    let initialPace = studio.pace
+    ask("slower")
+    try await until { abs(studio.pace - min(0.70, initialPace * 1.35)) < 0.000_001 }
+    studio.changePace(initialPace)
     ask("How do I make it warmer?")
     try await until { studio.guide != nil && lesson.highlighted == .warmth }
     XCTAssertEqual(studio.guide?.token, "")

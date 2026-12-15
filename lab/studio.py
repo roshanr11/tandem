@@ -151,7 +151,7 @@ class Desk:
 
         session.desktop.compose = (self.panel_id, request)
         session.on_update = self.on_event
-        self.panel.pace.setValue(round(100 * session.actions.pace))
+        self.panel.show_pace(session.actions.pace)
         self.panel.hint.setText("F2  Type     ·     Esc twice  Stop")
 
     async def open(self, session):
@@ -219,6 +219,8 @@ class Desk:
         elif kind == "holding":
             if not self.composing:
                 p.message("Holding while you speak")
+        elif kind == "pace":
+            p.show_pace(data["seconds"])
         elif kind == "motion" and data["active"] and self.session:
             p.message(
                 "Say “there” to hold the value"
@@ -438,8 +440,6 @@ class Desk:
         answer = await s.command(text, cue_ns=now)
         if generation == self.generation and answer.message != "Superseded":
             self.show_result(answer)
-            if answer.status == "pace":
-                self.panel.pace.setValue(round(100 * s.actions.pace))
 
     def action(self, name, value=None):
         try:

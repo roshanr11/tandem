@@ -259,6 +259,21 @@ class Executor:
         if self._selection_bound and not (keep_taught and self._taught):
             self.remember(None)
 
+    async def _inspection_interval(self, ticket: Ticket):
+        """Let the user look at the verified change for at least one interval.
+
+        A slow app cannot spend the user's time to react. Re-read the pace
+        during the wait so “slower” applies to this step. No lease extension.
+        """
+        observed = self.clock.now()
+        while True:
+            self._check(ticket)
+            gap = round(max(0.08, min(0.7, self.pace)) * SECOND)
+            remaining = min(observed + gap, self.deadline) - self.clock.now()
+            if remaining <= 0:
+                return
+            await self.clock.sleep(min(0.08, remaining / SECOND))
+
     def renew(self):
         if not self.moving or self.clock.now() >= self.deadline:
             return False
@@ -859,7 +874,7 @@ class Executor:
                         # Wait one extra interval *before* moving. This also
                         # gives a stop priority while the next level is pending.
                         self.trace.add("gap_wait", ticket.epoch)
-                        await self.clock.sleep(max(0.08, min(0.7, self.pace)))
+                        await self._inspection_interval(ticket)
                         self._check(ticket)
                         if self.gate.suspended:
                             continue
@@ -871,7 +886,6 @@ class Executor:
                         if fresh.controls != frame.controls or fresh.digest != frame.digest:
                             raise Refused("The inspector changed while waiting") from None
                         frame, target, stride = fresh, alternate, 2
-                then = self.clock.now()
                 sub = _step(ticket, self.deadline) if p.continuous else ticket
                 try:
                     change.pending_native = native_step
@@ -895,10 +909,7 @@ class Executor:
                 self.trace.add("step", ticket.epoch, step=steps, frame=frame.seq, ticks=stride)
                 if not p.continuous:
                     break
-                delay = max(0.08, min(0.7, self.pace)) - (self.clock.now() - then) / SECOND
-                if delay > 0:
-                    await self.clock.sleep(delay)
-                self._check(ticket)
+                await self._inspection_interval(ticket)
                 frame = await self.obs.fresh()
             if self.gate.suspended:
                 return await self._finish_hold(ticket)

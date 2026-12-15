@@ -103,6 +103,25 @@ The prepared arm captured 620 frames and sent 100 observations to the planner. I
 
 [Idle measurements](../results/control/idle.json) over eight seconds recorded zero disconnected frames and about 0.085% of one CPU core. Teaching took seven frames, about 2.3% of one core and zero plans. These process numbers exclude a separate model server.
 
+### How long do I get to look?
+
+A slow readback used to consume the pause between steps. With a 180 ms setting we measured as little as 1.77 ms from verification to the next dispatch record. The pause now starts after readback. Saying “slower” while waiting affects that pause. The movement still expires on the original schedule unless explicitly renewed.
+
+[The timing study](../results/control/pace.json) used a separate Qt editor on X11, the scripted planner, seed 5, and 220 ms of injected recognition delay. Each row repeats 12 offsets after renewal four times. The last row deliberately moves the cue closer to a paint. Task times include all completions and the independent save and reopen check. The interval runs from the verified `step` trace event to the next `dispatch` event, recorded just after the host call. It is not a measurement of retinal exposure or display latency.
+
+| Pause starts | Cue offset | Exact saved value | Gap min / p50 / p95 | Task p50 / p95 |
+| --- | --- | ---: | ---: | ---: |
+| Before readback | 110–165 ms | 48/48 | 1.77 / 140 / 159 ms | 2.56 / 2.88 s |
+| After readback | 110–165 ms | 48/48 | 182 / 185 / 195 ms | 2.65 / 3.19 s |
+| After readback | 165–220 ms | 45/48 | 182 / 185 / 195 ms | 2.74 / 3.22 s |
+
+All 144 tasks completed with zero obsolete dispatches in these traces. In three cases the nearest optical sample was one step off. The editor recorded a paint within 2.3 ms of the cue. The samples disagreed each time. A scripted “back to cue” requested the estimate. No automatic correction ran on those three. These repeated runs on one layout measure sensitivity to timing.
+
+```sh
+./scripts/offline ./scripts/isolated python -m benchmarks.pace --first 110
+./scripts/offline ./scripts/isolated python -m benchmarks.pace --first 165
+```
+
 ## Stop is a separate measurement
 
 * [Loaded desktop](../results/control/brake-checked.json) used a second XTEST participant, X Record and an injected two-second late planner. All 64 trials blocked new task input. Receipt-to-block median was 0.322 ms and p95 4.477 ms. Injection-to-block p95 was 5.55 ms. All 32 held drags required release. In 25, the effect appeared after acknowledgment. No physical switch hardware was tested.

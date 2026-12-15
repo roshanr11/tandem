@@ -64,6 +64,12 @@ async def check():
             def sent():
                 return sum(e.kind == "dispatch" for e in s.trace.snapshot())
 
+            before = s.actions.pace
+            await type_it("slower")
+            expected = min(0.7, before * 1.35)
+            await wait_until(lambda: p.period.text() == f"{expected * 1000:.0f} ms pause")
+            assert s.actions.pace == expected
+            assert p.pace.value() == round(100 * expected)
             await type_it("raise saturation by one")
             await wait_until(lambda: "in control" in p.last_note)
             assert sent() == 0

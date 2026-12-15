@@ -210,6 +210,7 @@ EventName = Literal[
     "guide",
     "holding",
     "motion",
+    "pace",
     "brake",
     "trace",
     "observation",

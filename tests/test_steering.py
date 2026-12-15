@@ -618,3 +618,49 @@ async def test_ongoing_relative_request_has_a_direction(verb, sign):
         assert all(sign * stroke.value > 0 for _, stroke, _ in r.events)
         await s.stop()
         await moving
+
+
+async def test_slow_confirmation_cannot_spend_the_next_inspection_interval(monkeypatch):
+    r = Rig()
+    async with Session(r, Rules(), Settings(pace=0.10)) as session:
+        await session.connect([r.grant()])
+        session.actions.step_limit = 2
+        verified = []
+        adjust = session.actions._set
+
+        async def slow_readback(*args, **kwargs):
+            result = await adjust(*args, **kwargs)
+            if not verified:
+                await asyncio.sleep(0.135)
+            verified.append(session.clock.now())
+            return result
+
+        monkeypatch.setattr(session.actions, "_set", slow_readback)
+        answer = await session.command("raise saturation slowly")
+        assert answer.verified and len(r.events) == len(verified) == 2
+        assert r.events[1][2] - verified[0] >= 100_000_000
+
+
+async def test_slowing_down_while_inspecting_extends_the_current_step():
+    r = Rig()
+    async with Session(r, Rules(), Settings(pace=0.14)) as session:
+        await session.connect([r.grant()])
+        session.actions.step_limit = 2
+        seen = asyncio.Event()
+        times = []
+
+        def notice(event):
+            if event.kind == "step":
+                times.append(event.ns)
+                seen.set()
+
+        updates = []
+        session.on_update = lambda kind, data: updates.append((kind, data))
+        session.trace.notify = notice
+        moving = asyncio.create_task(session.command("raise saturation slowly"))
+        await asyncio.wait_for(seen.wait(), 1)
+        assert (await session.command("slower")).status == "pace"
+        assert ("pace", {"seconds": session.actions.pace}) in updates
+        assert session.actions.pace == pytest.approx(0.189)
+        assert (await moving).verified and len(r.events) == 2
+        assert r.events[1][2] - times[0] >= round(session.actions.pace * 1e9)

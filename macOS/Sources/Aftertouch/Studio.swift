@@ -961,6 +961,10 @@ struct Destination {
       held = true
       detail =
         draft.active ? "Holding for your correction." : "Holding here. Say “there” or “keep going”."
+    case "pace":
+      if let seconds = values["seconds"] as? Double, (0.08...0.70).contains(seconds) {
+        pace = seconds
+      }
     case "motion":
       adjusting = gate.adjusting
       if adjusting { detail = "Moving slowly. Say “there” to settle." } else { held = false }

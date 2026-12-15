@@ -2387,7 +2387,8 @@ class Session:
             self.actions.pace = max(
                 0.08, min(0.7, self.actions.pace * (1.35 if signal == "slower" else 0.75))
             )
-            return Outcome("pace", f"One step every {self.actions.pace:.2f} seconds")
+            self._emit("pace", seconds=self.actions.pace)
+            return Outcome("pace", f"Pause about {self.actions.pace * 1000:.0f} ms after each step")
         if s.normal(text) in ("earlier sample", "later sample"):
             return await self.correct(later=s.normal(text) == "later sample")
         if s.normal(text) in ("back to cue", "correct to cue", "restore the cue"):

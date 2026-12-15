@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from html import escape
 
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSignalBlocker, Qt
 from PySide6.QtGui import (
     QAccessible,
     QAccessibleAnnouncementEvent,
@@ -254,13 +254,13 @@ class Panel(QWidget):
         self.pace = QSlider(Qt.Orientation.Horizontal)
         self.pace.setRange(8, 70)
         self.pace.setFixedHeight(26)
-        self.pace.setAccessibleName("Time per step in hundredths of a second")
+        self.pace.setAccessibleName("Minimum pause after each step in hundredths of a second")
         self.pace.setFixedWidth(180)
         self.period = label("period")
         self.period.setMinimumWidth(146)
         self.pace.setValue(25)
         self.pace.valueChanged.connect(self.change_pace)
-        self.period.setText("0.25 s per step")
+        self.show_pace(0.25)
         tune.addWidget(self.period)
         tune.addWidget(self.pace)
         tune.addStretch(1)
@@ -409,8 +409,16 @@ class Panel(QWidget):
         btn.setProperty("small", small)
         return btn
 
+    def show_pace(self, seconds):
+        # Showing the spoken setting must not feed a rounded value back
+        # into a live gesture through the slider's valueChanged handler.
+        with QSignalBlocker(self.pace):
+            self.pace.setValue(round(100 * seconds))
+        self.period.setText(f"{seconds * 1000:.0f} ms pause")
+        self.period.setAccessibleName(f"Pause {seconds * 1000:.0f} milliseconds after each step")
+
     def change_pace(self, units):
-        self.period.setText(f"{units / 100:.2f} s per step")
+        self.show_pace(units / 100)
         self.callback("pace", units / 100)
 
     def set_state(self, phase, muted, teaching):
