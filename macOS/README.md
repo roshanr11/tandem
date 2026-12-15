@@ -13,11 +13,12 @@ Use macOS 14+, full Xcode 16 or later with command line tools, Git and [uv](http
 ```sh
 git clone https://github.com/roshanr11/tandem.git
 cd tandem
-UV_PYTHON=3.12 ./macOS/build
-open macOS/.build/Tandem.app
+./start
 ```
 
-If you received a source ZIP, unpack it, open Terminal in the folder containing `pyproject.toml`, and run just the last two lines. The build installs the locked Python child, runs Swift tests with a real Python interop check, builds a release app and ad-hoc signs it. It requires network access for initial provisioning. The executable references the checkout. Rebuild after moving it. There is no notarization, installation in Applications, background service or updater.
+If you received a source ZIP, unpack it, open Terminal in the folder containing `pyproject.toml`, and run `./start`. Use `./start --check` to check the tools without changing anything, or `./start --test` to build and test without opening the app.
+
+To build and launch separately, run `UV_PYTHON=3.12 ./macOS/build` followed by `open macOS/.build/Tandem.app`. The build installs the locked Python child, runs Swift tests with a real Python interop check, builds a release app and ad-hoc signs it. It requires network access for initial provisioning. The executable references the checkout. Rebuild after moving it. There is no notarization, installation in Applications, background service or updater.
 
 ## Start inside Tandem
 
@@ -68,6 +69,12 @@ In **Try it here**, stay in teaching mode with the mic off. Choose **Ask by voic
 
 If you see “cooler,” edit it to “warmer.” Check the window and destination. Choose **Ask** or press Command Return for a hint. **Warmth** should light up and stay at zero until you move it. **Discard** clears the question. Ordinary Return, silence and the end of speech never choose Ask.
 
+<p align="center">
+  <img src="../docs/media/mac-question.png" width="500" alt="A question ready to edit in Mac teaching mode with Mic off, Discard and Ask visible.">
+</p>
+
+*Review in the running Mac app. The [test](Tests/FirstRunTests/QuestionFlowTests.swift) supplies a transcript and checks that a corrected question highlights the right slider once.*
+
 You can use this in other teaching sessions too. A remote model can receive your question when you ask. The live mic button is separate and stays on for successive commands. If you prefer typing, use **Guide**.
 
 ## Connect to a window
@@ -91,6 +98,8 @@ In TextEdit, try `select everything` or `check spelling` in **Find a menu comman
 This separate search can read the names of commands in closed menus. It looks for [common English commands](../aftertouch/menu_topics.json) in selected headings. It does not open the menu, run a command or send anything to a model. Apps may hide their commands until a menu opens. Choose **Use front window** again if you change documents.
 
 ## First live document
+
+**If you see “Check the result”**, Tandem has disconnected. An app can change the text or caret even when it reports an error. Read the document yourself and check the insertion point before doing anything else.
 
 Use TextEdit, a disposable file and one display. Keep the bar beside the document. The whole text area must be clear.
 

@@ -31,9 +31,11 @@ Tandem’s main tradeoff is coverage. The Mac host supports a narrow set of veri
 
 **For voice control**, consider how long you can comfortably hold a switch. Freefall’s Mac push-to-talk can keep the microphone closed between clips. Its on-device option needs a separate speech model download. Tandem offers [one question with an editable review](../macOS/README.md#ask-by-voice-and-review-the-words) without holding a key. It can also listen while you watch a change and offers a [disconnected rehearsal](../macOS/README.md#check-voice). While listening, nearby speech can interrupt or be mistaken for a command. Keep the dedicated stop control within reach.
 
+**When something goes wrong**, [Freefall 0.2.0](https://github.com/walidboulanouar/freefall/commit/38935eb473e61f1976d1522080972f3a8f081107) describes releasing a mouse button where it went down and accounting for held keys. It also skips the risk model for some low-risk controls. Avoiding a second model call can save time. A control’s role alone can’t establish the result. In a Tandem [TextEdit test](testing.md#macos) a write reported failure although a character actually appeared. Tandem checks the text and caret between characters and disconnects after an uncertain native write. That limits what can follow an error and adds latency.
+
 ## What the comparison establishes
 
-Reviewed on 15 December 2026 against [Freefall at 7709dd5](https://github.com/walidboulanouar/freefall/tree/7709dd5c5a5d68bbaaaa2611b922a22fd5af9868) and [Opensky at 2f0d121](https://github.com/saadkamal/opensky/tree/2f0d12155c8b5ed442ad71f7cefec4b8a6e5a366). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
+Reviewed on 15 December 2026 against [Freefall at 38935eb](https://github.com/walidboulanouar/freefall/tree/38935eb473e61f1976d1522080972f3a8f081107) and [Opensky at 2f0d121](https://github.com/saadkamal/opensky/tree/2f0d12155c8b5ed442ad71f7cefec4b8a6e5a366). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
 
 We have no equivalent end-to-end speed, safety or user preference study across the three. A time to first token, a time to first visible hint and a time to verified completion measure different things. Tandem publishes its [own measurements and misses](testing.md) and a [contract for independent evaluations](peer.md).
 

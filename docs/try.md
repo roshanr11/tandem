@@ -6,7 +6,7 @@ Start in teaching mode with the included pictures. On a Mac, try [a picture insi
 
 On Mac, choose **Check voice** while disconnected. Check the phrases with the mic off. Only **Start listening** should ask for missing Microphone and Speech Recognition permissions. Use the five on-screen prompts, starting with “Tandem, show me saturation.” Changing a partial transcript should replace the line. “Disconnect” ends the check. There should be no desktop capture, planner or OS input in the rehearsal. The preview and cancel path has an [automated app test](testing.md#macos). Live recognition needs a hardware test.
 
-On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offline ./demo` for an unattended regression test. To direct a real session yourself, launch `./scripts/studio` in a graphical X11 or Xwayland desktop with Xephyr. Use **Connect** for teaching. Control and microphone start off. The IP filter also blocks loopback TCP.
+On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offline ./demo` for an unattended regression test. To direct a real session yourself, launch `./start` in a graphical X11 or Xwayland desktop with Xephyr. Use **Connect** for teaching. Control and microphone start off. The IP filter also blocks loopback TCP.
 
 ## 2. Teach without touching the picture
 
@@ -21,13 +21,13 @@ On Mac, choose **Try it here**. Ask `How do I make it warmer?` Move the highligh
 On Linux, install `gnumeric` and `xserver-xephyr` with the [practice packages](testing.md#install-on-linux). Open the disposable market workbook in a desktop session.
 
 ```sh
-./scripts/studio --sheet
+./start --sheet
 ```
 
-1. **Connect** shares the visible menu headings and toolbar names. The practice bar has no microphone or editing controls. Click the question box, type **How do I add these up?** and press Return.
-2. Find the green outline around **∑**. Choose **Disconnect**. Tandem releases the window and keeps a short instruction for this example on screen. It knows the exercise because it created the practice workbook. It never inspects cell values.
-3. In the empty total under **Baskets sold**, choose **∑**, drag across just the five counts above it and press Enter. To use the keyboard after clicking **∑**, press ↑ once, hold Shift and press ↑ four more times, then press Return. Check that the formula covers **B3 through B7**.
-4. Click the total to inspect your formula. **End practice** discards the workbook. Each new run can have different counts.
+1. **Connect** shares the visible menu headings and toolbar names. The practice bar has no microphone or editing controls. After **Connect** or **Alt+H**, type **How do I add these up?** and press Return.
+2. Find the green outline around **∑**. Click **Disconnect**. From the keyboard, use **F6** to return to the bar and **Alt+H** to disconnect. Tandem releases the window and keeps a short instruction for this example on screen. It knows the exercise because it created the practice workbook. It never inspects cell values.
+3. In the empty total under **Baskets sold**, choose **∑**, drag across just the five counts above it and press Enter. To use the keyboard after clicking **∑**, press ↑ once, hold Shift and press ↑ four more times, then press Return. For keyboard only, type `=SUM(B3:B7)` in the empty cell **B8** and press Enter. Either way, check that the formula covers **B3 through B7**.
+4. Click the total to inspect your formula. **End practice** or **F6** followed by **Alt+Q** discards the workbook. Each new run can have different counts.
 
 Try another question before disconnecting. **“Help me format these numbers”** offers **Money**, **Percent** or **Group digits**. Choose one to see the matching button. **Stop** pauses the guide. **Resume** can only return to teaching.
 

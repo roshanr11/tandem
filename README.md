@@ -2,9 +2,9 @@
   <img src="docs/media/cover.svg" alt="Tandem — Your desktop, in your words." width="100%">
 </h1>
 
-<p align="center"><strong>Know what you want to change, but have no idea where the control is?</strong><br>
-Tandem is an open-source desktop assistant you steer by voice or text.<br>
-Ask it to point, approve one change, or take over mid-edit. Start offline or bring your own model.</p>
+<p align="center"><strong>An open-source desktop assistant you can interrupt.</strong><br>
+Ask it to find a control, show you a change, or move a slider until you say “there.”<br>
+Use voice or text. Start offline. Bring your own model when you’re ready.</p>
 
 <p align="center">
   <a href="#quickstart"><strong>Get started</strong></a> &nbsp; · &nbsp;
@@ -14,7 +14,7 @@ Ask it to point, approve one change, or take over mid-edit. Start offline or bri
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-> **Experimental alpha** · [macOS 14+ from source](macOS/README.md) and [Linux practice desktop](docs/try.md). Try the picture on your Mac with no account, model download, microphone or desktop permissions.
+> **Source alpha** for [macOS 14+](macOS/README.md) and the [Linux practice desktop](docs/try.md). The first picture needs no account, model download, microphone or permission to control other apps.
 
 ## “Help me make it warmer, then bring out the colors.”
 
@@ -25,14 +25,34 @@ Ask it to point, approve one change, or take over mid-edit. Start offline or bri
 
 *Cove on Linux, driven by a keyboard and mouse test. Two separate approvals. The test [reopened the picture and checked the pixels](results/models/guide-take.json). [Still image](docs/media/guide.png) · [Try it yourself](docs/try.md#make-two-decisions-one-at-a-time)*
 
-| You say | What happens |
-| --- | --- |
-| **“How do I make it warmer?”** | A cue points to Warmth. Ask “What does this do?” or move it yourself and see what changed. |
-| **“Where can I select everything?”** | In TextEdit, [search by what you want to do](macOS/README.md#search-the-front-apps-menus). Tandem can show **Edit → Select All** without opening a menu or starting a session. |
-| **“How do I add these up?”** | [Find ∑ in a spreadsheet](#how-do-i-add-these-up). The guide sees toolbar names and menu headings. You choose the cells and enter the formula. |
-| **“Help me bring out the colors.”** | With edits enabled, you get a specific suggestion. Check the value, apply it once or do it yourself. |
-| **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, [pick a reading](docs/try.md#which-value-looked-right) or keep the result. |
-| **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |
+## Quickstart
+
+Start with the lighthouse. Try a warmer sunset, turn up the light and undo just the light. You can walk away without saving anything.
+
+* **Mac** · Get Xcode 16 or newer with command line tools, Git and [uv](https://docs.astral.sh/uv/). Open Xcode once to finish setup.
+* **Linux** · Get Git, uv and the [practice packages](docs/testing.md#install-on-linux), including Xephyr for a graphical desktop. On a headless machine use `./start --test` instead.
+
+```sh
+git clone https://github.com/roshanr11/tandem.git
+cd tandem
+./start
+```
+
+The first run can download Python and locked dependencies. `./start --check` lists missing prerequisites without installing anything. Keep the checkout in place.
+
+### Mac
+
+1. Choose [**Try it here**](docs/media/mac-start.png). Type `Help me improve this picture`. Choose **Color intensity**, then move the highlighted slider yourself.
+2. Choose **End guide** and **Enable picture edits**. Ask `Help me bring out the colors`. Try **Preview** and **Show current**. Choose **Apply once** if you like the change.
+3. **Disconnect** resets the picture. To work on a file, try the included **Cove** editor or a [disposable TextEdit document](macOS/README.md#first-live-document).
+
+[Mac setup and recovery](macOS/README.md) · [Which permissions do I need?](macOS/README.md#connect-to-a-window) · [Build and test results](docs/testing.md#macos)
+
+### Linux
+
+Choose **Connect**. Ask `How do I make it warmer?` and move the highlighted slider yourself. Press **F2** to return to the bar. **Alt+G** asks for guidance, **Alt+H** enables edits and **Escape twice** stops them. [Try the other lessons](docs/try.md)
+
+Use `./start --sheet` for the [Gnumeric exercise](#how-do-i-add-these-up). Use `./start --test` for the automated picture lesson. It runs the editor in a private X11 display, reopens the saved file and checks the pixels.
 
 ## “Help me improve this picture.”
 
@@ -48,37 +68,29 @@ You don’t have to know what *saturation* means. Choose **Color intensity** and
 
 [See a preview beside the original](macOS/README.md#compare-before-applying) · [Choose an earlier reading](docs/media/mac-readings.png) · [Rehearse Stop with no document connected](macOS/README.md#check-voice)
 
-## Quickstart
+<details>
+<summary><strong>Prefer speaking? Review one question with the mic off</strong></summary>
 
-### Mac
+In Mac teaching mode, choose **Ask by voice**. Say “How do I make the picture warmer?” When the microphone turns off, edit any misheard words. Choose **Ask** to get a hint or **Discard** to leave it there.
 
-Use macOS 14+, Xcode 16 or newer with command line tools, Git and [uv](https://docs.astral.sh/uv/). This builds and tests a development app in the checkout. Keep the folder in place.
+<p align="center">
+  <a href="docs/media/mac-question.png"><img width="490" src="docs/media/mac-question.png" alt="Mac teaching mode with the microphone off. The editable question asks how to make the picture warmer. Discard and Ask are separate buttons."></a>
+</p>
 
-```sh
-git clone https://github.com/roshanr11/tandem.git
-cd tandem
-UV_PYTHON=3.12 ./macOS/build
-open macOS/.build/Tandem.app
-```
+*The Mac test supplied a transcript. Microphone and live recognition still need testing on physical hardware.* [Voice walkthrough](macOS/README.md#ask-by-voice-and-review-the-words)
 
-1. Choose [**Try it here**](docs/media/mac-start.png) with **Local commands**. Type `Help me improve this picture`. Choose **Color intensity**, then move the highlighted slider yourself.
-2. Choose **End guide** and **Enable picture edits**. Type `Help me bring out the colors`. Try **Preview** and **Show current**. Choose **Apply once** if you like the change.
-3. **Disconnect** resets the picture. Ready for a separate window? Open the included **Cove** editor or follow the [TextEdit walkthrough](macOS/README.md#first-live-document).
+</details>
 
-[Mac setup and recovery](macOS/README.md) · [Which permissions do I need?](macOS/README.md#connect-to-a-window) · [Build and test results](docs/testing.md#macos)
+### Try it in your own words
 
-### Linux
-
-With Python 3.12, uv and [the system packages](docs/testing.md#install-on-linux), run the short guided check from a fresh checkout.
-
-```sh
-git clone https://github.com/roshanr11/tandem.git
-cd tandem
-uv sync --locked --python 3.12 --extra x11 --extra lab
-./scripts/offline ./scripts/isolated python -m lab.guide
-```
-
-This runs the real editor, control bar and file check in a private X11 desktop. On a graphical desktop with Xephyr, run `./scripts/studio` to take the controls yourself. **Connect** starts in teaching mode. Use **F2** to type, **Alt G** for guidance, **Alt H** to allow edits and **Escape twice** to stop. [Five ways to try Tandem](docs/try.md)
+| You say | What happens |
+| --- | --- |
+| **“How do I make it warmer?”** | A cue points to Warmth. Ask “What does this do?” or move it yourself and see what changed. |
+| **“Where can I select everything?”** | In TextEdit, [search by what you want to do](macOS/README.md#search-the-front-apps-menus). Tandem can show **Edit → Select All** without opening a menu or starting a session. |
+| **“How do I add these up?”** | [Find ∑ in a spreadsheet](#how-do-i-add-these-up). The guide sees toolbar names and menu headings. You choose the cells and enter the formula. |
+| **“Help me bring out the colors.”** | With edits enabled, you get a specific suggestion. Check the value, apply it once or do it yourself. |
+| **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, [pick a reading](docs/try.md#which-value-looked-right) or keep the result. |
+| **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |
 
 ## Keep the color. Undo the light.
 
@@ -126,7 +138,7 @@ Run `./scripts/studio --passage` on Linux. Ask for the next move, follow the cue
 
 Someone editing a clip knows when the light looks right. Someone who can’t reach a slider still deserves to make that call.
 
-**Any model. Your computer. You steer.** That’s the goal. [Skydive](https://openai.com/index/meet-skydive/) inspired the interaction. The [open Codex harness](https://github.com/openai/codex) inspired a way to build it. In a tandem jump, two people make the descent together. Here, the person at the computer chooses what to share, which model to involve and how much help to accept.
+[Skydive](https://openai.com/index/meet-skydive/) inspired the interaction. The [open Codex harness](https://github.com/openai/codex) inspired a way to build it. In a tandem jump, two people make the descent together. Here, the person at the computer chooses what to share, which model to involve and how much help to accept.
 
 You can read the rules, run inference locally, replace a planner and replay a mistake. That makes it possible to study a question we care about. **When someone changes their mind, how much work does it take to get back to what they meant?**
 
@@ -145,6 +157,8 @@ You can read the rules, run inference locally, replace a planner and replay a mi
 ## Model support
 
 Start with the built-in commands, point Tandem at a compatible server, or write an adapter. A model proposes one step at a time. It gets no keyboard, pointer or approval token.
+
+**Already running a model?** In Mac settings, choose a local server and [list its models](docs/models.md#list-models-on-this-computer). Pick one and try it on a sample before sharing a window. You can also type a model ID.
 
 | Planner or component | What it uses | Evidence |
 | --- | --- | --- |
@@ -211,7 +225,7 @@ These timings are for the prepared variant in [100 paired GUI trials](results/sl
 
 Start disconnected. Select disposable windows and keep a second way to stop within reach. Screen access, Accessibility, editing and the microphone are separate choices. Some system permissions cover more than the selected window. Remote profiles require a sharing decision. Labels and transcripts can also contain private information.
 
-**Stop** pauses locally. Press Escape twice or use the configured Mac switch. While listening, say “stop”. **Disconnect** ends the grant. Check for a partial edit before you resume. Keep sensitive apps, permission dialogs and real accounts out of scope.
+**Stop** blocks new task input locally. An event already posted can still take effect. In the control session, press Escape twice or use the configured Mac switch. While listening, you can also say “stop”. **Disconnect** ends the grant. Check for a partial edit before you resume. Keep sensitive apps, permission dialogs and real accounts out of scope.
 
 The runtime does not save a default archive of screens, transcripts or audio. A trusted SDK caller can receive sensitive events. Avoid logging them. [Security and disclosure](SECURITY.md)
 

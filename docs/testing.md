@@ -39,6 +39,10 @@ In the [next check](https://github.com/roshanr11/tandem/actions/runs/49616795954
 
 In the signed app exercise the test driver uses the standard Accessibility **increment** and **decrement** actions on Warmth. The only acceptable readings are 0 → 1 → 0. The in-process [picture test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) delivers twelve arrow events directly to the displayed control, checks each unit and renders the result. It also tries a detached slider after disconnect. No key events go to the desktop. These checks do not exercise a physical switch.
 
+The [first slider run](https://github.com/roshanr11/tandem/commit/f23ef49ed37551077a00eb9ec22ea479c150315d) still expected a single revision after twelve arrow presses. Each press had actually produced a revision. We fixed the assertions. On the [next run](https://github.com/roshanr11/tandem/actions/runs/49626894762), Intel passed all 117 tests. On Apple silicon, TextEdit passed but the in-app picture check took 97.705 seconds and lost an offer while the test was holding the renderer. The last observation had no outstanding preview and the picture was still at revision 12. We could not establish why it stalled. The delayed-render test now independently checks that stopping rejects a late result. The end-to-end check uses the normal renderer. Both still check the unchanged original. No expiry or input deadline was extended.
+
+On the [next Intel job](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540), both preview checks passed. The first TextEdit write after placing the caret failed at the OS call. An independent read found **one character** of the intended suffix already in the document. The session disconnected, and nothing was retried. A separate [gate test](../macOS/Tests/BarCoreTests/BoundaryTests.swift) demonstrated that a newer command *could* pass a failed gate if an explicit resume and new epoch intervened before the disconnect handler. That sequence was injected in the test. We did not observe it in TextEdit. A failure inside the write now permanently closes the gate in the same critical section. The app reports what to inspect.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.
@@ -52,6 +56,8 @@ uv sync --locked --python 3.12 --extra lab --extra x11
 ./scripts/offline ./demo
 .venv/bin/tandem doctor
 ```
+
+From a checkout, `./start --check --test` checks prerequisites for the headless lesson. `./start --test` prepares the locked environment and runs the picture exercise, including approval and a file check. For the desktop use `./start --check` and `./start` with Xephyr and a display. The launcher never runs a system package manager. On Linux it uses `.venv` in this checkout and retains extra packages already installed there.
 
 For the interactive desktop, editor tests and voice paths add the following packages. Distribution versions matter. The grading lens targets Kdenlive 24.12.3, English Breeze Dark at 96 dpi. The print tests used Inkscape 1.4. For the optional public speech evaluation add `--extra corpus --extra recognition` to the sync command. Extra recognition dependencies are platform specific.
 
@@ -92,9 +98,12 @@ Tandem only points. The [spreadsheet check](../lab/sheet_check.py) uses a separa
 
 ```sh
 ./scripts/offline ./scripts/isolated python -m lab.sheet_check --seed 429
+./scripts/offline ./scripts/isolated python -m lab.sheet_check --keyboard --seed 581
 ```
 
 To save test screenshots, add `--capture runs/sheet-429` and use a new directory. This optional driver sees the isolated test desktop. The guide itself receives no screenshots or cell content. [The recorded run](../results/models/sheet.json) used Gnumeric 1.12.57 on Debian 13. The saved formula was `=SUM(B3:B7)` and `ssconvert` independently reopened the workbook and returned **102**. All 32 original cells were intact. The timing starts with the first scripted keystroke and includes typing. It is one run.
+
+A separate [keyboard-only check](../results/models/sheet-keyboard.json) connects with Alt+H, pauses with Ctrl+period and types `resume`. F6 returns to the question box. After disconnect the test participant types `=SUM(B3:B7)` into B8, saves and uses F6 then Alt+Q to leave. The reopened total was **139**. All 32 original cells were unchanged. In both checks Tandem dispatched zero workbook inputs.
 
 In an early trial, accepting the inserted formula without selecting the range produced zero. The exercise now explains the range and the check requires both the formula and the value. The early local planner also missed “How do I add these up?” even though the Sum button was visible. The test waits for focus in the entry field, types that question through the window system and checks the outline against the button’s actual location.
 
