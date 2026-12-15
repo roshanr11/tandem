@@ -161,6 +161,12 @@ struct Destination {
     private(set) var progress = Handshake.setup
     private(set) var frameCount = 0
     private(set) var slowestMS = 0
+    private(set) var observations = 0
+    private(set) var lateObservations = 0
+    private(set) var slowestAgeMS = 0
+    private(set) var verifiedPosts = 0
+    enum BrakeDiagnostic: String { case none, uncertain, host, takeover, other }
+    private(set) var brakeDiagnostic: BrakeDiagnostic = .none
     private(set) var transport: BarCore.Link.Failure?
     var armed: Bool { gate.active }
     var cueWindow: UInt32? { gate.inkWindow }
@@ -571,6 +577,16 @@ struct Destination {
       progress = .launch
       frameCount = 0
       slowestMS = 0
+      observations = 0
+      lateObservations = 0
+      slowestAgeMS = 0
+      verifiedPosts = 0
+      brakeDiagnostic = .none
+      serial = 0
+      slackMS = (0, 0)
+      leastSlackMS = nil
+      boundary = .idle
+      stage = nil
       transport = nil
     #endif
     do {
@@ -955,9 +971,24 @@ struct Destination {
       }
     #if DEBUG
       case "trace":
-        if values["kind"] as? String == "scope_lost" { progress = .scopeLost }
+        switch values["kind"] as? String {
+        case "scope_lost": progress = .scopeLost
+        case "effect": verifiedPosts += 1
+        case "brake":
+          let fields = values["data"] as? [String: Any]
+          brakeDiagnostic = BrakeDiagnostic(rawValue: fields?["reason"] as? String ?? "") ?? .other
+        default: break
+        }
       case "observation":
         if connecting { progress = .observed }
+        if let observed = values["ns"] as? UInt64, let sampled = values["captured_ns"] as? UInt64,
+          sampled <= observed
+        {
+          observations += 1
+          let age = observed - sampled
+          if age > 140_000_000 { lateObservations += 1 }
+          slowestAgeMS = max(slowestAgeMS, Int(age / 1_000_000))
+        }
     #endif
     case "microphone":
       if values["muted"] as? Bool == true && microphone { mute() }

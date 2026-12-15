@@ -355,7 +355,10 @@ final class Inspection {
   }
 
   static func shape(_ element: AXUIElement) throws -> CGRect? {
-    let values = try attributes(element, ["AXPosition", "AXSize"])
+    try shape(in: attributes(element, ["AXPosition", "AXSize"]))
+  }
+
+  private static func shape(in values: [String: CFTypeRef]) -> CGRect? {
     guard let p = values["AXPosition"], let s = values["AXSize"],
       CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID()
     else { return nil }
@@ -383,10 +386,14 @@ final class Inspection {
       guard try Self.attribute($0, "AXTitle", String.self) == target.title else { return false }
       return try Self.shape($0) == target.bounds
     }
-    guard candidates.count == 1, let window = candidates.first,
-      try Self.attribute(window, "AXSubrole", String.self) == "AXStandardWindow",
-      try Self.attribute(window, "AXModal", Bool.self) != true,
-      (try Self.attribute(window, "AXSheets", [AXUIElement].self) ?? []).isEmpty
+    guard candidates.count == 1, let window = candidates.first else {
+      throw FlowError.privateWindow
+    }
+    let safety = try Self.attributes(window, ["AXSubrole", "AXModal", "AXSheets"])
+    guard safety["AXSubrole"] as? String == "AXStandardWindow",
+      safety["AXModal"].map({ CFGetTypeID($0) == CFBooleanGetTypeID() && $0 as? Bool == false })
+        ?? true,
+      safety["AXSheets"].map({ ($0 as? [AXUIElement])?.isEmpty == true }) ?? true
     else { throw FlowError.privateWindow }
     let path = try Self.attribute(window, "AXDocument", String.self) ?? ""
     guard !Self.excluded(path), target.front.map({ CFEqual($0, window) }) ?? true,
@@ -410,14 +417,15 @@ final class Inspection {
       "AXTextField": "text", "AXLink": "link", "AXMenuButton": "menu",
       "AXCheckBox": "button", "AXRadioButton": "button", "AXPopUpButton": "menu",
     ]
-    guard let kind = map[role], let r = try Self.shape(element), target.bounds.contains(r) else {
-      return nil
-    }
+    guard let kind = map[role] else { return nil }
+    // Keep metadata from the same read, including focus. Never batch a
+    // value or selection here. Those need their own role and grant checks.
+    let flags = try Self.attributes(element, ["AXPosition", "AXSize", "AXEnabled", "AXFocused"])
+    guard let r = Self.shape(in: flags), target.bounds.contains(r) else { return nil }
     // A popup's title can be the selected content rather than a stable
     // label. Use a description or a linked title for these controls.
-    let title =
+    var label =
       role == "AXPopUpButton" ? "" : try Self.attribute(element, "AXTitle", String.self) ?? ""
-    var label = title
     if label.isEmpty {
       do {
         label = try Self.attribute(element, "AXDescription", String.self) ?? ""
@@ -439,7 +447,6 @@ final class Inspection {
     if label.isEmpty {
       if role == "AXTextArea" { label = "Document" } else { return nil }
     }
-    let flags = try Self.attributes(element, ["AXEnabled", "AXFocused"])
     let rawEnabled = flags["AXEnabled"]
     if let rawEnabled, CFGetTypeID(rawEnabled) != CFBooleanGetTypeID() {
       throw FlowError.invalid
@@ -477,19 +484,19 @@ final class Inspection {
       result.step = increment.flatMap { $0 > 0 ? $0 : nil } ?? 1
     }
     if role == "AXTextArea", focus, text {
-      guard let size = try Self.attribute(element, "AXNumberOfCharacters", NSNumber.self)?.intValue,
+      let info = try Self.attributes(element, ["AXNumberOfCharacters", "AXSelectedTextRange"])
+      guard let size = (info["AXNumberOfCharacters"] as? NSNumber)?.intValue,
         (0...8192).contains(size),
-        let raw = try Self.read(element, "AXSelectedTextRange"),
+        let raw = info["AXSelectedTextRange"],
         CFGetTypeID(raw) == AXValueGetTypeID(),
         let string = try Self.attribute(element, "AXValue", String.self), string.utf16.count == size
       else { return result }
       var range = CFRange()
       guard AXValueGetValue(raw as! AXValue, .cfRange, &range),
-        range.location >= 0, range.location + range.length <= size
+        let caret = DocumentPosition.caret(in: string, start: range.location, length: range.length)
       else { return result }
       if range.length > 0 { result.selection = [range.location, range.length] }
-      let head = String(decoding: string.utf16.prefix(range.location), as: UTF16.self)
-      result.caret = head.unicodeScalars.count
+      result.caret = caret
       result.content = string
     }
     return result
@@ -497,13 +504,12 @@ final class Inspection {
 
   func inspect() throws -> Tree {
     let (window, path) = try bind()
-    let focused: Bool
-    if let current = try Self.object(app, "AXFocusedWindow") {
-      let front = try Self.attribute(app, "AXFrontmost", Bool.self) ?? false
-      focused = front && CFEqual(current, window)
-    } else {
-      focused = false
-    }
+    let focus = try Self.attributes(app, ["AXFocusedWindow", "AXFrontmost"])
+    let focused =
+      focus["AXFrontmost"] as? Bool == true
+      && (focus["AXFocusedWindow"].map({
+        CFGetTypeID($0) == AXUIElementGetTypeID() && CFEqual($0, window)
+      }) ?? false)
     var stack = [window]
     var fields = [Field]()
     var nodes: [String: AXUIElement] = [:]
