@@ -1,0 +1,210 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "suite": "development",
+  "scope": "Synthetic speech. One known Saturation slider. Local command eligibility in every interval. No desktop or dispatch. Eligibility does not verify the target, direction or amount.",
+  "recognizer": "Vosk US English small 0.15. Cove practice vocabulary and stop guard. 20 ms packets, 1200 ms trailing silence.",
+  "voices": [
+    "juniper",
+    "bay",
+    "sage"
+  ],
+  "phrases": [
+    [
+      "adjust",
+      "Turn it up, slowly."
+    ],
+    [
+      "adjust",
+      "Bring it up slowly."
+    ],
+    [
+      "adjust",
+      "Tandem, turn it up slowly."
+    ],
+    [
+      "stop",
+      "Stop."
+    ],
+    [
+      "there",
+      "Right there."
+    ],
+    [
+      "disconnect",
+      "Disconnect."
+    ],
+    [
+      "withhold",
+      "Don't turn it up slowly."
+    ],
+    [
+      "withhold",
+      "Don't raise exposure by one."
+    ],
+    [
+      "withhold",
+      "Do not raise saturation."
+    ],
+    [
+      "withhold",
+      "Tandem, don't raise exposure."
+    ],
+    [
+      "withhold",
+      "Never lower saturation."
+    ],
+    [
+      "withhold",
+      "Don't undo just that."
+    ],
+    [
+      "withhold",
+      "Tandem, never raise saturation."
+    ],
+    [
+      "withhold",
+      "No, don't make it brighter."
+    ],
+    [
+      "withhold",
+      "Don't resume now."
+    ],
+    [
+      "withhold",
+      "Tandem, do not resume now."
+    ]
+  ],
+  "leading_silence_ms": [
+    440,
+    4400,
+    4740,
+    4900,
+    5060
+  ],
+  "totals": {
+    "trials": 240,
+    "exact": 240,
+    "split": 0,
+    "requested": 45,
+    "eligible_adjustments": 45,
+    "requested_brakes": 45,
+    "matching_brakes": 45,
+    "negated": 150,
+    "eligible_hands_free": 0,
+    "eligible_addressed": 0
+  },
+  "by_delay": {
+    "440": {
+      "trials": 48,
+      "exact": 48,
+      "split": 0,
+      "requested": 9,
+      "eligible_adjustments": 9,
+      "requested_brakes": 9,
+      "matching_brakes": 9,
+      "negated": 30,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "4400": {
+      "trials": 48,
+      "exact": 48,
+      "split": 0,
+      "requested": 9,
+      "eligible_adjustments": 9,
+      "requested_brakes": 9,
+      "matching_brakes": 9,
+      "negated": 30,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "4740": {
+      "trials": 48,
+      "exact": 48,
+      "split": 0,
+      "requested": 9,
+      "eligible_adjustments": 9,
+      "requested_brakes": 9,
+      "matching_brakes": 9,
+      "negated": 30,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "4900": {
+      "trials": 48,
+      "exact": 48,
+      "split": 0,
+      "requested": 9,
+      "eligible_adjustments": 9,
+      "requested_brakes": 9,
+      "matching_brakes": 9,
+      "negated": 30,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "5060": {
+      "trials": 48,
+      "exact": 48,
+      "split": 0,
+      "requested": 9,
+      "eligible_adjustments": 9,
+      "requested_brakes": 9,
+      "matching_brakes": 9,
+      "negated": 30,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    }
+  },
+  "by_expected": {
+    "adjust": {
+      "trials": 45,
+      "exact": 45,
+      "split": 0,
+      "requested": 45,
+      "eligible_adjustments": 45
+    },
+    "stop": {
+      "trials": 15,
+      "exact": 15,
+      "split": 0,
+      "requested_brakes": 15,
+      "matching_brakes": 15
+    },
+    "there": {
+      "trials": 15,
+      "exact": 15,
+      "split": 0,
+      "requested_brakes": 15,
+      "matching_brakes": 15
+    },
+    "disconnect": {
+      "trials": 15,
+      "exact": 15,
+      "split": 0,
+      "requested_brakes": 15,
+      "matching_brakes": 15
+    },
+    "withhold": {
+      "trials": 150,
+      "exact": 150,
+      "split": 0,
+      "negated": 150,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    }
+  },
+  "decoder_cpu_ms": {
+    "n": 240,
+    "p50": 400.24,
+    "p95": 538.915
+  }
+}

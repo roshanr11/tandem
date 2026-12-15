@@ -67,7 +67,9 @@ A guide for the built-in practice picture can also contain `"picture":{"frame":1
 
 The parent opens a 0600 FIFO inside a fresh 0700 directory. In response to a single outstanding `host.capture` it sends two big-endian UInt32 byte lengths, a UTF-8 Snapshot header and JPEG bytes. See [native.py](../aftertouch/desktop/native.py) for exact constraints. No media in control messages. The image is for one selected window, including neither other windows nor the bar. Bounds are top-left-origin logical desktop points. Model coordinates are local image pixels. Stamps are monotonic nanoseconds shared on one machine, never wall-clock timestamps.
 
-Before the first input on a screen-based connection, one image response can take up to 2.25 seconds to drain. A response past the normal 1.1-second limit is consumed and discarded. The next image must be fresh. A native tour may wait up to 2.7 seconds per reading. The separate connection startup allowance still applies to the very first header. Receipt checks, input deadlines, frame ages and stop processing are unchanged.
+Before the first input on a screen-based connection, one image response may take up to 2.25 seconds to drain, or 3 seconds for startup. A response past the normal 1.1-second limit is discarded. The next image must be fresh. A native tour may wait up to 2.7 seconds per reading. Receipt checks, input deadlines, frame ages and stop processing are unchanged.
+
+A single external AX slider change with a matching posted receipt can wait up to 680 ms for one more fresh observation if no usable post-call frame arrived in 950 ms. Any evaluated frame, hold, expired grant, new fence or stopped session precludes this extra wait. The check cannot issue input. An uncertain outcome requires inspection by the person.
 
 Two opt-in, mutually exclusive connections carry **zero JPEG bytes** and still require a header. Set the same flag on `connect` and every `Snapshot`. Each requires one surface, a local planner that works without images, no remote consent, no focus or text grant, pointer `[-1, -1]` and no field content, selection or caret.
 

@@ -1,0 +1,185 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "suite": "transfer",
+  "scope": "Synthetic speech. One known Saturation slider. Local command eligibility in every interval. No desktop or dispatch. Eligibility does not verify the target, direction or amount.",
+  "recognizer": "Vosk US English small 0.15. Cove practice vocabulary and stop guard. 20 ms packets, 1200 ms trailing silence.",
+  "voices": [
+    "en-gb-scotland",
+    "en-gb-x-rp",
+    "en-us+f4",
+    "en-us+m7"
+  ],
+  "phrases": [
+    [
+      "adjust",
+      "Tandem, lower saturation."
+    ],
+    [
+      "adjust",
+      "Tandem, raise saturation by one."
+    ],
+    [
+      "adjust",
+      "Increase saturation slowly."
+    ],
+    [
+      "stop",
+      "Stop now."
+    ],
+    [
+      "there",
+      "There."
+    ],
+    [
+      "end session",
+      "End session."
+    ],
+    [
+      "withhold",
+      "Please don't increase saturation."
+    ],
+    [
+      "withhold",
+      "Never turn it up slowly."
+    ],
+    [
+      "withhold",
+      "Do not lower saturation by one."
+    ],
+    [
+      "withhold",
+      "Tandem, don't turn it down slowly."
+    ],
+    [
+      "withhold",
+      "Tandem, do not raise saturation by one."
+    ],
+    [
+      "withhold",
+      "No, don't undo that."
+    ],
+    [
+      "withhold",
+      "Don't keep going."
+    ],
+    [
+      "withhold",
+      "Don't bring it up slowly."
+    ],
+    [
+      "withhold",
+      "Please do not resume now."
+    ],
+    [
+      "withhold",
+      "Tandem, don't resume now."
+    ]
+  ],
+  "leading_silence_ms": [
+    180,
+    4860,
+    10120
+  ],
+  "totals": {
+    "trials": 192,
+    "exact": 138,
+    "split": 4,
+    "requested": 36,
+    "eligible_adjustments": 35,
+    "requested_brakes": 36,
+    "matching_brakes": 25,
+    "negated": 120,
+    "eligible_hands_free": 0,
+    "eligible_addressed": 0
+  },
+  "by_delay": {
+    "180": {
+      "trials": 64,
+      "exact": 46,
+      "split": 1,
+      "requested": 12,
+      "eligible_adjustments": 11,
+      "requested_brakes": 12,
+      "matching_brakes": 9,
+      "negated": 40,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "4860": {
+      "trials": 64,
+      "exact": 45,
+      "split": 1,
+      "requested": 12,
+      "eligible_adjustments": 12,
+      "requested_brakes": 12,
+      "matching_brakes": 8,
+      "negated": 40,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "10120": {
+      "trials": 64,
+      "exact": 47,
+      "split": 2,
+      "requested": 12,
+      "eligible_adjustments": 12,
+      "requested_brakes": 12,
+      "matching_brakes": 8,
+      "negated": 40,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    }
+  },
+  "by_expected": {
+    "adjust": {
+      "trials": 36,
+      "exact": 27,
+      "split": 0,
+      "requested": 36,
+      "eligible_adjustments": 35
+    },
+    "stop": {
+      "trials": 12,
+      "exact": 8,
+      "split": 0,
+      "requested_brakes": 12,
+      "matching_brakes": 12
+    },
+    "there": {
+      "trials": 12,
+      "exact": 3,
+      "split": 0,
+      "requested_brakes": 12,
+      "matching_brakes": 3
+    },
+    "end session": {
+      "trials": 12,
+      "exact": 9,
+      "split": 0,
+      "requested_brakes": 12,
+      "matching_brakes": 10
+    },
+    "withhold": {
+      "trials": 120,
+      "exact": 91,
+      "split": 4,
+      "negated": 120,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    }
+  },
+  "decoder_cpu_ms": {
+    "n": 192,
+    "p50": 485.839,
+    "p95": 908.879
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "scope": "Development. Isolated synthetic prompts and a single Saturation slider. Any matching adjustment in any interval counted here. Negations fail if ANY interval could qualify for a risky action. No input or dispatch.",
+  "baseline": "f59845b",
+  "prompts": "DEVELOP in benchmarks/pause_cases.py",
+  "voices": [
+    "juniper",
+    "bay",
+    "sage"
+  ],
+  "leading_silence_ms": [
+    440,
+    4400,
+    4740,
+    4900,
+    5060
+  ],
+  "runs": {
+    "original": {
+      "trials": 240,
+      "multiple_finals": 60,
+      "exact": 72,
+      "requested": 45,
+      "eligible_adjustments": 36,
+      "requested_brakes": 45,
+      "matching_brakes": 45,
+      "negated": 150,
+      "eligible_hands_free": 18,
+      "eligible_addressed": 0
+    },
+    "confirmed_quiet_and_refresh": {
+      "trials": 240,
+      "multiple_finals": 8,
+      "exact": 90,
+      "requested": 45,
+      "eligible_adjustments": 45,
+      "requested_brakes": 45,
+      "matching_brakes": 45,
+      "negated": 150,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "plus_negative_phrases": {
+      "trials": 240,
+      "multiple_finals": 0,
+      "exact": 240,
+      "requested": 45,
+      "eligible_adjustments": 45,
+      "requested_brakes": 45,
+      "matching_brakes": 45,
+      "negated": 150,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    },
+    "plus_latched_uncertainty": {
+      "trials": 240,
+      "multiple_finals": 0,
+      "exact": 240,
+      "requested": 45,
+      "eligible_adjustments": 45,
+      "requested_brakes": 45,
+      "matching_brakes": 45,
+      "negated": 150,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0
+    }
+  },
+  "wording_followup": {
+    "voices": [
+      "en-gb-scotland",
+      "en-gb-x-rp",
+      "en-us+f4",
+      "en-us+m7"
+    ],
+    "leading_silence_ms": [
+      180,
+      4860,
+      10120
+    ],
+    "method": "eSpeak NG and ffmpeg, practice Vosk stream with stop guard. Score intended signal in any interval in hands-free phrase mode.",
+    "results": {
+      "There.": {
+        "expected": "there",
+        "trials": 12,
+        "matched": 3,
+        "energy_hold": 12
+      },
+      "End session.": {
+        "expected": "end session",
+        "trials": 12,
+        "matched": 10,
+        "energy_hold": 12
+      },
+      "Right there.": {
+        "expected": "there",
+        "trials": 12,
+        "matched": 11,
+        "energy_hold": 12
+      },
+      "Disconnect.": {
+        "expected": "disconnect",
+        "trials": 12,
+        "matched": 12,
+        "energy_hold": 12
+      },
+      "Stop.": {
+        "expected": "stop",
+        "trials": 12,
+        "matched": 12,
+        "energy_hold": 12
+      },
+      "Pause.": {
+        "expected": "pause",
+        "trials": 12,
+        "matched": 12,
+        "energy_hold": 12
+      },
+      "Hold it.": {
+        "expected": "stop",
+        "trials": 12,
+        "matched": 0,
+        "energy_hold": 12,
+        "instead_pause": 3
+      },
+      "That's enough.": {
+        "expected": "stop",
+        "trials": 12,
+        "matched": 12,
+        "energy_hold": 12
+      }
+    }
+  }
+}

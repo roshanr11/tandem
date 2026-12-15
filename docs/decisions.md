@@ -209,4 +209,42 @@ A suggested change to the built-in image can be rendered from the immutable orig
 
 ## Let a late picture drain without accepting it
 
-On macOS 26 the independent Cove tour lost the session during a capture timeout. The slowest capture took 1,398 ms and no input had been requested. Before the first task input, the native transport may now consume and discard one late image on the same pipe within a 2.25 second limit. Even a recent timestamp cannot make that late response usable. An invalid window still fails closed. The next request needs a fresh response. A tour can wait for another reading while Stop remains live. After any input the original media deadline applies. [FIFO tests](../tests/test_ipc.py) exercise the difference.
+On macOS 26 the independent Cove tour lost the session during a capture timeout. The slowest capture took 1,398 ms and no input had been requested. Before the first task input, the native transport may now consume and discard one late image on the same pipe within 2.25 seconds, or 3 seconds for the opening image. Even a recent timestamp cannot make that late response usable. An invalid window still fails closed. The next request needs a fresh response. A tour can wait for another reading while Stop remains live. After any input the original media deadline applies. [FIFO tests](../tests/test_ipc.py) exercise the difference.
+
+## Offer a choice before naming a tool
+
+A real local model suggested Exposure in response to a broad request to improve a picture. We could verify the control. We could not verify whether the person meant the light. A vague goal with several recognized controls can now offer two or three familiar effects. Each choice can only start an explanation. The names come from a local vocabulary, the offer belongs to one observed state, and the response needs a fresh check. [Five selections](../results/models/topics.json) reached the intended controls without a second model turn. A first-time user may still want a different effect from the ones the guide offers.
+
+## Can the second half of a sentence run on its own?
+
+After several seconds of idle audio, the Linux recognizer sometimes reported an endpoint inside a word. A negative instruction could end in a new, fluent command. The [first probe](../results/speech/pauses-history.json) found 18 eligible fragments among 150 negations in optional hands-free mode. A test that stopped at the first refusal would have missed the problem.
+
+A decoder can restart after two quiet seconds with no speech underway. After an early endpoint, require 320 ms of sampled quiet to treat subsequent speech as a fresh command. Keep a negative or unknown fragment through the rest of its interval even when the final words lose it. Stop and other brakes can still take effect. In a [different set of voices](../results/speech/pauses-transfer.json) four negations still split, but no fragment qualified. An entire misrecognition or a pause within a sentence can still defeat this check. Default to requiring the name. [Tests and reproduction](testing.md#when-a-pause-cuts-a-sentence-in-two)
+
+## Did a late slider request reach the app?
+
+On [a busy Intel Mac](https://github.com/roshanr11/tandem/actions/runs/49600691032/job/152742848372), Cove's third input expired. Treating a timeout like a failed edit could apply a step twice. The [protocol](protocol.md) lets an opted-in stationary slider request receive a tightly bound receipt only if the native host refused it **before** any input call. The host consumes that serial. Only one new request may follow a recent, unchanged observation under the same live grant. A missing or uncertain receipt, a changed picture, ongoing movement or a brake rules it out. A posted event stays posted.
+
+The same job lost a read-only TextEdit label capture to an Accessibility timeout. The teaching path discards the whole pair of reads and can read a new pair once while disarmed. A separate delayed cue fell outside its measured sample window. Keep the actual time bounds on interpreting a cue.
+
+## Keep the speaker's request local
+
+[Opensky PR 41](https://github.com/saadkamal/opensky/pull/41) describes a case where the transcription returned by a live provider arrives in pieces. Combining fragments can recover the request when a service sends deltas. Cumulative revisions and missing fragments complicate that approach. Tandem uses only the locally accepted instruction for authorization. In [five local WebSocket tests](../tests/test_adapters.py), the server always sent the pieces “Ra”, “ise”, “ saturation by one.” then requested a one-step increase. Four local requests differed in kind, direction, target or amount. Only the matching fifth request moved the test slider.
+
+The microphone can split the request too. Real pauses of 680 ms or longer produced [eligible suffixes](../results/speech/split-before.json) after “don’t”. We retain the interval ID across a quiet boundary to ask for a new addressed phrase. In [the replay](../results/speech/split-after.json) none of those suffixes qualified. Short pauses still led to missed positive instructions. The microphone remains opt-in.
+
+[Freefall issue 85](https://github.com/walidboulanouar/freefall/issues/85) reports overlapping actions and misattributed results. This is another reason to match a native receipt to a specific submission before considering any new work. [Issue 371](https://github.com/walidboulanouar/freefall/issues/371) reports unexpected takeover around app switches with keyboard remapping. The precise event is unconfirmed. Tandem's Mac monitor listens for key-down and pointer activity in scope and separately enforces focus. A remapped key can still look like a real intervention. Preserve takeover and check the result before resuming. These are reports on other software, not reproductions in Tandem.
+
+## Wait for evidence without repeating a change
+
+[This Intel check](https://github.com/roshanr11/tandem/actions/runs/49609419195/job/152774313915) paused with an uncertain outcome on the third input in Cove. Three observations were already older than 140 ms when they arrived. The log cannot establish whether a fresh sample would have verified the effect.
+
+The [executor](../aftertouch/executor.py) can spend up to 680 ms more observing a single external native slider after a matching posted receipt if it saw no eligible sample within the first 950 ms. Only one fresh observation can qualify. A contradictory sample, speech hold, moving slider, expired lease or changed window rules this out. The input deadline stays fixed. [Failure injection](../tests/test_ipc.py) checks that only one input leaves the gate.
+
+The [Apple silicon run](https://github.com/roshanr11/tandem/actions/runs/49609419195/job/152774313823) lost an initial Accessibility read to a busy app before any input. A single complete observation may restart before the first submission, while the session and counter still match. This is separate from posting, and permission failures remain terminal.
+
+## What if the speaker can't hold a switch?
+
+[Freefall’s push-to-talk update](https://github.com/walidboulanouar/freefall/commit/d6441f0ec08c0d4b77a02e72ca30c2a4633e9010) makes local transcription an option and limits recording to the key press. It requires a voice model download and an intentional gesture. [A request for gaze plus voice](https://github.com/walidboulanouar/freefall/issues/379) is a reminder that holding a switch can itself exclude people. A gaze or pointer sample may help locate a reference. It cannot establish permission to act. Tandem uses local switches and timed pointer evidence where available. It has no gaze tracker.
+
+[Opensky issue 51](https://github.com/saadkamal/opensky/issues/51) reports a planner returning a familiar name that doesn’t match the available app identifier. Forgiving names help with questions. Equating a near match with a permitted destination can send work to the wrong place. Tandem’s [tool vocabulary](../aftertouch/meanings.py) only supplies read-only cues. It cannot add an executable, grant or input operation.

@@ -2,9 +2,9 @@
   <img src="docs/media/cover.svg" alt="Tandem — Your desktop, in your words." width="100%">
 </h1>
 
-<p align="center"><strong>You know how it should look. You shouldn’t have to know what the slider is called.</strong><br>
+<p align="center"><strong>Know what you want to change, but have no idea where the control is?</strong><br>
 Tandem is an open-source desktop assistant you steer by voice or text.<br>
-Learn a control, try a change and take over mid-edit. Bring your own model or start offline.</p>
+Ask it to point, approve one change, or take over mid-edit. Start offline or bring your own model.</p>
 
 <p align="center">
   <a href="#quickstart"><strong>Get started</strong></a> &nbsp; · &nbsp;
@@ -33,15 +33,19 @@ Learn a control, try a change and take over mid-edit. Bring your own model or st
 | **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, [pick a reading](docs/try.md#which-value-looked-right) or keep the result. |
 | **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |
 
-## Try it on your Mac
+## “Help me improve this picture.”
+
+You don’t have to know what *saturation* means. Choose **Color intensity** and Tandem points to the slider that makes colors stronger or softer. Move it yourself. If you want help making the change, enable picture edits and ask **“Help me bring out the colors.”**
 
 <p align="center">
-  <img width="48%" src="docs/media/mac-start.png" alt="Tandem starts disconnected with an option to try a local picture before granting permissions.">
+  <a href="docs/media/mac-topics.png"><img width="48%" src="docs/media/mac-topics.png" alt="In a Mac practice picture, the guide asks what to change. Choose Color intensity, Light or dark, or Warm or cool."></a>
   &nbsp;
-  <img width="48%" src="docs/media/mac-voice.png" alt="The voice check lets you review five phrases before turning on the microphone.">
+  <a href="docs/media/mac-picture.png"><img width="48%" src="docs/media/mac-picture.png" alt="With edits enabled, Tandem suggests raising Saturation from zero to one. Preview and Apply once are separate controls."></a>
 </p>
 
-**Try it here** opens an editable Point Reyes scene inside the bar. [Try an edit](docs/media/mac-picture.png) or [choose a reading after “there”](docs/media/mac-readings.png). **Check voice** rehearses Stop and Resume with no document connected. Both start with the mic off. The views above are rendered by the Mac app’s SwiftUI tests.
+*Two moments in the [Mac picture lesson](macOS/README.md#start-inside-tandem), rendered by the app’s SwiftUI tests. Picking a topic only highlights a control.*
+
+[See a preview beside the original](macOS/README.md#compare-before-applying) · [Choose an earlier reading](docs/media/mac-readings.png) · [Rehearse Stop with no document connected](macOS/README.md#check-voice)
 
 ## Quickstart
 
@@ -56,8 +60,8 @@ UV_PYTHON=3.12 ./macOS/build
 open macOS/.build/Tandem.app
 ```
 
-1. Choose **Try it here** with **Local commands**. Type `How do I make it warmer?` Move the highlighted slider yourself.
-2. Choose **End guide** and **Enable picture edits**. Type `Help me bring out the colors`. Check the [exact change](docs/media/mac-picture.png) before you choose **Apply once**.
+1. Choose [**Try it here**](docs/media/mac-start.png) with **Local commands**. Type `Help me improve this picture`. Choose **Color intensity**, then move the highlighted slider yourself.
+2. Choose **End guide** and **Enable picture edits**. Type `Help me bring out the colors`. Try **Preview** and **Show current**. Choose **Apply once** if you like the change.
 3. **Disconnect** resets the picture. Ready for a separate window? Open the included **Cove** editor or follow the [TextEdit walkthrough](macOS/README.md#first-live-document).
 
 [Mac setup and recovery](macOS/README.md) · [Which permissions do I need?](macOS/README.md#connect-to-a-window) · [Build and test results](docs/testing.md#macos)

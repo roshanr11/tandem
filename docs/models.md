@@ -185,6 +185,17 @@ We also tested [40 requests](../benchmarks/suggestions.py) against four syntheti
 
 We repeated the 40 requests using the private Chat Completions adapter with a narrower menu of allowed suggestions. The [format comparison](../results/models/setup.json) shows why changing model or API format deserves its own test. With schema output, 17/18 edits, 9/9 cues and 13/13 abstentions matched. JSON and prompt output each got 12/13 abstentions. Both pointed to Zoom for a “wider lens”. In seven separate sample checks on the same server, five identified Saturation. Inspect a match before trusting a model with a new task.
 
+### A question you can answer without knowing the tool name
+
+A model guessed Exposure when asked to improve a picture. There was no evidence the person wanted to change the light. For recognized vague requests, Tandem now checks the specificity of proposed highlights and edits. On a stable view with several known effects you can choose which one to explore or describe a different goal. The names come from [the local vocabulary](../aftertouch/explore.py). A choice requests one explanation. It cannot apply a change or accept a review.
+
+[Five real desktop selections](../results/models/topics.json) reached their intended explanations without a second request for the choice. With the [local weights and llama.cpp installed](#a-private-local-server), run the model path in the Linux lab.
+
+```sh
+./scripts/offline ./scripts/llama -- \
+  ./scripts/isolated python -m lab.guide --topics --config configs/chat-private.toml
+```
+
 ### Finding a tool in unfamiliar software
 
 Try the [teaching benchmark](../benchmarks/wayfinding.py) with and without a model. It uses shuffled synthetic button names. No clicks are possible. A correct response either points to the expected control or asks when the goal is ambiguous or the tool is absent.

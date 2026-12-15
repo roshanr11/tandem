@@ -1,0 +1,184 @@
+{
+  "revision": "cd97eb6",
+  "scope": "Three separate keyboard and pointer runs of lab.guide, private X11, Debian 13 x86-64, CPU, IP blocked. Scripted operator, synthetic picture, English. Labels only to the planner. Qwen served by scripts/llama. A recorded-clip speech regression shared the CPU. These are functional checks, not a speed comparison.",
+  "question": "improve this picture",
+  "method": "Each topic button must lead to a matching caption and visible control with no dispatch, Apply button, extra planner call or change to the Stop position. Each wait_ms includes the test driver's 50 ms after the click and polling. Later manual moves or separately reviewed edits are checked against saved and reopened pixels.",
+  "earlier_failures": [
+    "Two Qwen attempts failed before a topic could be chosen. An inspected result had guessed Exposure for the vague goal. A local ambiguity check now also covers slider and point suggestions.",
+    "F2 could end a manual lesson before a second question arrived. A trusted bar draft now preserves an unchanged teaching observation."
+  ],
+  "runs": [
+    {
+      "flags": "--topics --tour --clarify --seed 94",
+      "seed": 94,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "rules",
+      "model": "",
+      "requests": 6,
+      "tour_controls": [
+        "Exposure",
+        "Saturation",
+        "Warmth"
+      ],
+      "answered_and_declined": true,
+      "explored": [
+        {
+          "phase": "teaching",
+          "topic": "Color intensity",
+          "control": "Saturation",
+          "wait_ms": 84.69
+        },
+        {
+          "phase": "ready",
+          "topic": "Warm or cool",
+          "control": "Warmth",
+          "wait_ms": 73.46
+        }
+      ],
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "followed": [],
+      "readback_ms": [],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        90.27,
+        46.01
+      ],
+      "elapsed_s": 8.531,
+      "passed": true
+    },
+    {
+      "flags": "--topics --follow --seed 222",
+      "seed": 222,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "rules",
+      "model": "",
+      "requests": 3,
+      "tour_controls": [],
+      "answered_and_declined": false,
+      "explored": [
+        {
+          "phase": "teaching",
+          "topic": "Color intensity",
+          "control": "Saturation",
+          "wait_ms": 105.8
+        }
+      ],
+      "approved": [],
+      "followed": [
+        "Warmth",
+        "Saturation"
+      ],
+      "readback_ms": [
+        497.2,
+        494.8
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_external_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        206.08,
+        59.57
+      ],
+      "elapsed_s": 7.72,
+      "passed": true
+    },
+    {
+      "flags": "--topics --config configs/chat-private.toml",
+      "seed": 48,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 4,
+      "tour_controls": [],
+      "answered_and_declined": false,
+      "explored": [
+        {
+          "phase": "teaching",
+          "topic": "Color intensity",
+          "control": "Saturation",
+          "wait_ms": 79.39
+        },
+        {
+          "phase": "ready",
+          "topic": "Warm or cool",
+          "control": "Warmth",
+          "wait_ms": 87.99
+        }
+      ],
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "followed": [],
+      "readback_ms": [],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        2136.84,
+        684.5
+      ],
+      "elapsed_s": 17.735,
+      "passed": true,
+      "inference": {
+        "model": "Qwen3-VL-2B-Instruct-Q4_K_M.gguf",
+        "projector": "mmproj-F16.gguf",
+        "threads": 3,
+        "cpu_only": true,
+        "max_image_tokens": 256,
+        "startup_ms": 11617.856,
+        "server_task_wall_ms": 18797.591,
+        "server_cpu_seconds": 44.4442,
+        "server_peak_rss_kib": 3168308,
+        "exit": 0
+      }
+    }
+  ]
+}

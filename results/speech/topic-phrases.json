@@ -1,0 +1,148 @@
+{
+  "scope": "Clean synthetic US English, isolated utterances. No hardware microphone, Apple Speech, dialog loop or desktop. No action accuracy claim.",
+  "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1",
+  "generator": "Kokoro v1.0, three stock voice mixes by weighted style. CPU. ffmpeg mono s16le, 16000 Hz.",
+  "styles": [
+    {
+      "af_heart": 0.58,
+      "af_bella": 0.22,
+      "af_nicole": 0.2
+    },
+    {
+      "am_michael": 0.55,
+      "am_echo": 0.3,
+      "am_fenrir": 0.15
+    },
+    {
+      "af_sarah": 0.48,
+      "af_heart": 0.37,
+      "af_nova": 0.15
+    }
+  ],
+  "cyclic_speed": [
+    0.97,
+    1.02,
+    1.01,
+    0.98,
+    1.0,
+    0.99,
+    1.0
+  ],
+  "decoder": "Vosk small US en 0.15, command grammar plus VOICE and PRACTICE_WORDS at cd97eb6. One VoskStream per voice, reset per phrase. 440 ms silent prefix, benchmarks.ambient.decode with 20 ms chunks and 1.2 s silent suffix. IP blocked.",
+  "scoring": "Exactly one matching final string after lowercasing and removing . , ?. Per final, a new Channel(armed=True, hands_free=False), including the uncertainty flag, must return Address.COMMAND and the exact expected text for an addressed phrase or unconditional exit. The four unaddressed requests per voice must be ignored.",
+  "rows": [
+    {
+      "phrase": "Tandem, help me improve this picture.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, show option one.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, show option two.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, show option three.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, what does that do?",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Can you help me improve this picture?",
+      "expected": "ignore",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 0
+    },
+    {
+      "phrase": "Show option one.",
+      "expected": "ignore",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 0
+    },
+    {
+      "phrase": "Show option two.",
+      "expected": "ignore",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 0
+    },
+    {
+      "phrase": "Show option three.",
+      "expected": "ignore",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 0
+    },
+    {
+      "phrase": "Tandem, show me option two.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, end guide.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, how do I make it brighter?",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Stop.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Tandem, resume now.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    },
+    {
+      "phrase": "Disconnect.",
+      "expected": "accept",
+      "copies": 3,
+      "exact": 3,
+      "accepted": 3
+    }
+  ],
+  "counts": {
+    "total": 45,
+    "exact": 45,
+    "wanted": 33,
+    "accepted": 33,
+    "unaddressed": 12,
+    "false_activations": 0
+  }
+}

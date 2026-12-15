@@ -23,9 +23,13 @@ If you received a source ZIP, unpack it, open Terminal in the folder containing 
 
 Open the bar from the menu bar or press Control Shift Space. Keep **Local commands** selected. Leave the microphone and desktop permissions alone. Choose **Try it here**.
 
+If you’re unsure where to begin, type `Help me improve this picture`. Choose **Color intensity**. Tandem points to **Saturation** and explains it. The picture stays exactly as it was. You can type a reply instead, or choose **End guide**.
+
 <p align="center">
-  <img src="../docs/media/mac-picture.png" width="520" alt="Point Reyes inside Tandem. Warmth is at 12. A guide suggests changing Saturation from zero to one and waits for a decision.">
+  <img src="../docs/media/mac-topics.png" width="500" alt="An open question with three topics. Color intensity, Light or dark, and Warm or cool.">
 </p>
+
+Try the following with the guide closed.
 
 1. Type `How do I make it warmer?` and press Return. Ask `What does this do?` and check that the guide explains the highlighted control. Move the **Warmth** slider yourself. Wait for the guide to show the change. It reads the new value without taking another step.
 2. Choose **End guide**, then **Enable picture edits**. Ask `Help me bring out the colors`. Check the control name and numbers. Choose **Preview** to see a copy, then **Show current** to compare. Only **Apply once** accepts this suggestion. **Finish** closes the completed guide. Moving a slider, ending the guide, Stop or Disconnect clears the comparison. This preview is available only in **Try it here**.
@@ -33,6 +37,18 @@ Open the bar from the menu bar or press Control Shift Space. Keep **Local comman
 4. Move a slider yourself while editing is enabled. The bar should pause. **Resume** makes the bar ready for a new request. **Disconnect** discards this picture.
 
 The picture, sliders and preview live in the bar. Its session can change only those three sliders. No screen images, microphone, global input monitor, window list or other application are needed. Local profiles that work from control names can also use this mode. Switch back to **Local commands** if **Try it here** is missing.
+
+### Compare before applying
+
+Try `Help me raise exposure by one` with picture edits enabled. Below, the left view shows the current picture. The right view previews a brighter version. Look at the sun and the cliff. If the highlights look washed out, choose **Show current** and **End guide**.
+
+<p align="center">
+  <a href="../docs/media/mac-current.png"><img src="../docs/media/mac-current.png" width="48%" alt="Current picture. Saturation is plus two, Exposure is zero and Warmth is plus twelve. The suggestion awaits a decision."></a>
+  &nbsp;
+  <a href="../docs/media/mac-preview.png"><img src="../docs/media/mac-preview.png" width="48%" alt="A brighter preview labeled Exposure one. The live slider still reads zero and Apply once is available."></a>
+</p>
+
+The slider still reads **0** in both views. Only **Apply once** accepts this proposal. The [Mac check](Tests/FirstRunTests/PictureLessonTests.swift) compares the rendered preview with the accepted picture and checks that moving a slider yourself cancels a pending preview.
 
 ## Check voice
 
@@ -44,7 +60,7 @@ While disconnected choose **Check voice**. Read the five prompts and check the p
 
 Wait for each phrase to register. Say “Tandem, show me saturation”, “right there”, “stop”, “Tandem, resume now”, then “disconnect”. Check that the mic turns off. If US English on-device recognition is unavailable or a permission is declined, use typing. Test in a quiet place. A successful rehearsal cannot guarantee recognition in a live session.
 
-In a session, toggle the mic separately with Shift Command M. Say “Tandem” before instructions. “Stop” and “disconnect” work without the name while listening. Hands-free mode removes the name requirement. Anyone audible could direct the session in that mode.
+In a session, toggle the mic separately with Shift Command M. Say “Tandem” before instructions. “Stop” and “disconnect” work without the name while listening. Hands-free mode removes the name requirement. Anyone audible could direct the session in that mode. If Tandem hears part of a sentence like “don’t …”, start over with **“Tandem”** and the full request. You can still say “stop” or “disconnect” without the name.
 
 ## Connect to a window
 

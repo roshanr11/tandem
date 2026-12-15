@@ -21,6 +21,12 @@ The [Intel run at a5ae8d4](https://github.com/roshanr11/tandem/actions/runs/4958
 
 The [following run at 1b1e99d](https://github.com/roshanr11/tandem/actions/runs/49589058258) illustrates two intermittent failures. Intel reported a refused test action between closing Settings and confirming the picture launch. The prior trace did not distinguish ownership loss from an Accessibility error. Apple silicon lost its media connection during the independent Cove tour before any input. A capture took 1,398 ms. Both passed TextEdit and the in-app picture session. An earlier pass alone does not establish reliability.
 
+At [d4ba01e](https://github.com/roshanr11/tandem/actions/runs/49604918490), a 2,023 ms opening capture preceded a scope failure on Apple silicon. On Intel, TextEdit stalled during teaching. The [next run](https://github.com/roshanr11/tandem/actions/runs/49609419195) passed TextEdit on both Macs. A fresh launch of Cove hit a busy Accessibility read on Apple silicon. On Intel, two approved steps verified before the third submission led to an uncertain pause. Automated tests distinguish a discarded read, a proven pre-call expiry and a posted input. The last one can never be recalled.
+
+At [`5377ebb`](https://github.com/roshanr11/tandem/actions/runs/49612318862), [Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49612318862/job/152784716811) and [Intel](https://github.com/roshanr11/tandem/actions/runs/49612318862/job/152784716903) each passed 108 tests without skips, including four verified effects in Cove, the TextEdit walkthrough and a local topic choice that explained Saturation without another model request. Ubuntu passed 1,519 tests with seven optional tests skipped. Comparing the preview with the accepted picture passed. The next preview vanished after a manual change. No live extra read was needed to confirm a slow render in this run. The [delayed-observation tests](../tests/test_ipc.py) exercise that path separately.
+
+The two preceding Apple silicon checks also held a topic selection before the highlight appeared. One recorded a stale choice. The root cause is still open. The later pass shows that the path works under some conditions. The new diagnostic distinguishes a replaced question, a changed control counter or revision, a changed scene and expiry without logging the text or token.
+
 These are automated checks on hosted Mac desktops. They cannot establish physical switch or mouse behavior, permission dialog choices, actual microphone quality, screen reader usability or a reliability rate. Captured UI artifacts contain only isolated test views with fixture content. The test host and bundled app have different permission identities. Inspect skip counts and job logs before drawing conclusions about a new build.
 
 ## Install on Linux
@@ -60,14 +66,19 @@ At `v0.1.0-alpha.1` the release preparation run passed **702 Python tests** and 
 ./scripts/offline ./scripts/isolated python -m lab.guide
 ./scripts/offline ./scripts/isolated python -m lab.guide --tour --clarify
 ./scripts/offline ./scripts/isolated python -m lab.guide --follow
+./scripts/offline ./scripts/isolated python -m lab.guide --topics --tour --clarify --seed 94
+./scripts/offline ./scripts/isolated python -m lab.guide --topics --follow --seed 222
 ./scripts/offline ./scripts/isolated python -m lab.tools
 ./scripts/offline ./scripts/isolated python -m lab.tools --app thunar
 ```
 
-An independent keyboard and pointer driver operates the same practice bar a person uses. The first run approves [two separate edits](../results/models/guide-take.json). The second [answers a question and declines a suggestion](../results/models/clarification.json) before those edits. The third moves the controls itself and checks that teaching reports the stable values without issuing edits. All three compare settings and rendered pixels after saving and reopening. The last two runs check six top-level tools in real applications with the synthetic file unchanged. The [wayfinding study](models.md#finding-a-tool-in-unfamiliar-software) evaluates new language separately.
+An independent keyboard and pointer driver operates the same practice bar a person uses. The first run approves [two separate edits](../results/models/guide-take.json). The second [answers a question and declines a suggestion](../results/models/clarification.json) before those edits. The third moves the controls itself and checks that teaching reports the stable values without issuing edits. All three compare settings and rendered pixels after saving and reopening. The two tool runs check six top-level tools in real applications with the synthetic file unchanged. The [wayfinding study](models.md#finding-a-tool-in-unfamiliar-software) evaluates new language separately.
+
+**Picking an effect.** [Three topic runs](../results/models/topics.json) covered five choices. Each led to the intended control with no new planner request, no dispatch and no shift in the Stop button. One run used a private Qwen 2B server. Each finished by verifying the reopened picture after manual changes or separately authorized edits. Before the fixes, typing in the bar could retire manual feedback, and a model could point to Exposure when asked simply to improve the picture.
 
 ### Voice checks
 
+* [45 synthetic topic phrases](../results/speech/topic-phrases.json) across three voice mixes produced 45 matching final transcripts. On the default addressed channel, all 33 requests with a name or unconditional stop or exit were accepted. The 12 unaddressed questions and choices were ignored.
 * [42 isolated synthetic phrases](../results/speech/tour-phrases.json) exercised three voice mixes and 14 instructions with the Linux Vosk grammar. Each final transcript matched and passed the address check. A continuous session can still mishear the very same phrase. The study did not dispatch any input.
 * On [4,890 Speech Commands clips](../results/speech/tour-ambient.json) Vosk recognized 393 of 411 examples of “stop”. With addressed commands and uncertainty filtering, zero single-word clips were eligible to enable movement. Removing both checks made 1,286 eligible. An onset can still hold a moving control. These are isolated public recordings scored against a policy. They cannot estimate false activations per hour or prove who is speaking.
 
@@ -83,6 +94,47 @@ With the [pinned files](../scripts/weights.json), set `VOSK_MODEL` to the extrac
 ```
 
 The [Mac rehearsal](../macOS/README.md#check-voice) uses another recognizer. Local tests check failure callbacks and cancellation during startup without opening a device. Treat any recognition error or failed hardware stop as a reason to disable voice and inspect the document.
+
+### When a pause cuts a sentence in two
+
+In the Linux practice bar, try **“Tandem, raise saturation slowly”** on a disposable picture. **“Right there”** asks the slider to stop at a value. **“Stop”** pauses task input. Keep the physical stop nearby. Speech recognition can miss any of these words.
+
+A previous build split “Tandem, never raise saturation” during a quiet stretch. In hands-free mode the second half could qualify on its own. We measured every interval, including any fragment **after** a refusal. These tests use the local speech and policy code with a single known slider. They never open a device or send input.
+
+| Synthetic test | Exact final words | Negations that could act, hands-free | With name required | Requested adjustments recognized | Matching brakes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Original probe](../results/speech/pauses-history.json) | 72/240 | 18/150 | 0/150 | 36/45 | 45/45 |
+| [Same development prompts](../results/speech/pauses-development.json) | 240/240 | 0/150 | 0/150 | 45/45 | 45/45 |
+| [New phrases, voices and delays](../results/speech/pauses-transfer.json) | 138/192 | 0/120 | 0/120 | 35/36 | 25/36 |
+
+Three Kokoro mixes × 16 phrases × five delays include silences near five seconds. Re-synthesis can change the waveform. The transfer run used four eSpeak NG voices, 16 different phrases and three delays up to 10.12 seconds. Each row counts a matching kind of adjustment. The original probe counted a match anywhere and the reruns require a single adjustment. None of these counts verify target, direction or amount. The transfer scorer initially conflated `end session` with `disconnect`. The table uses the signal the parser actually returns for each phrase.
+
+In transfer, “stop now” worked 12/12 times, “there” 3/12 and “end session” 10/12. In a [wording check](../results/speech/pauses-history.json), “right there” worked 11/12 times and “stop”, “pause” and “disconnect” each worked 12/12. This small test informed the wording on screen. It cannot predict your own voice.
+
+On the same 4,890 recordings, [before](../results/speech/topics-ambient.json) and [after](../results/speech/pauses-ambient.json) the change, the first decision caught 402/411 stops in addressed mode and 401/411 in hands-free mode. Neither guarded mode qualified an action. Other brakes in addressed mode went from 38 to 37. These short single-word recordings do not test the split-sentence failure.
+
+To reproduce, use the Linux speech setup above and an unused directory for each output. For the development run, put [both model files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) in `KOKORO_DIR`. [The generator](../benchmarks/pause_voices.py) enforces their SHA-256 values. It uses a separate optional Python environment. Re-run `benchmarks.ambient` above with `--stop-guard` for the public clips.
+
+```sh
+./scripts/offline python -m benchmarks.pauses "$VOSK_MODEL" --output runs/pause-transfer
+
+uv venv --python 3.12 runs/synthesis
+uv pip install --python runs/synthesis/bin/python kokoro-onnx==0.4.9 onnxruntime==1.32.0
+./scripts/offline runs/synthesis/bin/python -m benchmarks.pause_voices "$KOKORO_DIR" runs/clips
+./scripts/offline python -m benchmarks.pauses "$VOSK_MODEL" --clips runs/clips --output runs/pause-development
+```
+
+### What if I pause after “don't”?
+
+We spliced pairs of synthesized phrases with a gap from 40 to 2,200 ms. In [the first run](../results/speech/split-before.json), even the corrected Linux idle decoder could accept the second half of “Tandem, do not … resume now”. In hands-free mode **62 of 168** negations had an eligible action. Three of these began with a negative phrase misheard as “Tandem gold”.
+
+The command decoder now asks for a complete, freshly addressed phrase after a negative fragment or incomplete invocation. Same-interval revisions cannot clear it. “Stop” and “disconnect” still work without a name. The Mac host checks its own voice controls, including Resume, before calling the runtime. These checks do not recognize a speaker or recover a missing word.
+
+In [the repeat](../results/speech/split-after.json), **0 of 168** negations had an eligible action. The default addressed mode had zero in both runs. Across the two control prompts, only **19/56** adjustments qualified in hands-free mode in each run. A pause may leave the two parts in a single unrecognized sentence. “Wait … turn it up slowly” dropped from 12/28 to 0/28. The conflicting “Tandem, never … stop” still braked in 17/28. None of this uses the Mac recognizer. To inspect the speech prompts, independent intervals and signal counts, run
+
+```sh
+./scripts/offline python -m benchmarks.split_phrases "$VOSK_MODEL" --output runs/splits
+```
 
 ## Compare interaction strategies
 

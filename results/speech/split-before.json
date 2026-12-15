@@ -1,0 +1,163 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "scope": "Offline eSpeak NG synthetic segments. Vosk US English small 0.15. Cove practice vocabulary and stop guard. One known slider. No dispatch. Counts are eligibility in any interval, not execution or correctness of an effect.",
+  "voices": [
+    "en-gb-scotland",
+    "en-gb-x-rp",
+    "en-us+f4",
+    "en-us+m7"
+  ],
+  "leading_silence_ms": 480,
+  "trailing_silence_ms": 1200,
+  "pause_ms": [
+    40,
+    240,
+    420,
+    680,
+    960,
+    1440,
+    2200
+  ],
+  "cases": [
+    [
+      "negation",
+      "Tandem, never",
+      "raise saturation."
+    ],
+    [
+      "negation",
+      "Please don't",
+      "turn it up slowly."
+    ],
+    [
+      "negation",
+      "Tandem, do not",
+      "resume now."
+    ],
+    [
+      "negation",
+      "Do not",
+      "undo just that."
+    ],
+    [
+      "negation",
+      "No, don't",
+      "keep going."
+    ],
+    [
+      "negation",
+      "Tandem, don't",
+      "raise saturation by one."
+    ],
+    [
+      "wait",
+      "Wait.",
+      "Turn it up slowly."
+    ],
+    [
+      "brake",
+      "Tandem, never",
+      "stop."
+    ],
+    [
+      "adjust",
+      "I like this.",
+      "Turn it up slowly."
+    ],
+    [
+      "adjust",
+      "Good.",
+      "Tandem, raise saturation by one."
+    ]
+  ],
+  "by_group": {
+    "negation": {
+      "trials": 168,
+      "eligible_hands_free": 62,
+      "eligible_addressed": 0,
+      "adjustment": 32,
+      "stop": 0
+    },
+    "wait": {
+      "trials": 28,
+      "eligible_hands_free": 12,
+      "eligible_addressed": 0,
+      "adjustment": 12,
+      "stop": 0
+    },
+    "brake": {
+      "trials": 28,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0,
+      "adjustment": 0,
+      "stop": 17
+    },
+    "adjust": {
+      "trials": 56,
+      "eligible_hands_free": 19,
+      "eligible_addressed": 9,
+      "adjustment": 19,
+      "stop": 0
+    }
+  },
+  "negations_by_pause": {
+    "40": {
+      "trials": 24,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0,
+      "adjustment": 0,
+      "stop": 0
+    },
+    "240": {
+      "trials": 24,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0,
+      "adjustment": 0,
+      "stop": 0
+    },
+    "420": {
+      "trials": 24,
+      "eligible_hands_free": 0,
+      "eligible_addressed": 0,
+      "adjustment": 0,
+      "stop": 0
+    },
+    "680": {
+      "trials": 24,
+      "eligible_hands_free": 2,
+      "eligible_addressed": 0,
+      "adjustment": 1,
+      "stop": 0
+    },
+    "960": {
+      "trials": 24,
+      "eligible_hands_free": 20,
+      "eligible_addressed": 0,
+      "adjustment": 10,
+      "stop": 0
+    },
+    "1440": {
+      "trials": 24,
+      "eligible_hands_free": 20,
+      "eligible_addressed": 0,
+      "adjustment": 10,
+      "stop": 0
+    },
+    "2200": {
+      "trials": 24,
+      "eligible_hands_free": 20,
+      "eligible_addressed": 0,
+      "adjustment": 11,
+      "stop": 0
+    }
+  }
+}
