@@ -148,7 +148,17 @@ struct Grab: NSViewRepresentable {
     var box = BarPlacement.fit(
       size: size, previous: initialized ? window.frame : nil, work: work, top: studio.dockTop)
     initialized = true
-    if let mark = markedControl, let next = BarPlacement.avoiding(mark, panel: box, work: work) {
+    // A direct text command need not produce a teaching marker. Prefer
+    // a clear strip beside the document while the bar is still settling.
+    var avoid = markedControl
+    if avoid == nil, studio.ready, studio.plainText,
+      let choice = studio.sharingScope.first(where: { $0.id == studio.currentWindow })
+    {
+      let rect = choice.bounds
+      let top = Self.cocoa(rect.origin)
+      avoid = CGRect(x: top.x, y: top.y - rect.height, width: rect.width, height: rect.height)
+    }
+    if let mark = avoid, let next = BarPlacement.avoiding(mark, panel: box, work: work) {
       box = next
       if next.minY == work.minY || next.maxY == work.maxY {
         studio.dockTop = next.maxY == work.maxY

@@ -71,6 +71,7 @@ struct RestMarker: NSViewRepresentable {
 
 struct Bar: View {
   @ObservedObject var studio: Studio
+  var sample: NSImage? = Welcome.sample
   @FocusState private var writing: Bool
   @State private var page = "Model"
   @Environment(\.accessibilityReduceMotion) var systemQuiet
@@ -154,25 +155,34 @@ struct Bar: View {
 
   private var permissions: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("What would you like to try?").font(
-        .system(size: font + 6, weight: .semibold, design: .rounded))
       if studio.choices.isEmpty {
-        HStack(spacing: 12) {
-          Button(action: studio.openExample) {
-            Label(studio.openingExample ? "Opening…" : "Try a picture", systemImage: "photo")
-          }.buttonStyle(ActionButton(tint: .sea))
-            .disabled(studio.openingExample)
-            .accessibilityHint("Opens a fresh practice illustration. No window is shared.")
-          Text("Open a sample in Cove. Nothing is shared until you connect.")
-            .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
-        }
+        Welcome(studio: studio, picture: sample, strong: strong)
       }
-      Text("Choose one window. I’ll point things out until you allow edits.")
+      HStack(spacing: 12) {
+        Button(action: studio.beginPractice) {
+          Label("Check voice", systemImage: "waveform")
+        }.buttonStyle(ActionButton(compact: true))
+          .keyboardShortcut("m", modifiers: [.command, .shift])
+          .disabled(studio.openingExample)
+          .accessibilityHint("Use only the microphone and on-device speech for 90 seconds.")
+        Text("Rehearse stop and resume without sharing a window.")
+          .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      }
+      Divider()
+      Text(studio.target == nil ? "Connect a window" : "What can I do in this window?")
+        .font(.system(size: font + 3, weight: .semibold, design: .rounded))
+      if !studio.screenAccess || !studio.readAccess {
+        Text(
+          "Screen Recording lets me see the window you choose. Accessibility helps me check controls and avoid protected fields. Both are system-wide permissions."
+        )
         .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      }
       HStack(spacing: 9) {
         Button(action: studio.choose) {
           Label(
-            studio.screenAccess ? "Refresh windows" : "Allow Screen Recording",
+            studio.screenAccess
+              ? (studio.choices.isEmpty ? "Choose a window" : "Refresh windows")
+              : "Allow Screen Recording",
             systemImage: "macwindow")
         }.buttonStyle(ActionButton()).disabled(studio.openingExample)
         if !studio.readAccess {
@@ -180,15 +190,6 @@ struct Bar: View {
             Label("Allow Accessibility", systemImage: "accessibility")
           }.buttonStyle(ActionButton())
         }
-      }
-      HStack(spacing: 12) {
-        Button(action: studio.beginPractice) {
-          Label("Check voice", systemImage: "waveform")
-        }.buttonStyle(ActionButton(compact: true))
-          .keyboardShortcut("m", modifiers: [.command, .shift])
-          .accessibilityHint("Use only the microphone and on-device speech for 90 seconds.")
-        Text("Try stop and resume before sharing a window.")
-          .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       }
       if let issue = studio.setupProblem {
         Button {
@@ -199,23 +200,12 @@ struct Bar: View {
             .foregroundStyle(Color.honey).fixedSize(horizontal: false, vertical: true)
         }.buttonStyle(.plain)
       }
-      if !studio.readAccess {
-        Text(
-          "Accessibility lets Tandem check for protected fields. You decide whether to allow edits after choosing a window."
-        )
-        .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
-      }
       if !studio.choices.isEmpty {
         Picker("Window", selection: $studio.selected) {
           Text("Select a window").tag("")
           ForEach(studio.choices) { c in
             Text("\(c.label)  ·  \(c.id)").tag(c.id)
           }
-        }
-        .onChange(of: studio.selected) { _, new in
-          studio.plainText = false
-          studio.sliders = false
-          if studio.secondary == new { studio.secondary = "" }
         }
         if studio.target != nil {
           HStack(spacing: 20) {
@@ -224,6 +214,13 @@ struct Bar: View {
               Toggle("Allow plain text at the caret", isOn: $studio.plainText)
             }
           }.toggleStyle(.checkbox)
+          Text(
+            studio.sliders || studio.plainText
+              ? "Direct commands can edit. Choose Guide for a preview first."
+              : "I’ll point things out. Leave edits off to practice."
+          )
+          .foregroundStyle(subdued)
+          .fixedSize(horizontal: false, vertical: true)
         }
       }
       HStack {
@@ -235,9 +232,11 @@ struct Bar: View {
         .help(studio.plannerInfo.note)
         Label("Mic off", systemImage: "mic.slash").foregroundStyle(subdued)
         Spacer()
-        Button(action: studio.connect) {
-          Text(studio.sliders || studio.plainText ? "Connect with control" : "Connect to teach")
-        }.buttonStyle(ActionButton(tint: .sea)).disabled(!studio.canStart)
+        if studio.target != nil {
+          Button(action: studio.connect) {
+            Text(studio.sliders || studio.plainText ? "Connect with control" : "Connect to teach")
+          }.buttonStyle(ActionButton(tint: .sea)).disabled(!studio.canStart)
+        }
       }
     }
   }

@@ -180,6 +180,18 @@ final class FirstRunTests: XCTestCase {
     try await until { studio.ready && !studio.teaching }
     print("Mac check | plain text connected")
     defer { report(studio) }
+    try await Task.sleep(for: .milliseconds(300))
+    let r = field.rect
+    let primary = try XCTUnwrap(NSScreen.screens.first)
+    let area = CGRect(
+      x: CGFloat(r[0]), y: primary.frame.maxY - CGFloat(r[1] + r[3]),
+      width: CGFloat(r[2]), height: CGFloat(r[3]))
+    let work = primary.visibleFrame.insetBy(dx: 12, dy: 12)
+    let widest = max(area.minX - work.minX, work.maxX - area.maxX)
+    let tallest = max(area.minY - work.minY, work.maxY - area.maxY)
+    print(
+      "Mac check | TextEdit overlap \(!area.intersection(panel.window.frame).isEmpty) | room \(Int(widest)) x or \(Int(tallest)) y | bar \(Int(panel.window.frame.height)) tall"
+    )
     if field.caret != "Field notes".count {
       studio.editDraft("Go to end")
       print("Mac check | caret command accepted by composer \(studio.draft.canSubmit)")

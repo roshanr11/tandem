@@ -120,14 +120,18 @@ extension FirstRunTests {
       panels.clear()
       panels.window.orderOut(nil)
     }
+    panels.show(focus: false)
+    defer { report(studio) }
     studio.choices = [choice]
     studio.selected = choice.id
+    try await Task.sleep(for: .milliseconds(200))
     studio.sliders = true
+    XCTAssertTrue(studio.canStart)
+    XCTAssertTrue(studio.sliders)
+    print("Mac check | Cove selected with a visible bar")
     studio.connect()
     try await until { studio.ready && !studio.teaching }
     print("Mac check | connected Cove with only slider permission")
-    defer { report(studio) }
-    panels.show(focus: false)
     defer {
       print(
         "Mac check | Cove bar visible \(panels.window.isVisible) | height \(Int(panels.window.frame.height))"

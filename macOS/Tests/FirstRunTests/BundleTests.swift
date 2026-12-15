@@ -57,7 +57,23 @@ extension FirstRunTests {
     try await until { launched.isTerminated }
   }
 
-  @MainActor func testEveryDesktopPermissionIsRequired() {
+  @MainActor func testNewSelectionRevokesOnlyThePreviousGrants() {
+    let studio = Studio(runtime: nil)
+    defer { studio.quit() }
+    studio.selected = "a"
+    studio.secondary = "b"
+    studio.sliders = true
+    studio.plainText = true
+    studio.selected = "a"
+    XCTAssertTrue(studio.sliders && studio.plainText)
+    studio.selected = "b"
+    XCTAssertTrue(studio.secondary.isEmpty)
+    XCTAssertFalse(studio.sliders || studio.plainText)
+    studio.sliders = true
+    XCTAssertTrue(studio.sliders)
+  }
+
+  @MainActor func testNoPermissionStateReplacesWindowSelection() {
     let studio = Studio(runtime: nil)
     defer { studio.quit() }
     for screen in [false, true] {

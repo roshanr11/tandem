@@ -23,9 +23,18 @@ struct Destination {
 /// Preferences include presentation settings only.
 @MainActor final class Studio: ObservableObject {
   @Published var phase: Phase = .disconnected
-  @Published var detail = "Choose a window to begin."
+  @Published var detail = "Nothing is shared until you connect."
   @Published var choices: [Choice] = []
-  @Published var selected = ""
+  @Published var selected = "" {
+    didSet {
+      guard selected != oldValue else { return }
+      // Revoke old choices synchronously. A later view refresh must never
+      // clear a new choice or carry edits over to a different window.
+      plainText = false
+      sliders = false
+      if secondary == selected { secondary = "" }
+    }
+  }
   @Published var secondary = ""
   @Published var sliders = false
   @Published var plainText = false

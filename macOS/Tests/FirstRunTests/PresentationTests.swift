@@ -9,7 +9,12 @@ import XCTest
 /// prompts, real documents, live profile keys, connected runtime or recordings.
 final class PresentationTests: XCTestCase {
   @MainActor private func render(_ studio: Studio, as name: String, to folder: URL) throws {
-    let host = NSHostingView(rootView: Bar(studio: studio).environment(\.displayScale, 2))
+    let art = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+        "Art/Point-Reyes.png")
+    let sample = try XCTUnwrap(NSImage(contentsOf: art))
+    let host = NSHostingView(
+      rootView: Bar(studio: studio, sample: sample).environment(\.displayScale, 2))
     let size = host.fittingSize
     XCTAssertEqual(size.width, studio.large ? 680 : 582, accuracy: 1)
     XCTAssertTrue((130...730).contains(size.height), "Keep essential controls on a laptop screen.")
@@ -54,6 +59,12 @@ final class PresentationTests: XCTestCase {
     studio.screenAccess = false
     studio.readAccess = false
     try render(studio, as: "first-run", to: folder)
+    studio.large = true
+    try render(studio, as: "first-run-large", to: folder)
+    studio.large = false
+    studio.showingOptions = true
+    try render(studio, as: "local-model", to: folder)
+    studio.showingOptions = false
     studio.beginPractice()
     try render(studio, as: "practice", to: folder)
     studio.endPractice()
@@ -82,6 +93,11 @@ final class PresentationTests: XCTestCase {
     try render(studio, as: "guide", to: folder)
     studio.dockTop = true
     try render(studio, as: "upper-guide", to: folder)
+    studio.large = true
+    studio.showRest = true
+    try render(studio, as: "guide-large", to: folder)
+    studio.showRest = false
+    studio.large = false
     studio.dockTop = false
     studio.guide = nil
     studio.phase = .paused
