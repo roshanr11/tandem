@@ -14,7 +14,12 @@ private final class DocumentHost {
   private var number = 0
   private var receipt: InputReceipt?
   private let editing: Bool
-  let gate = Interlock()
+  // Only the synthetic host can fix the instant of the pre-call check.
+  // The production clock and all real application tests use system uptime.
+  private var preflightTime: UInt64?
+  private(set) lazy var gate = Interlock(now: { [weak self] in
+    self?.preflightTime ?? DispatchTime.now().uptimeNanoseconds
+  })
   private(set) var text = "Field notes"
   private(set) var posts = 0
   private(set) var verifiedPosts = 0
@@ -125,11 +130,14 @@ private final class DocumentHost {
     frames.append(request.frame)
     if expireBeforeText > 0 {
       expireBeforeText -= 1
-      let now = DispatchTime.now().uptimeNanoseconds
-      if now <= request.expires_ns {
-        Thread.sleep(forTimeInterval: Double(request.expires_ns - now) / 1_000_000_000 + 0.001)
-      }
+      // Make the check occur *at* expiry even when the scheduler resumes
+      // us late. Wait until then before the next capture so that receipt
+      // order is also valid against the live child process's clock.
+      preflightTime = request.expires_ns
+      defer { preflightTime = nil }
       receipt = try gate.commit(request) { XCTFail("Expired text reached the application") }
+      let deadline = DispatchTime(uptimeNanoseconds: request.expires_ns)
+      _ = DispatchSemaphore(value: 0).wait(timeout: deadline)
       XCTAssertEqual(receipt?.status, .expired)
       duringExpiry?()
       return
