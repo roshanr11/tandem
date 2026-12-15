@@ -221,11 +221,11 @@ class NativeDesktop:
             )
         try:
             # During initial connection we may wait for ScreenCaptureKit
-            # startup. Subsequently, before *any* task input, we can drain
-            # one slow image response to preserve stream framing. A drained
+            # startup. Before *any* task input we can drain one slow image
+            # response (including startup) to preserve framing. A drained
             # frame is never published, regardless of the timestamp on it.
             opening = self._seq == 1 and serial == 0
-            drain = not (opening or self._no_pixels or serial or self._drain_used)
+            drain = not (self._no_pixels or serial or self._drain_used)
             normal = time.monotonic() + 1.1
             deadline = normal + (1.9 if opening else 1.15 if drain else 0)
             sizes = self._exactly(8, deadline)

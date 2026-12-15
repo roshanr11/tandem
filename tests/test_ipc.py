@@ -596,7 +596,10 @@ def test_expired_text_requires_a_bound_pre_call_receipt(tmp_path, monkeypatch, f
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX IPC")
 @pytest.mark.parametrize("variant", ["recent", "old", "wrong-window"])
-def test_before_first_input_one_slow_native_image_is_discarded(tmp_path, monkeypatch, variant):
+@pytest.mark.parametrize("opening", [True, False])
+def test_before_first_input_one_slow_native_image_is_discarded(
+    tmp_path, monkeypatch, variant, opening
+):
     from aftertouch.types import SupersededFrame
 
     surface = Surface("9", 45, "15", "Editor", "View", Rect(0, 0, 50, 80))
@@ -615,7 +618,7 @@ def test_before_first_input_one_slow_native_image_is_discarded(tmp_path, monkeyp
     def measured(length, deadline):
         if length == 8:
             headers.append(deadline - time.monotonic())
-            if len(headers) == 2:
+            if len(headers) == (1 if opening else 2):
                 requested.set()
         return exact(length, deadline)
 
@@ -645,9 +648,11 @@ def test_before_first_input_one_slow_native_image_is_discarded(tmp_path, monkeyp
         os.write(parent, struct.pack(">II", len(meta), len(jpeg)) + meta + jpeg)
 
     try:
-        write(1)
-        assert desktop.capture(surface).seq == 1
-        wait = threading.Thread(target=write, args=(2, True))
+        seq = 1 if opening else 2
+        if not opening:
+            write(1)
+            assert desktop.capture(surface).seq == 1
+        wait = threading.Thread(target=write, args=(seq, True))
         wait.start()
         try:
             if variant == "wrong-window":
@@ -660,11 +665,55 @@ def test_before_first_input_one_slow_native_image_is_discarded(tmp_path, monkeyp
                 desktop.capture(surface)
         finally:
             wait.join()
-        write(3)
-        assert desktop.capture(surface).seq == 3
-        assert headers[0] > headers[1] > 1.1 >= headers[2]
-        assert [kind for kind, _ in events] == ["host.capture"] * 3
+        write(seq + 1)
+        assert desktop.capture(surface).seq == seq + 1
+        assert headers[0] > 1.1 >= headers[-1]
+        if not opening:
+            assert headers[0] > headers[1] > 1.1
+        assert [kind for kind, _ in events] == ["host.capture"] * (seq + 1)
         assert desktop.receipt is None
     finally:
         desktop.close()
         os.close(parent)
+
+
+@pytest.mark.parametrize("prefix", ["Tandem, don't", "Tandem, never", "Tandem gold", "no"])
+async def test_hands_free_ignores_a_suffix_across_decoder_intervals(prefix):
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    rig = Rig()
+    service = Service(lambda x: None, Profile())
+    async with Session(rig, Rules()) as s:
+        service.session = s
+        await s.connect([rig.grant()])
+        await service.handle(
+            p.Packet(id=1, action=p.Microphone(enabled=True, address="hands_free"))
+        )
+
+        async def say(n, text, *, stale=False):
+            now = time.monotonic_ns()
+            item = p.Speech(
+                interval=f"m{n}",
+                revision=1,
+                text=text,
+                start_ns=1 if stale else now,
+                end_ns=now,
+                final=True,
+            )
+            packet = p.Packet(id=n, action=item)
+            return await service.handle(packet, service.preempt(packet, now))
+
+        assert (await say(2, prefix))["status"] == "question"
+        assert (await say(3, "Tandem, raise exposure by one", stale=True))["status"] == "ignored"
+        held = await say(4, "raise exposure by one")
+        assert held["status"] == "question" and "Tandem" in held["message"]
+        assert not rig.events
+        assert (await say(5, "stop"))["status"] == "paused"
+        await say(6, "resume now")
+        assert s.gate.paused and not rig.events
+        assert (await say(7, "Tandem, resume now"))["status"] in ("ready", "listening")
+        assert (await say(8, "raise exposure by one"))["status"] == "verified"
+        assert len(rig.events) == 1 and rig.items[1].value == 1

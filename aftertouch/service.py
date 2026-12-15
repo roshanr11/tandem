@@ -337,17 +337,16 @@ class Service:
         if isinstance(a, p.Speech):
             if a.source != "microphone" or a.interval in self._stop_intervals:
                 return {"status": "ignored"}
-            address, text = self.channel.address(a.text, bool(s.actions.moving))
             words = Words(
                 a.interval,
                 a.revision,
-                text,
+                a.text,
                 a.start_ns,
                 a.end_ns,
                 a.final,
                 tuple(WordCue(c.word, c.ns) for c in a.cues),
             )
-            return asdict(await s.hear(words, address=address, stable=a.stable))
+            return asdict(await s.hear(words, channel=self.channel, stable=a.stable))
         if isinstance(a, p.Microphone):
             self.channel = Channel(
                 a.enabled,

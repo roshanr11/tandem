@@ -202,6 +202,64 @@ def slider_names(text: str, frame: Frame) -> list[str]:
     return names
 
 
+_WAKE = re.compile(r"^(?:hey )?(?:tandem|aftertouch)[, ]+(.+)$", re.I | re.S)
+_NEGATIVE = re.compile(r"\b(?:don['’]t|never|not|no|wait|without)\b", re.I)
+
+
+@dataclass(slots=True)
+class SpeechSequence:
+    """A pause does not finish a negative instruction.
+
+    Remember only an interval ID. After a negation or an incomplete
+    invocation a fresh, clear, addressed phrase restores ordinary use.
+    Channel.address still admits stop, pause and exit on every revision.
+    """
+
+    blocked: str = ""
+
+    def withhold(self, interval: str, text: str, final: bool, *, uncertain=False) -> bool:
+        words = normal(text)
+        named = _WAKE.match(words)
+        if _NEGATIVE.search(words) or self.blocked == interval:
+            self.blocked = interval
+            return True
+        if final and (
+            words in ("tandem", "aftertouch", "hey tandem", "hey aftertouch")
+            or (
+                named
+                and " " not in named[1]
+                and not local_signal(words, moving=True)
+                and named[1] not in CONTINUE
+                and not UNDO.fullmatch(named[1])
+            )
+        ):
+            # Short fragments such as “Tandem, don't” have been heard as
+            # a name and an unrelated noun. Ask for the whole phrase.
+            self.blocked = interval
+            return True
+        if not self.blocked:
+            return False
+        if not named or uncertain:
+            return True
+        if (
+            final
+            and " " in named[1]
+            and local_signal(words, moving=True)
+            not in {
+                "stop",
+                "pause",
+                "there",
+                "cancel",
+                "cancel task",
+                "mute",
+                "disconnect",
+                "end session",
+            }
+        ):
+            self.blocked = ""
+        return False
+
+
 @dataclass(frozen=True)
 class Channel:
     """Trusted caller supplies channel state. A recognizer cannot arm a session."""
@@ -225,7 +283,7 @@ class Channel:
             "mute",
         ):
             return Address.COMMAND, text
-        wake = re.match(r"^(?:hey )?(?:tandem|aftertouch)[, ]+(.+)$", text, re.I | re.S)
+        wake = _WAKE.match(text)
         if uncertain and (wake or self.hands_free or self.dictating or self.narrating):
             # An apparent command can be the clipped end of unrelated
             # speech. Keep it available locally for manual correction.

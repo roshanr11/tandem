@@ -3,6 +3,51 @@ import XCTest
 @testable import BarCore
 
 final class VoiceTests: XCTestCase {
+  func testNegativeSurvivesPausesRevisionsAndEvenAnOldAddress() {
+    for fragment in ["Tandem, don’t", "Tandem, never", "Wait", "no", "do not", "without"] {
+      var window = VoiceWindow()
+      func heard(_ text: String, id: String = "new", start: UInt64 = 100, final: Bool = true)
+        -> VoiceWindow.Handling
+      {
+        window.review(
+          text, id: id, start: start, final: final,
+          cue: LocalCue.from(text, moving: true), held: false)
+      }
+      XCTAssertEqual(heard(fragment, id: "first", final: false), .repeatAddress)
+      XCTAssertEqual(heard("Tandem, raise exposure", id: "first"), .repeatAddress)
+      window.invalidate(at: 50)
+      XCTAssertEqual(heard("Tandem, raise exposure", id: "old", start: 20), .reject)
+      for phrase in ["stop", "right there", "cancel", "pause", "disconnect", "Tandem, stop now"] {
+        XCTAssertEqual(heard(phrase, id: "brake"), .accept)
+      }
+      for phrase in ["resume now", "a bit more", "raise saturation", "undo just that"] {
+        XCTAssertEqual(heard(phrase), .repeatAddress)
+      }
+      XCTAssertEqual(heard("Tandem, raise saturation", id: "fresh", final: false), .accept)
+      XCTAssertEqual(heard("resume now", id: "other"), .repeatAddress)
+      XCTAssertEqual(heard("Tandem, raise saturation", id: "fresh"), .accept)
+      XCTAssertEqual(heard("a bit more", id: "later"), .accept)
+    }
+  }
+
+  func testIncompleteNameCannotStartAnEdit() {
+    for phrase in ["Tandem", "Hey Tandem", "Tandem gold"] {
+      var window = VoiceWindow()
+      XCTAssertEqual(
+        window.review(phrase, id: "first", start: 10, final: true, cue: .none, held: false),
+        .repeatAddress)
+      XCTAssertEqual(
+        window.review(
+          "raise exposure", id: "two", start: 2_000_000_000, final: true, cue: .none, held: false),
+        .repeatAddress)
+      window.forgetSequence()
+      XCTAssertEqual(
+        window.review(
+          "raise exposure", id: "three", start: 3_000_000_000, final: true, cue: .none, held: false),
+        .accept)
+    }
+  }
+
   func testEditingMustBeIntentional() {
     var draft = Composition()
     XCTAssertFalse(draft.canSubmit)

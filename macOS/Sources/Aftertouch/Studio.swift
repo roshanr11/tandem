@@ -169,7 +169,8 @@ struct Destination {
     private(set) var leastSlackMS: Int64?
     enum Handshake: String {
       case setup, launch, ready, welcome, bind, capture, observed, timedOut, scopeLost, refused,
-        hostClosed, held
+        hostClosed, held, noFrame, observationPaused, optionRetired, optionChanged,
+        optionFence, controlChanged, controlMoved, focusLost, controlUnmatched
     }
     private(set) var progress = Handshake.setup
     private(set) var frameCount = 0
@@ -788,7 +789,22 @@ struct Destination {
         let text = values["message"] as? String, text != "Superseded"
       {
         #if DEBUG
-          if status == "held" { progress = .held }
+          if status == "held" {
+            // Only a fixed category can reach the test report.
+            switch text {
+            case "No recent frame": progress = .noFrame
+            case "Observation paused": progress = .observationPaused
+            case "Choose a current topic or ask for a new guide.": progress = .optionRetired
+            case "This choice changed or expired. Ask for a new guide.": progress = .optionChanged
+            case "This choice changed. Ask for a new guide.": progress = .optionFence
+            case "That control changed. Ask me to show you around again.":
+              progress = .controlChanged
+            case "The highlighted control changed. Start a fresh tour.": progress = .controlMoved
+            case "Focus your selected window and ask again.": progress = .focusLost
+            case "The suggested control didn't match your request": progress = .controlUnmatched
+            default: progress = .held
+            }
+          }
         #endif
         if !gate.paused || status == "paused" {
           detail = text
@@ -1228,8 +1244,9 @@ struct Destination {
     }
     let cue = LocalCue.from(words.text, moving: gate.adjusting)
     if !(pendingLeave == words.id && cue == .disconnect) {
-      switch voiceWindow.evaluate(
-        words.text, start: words.start, final: words.final, cue: cue, held: gate.isHeld,
+      switch voiceWindow.review(
+        words.text, id: words.id, start: words.start, final: words.final, cue: cue,
+        held: gate.isHeld,
         composing: draft.active)
       {
       case .reject:
@@ -1251,6 +1268,19 @@ struct Destination {
         if didAddress(words.text) && words.final && gate.paused {
           detail = "Say “Tandem, resume now” or choose Resume to continue."
           announce("Session paused.")
+        }
+        return
+      case .repeatAddress:
+        if words.final {
+          sealed = words.id
+          if gate.isHeld { stop() }
+          if didAddress(words.text) {
+            detail =
+              gate.paused
+              ? "Paused. Say “Tandem, resume now” when you’re ready."
+              : "I may have heard part of a sentence. Start again with “Tandem”."
+            announce("Please start again with Tandem.")
+          }
         }
         return
       case .repeatPhrase:
@@ -1510,6 +1540,7 @@ struct Destination {
 
   func mute() {
     voiceToken = UUID()
+    voiceWindow.forgetSequence()
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     enablingVoice = false
     speech.stop()

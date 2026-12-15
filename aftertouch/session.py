@@ -247,6 +247,7 @@ class Session:
         self._narrow: tuple[str, str, int, int] | None = None
         self._completed: dict[str, int] = {}
         self._speech_after_ns = 0
+        self._speech_sequence = s.SpeechSequence()
         self._repeat_boundary_ns = -1
         self._leaving: str | None = None
         self._held_cues: dict[str, None] = {}
@@ -1012,6 +1013,7 @@ class Session:
         self._speech_after_ns = self.clock.now()
         self.muted = not enabled
         if self.muted:
+            self._speech_sequence = s.SpeechSequence()
             self._release_mic()
             if self._live and self._audio_token is not None:
                 if self._audio_shared:
@@ -1365,8 +1367,27 @@ class Session:
             self.trace.add("draft_dropped", epoch)
 
     async def hear(
-        self, words: Words, *, address: s.Address = s.Address.COMMAND, stable: bool = False
+        self,
+        words: Words,
+        *,
+        address: s.Address = s.Address.COMMAND,
+        stable: bool = False,
+        channel: s.Channel | None = None,
     ) -> Outcome:
+        sequence = None
+        if channel is not None:
+            # Only a current microphone revision can establish a new
+            # address. Never let a stale or repeated packet clear a veto.
+            uncertain = words.uncertain
+            if not channel.dictating and not channel.narrating:
+                sequence = replace(self._speech_sequence)
+                uncertain |= sequence.withhold(
+                    words.interval, words.text, words.final, uncertain=uncertain
+                )
+            address, text = channel.address(
+                words.text, bool(self.actions.moving), uncertain=uncertain
+            )
+            words = replace(words, text=text, uncertain=uncertain)
         if (
             words.uncertain
             and address != s.Address.AMBIENT
@@ -1440,6 +1461,8 @@ class Session:
             address = s.Address.REPEAT
         if words.interval in self._completed or not self.timeline.revise(words):
             return Outcome("ignored", "This interval was already handled")
+        if sequence is not None:
+            self._speech_sequence = sequence
         self.trace.add(
             "speech",
             self.gate.epoch,
@@ -1502,9 +1525,9 @@ class Session:
             if self.desktop.overlay.mark and self.desktop.overlay.mark.provisional:
                 self.desktop.overlay.clear()
             prompt = (
-                "Still paused. Try saying “resume now” or “disconnect”."
+                "Still paused. Say “Tandem, resume now” or “disconnect”."
                 if self.gate.paused
-                else "I missed that. Repeat it or type a correction."
+                else "I missed that. Start again with “Tandem” or type a correction."
             )
             if address == s.Address.REPEAT and not self.gate.paused and not words.uncertain:
                 prompt = "Name a control, say how much, or use the wake phrase."
@@ -1518,12 +1541,12 @@ class Session:
                 if paused.status != "paused" or not self.gate.paused:
                     return Outcome("stopped", "Superseded")
                 report = paused.brake
-                prompt = "I missed that. Paused. Say “resume now” for a fresh command."
+                prompt = "I missed that. Paused. Say “Tandem, resume now” for a fresh command."
                 if report and report.settled is not None:
                     prompt = f"I missed that. Paused at {report.name} {report.settled:g}."
                     if report.cue is not None and report.cue != report.settled:
                         prompt += f" Last sample before the sound ≈ {report.cue:g}."
-                    prompt += " Say “resume now” to continue."
+                    prompt += " Say “Tandem, resume now” to continue."
             if not self._active:
                 self._rest(prompt)
             return Outcome("question", prompt, brake=report)

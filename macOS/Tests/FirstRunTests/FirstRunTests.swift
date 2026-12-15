@@ -335,8 +335,13 @@ final class FirstRunTests: XCTestCase {
     XCTAssertGreaterThan(panel.window.frame.height, 205)
     XCTAssertTrue(editor.isActive)
     XCTAssertEqual(try Data(contentsOf: file), original)
-    XCTAssertEqual(
-      try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, field.content)
+    // A busy TextEdit can time out during this independent read as well.
+    // Both snapshots must still show the untouched document.
+    let observed = try Inspection.teachingPair(
+      stillTeaching: { studio.teaching && studio.phase == .teaching },
+      read: { try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content })
+    XCTAssertEqual(observed.0, field.content)
+    XCTAssertEqual(observed.1, field.content)
     studio.disconnect()
     print("Mac check | teaching left the file and live text unchanged")
 

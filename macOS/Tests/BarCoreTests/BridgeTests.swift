@@ -55,6 +55,100 @@ final class BridgeTests: XCTestCase {
     XCTAssertTrue(fs.fileExists(atPath: second.mediaPath))
   }
 
+  func testRealPythonEffectQuestionRoundTrip() throws {
+    let child = try ChildFixture()
+    let offered = expectation(description: "An unarmed question")
+    let selected = expectation(description: "A fresh cue")
+    let done = expectation(description: "Single explanation")
+    let gate = Interlock()
+    try gate.connect(windows: ["0"], authority: .slider, teaching: true)
+    var link: Link!
+    var choice: GuideStep.Topics?
+    var marked = false
+    var explained = false
+    link = try Link(
+      interlock: gate,
+      onMessage: { message in
+        guard let d = message["data"] as? [String: Any] else { return }
+        do {
+          switch message["event"] as? String {
+          case "welcome":
+            let w: [String: Any] = [
+              "pid": 100, "display": "0", "window": "0", "app": "Tandem", "document": "Point Reyes",
+              "bounds": [0, 0, 244, 168],
+            ]
+            link.send([
+              "type": "connect", "control": true, "sliders": true, "local_sliders": true,
+              "windows": [w],
+            ])
+          case "host.capture":
+            let controls: [[String: Any]] = PictureControl.allCases.map { key in
+              [
+                "name": key.rawValue, "ref": key.id, "role": "slider", "value": 0,
+                "low": -key.limit, "high": key.limit, "rect": key.rect, "step": 1, "enabled": true,
+                "focused": false,
+              ]
+            }
+            let header: [String: Any] = [
+              "v": 1, "seq": d["seq"]!, "window": "0", "pointer": [-1, -1],
+              "ns": DispatchTime.now().uptimeNanoseconds,
+              "focused": true, "state": "same", "fence": d["fence"]!, "controls": controls,
+              "local_sliders": true, "render_hash": String(repeating: "a", count: 64),
+            ]
+            link.frame(
+              header: try JSONSerialization.data(withJSONObject: header), jpeg: Data(),
+              labelsOnly: true)
+          case "host.input":
+            XCTFail("No input for an explanation")
+          case "guide":
+            if let guide = GuideStep(d) {
+              if let topics = guide.topics {
+                choice = topics
+                XCTAssertTrue(guide.token.isEmpty)
+                offered.fulfill()
+              } else if guide.tour {
+                XCTAssertTrue(guide.advice.contains("Saturation") && guide.token.isEmpty)
+                explained = true
+              }
+            }
+          case "overlay":
+            if (d["rect"] as? [Int]) == PictureControl.saturation.rect { marked = true }
+          default: break
+          }
+          if let reply = message["reply"] as? Int {
+            if reply == 1 {
+              link.send(["type": "pace", "seconds": 0.25])
+              link.send(["type": "microphone", "enabled": false])
+              gate.invalidate(pause: false)
+              link.send(["type": "composing", "ns": DispatchTime.now().uptimeNanoseconds])
+              gate.invalidate(pause: false)
+              link.send(["type": "command", "text": "Help me improve this picture"])
+            }
+            if reply == 5 {
+              XCTAssertEqual(d["status"] as? String, "guided")
+              let menu = try XCTUnwrap(choice)
+              let index = try XCTUnwrap(menu.titles.firstIndex(of: "Color intensity"))
+              let action = try XCTUnwrap(menu.request(at: index))
+              link.send(action)
+              selected.fulfill()
+            }
+            if reply == 6 {
+              XCTAssertEqual(d["status"] as? String, "guided", d["message"] as? String ?? "")
+              XCTAssertTrue(marked && explained)
+              XCTAssertFalse(gate.active)
+              done.fulfill()
+            }
+          }
+        } catch { XCTFail("Unexpected error \(error)") }
+      }, onError: { XCTFail("Transport closed early") })
+    defer {
+      link.disconnect()
+      link = nil
+    }
+    try link.run(python: child.executable, prefix: [child.script.path])
+    wait(for: [offered, selected, done], timeout: 10, enforceOrder: true)
+  }
+
   func testPythonRoundTrip() throws {
     let child = try ChildFixture()
     let images = try [child.jpeg(0), child.jpeg(200)]

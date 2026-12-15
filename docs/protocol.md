@@ -15,6 +15,12 @@ The child replies once per accepted request with `{"v":1,"reply":2,"ok":true,"da
 
 Events have `{"v":1,"event":"state","data":{...}}`. `welcome` lists the planner's capabilities and limits. `state` carries the phase, mic, teaching mode, epoch, local message and usage. `transcript` replaces an interval at an increasing revision. `review` supplies the one-use nonce, verb, destination and exact local payload. A parent must use a separate trusted confirmation surface. `onset` marks the first local sound on an armed microphone. `composing` carries only `ns`, the time of the first user edit in the bar, and works with the mic off. Either can cause a temporary `holding` event. Clearing a draft never renews movement. `pace` reports the requested pause after each verified movement step in `seconds` when a spoken or typed pace change succeeds. Update the local indicator without sending a rounded slider value back. `brake` supplies sampled and settled values. `observation` is frame metadata only. `trace` reports redacted timing events including submission, proposal, policy, dispatch and evidence. The writer drops telemetry under pressure and fails closed if reliable notifications cannot be drained. The real-time stop gate runs before asyncio work. A sender must keep the control pipe responsive. A process-local desktop stop remains necessary.
 
+## Keep the full spoken instruction
+
+For a trusted command channel, send `microphone` with `enabled: true` and `address: "name"` (default) or `"hands_free"` only after the user opts in. A `speech` packet carries the full local hypothesis, including the name, a unique `interval`, increasing `revision`, fixed `start_ns`, `end_ns`, `text` and `final`. Preserve negations on partial revisions. Supply a local monotonic timestamp in nanoseconds. Text from the provider, speakers, screen or other channels must never become microphone packets.
+
+If an interval contains a negative fragment, a later revision cannot turn it into an instruction. After that or an incomplete invocation, ask the person to repeat the whole request starting with “Tandem”. A new interval alone cannot clear this check. Emergency voice controls can still reduce authority. Enforce the same rule in any host that handles Resume or continuation locally. A local decoder can still get the words wrong. Keep an independent stop mechanism available.
+
 ## Choosing a reading
 
 `brake` is evidence. Wait for a separate `sample_offer` notice to show any buttons. The examples use a dummy all-zero token. A real offer carries a fresh, unpredictable value.

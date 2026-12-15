@@ -167,6 +167,12 @@ class LiveStub:
                 args = show()
                 if self.variant in ("move", "drop"):
                     args = {"op": "adjust", "target": "Saturation", "amount": 1, "continuous": True}
+                if self.variant == "transcription":
+                    # Remote text pieces cannot replace the local request.
+                    for fragment in ("Ra", "ise", " saturation by one."):
+                        content = {"inputTranscription": {"text": fragment}}
+                        await ws.send(json.dumps({"serverContent": content}))
+                    args = {"op": "adjust", "target": "Saturation", "amount": 1}
                 args["request_id"] = "wrong" if self.variant == "wrong" else turn
                 call = {"name": "propose", "args": args, "id": "call-42"}
                 if self.variant == "partial":
@@ -368,6 +374,34 @@ async def test_live_while_moving_then_server_revokes(tmp_path):
             sent = [e.data for e in s.trace.snapshot() if e.kind == "observation"]
             assert len(sent) == 2 and sent[1]["age_ms"] < 300
             assert not s._audio_shared
+
+
+@pytest.mark.parametrize(
+    "words,allowed",
+    [
+        ("Show me saturation", False),
+        ("Lower saturation by one", False),
+        ("Raise exposure by one", False),
+        ("Raise saturation by two", False),
+        ("Raise saturation by one", True),
+    ],
+)
+async def test_remote_transcript_pieces_cannot_supply_local_intent(tmp_path, words, allowed):
+    async with LiveStub(str(tmp_path / "live.sock"), "transcription") as stub:
+        p = Gemini(connector=stub.open)
+        rig = Rig()
+        async with Session(rig, p, Settings(local_only=False, early=False)) as s:
+            await s.connect([rig.grant()], consent=p.capabilities.destination)
+            s.mic(True)
+            await s.start_live_audio(p.capabilities.destination)
+            now = time.monotonic_ns()
+            s.live_chunk(now, bytes(640))
+            result = await s.hear(Words("local", 1, words, now, time.monotonic_ns(), True))
+            assert p.stats["calls"] == 1
+            assert bool(rig.events) is allowed
+            assert rig.items[0].value == int(allowed) and rig.items[1].value == 0
+            if not allowed:
+                assert result.status == "held"
 
 
 async def test_live_typed_effect_then_tool_response(tmp_path):

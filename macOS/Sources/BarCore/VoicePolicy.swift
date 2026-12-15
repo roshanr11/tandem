@@ -73,6 +73,7 @@ public enum VoiceProblem: Error, Equatable {
 /// can invalidate speech before the companion process receives its text.
 public struct VoiceWindow {
   public private(set) var since: UInt64 = 0
+  private var blocked: String?
 
   public init() {}
 
@@ -81,7 +82,42 @@ public struct VoiceWindow {
   }
 
   public enum Handling: Equatable {
-    case reject, hold, repeatResume, repeatPhrase, accept
+    case reject, hold, repeatResume, repeatPhrase, repeatAddress, accept
+  }
+
+  public mutating func forgetSequence() { blocked = nil }
+
+  /// Do this before local resume/continuation too. A new recognizer
+  /// interval is not evidence that the person finished a negative phrase.
+  /// Retain only an opaque interval ID, never the speaker's words.
+  public mutating func review(
+    _ text: String, id: String, start: UInt64, final: Bool, cue: LocalCue, held: Bool,
+    composing: Bool = false
+  ) -> Handling {
+    let decision = evaluate(
+      text, start: start, final: final, cue: cue, held: held, composing: composing)
+    if decision == .reject || [.stop, .cancel, .pause, .there, .disconnect].contains(cue) {
+      return decision
+    }
+    let body = LocalCue.bare(text)
+    let named = LocalCue.named(text)
+    let fragment =
+      final
+      && (["tandem", "hey tandem"].contains(LocalCue.normalize(text))
+        || (named && !body.contains(" ") && cue == .none
+          && !["clear", "mute", "undo", "restore", "revert", "slower", "faster"].contains(body)))
+    if blocked == id || fragment
+      || body.range(of: #"\b(don't|never|not|no|wait|without)\b"#, options: .regularExpression)
+        != nil
+    {
+      blocked = id
+      return .repeatAddress
+    }
+    if blocked != nil {
+      guard named else { return .repeatAddress }
+      if final && body.contains(" ") && decision == .accept { blocked = nil }
+    }
+    return decision
   }
 
   public func evaluate(

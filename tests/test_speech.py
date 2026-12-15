@@ -1056,3 +1056,50 @@ def test_an_eligible_suffix_is_counted_even_after_a_refusal():
     assert (
         measure(events, "Tandem, never raise saturation.", "withhold")["eligible_hands_free"] == 0
     )
+
+
+@pytest.mark.parametrize(
+    "prefix", ["Tandem", "Tandem, do not", "don't", "no", "Tandem gold", "wait"]
+)
+@pytest.mark.parametrize(
+    "suffix", ["resume now", "raise saturation", "keep going", "undo just that"]
+)
+def test_a_negative_prefix_cannot_be_finished_by_an_unaddressed_command(
+    monkeypatch, prefix, suffix
+):
+    script = [
+        (prefix, True),
+        ("", False),
+        (suffix, True),
+        ("Tandem stop now", True),
+        (suffix, True),
+        ("Tandem raise saturation", False),
+        ("Tandem raise saturation", True),
+        (suffix, True),
+    ]
+    stream = paired_decoders(monkeypatch, [("", False)] * len(script), script)
+    hands = Channel(True, True)
+
+    def say(n):
+        word = stream.feed(n * 500 * MS, bytes(32 * 480))
+        return hands.address(word.text, True, uncertain=word.uncertain)[0] if word else None
+
+    assert say(1) == Address.REPEAT
+    assert say(2) is None
+    assert say(3) == Address.REPEAT
+    assert say(4) == Address.COMMAND
+    assert say(5) == Address.REPEAT
+    assert say(6) == Address.COMMAND
+    assert say(7) == Address.COMMAND
+    assert say(8) == Address.COMMAND
+
+
+def test_a_negative_survives_a_recognizer_restart_after_a_brake(monkeypatch):
+    stream = paired_decoders(
+        monkeypatch, [("", False)] * 3, [("never", False), ("", False), ("resume now", True)]
+    )
+    first = stream.feed(MS, bytes([0, 17]) * 320)
+    stream.feed(21 * MS, bytes(32 * 420))
+    assert stream.finish_brake_interval(first.interval)
+    suffix = stream.feed(441 * MS, bytes([0, 17]) * 320)
+    assert suffix.uncertain

@@ -24,6 +24,7 @@ from .steering import (
     UP,
     Address,
     Channel,
+    SpeechSequence,
     clause,
     direct_request,
     local_signal,
@@ -110,7 +111,6 @@ COMMANDS = (
 # A negative word must be representable, and cannot vanish on a later
 # revision. Keep the independent stop grammar fixed.
 _NEGATIVES = ("please don't", "do not", "never", "not yet", "not now", "wait", "no")
-_WITHHOLD = re.compile(r"\b(?:don['’]t|never|not|no|wait|without)\b", re.I)
 
 
 # Extra vocabulary for the interactive Linux bar. The short benchmark
@@ -171,7 +171,14 @@ class _VoskPass:
     def reset(self):
         self._new_decoder()
         self._cut = False
+        self.sequence = SpeechSequence()
         self._next()
+
+    def _restart(self):
+        # Rotating a decoder must not clear a prior negative fragment.
+        sequence = self.sequence
+        self.reset()
+        self.sequence = sequence
 
     def _next(self):
         self.interval = uuid.uuid4().hex
@@ -208,7 +215,7 @@ class _VoskPass:
         """
         if interval != self.interval or self.quiet_samples < _QUIET_GAP:
             return False
-        self.reset()
+        self._restart()
         return True
 
     def feed(self, ns: int, pcm: bytes, *, finish=False) -> Words | None:
@@ -260,7 +267,6 @@ class _VoskPass:
         self.uncertain |= "[unk]" in text or (self._cut and bool(text))
         conflict = False
         if self.grammar:
-            self.uncertain |= bool(_WITHHOLD.search(text))
             # An ambiguous direction can also disappear before the final
             # transcript. Only a marked, complete correction resolves that
             # conflict. Unknown audio is never cleared this way.
@@ -269,6 +275,9 @@ class _VoskPass:
             self.directions |= direction
             corrected = final and CORRECT.search(text) and direction in (1, 2)
             conflict = self.directions == 3 and not corrected
+        withhold = self.grammar and self.sequence.withhold(
+            self.interval, text, final, uncertain=self.uncertain or conflict
+        )
         if text:
             self._candidate = None
         elif (
@@ -291,7 +300,7 @@ class _VoskPass:
                 veto_only=True,
             )
             cut = self.quiet_samples < _QUIET_GAP
-            self.reset()
+            self._restart()
             self._cut = cut
             return words
         if not final and text == self.previous:
@@ -318,7 +327,7 @@ class _VoskPass:
             end,
             final,
             tuple(cues[:3]),
-            uncertain=bool(self.uncertain or conflict),
+            uncertain=bool(self.uncertain or conflict or withhold),
         )
         if final:
             self._cut = bool(self.grammar and not finish and self.quiet_samples < _QUIET_GAP)
