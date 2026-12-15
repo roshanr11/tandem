@@ -28,6 +28,9 @@ final class FirstRunTests: XCTestCase {
   @MainActor @nonobjc func report(_ studio: Studio) {
     #if DEBUG
       print(
+        "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS)"
+      )
+      print(
         "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"
       )
       print(
@@ -155,6 +158,7 @@ final class FirstRunTests: XCTestCase {
       panel.clear()
       panel.window.orderOut(nil)
     }
+    defer { report(studio) }
     print("Mac check | testing read-only connection")
     selectWindow()
     studio.screenAccess = false
@@ -190,7 +194,6 @@ final class FirstRunTests: XCTestCase {
     studio.connect()
     try await until { studio.ready && !studio.teaching }
     print("Mac check | plain text connected")
-    defer { report(studio) }
     try await Task.sleep(for: .milliseconds(300))
     let r = field.rect
     let primary = try XCTUnwrap(NSScreen.screens.first)

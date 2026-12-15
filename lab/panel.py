@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from aftertouch.guidance import is_guide
+from aftertouch.guidance import ANSWER, is_guide
 from aftertouch.steering import local_signal
 
 from .feedback import TRANSITIONS, receipt
@@ -339,6 +339,7 @@ class Panel(QWidget):
         self.advice.setMinimumWidth(1)
         self.change = label("change")
         self.review_token = ""
+        self.question = self.reply_draft = False
         self.apply = self.button("Apply once", "apply", "Check and apply this one edit", small=True)
         self.apply.setProperty("tone", "sea")
         self.again = self.button("Check again", "again", "Look at this step again", small=True)
@@ -455,7 +456,7 @@ class Panel(QWidget):
         self.stop.style().unpolish(self.stop)
         self.stop.style().polish(self.stop)
         self.cancel.setEnabled(not off and not paused)
-        self.guide.setEnabled(not off and not paused)
+        self.guide.setEnabled(not off and not paused and not self.question)
         self.tour.setEnabled(
             phase in {"ready", "teaching"} and not self.dirty and not self.steering
         )
@@ -472,6 +473,8 @@ class Panel(QWidget):
         self.entry.setPlaceholderText(
             "Connect to see this window"
             if off
+            else "Answer the guide…"
+            if self.question
             else "Try “Show me the next move”"
             if teaching and self.steering
             else "Try “move left” or “sail to the beacon”"
@@ -481,13 +484,26 @@ class Panel(QWidget):
             else "Type a command or edit what you said"
         )
         if off:
-            self.dirty = False
+            self.dirty = self.reply_draft = False
             self.entry.clear()
             self.transcript = ""
             self.usage.clear()
 
     def show_step(self, data):
         self.review_token = ""
+        was_asking = self.question
+        self.question = bool(data["active"] and data.get("question") is True)
+        if self.question or was_asking:
+            self.guide.setChecked(False)
+            self.guide.setEnabled(
+                not self.question and self.active not in {"disconnected", "paused"}
+            )
+            self.submit_button.setText("Reply" if self.question or self.reply_draft else "Run")
+            self.entry.setPlaceholderText(
+                "Answer the guide…" if self.question else "Type an instruction"
+            )
+        if self.question and not self.dirty:
+            self.entry.clear()
         if not data["active"]:
             if not self.guide_box.isHidden():
                 self.guide_box.hide()
@@ -502,6 +518,8 @@ class Panel(QWidget):
         tour = data.get("tour") is True
         kind = "Control" if tour else "Step"
         self.step_count.setText(f"{kind} {number} of {total}" if total else f"Step {number}")
+        if self.question:
+            self.step_count.setText("Your turn")
         self.dismiss.setText("End tour" if tour else "End guide")
         advice = ("Model suggestion · " if data["from_model"] else "") + data["advice"]
         self.advice.setAccessibleName(advice)
@@ -511,16 +529,33 @@ class Panel(QWidget):
         edit = data["edit"]
         can_apply = bool(edit and data["token"]) and not (data["from_model"] or data["applied"])
         can_apply &= (
-            not tour and self.change.fontMetrics().horizontalAdvance(edit) <= self.width() // 4
+            not tour
+            and not self.question
+            and self.change.fontMetrics().horizontalAdvance(edit) <= self.width() // 4
         )
         self.change.setVisible(can_apply)
         self.apply.setVisible(can_apply)
         self.change.setText(edit if can_apply else "")
         self.apply.setAccessibleName("Apply once, " + edit if can_apply else "Apply once")
         self.review_token = data["token"] if can_apply else ""
-        self.again.setVisible(not data["applied"])
+        self.again.setVisible(not data["applied"] and not self.question)
         last = number == total or number == 8 or not total and data["applied"]
-        self.advance.setText("Finish" if last else "Next control" if tour else "Next step")
+        self.advance.setText(
+            "Answer"
+            if self.question
+            else "Finish"
+            if last
+            else "Next control"
+            if tour
+            else "Next step"
+        )
+        tip = (
+            "Type a reply without approving an edit"
+            if self.question
+            else "Continue without applying a change"
+        )
+        self.advance.setToolTip(tip)
+        self.advance.setAccessibleDescription(tip)
         self.guide_box.show()
         self.appearance()
         self.guide_box.layout().activate()
@@ -639,6 +674,8 @@ class Panel(QWidget):
             token, self.review_token = self.review_token, ""
             self.apply.setEnabled(False)
             self.callback("apply", token)
+        elif name == "next" and self.question:
+            self.callback("compose")
         elif name in ("again", "next", "end-guide"):
             command = {"again": "refresh step", "next": "next step", "end-guide": "end guide"}[name]
             self.callback("command", command)
@@ -648,6 +685,8 @@ class Panel(QWidget):
             self.callback(name)
 
     def edited(self, text):
+        if not self.dirty:
+            self.reply_draft = self.question
         self.dirty = True
         self.tour.setEnabled(False)
         self.apply.setEnabled(False)
@@ -663,7 +702,16 @@ class Panel(QWidget):
         self.submit_button.setEnabled(False)
         self.entry.clear()
         self.transcript = ""
-        if self.guide.isChecked():
+        answering, self.reply_draft = self.question or self.reply_draft, False
+        if answering:
+            self.submit_button.setText("Run")
+            if (
+                not local_signal(text, moving=True)
+                and not is_guide(text)
+                and not ANSWER.match(text)
+            ):
+                text = "Reply to guide " + text
+        elif self.guide.isChecked():
             self.guide.setChecked(False)
             self.submit_button.setText("Run")
             if not local_signal(text, moving=True) and not is_guide(text):

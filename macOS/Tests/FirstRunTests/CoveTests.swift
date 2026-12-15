@@ -217,6 +217,22 @@ extension FirstRunTests {
       studio.editDraft(command)
       studio.typeCommand()
     }
+    ask("Help me improve this picture")
+    try await until { studio.guide?.question == true && studio.phase == .ready }
+    XCTAssertTrue(studio.answerMode)
+    XCTAssertEqual(studio.guide?.token, "")
+    let atQuestion = studio.remaining
+    studio.editDraft("raise exposure by one")
+    XCTAssertTrue(studio.answerMode)
+    XCTAssertTrue(try sliders() == initial)
+    XCTAssertEqual(studio.remaining, atQuestion)
+    studio.typeCommand()
+    try await until { studio.guide?.edit == "Exposure  0 → 1" && studio.phase == .ready }
+    XCTAssertFalse(studio.answerMode)
+    XCTAssertTrue(try sliders() == initial)
+    studio.advanceGuide("end guide")
+    try await until { studio.detail == "Guide closed." }
+    print("Mac check | answered a question and declined a suggested edit")
     ask("Help me make it warmer then bring out the colors")
     try await until { studio.guide != nil && studio.phase == .ready }
     let first = try XCTUnwrap(studio.guide)

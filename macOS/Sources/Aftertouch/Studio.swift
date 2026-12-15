@@ -96,6 +96,8 @@ struct Destination {
   @Published var review: ReviewCard?
   @Published var guide: GuideStep?
   @Published var guideDraft = false
+  private var replying = false
+  var answerMode: Bool { guide?.question == true || (replying && draft.active) }
   @Published var readAccess = AXIsProcessTrusted()
   @Published var screenAccess = CGPreflightScreenCaptureAccess()
   @Published var teaching = true
@@ -144,6 +146,13 @@ struct Destination {
     private(set) var serial = 0
     private(set) var slackMS: (Int64, Int64) = (0, 0)
     private(set) var leastSlackMS: Int64?
+    enum Handshake: String {
+      case setup, launch, ready, welcome, bind, capture, observed, timedOut, scopeLost, refused,
+        hostClosed, held
+    }
+    private(set) var progress = Handshake.setup
+    private(set) var frameCount = 0
+    private(set) var slowestMS = 0
     var armed: Bool { gate.active }
   #endif
   private var link: BarCore.Link?
@@ -464,6 +473,11 @@ struct Destination {
     showingOptions = false
     remaining = budget
     detail = "Checking the local runtime…"
+    #if DEBUG
+      progress = .launch
+      frameCount = 0
+      slowestMS = 0
+    #endif
     do {
       let pipe = try BarCore.Link(
         interlock: gate,
@@ -476,6 +490,9 @@ struct Destination {
         onError: { [weak self] in
           DispatchQueue.main.async {
             if let self, self.token == ticket {
+              #if DEBUG
+                self.progress = .hostClosed
+              #endif
               self.disconnect("Session ended. Recheck the window, runtime and profile.")
             }
           }
@@ -488,6 +505,9 @@ struct Destination {
       providerKey = ""
       DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
         if let self, self.token == ticket && self.connecting && self.consent == nil {
+          #if DEBUG
+            self.progress = .timedOut
+          #endif
           self.disconnect("No fresh window arrived. Check that the document is visible.")
         }
       }
@@ -519,6 +539,9 @@ struct Destination {
         "session_seconds": seconds,
       ]
       if let confirmed { action["consent"] = confirmed }
+      #if DEBUG
+        progress = .bind
+      #endif
       link.send(action)
       detail = "Checking the selected window…"
     } catch FlowError.refused {
@@ -531,18 +554,27 @@ struct Destination {
     guard let values = message["data"] as? [String: Any], let link else { return }
     guard let kind = message["event"] as? String else {
       if message["ok"] as? Bool == false {
+        #if DEBUG
+          progress = .refused
+        #endif
         let why = values["message"] as? String ?? "Request held"
         if connecting { disconnect(why) } else if !gate.paused { detail = why }
       } else if let status = values["status"] as? String, status != "ignored",
         status != "listening",
         let text = values["message"] as? String, text != "Superseded"
       {
+        #if DEBUG
+          if status == "held" { progress = .held }
+        #endif
         if !gate.paused || status == "paused" {
           detail = text
           announce(Feedback.reply(status: status, listening: microphone))
         }
       }
       if connecting, values["window"] as? String != nil {
+        #if DEBUG
+          progress = .ready
+        #endif
         connecting = false
         expanded = false
         expiry = DispatchTime.now().uptimeNanoseconds + UInt64(seconds) * 1_000_000_000
@@ -556,6 +588,9 @@ struct Destination {
     }
     switch kind {
     case "welcome":
+      #if DEBUG
+        progress = .welcome
+      #endif
       guard let p = values["provider"] as? [String: Any], let local = p["local"] as? Bool,
         let name = p["name"] as? String, let location = p["destination"] as? String
       else {
@@ -590,7 +625,12 @@ struct Destination {
     case "state":
       guard let raw = values["phase"] as? String, let next = Phase(rawValue: raw) else { return }
       if next == .disconnected {
-        disconnect()
+        if connecting {
+          disconnect(
+            "No verified window arrived. Bring it forward, check permissions and reconnect.")
+        } else {
+          disconnect()
+        }
         return
       }
       if next != .paused && gate.paused { return }
@@ -640,7 +680,20 @@ struct Destination {
       Task {
         await barrier?.value
         guard current == token else { return }
-        do { try await desktop.capture(req, link: link) } catch {
+        do {
+          #if DEBUG
+            let start = DispatchTime.now().uptimeNanoseconds
+            if connecting { progress = .capture }
+          #endif
+          try await desktop.capture(req, link: link)
+          #if DEBUG
+            if current == token {
+              frameCount += 1
+              slowestMS = max(
+                slowestMS, Int((DispatchTime.now().uptimeNanoseconds - start) / 1_000_000))
+            }
+          #endif
+        } catch {
           guard current == token else { return }
           #if DEBUG
             if let failure = error as? Inspection.ReadFailure {
@@ -748,7 +801,9 @@ struct Destination {
       guard !gate.paused else { return }
       guide = GuideStep(values)
       if let guide {
-        if guide.tour {
+        if guide.question {
+          announce("The guide has a question. Answer or choose End guide.")
+        } else if guide.tour {
           announce(guide.heading + ". Control highlighted.")
         } else {
           announce(guide.applied ? "Step verified." : guide.heading + ". Suggestion ready.")
@@ -760,6 +815,12 @@ struct Destination {
       {
         review = ReviewCard(nonce: n, verb: v, destination: d, payload: p)
       }
+    #if DEBUG
+      case "trace":
+        if values["kind"] as? String == "scope_lost" { progress = .scopeLost }
+      case "observation":
+        if connecting { progress = .observed }
+    #endif
     case "microphone":
       if values["muted"] as? Bool == true && microphone { mute() }
     default: break
@@ -1003,6 +1064,7 @@ struct Destination {
   }
 
   private func beginComposition() {
+    replying = guide?.question == true
     let ns = DispatchTime.now().uptimeNanoseconds
     voiceWindow.invalidate(at: ns)
     if gate.adjusting {
@@ -1069,7 +1131,12 @@ struct Destination {
   func typeCommand() {
     guard ready, draft.canSubmit else { return }
     let cue = LocalCue.from(draft.text, moving: gate.adjusting)
-    let value = guideDraft && cue == .none ? GuideStep.request(draft.text) : draft.text
+    let value: String
+    if answerMode && cue == .none && !isLocalOnly(draft.text) {
+      value = GuideStep.reply(draft.text)
+    } else {
+      value = guideDraft && cue == .none ? GuideStep.request(draft.text) : draft.text
+    }
     guard value.unicodeScalars.count <= 4096 else {
       detail = "Shorten the instruction a little. Your draft is still here."
       return

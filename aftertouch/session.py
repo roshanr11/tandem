@@ -1130,6 +1130,7 @@ class Session:
             or self.gate.paused
             or not self.grants
             or guidance.is_guide(text)
+            or (self.step is not None and self.step.question)
         ):
             return
         generation = self._generation
@@ -1906,7 +1907,7 @@ class Session:
             guided=True,
             # Independent clauses get a clean observation. Carry suggestions
             # only when continuing the same open-ended goal.
-            history=guide.history if len(guide.parts) == 1 else (),
+            history=guide.context,
             last_target="",
             last_change="",
         )
@@ -1931,7 +1932,17 @@ class Session:
             if target is None and (not proposal.point or proposal.target):
                 raise Refused("I couldn't identify one matching control.")
         conflict = guidance.mismatch(guide.current, proposal, target, latest)
-        if conflict:
+        signature = guidance.fingerprint(latest, proposal)
+        repeated = signature in guide.seen
+        question = repeated or conflict or proposal.op == Op.ASK
+        if repeated:
+            target = None
+            usable = False
+            advice, model = (
+                "That would repeat the last suggestion. What should we try instead?",
+                False,
+            )
+        elif conflict:
             target = None
             usable = False
             advice, model = (
@@ -1969,8 +1980,24 @@ class Session:
             )
         self.actions._check(ticket)
         record = "Suggested " + (guidance.plain(target.name) if target else "a manual step")
-        self._set_step(guidance.Step(guide, advice, record, edit, from_model=model))
+        self._set_step(
+            guidance.Step(
+                guide,
+                advice,
+                record,
+                edit,
+                from_model=model,
+                question=question,
+                fingerprint=signature,
+            )
+        )
         self.trace.add("suggested", ticket.epoch, frame=latest.seq, reviewable=bool(edit))
+        if question:
+            return Outcome(
+                "guided",
+                "Answer the guide or choose End guide. Replies never approve an edit.",
+                latest.seq,
+            )
         return Outcome("guided", "Suggestion ready. You decide what happens next.", latest.seq)
 
     async def apply_step(self, token: str) -> Outcome:
@@ -2133,7 +2160,23 @@ class Session:
         if self.gate.paused:
             return Outcome("paused", "Resume explicitly before giving another instruction")
         guide = None
-        if guidance.is_guide(text):
+        # While the guide waits, ordinary answers can only refine a
+        # suggestion. Even a complete command is never dispatched as input.
+        # An explicitly tagged late reply cannot become a new command.
+        prompted = self.step is not None and self.step.question
+        if guidance.ANSWER.match(text) or (
+            prompted and not guidance.is_guide(text) and not signal and not appearance
+        ):
+            if not self.step or not self.step.question:
+                return Outcome("held", "There’s no open question. Start a new guide.")
+            try:
+                guide = self.step.guide.answer(text)
+            except Refused as err:
+                if len(self.step.guide.clarifications) >= 2:
+                    self._set_step(None)
+                    self.desktop.overlay.clear()
+                return Outcome("question", str(err))
+        elif guidance.is_guide(text):
             words = s.normal(text)
             if words in guidance.END:
                 if self._active:
@@ -2147,12 +2190,14 @@ class Session:
                 if not self.step:
                     return Outcome("held", "Tell me what you want to do with “Help me…”")
                 step = self.step
+                if step.question:
+                    return Outcome("held", "Answer the question first or choose End guide.")
                 guide = step.guide
                 if words in guidance.NEXT:
                     guide = (
                         None
                         if step.applied and len(guide.parts) == 1
-                        else guide.advance(step.record)
+                        else guide.advance(step.record, step.fingerprint)
                     )
                 elif step.applied:
                     return Outcome("held", "Already applied. Choose Next step or End guide.")
@@ -2227,7 +2272,7 @@ class Session:
         progress = _SearchProgress()
         self.obs.busy = True
         self.obs.wake()
-        self.goal = text
+        self.goal = ("Reply to guide " + text) if guide and not guidance.is_guide(text) else text
         clause = s.clause(text)
         if guide or (
             s.SHOW.search(clause) and not s.repeats_hint(clause) and s.content(text) is None
@@ -2239,7 +2284,12 @@ class Session:
         self._provisional = None
         if self.desktop.overlay.mark and self.desktop.overlay.mark.provisional:
             self.desktop.overlay.clear()
-        if s.DELEGATE.search(s.normal(text)) and self.grant.control and not self.gate.enabled:
+        if (
+            not guide
+            and s.DELEGATE.search(s.normal(text))
+            and self.grant.control
+            and not self.gate.enabled
+        ):
             # Teaching handoff is sticky. Re-arm only from a trusted UI call.
             self._active = None
             self.obs.busy = False

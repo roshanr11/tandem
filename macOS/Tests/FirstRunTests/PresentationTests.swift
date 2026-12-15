@@ -53,6 +53,18 @@ final class PresentationTests: XCTestCase {
     let bytes = try XCTUnwrap(image.representation(using: .png, properties: [:]))
     XCTAssertGreaterThan(bytes.count, 4_000)
     try bytes.write(to: folder.appendingPathComponent(name + ".png"))
+    if ["first-run", "practice"].contains(name) {
+      // Compare a SwiftUI renderer with the 1× host render, using the same
+      // disconnected state. No native text fields are on either screen.
+      let renderer = ImageRenderer(content: host.rootView)
+      renderer.scale = 2
+      renderer.proposedSize = ProposedViewSize(size)
+      if let image = renderer.cgImage,
+        let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+      {
+        try png.write(to: folder.appendingPathComponent(name + "-swiftui.png"))
+      }
+    }
   }
 
   @MainActor func testExampleStates() throws {
@@ -99,6 +111,26 @@ final class PresentationTests: XCTestCase {
     studio.teaching = false
     studio.availableControl = true
     studio.activeScope = "Cove · Point Reyes"
+    studio.transcript = "Show me around"
+    studio.detail = "Choose Next control to look around."
+    studio.guide = try XCTUnwrap(
+      GuideStep([
+        "number": 1, "total": 4, "active": true, "tour": true,
+        "advice":
+          "“Saturation” is a slider at 0. Higher makes colors richer. Lower brings them closer to gray.",
+        "from_model": false, "applied": false, "goal": "Saturation", "edit": "", "token": "",
+      ]))
+    try render(studio, as: "tour", to: folder)
+    studio.transcript = "Help me improve this picture"
+    studio.detail = "Answer the guide or choose End guide. Replies never approve an edit."
+    studio.guide = try XCTUnwrap(
+      GuideStep([
+        "number": 1, "total": 0, "active": true, "question": true,
+        "advice": "Which control should I show you? I can see Saturation, Exposure, Warmth.",
+        "from_model": true, "applied": false, "goal": "Improve this picture", "edit": "",
+        "token": "",
+      ]))
+    try render(studio, as: "question", to: folder)
     studio.transcript = "Help me make it warmer then bring out the colors"
     studio.detail = "Suggestion ready. You decide what happens next."
     studio.guide = try XCTUnwrap(

@@ -57,6 +57,23 @@ actor Desktop {
     self.gate = gate
   }
 
+  // Keep media work outside the desktop actor. The screenshot and the
+  // second inspection are still both mandatory before publishing a frame.
+  private static func encode(_ image: CGImage) throws -> Data {
+    let encoded = NSMutableData()
+    guard
+      let destination = CGImageDestinationCreateWithData(
+        encoded, UTType.jpeg.identifier as CFString, 1, nil)
+    else { throw FlowError.unavailable }
+    CGImageDestinationAddImage(
+      destination, image,
+      [
+        kCGImageDestinationLossyCompressionQuality: 0.86
+      ] as CFDictionary)
+    guard CGImageDestinationFinalize(destination) else { throw FlowError.unavailable }
+    return encoded as Data
+  }
+
   func capture(_ request: Capture, link: Link) async throws {
     guard !closed, let choice = selected[request.window], let inspector = inspect[request.window],
       request.sequence == lastFrame + 1, request.fence <= gate.fence,
@@ -80,6 +97,7 @@ actor Desktop {
     guard !closed, image.width == config.width, image.height == config.height else {
       throw FlowError.stale
     }
+    async let compression = Self.encode(image)
     let after = try inspector.inspect()
     guard CFEqual(before.window, after.window), before.document == after.document else {
       throw FlowError.stale
@@ -94,22 +112,11 @@ actor Desktop {
       focused: before.focused && after.focused,
       controls: after.fields, pointer: [Int(cursor.x), Int(cursor.y)], state: after.identity,
       receipt: receipt, coherent: before.fields == after.fields && before.focused == after.focused)
-    let encoded = NSMutableData()
-    guard
-      let destination = CGImageDestinationCreateWithData(
-        encoded, UTType.jpeg.identifier as CFString, 1, nil)
-    else {
-      throw FlowError.unavailable
-    }
-    CGImageDestinationAddImage(
-      destination, image,
-      [
-        kCGImageDestinationLossyCompressionQuality: 0.86
-      ] as CFDictionary)
-    guard CGImageDestinationFinalize(destination), !closed else { throw FlowError.unavailable }
+    let jpeg = try await compression
+    guard !closed, lastFrame == request.sequence else { throw FlowError.stale }
     views = views.filter { $0.key + 10 > request.sequence }
     views[request.sequence] = (request.window, after)
-    link.frame(header: try JSONEncoder().encode(header), jpeg: encoded as Data)
+    link.frame(header: try JSONEncoder().encode(header), jpeg: jpeg)
   }
 
   #if DEBUG

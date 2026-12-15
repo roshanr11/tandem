@@ -21,8 +21,12 @@ from .studio import Desk, application
 REQUEST = "make it warmer then bring out the colors"
 
 
-async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0, *, tour=False):
+async def check(
+    profile: Profile, seed=48, capture: Path | None = None, pace=0.0, *, tour=False, clarify=False
+):
     require_isolated()
+    if clarify and profile.planner.adapter != "rules":
+        raise ValueError("This check expects the local command question.")
     app = application()
     desk = Desk(app)
     d = Driver()
@@ -104,6 +108,34 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
                 await asyncio.sleep(pace)
             await click(p.delegate)
             await wait_until(lambda: p.active == "ready")
+            if clarify:
+                await click(p.guide)
+                await wait_until(lambda: p.guide.isChecked() and p.entry.hasFocus())
+                for ch in "improve this picture":
+                    d.key("space" if ch == " " else ch)
+                d.key("Return")
+                await wait_until(lambda: p.advance.text() == "Answer" and p.active == "ready")
+                await picture("question")
+                if p.apply.isVisible() or not p.advance.isVisible():
+                    raise AssertionError("A question must offer only an answer.")
+                count = desk.session.usage["requests"]
+                await click(p.advance)
+                await wait_until(p.entry.hasFocus)
+                if count != desk.session.usage["requests"]:
+                    raise AssertionError("Answer must let the user type first.")
+                for ch in "raise exposure by one":
+                    d.key("space" if ch == " " else ch)
+                d.key("Return")
+                await wait_until(lambda: p.apply.isVisible() and p.active == "ready")
+                await picture("reply")
+                if p.change.text() != "Exposure  0 → 1" or any(
+                    e.kind == "dispatch" for e in desk.session.trace.snapshot()
+                ):
+                    raise AssertionError(
+                        "An answer must stay a suggestion even when edits are enabled."
+                    )
+                await click(p.dismiss)
+                await wait_until(lambda: not p.guide_box.isVisible())
             if pace:
                 await asyncio.sleep(pace / 2)
             await click(p.guide)
@@ -194,6 +226,7 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
                 "model": profile.planner.model,
                 "requests": requests,
                 "tour_controls": sorted(viewed) if tour else [],
+                "answered_and_declined": clarify,
                 "approved": calls,
                 "checks": checks,
                 "settings": evidence["settings"],
@@ -213,6 +246,9 @@ def main():
     parser.add_argument(
         "--tour", action="store_true", help="Explore the picture before allowing edits"
     )
+    parser.add_argument(
+        "--clarify", action="store_true", help="Answer a question and decline an edit"
+    )
     parser.add_argument("--seed", type=int, default=48)
     parser.add_argument(
         "--capture", type=Path, help="Write the fresh, isolated practice desktop only"
@@ -222,7 +258,14 @@ def main():
     )
     opts = parser.parse_args()
     result = asyncio.run(
-        check(load(opts.config), opts.seed, opts.capture, opts.pace, tour=opts.tour)
+        check(
+            load(opts.config),
+            opts.seed,
+            opts.capture,
+            opts.pace,
+            tour=opts.tour,
+            clarify=opts.clarify,
+        )
     )
     print(json.dumps(result, indent=2))
     if not result["passed"]:

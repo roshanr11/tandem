@@ -6,6 +6,7 @@ name and a proposed change are data. Neither is executed as user input.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 import secrets
@@ -25,6 +26,7 @@ START = re.compile(
     r"(?:[\s,:]+|$)",
     re.I,
 )
+ANSWER = re.compile(r"^\s*(?:i mean|reply to guide|my answer is)(?:[\s,:]+|$)", re.I)
 NEXT = frozenset({"next step", "next control", "what's next", "what is next", "continue guide"})
 REFRESH = frozenset({"check again", "refresh step", "show this step again"})
 END = frozenset(
@@ -143,7 +145,7 @@ def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
 
 def is_guide(text: str) -> bool:
     return (
-        bool(START.match(text))
+        bool(START.match(text) or ANSWER.match(text))
         or s.normal(text) in NEXT | REFRESH | END
         or Tour.parse(text) is not None
     )
@@ -188,6 +190,8 @@ class Guide:
     index: int = 0
     history: tuple[str, ...] = field(default=(), repr=False)
     tour: Tour | None = field(default=None, repr=False)
+    seen: tuple[bytes, ...] = field(default=(), repr=False)
+    clarifications: tuple[str, ...] = field(default=(), repr=False)
 
     @classmethod
     def start(cls, text: str) -> Guide:
@@ -212,11 +216,56 @@ class Guide:
     def current(self) -> str:
         return self.parts[self.index] if len(self.parts) > 1 else self.parts[0]
 
-    def advance(self, record: str) -> Guide | None:
+    @property
+    def context(self) -> tuple[str, ...]:
+        history = self.history if len(self.parts) == 1 else ()
+        return (*history, *self.clarifications)[-4:]
+
+    def answer(self, words: str) -> Guide:
+        """Clarify only the current part. A reply can't append new steps."""
+        if self.tour or len(self.clarifications) >= 2:
+            raise Refused("Let’s start a new guide. Describe the result you want.")
+        answer = ANSWER.sub("", words, count=1).strip()
+        if not answer or s.normal(answer) in {
+            "yes",
+            "no",
+            "ok",
+            "okay",
+            "do it",
+            "apply",
+            "apply once",
+            "confirm",
+        }:
+            raise Refused("Describe what you want to change or name a control.")
+        if len(answer) > 180 or PRIVATE.search(answer):
+            raise Refused("Use a short answer without private details.")
+        parts = list(self.parts)
+        parts[self.index] = answer
+        # Task wording came from the user. Do not echo model prose, values
+        # from the window, or a review token as a follow-up instruction.
+        context = (*self.clarifications, "Earlier goal: " + plain(self.current)[:100])
+        return replace(self, parts=tuple(parts), clarifications=context)
+
+    def advance(self, record: str, fingerprint: bytes = b"") -> Guide | None:
         index = self.index + 1
         if index == LIMIT or index == self.total:
             return None
-        return replace(self, index=index, history=(*self.history, record)[-4:])
+        same_goal = len(self.parts) == 1
+        return replace(
+            self,
+            index=index,
+            history=(*self.history, record)[-4:],
+            seen=(*self.seen, fingerprint)[-LIMIT:] if same_goal and fingerprint else (),
+            clarifications=self.clarifications if same_goal else (),
+        )
+
+
+def fingerprint(frame: Frame, p: Proposal) -> bytes:
+    """Local loop detection. The digest never goes to the planner or UI."""
+    state = control_snapshot(frame)
+    if p.point:
+        state += repr(frame.digest).encode()
+    return hashlib.sha256(state + p.model_dump_json().encode()).digest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -253,12 +302,15 @@ class Step:
     applied: bool = False
     # Keep model-authored prose visually separate from verified host messages.
     from_model: bool = False
+    question: bool = False
+    fingerprint: bytes = field(default=b"", repr=False)
 
     def event(self) -> dict:
         return {
             "active": True,
             "number": self.guide.index + 1,
             "tour": self.guide.tour is not None,
+            "question": self.question,
             "total": self.guide.total,
             "goal": plain(self.guide.current),
             "advice": self.advice,

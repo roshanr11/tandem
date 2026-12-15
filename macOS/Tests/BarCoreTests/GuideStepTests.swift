@@ -19,6 +19,22 @@ final class GuideStepTests: XCTestCase {
     XCTAssertEqual(GuideStep.request(" "), "")
   }
 
+  func testQuestionCannotOfferAnEditAndLateRepliesKeepTheirMeaning() throws {
+    let question = valid.merging(["question": true, "token": "", "edit": ""]) { _, v in v }
+    let step = try XCTUnwrap(GuideStep(question))
+    XCTAssertTrue(step.question)
+    XCTAssertEqual(step.heading, "Your turn")
+    XCTAssertEqual(
+      GuideStep.reply("  make the letters larger  "), "Reply to guide make the letters larger")
+    XCTAssertEqual(GuideStep.reply("I mean the margins"), "I mean the margins")
+    XCTAssertEqual(GuideStep.reply("Reply to guide yes"), "Reply to guide yes")
+    XCTAssertEqual(GuideStep.reply(" "), "")
+    XCTAssertNil(GuideStep(valid.merging(["question": true]) { _, v in v }))
+    for field in [["applied": true], ["tour": true]] {
+      XCTAssertNil(GuideStep(question.merging(field) { _, v in v }))
+    }
+  }
+
   func testAWindowTourHasNoEditOrProviderReply() throws {
     let record = valid.merging(["tour": true, "token": "", "edit": ""]) { _, new in new }
     let step = try XCTUnwrap(GuideStep(record))

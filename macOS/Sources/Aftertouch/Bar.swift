@@ -393,6 +393,7 @@ struct Bar: View {
   }
 
   private var placeholder: String {
+    if studio.answerMode { return "Answer the guide…" }
     if studio.guideDraft { return "What would you like to do?" }
     if studio.microphone {
       return studio.handsFree ? "Listening · speak or type" : "Say “Tandem…” or type"
@@ -472,7 +473,11 @@ struct Bar: View {
       }.foregroundStyle(subdued).font(.system(size: font - 1))
       HStack(spacing: 8) {
         mic
-        guideToggle
+        if studio.answerMode {
+          Label("Reply", systemImage: "arrowshape.turn.up.left").foregroundStyle(Color.sea)
+        } else {
+          guideToggle
+        }
         HStack {
           TextField(
             placeholder,
@@ -481,7 +486,7 @@ struct Bar: View {
           .textFieldStyle(.plain)
           .focused($writing)
           .onSubmit { submit() }
-          .accessibilityLabel("Instruction or correction")
+          .accessibilityLabel(studio.answerMode ? "Reply to guide" : "Instruction or correction")
           if studio.draft.active {
             Button(action: studio.clearDraft) { Image(systemName: "xmark.circle") }
               .buttonStyle(.plain).accessibilityLabel("Discard draft")
@@ -711,7 +716,7 @@ struct Bar: View {
       } else if studio.ready {
         input
         if let step = studio.guide, studio.review == nil {
-          GuidePanel(studio: studio, step: step)
+          GuidePanel(studio: studio, step: step) { writing = true }
         }
         review
       } else {

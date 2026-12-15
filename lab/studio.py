@@ -265,6 +265,10 @@ class Desk:
             self.panel.entry.selectAll()
         if s.gate.suspended:
             self.panel.message("Held. Type “there” to finish or “keep going” to continue briefly.")
+        elif self.panel.question:
+            self.panel.message(
+                "Type a reply. Return asks for a suggestion and never approves an edit."
+            )
         elif self.panel.transcript:
             self.panel.message(
                 "Edit the transcript to give a new instruction. An unchanged line won’t run twice."

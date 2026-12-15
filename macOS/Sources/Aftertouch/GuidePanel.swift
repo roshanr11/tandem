@@ -6,6 +6,7 @@ import SwiftUI
 struct GuidePanel: View {
   @ObservedObject var studio: Studio
   let step: GuideStep
+  let answer: () -> Void
   private var busy: Bool {
     studio.phase == .working || studio.phase == .paused || studio.draft.active
   }
@@ -31,8 +32,12 @@ struct GuidePanel: View {
           .accessibilityHint("Closes the suggestion and clears the cue")
       }
       if step.fromModel {
-        Label("Model suggestion · check before following", systemImage: "info.circle")
-          .foregroundStyle(Color.honey).fontWeight(.medium)
+        Label(
+          studio.profile == "offline"
+            ? "Local commands" : "Model suggestion · check before following",
+          systemImage: "info.circle"
+        )
+        .foregroundStyle(Color.honey).fontWeight(.medium)
       }
       Text(verbatim: step.advice).fixedSize(horizontal: false, vertical: true)
       if !step.edit.isEmpty && !studio.teaching {
@@ -51,24 +56,33 @@ struct GuidePanel: View {
         .background(.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 11))
       }
       HStack(spacing: 8) {
-        if !step.applied {
+        if step.question {
+          Text(studio.microphone ? "Or say “Tandem, I mean…”" : "Replies only refine a suggestion.")
+            .foregroundStyle(.white.opacity(0.8))
+        } else if !step.applied {
           Button("Check again") { studio.advanceGuide("refresh step") }
           if !step.tour { Text("Or do it yourself.").foregroundStyle(.white.opacity(0.8)) }
         } else {
           Label("Checked in your window", systemImage: "checkmark").foregroundStyle(Color.sea)
         }
         Spacer(minLength: 4)
-        Button {
-          studio.advanceGuide("next step")
-        } label: {
-          Label(
-            step.last ? "Finish" : step.tour ? "Next control" : "Next step",
-            systemImage: step.last ? "checkmark" : "arrow.right"
-          )
+        if step.question {
+          Button("Type an answer", action: answer)
+            .accessibilityIdentifier("guide.reply")
+            .buttonStyle(ActionButton(tint: .sea, compact: true))
+        } else {
+          Button {
+            studio.advanceGuide("next step")
+          } label: {
+            Label(
+              step.last ? "Finish" : step.tour ? "Next control" : "Next step",
+              systemImage: step.last ? "checkmark" : "arrow.right"
+            )
+          }
+          .accessibilityIdentifier((step.tour ? "tour.next." : "guide.next.") + String(step.number))
+          .accessibilityHint(
+            step.last ? "Closes this guide." : "Continues without applying a change.")
         }
-        .accessibilityIdentifier((step.tour ? "tour.next." : "guide.next.") + String(step.number))
-        .accessibilityHint(
-          step.last ? "Closes this guide." : "Continues without applying a change.")
       }.buttonStyle(ActionButton(compact: true)).disabled(busy)
     }
     .padding(13)

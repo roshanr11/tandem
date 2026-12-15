@@ -9,6 +9,7 @@ public struct GuideStep: Equatable {
   public let advice: String
   public let fromModel: Bool
   public let tour: Bool
+  public let question: Bool
   public let applied: Bool
   public let edit: String
   public let token: String
@@ -24,6 +25,8 @@ public struct GuideStep: Equatable {
       let token = data["token"] as? String, token.isEmpty == edit.isEmpty
     else { return nil }
     let isTour = data["tour"] as? Bool ?? false
+    let asking = data["question"] as? Bool ?? false
+    guard !asking || (!isTour && edit.isEmpty && !applied) else { return nil }
     guard !isTour || (edit.isEmpty && !applied && !fromModel && total > 0) else { return nil }
     if !edit.isEmpty {
       guard !applied, !fromModel,
@@ -40,16 +43,32 @@ public struct GuideStep: Equatable {
     self.advice = advice
     self.fromModel = fromModel
     self.tour = isTour
+    self.question = asking
     self.applied = applied
     self.edit = edit
     self.token = token
   }
 
   public var heading: String {
+    if question { return "Your turn" }
     if tour { return "Control \(number) of \(total)" }
     return total == 0 ? "Step \(number)" : "Step \(number) of \(total)"
   }
   public var last: Bool { total == 0 ? applied || number == 8 : total == number }
+
+  /// Preserve that an answer was composed for a question even if that
+  /// question closes before the user presses Return.
+  public static func reply(_ draft: String) -> String {
+    let body = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !body.isEmpty else { return "" }
+    if body.range(
+      of: #"^(?:i mean|reply to guide|my answer is)(?:[\s,:]+|$)"#,
+      options: [.caseInsensitive, .regularExpression]) != nil
+    {
+      return body
+    }
+    return "Reply to guide " + body
+  }
 
   public static func request(_ draft: String) -> String {
     let body = draft.trimmingCharacters(in: .whitespacesAndNewlines)
