@@ -22,9 +22,18 @@ REQUEST = "make it warmer then bring out the colors"
 
 
 async def check(
-    profile: Profile, seed=48, capture: Path | None = None, pace=0.0, *, tour=False, clarify=False
+    profile: Profile,
+    seed=48,
+    capture: Path | None = None,
+    pace=0.0,
+    *,
+    tour=False,
+    clarify=False,
+    follow=False,
 ):
     require_isolated()
+    if follow and clarify:
+        raise ValueError("The clarification exercise includes control. Run it separately.")
     if clarify and profile.planner.adapter != "rules":
         raise ValueError("This check expects the local command question.")
     app = application()
@@ -34,6 +43,7 @@ async def check(
         await asyncio.to_thread(capture.mkdir, mode=0o700, parents=True, exist_ok=False)
     calls = []
     times = []
+    observations = []
     start = time.monotonic()
 
     async def picture(name):
@@ -106,8 +116,9 @@ async def check(
                     raise AssertionError("Expected the three real picture controls")
             if pace:
                 await asyncio.sleep(pace)
-            await click(p.delegate)
-            await wait_until(lambda: p.active == "ready")
+            if not follow:
+                await click(p.delegate)
+                await wait_until(lambda: p.active == "ready")
             if clarify:
                 await click(p.guide)
                 await wait_until(lambda: p.guide.isChecked() and p.entry.hasFocus())
@@ -152,13 +163,14 @@ async def check(
             def posts():
                 return sum(e.kind == "dispatch" for e in desk.session.trace.snapshot())
 
+            phase = "teaching" if follow else "ready"
             for step, control in enumerate(("Warmth", "Saturation")):
                 before = time.monotonic()
                 await wait_until(
                     lambda step=step: (
                         (
                             p.guide_box.isVisible()
-                            and p.active == "ready"
+                            and p.active == phase
                             and p.step_count.text() == f"Step {step + 1} of 2"
                             and p.again.isVisible()
                         )
@@ -170,6 +182,37 @@ async def check(
                 await picture(f"step-{step + 1}")
                 if p.stop.mapToGlobal(p.stop.rect().center()) != anchor:
                     raise AssertionError("Stop moved during review")
+                if follow:
+                    mark = desk.session.desktop.overlay.mark
+                    if not mark or mark.owner[0] != control or posts() or p.apply.isVisible():
+                        raise AssertionError("Expected a manual step on the visible control.")
+                    if not trial.surface.bounds.encloses(mark.rect):
+                        raise AssertionError("The cue is outside the practice editor.")
+                    # Both controls start with a centered thumb. Use the mouse
+                    # to focus that thumb and press Right once in the editor.
+                    d.click(*mark.rect.center)
+                    await asyncio.sleep(0.08)
+                    tick = time.monotonic()
+                    d.key("Right")
+                    await wait_until(
+                        lambda control=control: (
+                            f"“{control}” moved from 0 to 1" in p.advice.accessibleName()
+                        )
+                    )
+                    observations.append(round((time.monotonic() - tick) * 1000, 1))
+                    await picture(f"observed-{step + 1}")
+                    if (
+                        posts()
+                        or p.apply.isVisible()
+                        or p.active != phase
+                        or p.stop.mapToGlobal(p.stop.rect().center()) != anchor
+                        or desk.session.usage["requests"] != step + 1
+                        or p.step_count.text() != f"Step {step + 1} of 2"
+                    ):
+                        raise AssertionError("Practice must await the user's decision.")
+                    calls.append(control)
+                    await click(p.advance)
+                    continue
                 if posts() != step:
                     raise AssertionError("Input preceded local review")
                 if not p.apply.isVisible() or p.change.text() != f"{control}  0 → 1":
@@ -188,7 +231,8 @@ async def check(
                 await picture(f"verified-{step + 1}")
                 await click(p.advance)
             await wait_until(lambda: not p.guide_box.isVisible())
-            await click(p.delegate)
+            if not follow:
+                await click(p.delegate)
             await wait_until(lambda: p.active == "teaching")
             handed = time.monotonic_ns()
             await picture("handoff")
@@ -212,7 +256,10 @@ async def check(
                 for row in trial.audit.read_text().splitlines()
                 if (event := json.loads(row))["kind"] == "change" and event["t"] < handed
             ]
-            checks["only_reviewed_edits"] = [e["name"] for e in edits] == calls and posts() == 2
+            if follow:
+                checks["only_external_edits"] = [e["name"] for e in edits] == calls and posts() == 0
+            else:
+                checks["only_reviewed_edits"] = [e["name"] for e in edits] == calls and posts() == 2
             checks["painted"] = not evidence["unpainted_changes"]
             requests = desk.session.usage["requests"]
             await click(p.leave)
@@ -227,7 +274,9 @@ async def check(
                 "requests": requests,
                 "tour_controls": sorted(viewed) if tour else [],
                 "answered_and_declined": clarify,
-                "approved": calls,
+                "approved": [] if follow else calls,
+                "followed": calls if follow else [],
+                "readback_ms": observations,
                 "checks": checks,
                 "settings": evidence["settings"],
                 "observed_wait_ms": times,
@@ -249,6 +298,9 @@ def main():
     parser.add_argument(
         "--clarify", action="store_true", help="Answer a question and decline an edit"
     )
+    parser.add_argument(
+        "--follow", action="store_true", help="Use the visible sliders in teaching mode"
+    )
     parser.add_argument("--seed", type=int, default=48)
     parser.add_argument(
         "--capture", type=Path, help="Write the fresh, isolated practice desktop only"
@@ -265,6 +317,7 @@ def main():
             opts.pace,
             tour=opts.tour,
             clarify=opts.clarify,
+            follow=opts.follow,
         )
     )
     print(json.dumps(result, indent=2))

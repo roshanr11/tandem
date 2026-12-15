@@ -52,6 +52,7 @@ class Observer:
         self.idle_fps = idle_fps
         self.serial = serial
         self.busy = False
+        self.practicing = False
         self._speech_until_ns = 0
         self.thinking: int | None = None
         self.worker = ThreadPoolExecutor(1, thread_name_prefix="view")
@@ -164,6 +165,10 @@ class Observer:
                 await self._capture()
             active_fps = self.fps if self.thinking is None else min(6, self.fps)
             speaking_fps = min(self.fps, 12) if start < self._speech_until_ns else self.idle_fps
+            # Read back one stable value while someone follows a local cue.
+            # Bound the rate separately from active inference and gestures.
+            if self.practicing:
+                speaking_fps = max(speaking_fps, min(4, self.fps))
             interval = 1 / (active_fps if self.busy else speaking_fps)
             delay = max(0.001, interval - (self.clock.now() - start) / SECOND)
             with contextlib.suppress(TimeoutError):

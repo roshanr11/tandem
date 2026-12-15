@@ -205,6 +205,7 @@ class Session:
         self._applied_stops: set[int] = set()
         self._generation = 0
         self.step: guidance.Step | None = None
+        self._practice: guidance.Practice | None = None
         self._revoked_step = ""
         self.goal = ""
         self.notice = "Disconnected"
@@ -273,6 +274,8 @@ class Session:
 
     def _offer_frame(self, frame: Frame):
         self.actions.refresh(frame)
+        if self._practice:
+            self._read_slider(frame)
         if self.step and self.step.edit:
             edit = self.step.edit
             if (
@@ -1878,7 +1881,31 @@ class Session:
             )
         return Outcome("handoff", text, frame.seq)
 
-    def _set_step(self, step: guidance.Step | None):
+    def _read_slider(self, frame: Frame):
+        watch, step = self._practice, self.step
+        if not watch or not step:
+            return
+        if (
+            not self.teaching
+            or self.gate.enabled
+            or self.gate.epoch != watch.epoch
+            or self.gate.paused
+            or self.desktop.fence != watch.fence
+        ):
+            self._set_step(None)
+            return
+        reading = watch.observe(frame, self.clock.now())
+        if reading is None:
+            self._set_step(
+                replace(step, reading="", advice="Check this step again for a fresh hint.")
+            )
+        elif step.reading != reading:
+            self._set_step(replace(step, reading=reading), practice=watch)
+            self.trace.add("guide_reading", self.gate.epoch, frame=frame.seq, stable=bool(reading))
+
+    def _set_step(self, step: guidance.Step | None, *, practice: guidance.Practice | None = None):
+        self._practice = practice
+        self.obs.practicing = practice is not None
         before = self.step
         self.step = step
         if before is not None or step:
@@ -2004,6 +2031,20 @@ class Session:
             )
         self.actions._check(ticket)
         record = "Suggested " + (guidance.plain(target.name) if target else "a manual step")
+        practice = None
+        if (
+            target
+            and self.teaching
+            and not self.gate.enabled
+            and self.settings.local_only
+            and self.planner.capabilities.local
+            and not self._live
+            and not self.obs.serial
+            and self.settings.route == Route.AX
+        ):
+            practice = guidance.Practice.start(
+                guide, latest, ticket, self.clock.now(), proposal, target
+            )
         self._set_step(
             guidance.Step(
                 guide,
@@ -2013,7 +2054,8 @@ class Session:
                 from_model=model,
                 question=question,
                 fingerprint=signature,
-            )
+            ),
+            practice=practice,
         )
         self.trace.add("suggested", ticket.epoch, frame=latest.seq, reviewable=bool(edit))
         if question:

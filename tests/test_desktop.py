@@ -259,13 +259,12 @@ async def test_mid_utterance_reflow_at_live_transport(image):
         assert r["exact"] and r["document"]["actions"] == 1
 
 
-async def test_guided_practice_verifies_the_reopened_image():
+@pytest.mark.parametrize("options", [("--tour", "--clarify"), ("--follow",)])
+async def test_guided_practice_verifies_the_reopened_image(options):
     import asyncio
     import sys
 
-    child = await asyncio.create_subprocess_exec(
-        sys.executable, "-m", "lab.guide", "--tour", "--clarify"
-    )
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "lab.guide", *options)
     try:
         assert await asyncio.wait_for(child.wait(), 32) == 0
     finally:

@@ -521,7 +521,8 @@ class Panel(QWidget):
         if self.question:
             self.step_count.setText("Your turn")
         self.dismiss.setText("End tour" if tour else "End guide")
-        advice = ("Model suggestion · " if data["from_model"] else "") + data["advice"]
+        reading = data.get("reading", "")
+        advice = reading or (("Model suggestion · " if data["from_model"] else "") + data["advice"])
         self.advice.setAccessibleName(advice)
         self.advice.setToolTip(escape(advice) if "<" in advice else advice)
         self.advice.setText(advice)
@@ -529,7 +530,8 @@ class Panel(QWidget):
         edit = data["edit"]
         can_apply = bool(edit and data["token"]) and not (data["from_model"] or data["applied"])
         can_apply &= (
-            not tour
+            not reading
+            and not tour
             and not self.question
             and self.change.fontMetrics().horizontalAdvance(edit) <= self.width() // 4
         )

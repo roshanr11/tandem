@@ -17,7 +17,7 @@ from . import steering as s
 from .gate import Ticket
 from .meanings import effects, meaning, vague
 from .policy import CONSEQUENCE, PRIVATE, control_snapshot, resolve
-from .timing import SECOND
+from .timing import MS, SECOND
 from .tour import Tour
 from .types import Control, Frame, Op, Proposal, Refused, Role
 
@@ -316,6 +316,8 @@ class Step:
     question: bool = False
     fingerprint: bytes = field(default=b"", repr=False)
 
+    reading: str = field(default="", repr=False)
+
     def event(self) -> dict:
         return {
             "active": True,
@@ -327,22 +329,15 @@ class Step:
             "advice": self.advice,
             "from_model": self.from_model,
             "applied": self.applied,
+            "reading": self.reading,
             "edit": self.edit.label if self.edit else "",
             "token": self.edit.token if self.edit else "",
         }
 
 
-def make_edit(
-    guide: Guide, frame: Frame, ticket: Ticket, now: int, p: Proposal, c: Control
-) -> Edit | None:
-    """Limit a review to a small named slider step or the user's exact literal.
-
-    Policy, scope and fresh evidence are checked separately at preview and
-    acceptance. No free-form model advice, keystrokes or pointer clicks here.
-    """
-    if (
-        guide.learn
-        or not frame.focused
+def _eligible(guide: Guide, frame: Frame, c: Control) -> bool:
+    return not (
+        not frame.focused
         or not c.enabled
         or not c.name
         or len(c.name) > 48
@@ -355,35 +350,54 @@ def make_edit(
         or s.NEGATE.search(s.normal(guide.current))
         or s.SHOW.search(s.normal(guide.current))
         or s.UNDO.search(s.normal(guide.current))
+    )
+
+
+def _slider(guide: Guide, frame: Frame, p: Proposal, c: Control) -> tuple[str, str] | None:
+    """Independently understand the requested change and its displayed units."""
+    if (
+        c.role != Role.SLIDER
+        or c.number
+        or c.stepper
+        or p.continuous
+        or not all(x is not None and math.isfinite(x) for x in (c.low, c.high, c.step, c.value))
+        or c.step <= 0
+        or abs(p.amount) > 5
+        or abs(p.amount / c.step - round(p.amount / c.step)) > 1e-6
+        or not c.low <= c.value + p.amount <= c.high
+        or not c.low <= c.value <= c.high
+        or s.content(guide.current) is not None
+        or CONSEQUENCE.search(guide.current)
     ):
         return None
+    # A model must not reverse a literal direction or quietly resize a step.
+    words = s.clause(guide.current)
+    match = corroborate(words, frame)
+    amount = s.amount_in(words)
+    expected = c.step if amount is None else amount
+    if not match or c != match[0] or p.amount != match[1] * expected:
+        return None
+    value = c.value + p.amount
+    before, after = f"{c.value:g}", f"{value:g}"
+    if float(before) != c.value or float(after) != value or before == after:
+        return None
+    return before, after
+
+
+def make_edit(
+    guide: Guide, frame: Frame, ticket: Ticket, now: int, p: Proposal, c: Control
+) -> Edit | None:
+    """Limit a review to a small named slider step or the user's exact literal.
+
+    Policy, scope and fresh evidence are checked separately at preview and
+    acceptance. No free-form model advice, keystrokes or pointer clicks here.
+    """
+    if guide.learn or not _eligible(guide, frame, c):
+        return None
     if p.op == Op.ADJUST:
-        if (
-            c.role != Role.SLIDER
-            or c.number
-            or c.stepper
-            or p.continuous
-            or not all(x is not None and math.isfinite(x) for x in (c.low, c.high, c.step, c.value))
-            or c.step <= 0
-            or abs(p.amount) > 5
-            or abs(p.amount / c.step - round(p.amount / c.step)) > 1e-6
-            or not c.low <= c.value + p.amount <= c.high
-            or not c.low <= c.value <= c.high
-            or s.content(guide.current) is not None
-            or CONSEQUENCE.search(guide.current)
-        ):
+        if not (values := _slider(guide, frame, p, c)):
             return None
-        # A model must not reverse a literal direction or quietly resize a step.
-        words = s.clause(guide.current)
-        match = corroborate(words, frame)
-        amount = s.amount_in(words)
-        expected = c.step if amount is None else amount
-        if not match or c != match[0] or p.amount != match[1] * expected:
-            return None
-        value = c.value + p.amount
-        before, after = f"{c.value:g}", f"{value:g}"
-        if float(before) != c.value or float(after) != value or before == after:
-            return None
+        before, after = values
         instruction = f"{'raise' if p.amount > 0 else 'lower'} {c.name} by {abs(p.amount):g}"
         label = f"{c.name}  {before} → {after}"
     elif p.op == Op.INSERT:
@@ -438,3 +452,103 @@ def advice(p: Proposal, target: Control | None) -> tuple[str, bool]:
     if p.point and p.op in (Op.ANNOTATE, Op.POINT, Op.CLICK):
         return (plain(p.text), True) if plain(p.text) else ("Check the highlighted spot.", False)
     return "I couldn't find a clear next step. Show the relevant controls and check again.", False
+
+
+def _practice_scope(frame: Frame, target: Control) -> bytes:
+    # Clicking a slider can transfer keyboard focus from another slider
+    # or a toolbar button. Keep text focus and other selections bound.
+    controls = tuple(
+        replace(
+            c,
+            value=None if c is target else c.value,
+            focused=False,
+            # A save/export button can be disabled while a preview renders.
+            # Its presence, identity, position and any checked state stay bound.
+            enabled=True if c.role == Role.BUTTON else c.enabled,
+        )
+        if c.role in (Role.BUTTON, Role.SLIDER)
+        else c
+        for c in frame.controls
+    )
+    return frame.mode.encode() + control_snapshot(replace(frame, controls=controls))
+
+
+@dataclass(slots=True, repr=False)
+class Practice:
+    """A local reading with no dispatch ticket, media, transcript or approval."""
+
+    name: str
+    binding: bytes
+    epoch: int
+    fence: int
+    expires_ns: int
+    initial: float
+    delta: float
+    exact: bool
+    sequence: int
+    captured: int
+    pending: float | None = None
+    since: int = 0
+
+    @classmethod
+    def start(
+        cls, guide: Guide, frame: Frame, ticket: Ticket, now: int, p: Proposal, c: Control
+    ) -> Practice | None:
+        if (
+            p.op != Op.ADJUST
+            or frame.mode not in {"ax", "mac", "labels"}
+            or c.precision != (None, None)
+            or not _eligible(guide, frame, c)
+            or not _slider(guide, frame, p, c)
+        ):
+            return None
+        return cls(
+            c.name,
+            _practice_scope(frame, c),
+            ticket.epoch,
+            ticket.fence,
+            now + LIFETIME,
+            c.value,
+            p.amount,
+            s.amount_in(s.clause(guide.current)) is not None,
+            frame.seq,
+            frame.oldest_ns,
+        )
+
+    def observe(self, frame: Frame, now: int) -> str | None:
+        """Return None to retire, an empty string while waiting or a stable value."""
+        c = frame.find(self.name)
+        if (
+            now >= self.expires_ns
+            or not frame.focused
+            or frame.seq <= self.sequence
+            or frame.oldest_ns <= self.captured
+            or not 0 <= now - frame.oldest_ns <= 250 * MS
+            or frame.mode not in {"ax", "mac", "labels"}
+            or c is None
+            or c.precision != (None, None)
+            or c.value is None
+            or not math.isfinite(c.value)
+            or _practice_scope(frame, c) != self.binding
+            or not c.low <= c.value <= c.high
+        ):
+            return None
+        gap = frame.oldest_ns - self.captured
+        self.sequence, self.captured = frame.seq, frame.oldest_ns
+        delta = c.value - self.initial
+        ticks = delta / c.step
+        if (
+            delta * self.delta <= 0
+            or (self.exact and delta != self.delta)
+            or not math.isfinite(ticks)
+            or abs(ticks) < 1
+            or abs(ticks - round(ticks)) > 1e-6
+            or float(f"{c.value:g}") != c.value
+        ):
+            self.pending = None
+            return ""
+        if self.pending != c.value or gap > 2 * SECOND:
+            self.pending, self.since = c.value, frame.oldest_ns
+        if frame.oldest_ns - self.since < 150 * MS:
+            return ""
+        return f"“{c.name}” moved from {self.initial:g} to {c.value:g}. You can keep adjusting."

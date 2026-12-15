@@ -259,8 +259,10 @@ class Desk:
                 self.schedule(s.finish_brake(s.brake_now("correction")))
             if self.voice:
                 self.mute()
-            self.focus(self.panel_id)
-            self.panel.entry.setFocus(Qt.FocusReason.ShortcutFocusReason)
+        # The Guide and Answer buttons can take keyboard focus even when
+        # a draft is already active. Return subsequent typing to that draft.
+        self.focus(self.panel_id)
+        self.panel.entry.setFocus(Qt.FocusReason.ShortcutFocusReason)
         if not self.panel.dirty:
             self.panel.entry.selectAll()
         if s.gate.suspended:

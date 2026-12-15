@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import BarCore
 import XCTest
 
@@ -264,8 +265,49 @@ extension FirstRunTests {
     ask("restore exposure")
     try await until { studio.detail.contains("back to") }
     XCTAssertTrue(try sliders() == both)
+    print("Mac check | selective exposure restore preserved both edits")
+    studio.handoff()
+    try await until { studio.phase == .teaching }
+    ask("How do I make it warmer then bring out the colors?")
+    try await until { studio.phase == .teaching && studio.guide?.number == 1 }
+    XCTAssertEqual(studio.guide?.reading, "")
+    XCTAssertEqual(studio.guide?.edit, "")
+    let requestsLeft = studio.remaining
+    #if DEBUG
+      XCTAssertFalse(studio.armed)
+      let submitted = studio.serial
+    #endif
+    // A separate test participant adjusts the owned, disposable example.
+    // It does not use Tandem's dispatch path or inject global input.
+    let scene = try inspector.inspect()
+    let warmth = try XCTUnwrap(scene.fields.first { $0.name == "Warmth" && $0.role == "slider" })
+    guard scene.focused, editor.isActive, choice.pid == editor.processIdentifier, warmth.value == 1,
+      let node = scene.elements[warmth.ref]
+    else { throw FlowError.lost }
+    #if DEBUG
+      let ink = studio.cueWindow
+    #else
+      let ink: UInt32? = nil
+    #endif
+    try choice.requireVisible(warmth.rect, ink: ink, dock: choice.dockSurface, bound: scene.window)
+    guard AXUIElementSetAttributeValue(node, "AXValue" as CFString, NSNumber(value: 3)) == .success
+    else { throw FlowError.unavailable }
+    try await until { studio.guide?.reading.contains("from 1 to 3") == true }
+    XCTAssertEqual(studio.guide?.number, 1)
+    XCTAssertEqual(studio.guide?.token, "")
+    XCTAssertEqual(studio.guide?.applied, false)
+    XCTAssertEqual(requestsLeft, studio.remaining)
+    XCTAssertTrue(try sliders() == ["Warmth": 3, "Exposure": 0, "Saturation": 1])
+    #if DEBUG
+      XCTAssertFalse(studio.armed)
+      XCTAssertEqual(studio.serial, submitted)
+    #endif
+    studio.advanceGuide("next step")
+    try await until { studio.phase == .teaching && studio.guide?.number == 2 }
+    XCTAssertEqual(studio.guide?.reading, "")
+    XCTAssertEqual(studio.guide?.edit, "")
     studio.disconnect()
     XCTAssertTrue(studio.sharingScope.isEmpty)
-    print("Mac check | selective exposure restore preserved both edits")
+    print("Mac check | teaching reported an outside slider change and waited for Next step")
   }
 }

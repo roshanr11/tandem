@@ -11,6 +11,7 @@ public struct GuideStep: Equatable {
   public let tour: Bool
   public let question: Bool
   public let applied: Bool
+  public let reading: String
   public let edit: String
   public let token: String
 
@@ -26,6 +27,16 @@ public struct GuideStep: Equatable {
     else { return nil }
     let isTour = data["tour"] as? Bool ?? false
     let asking = data["question"] as? Bool ?? false
+    let reading = data["reading"] as? String ?? ""
+    guard data["reading"] == nil || data["reading"] is String,
+      reading.isEmpty
+        || (reading.count <= 180 && !isTour && !asking && !fromModel
+          && !applied && edit.isEmpty
+          && !reading.unicodeScalars.contains(where: {
+            CharacterSet.controlCharacters.contains($0) || CharacterSet.newlines.contains($0)
+          }))
+    else { return nil }
+    self.reading = reading
     guard !asking || (!isTour && edit.isEmpty && !applied) else { return nil }
     guard !isTour || (edit.isEmpty && !applied && !fromModel && total > 0) else { return nil }
     if !edit.isEmpty {

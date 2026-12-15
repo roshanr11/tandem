@@ -54,6 +54,20 @@ final class GuideStepTests: XCTestCase {
     XCTAssertNil(GuideStep(record.merging(["total": 0]) { _, new in new }))
   }
 
+  func testLocalValueReadingsCannotBecomeActions() throws {
+    let line = "Warmth moved from 0 to 1."
+    let manual = valid.merging(["token": "", "edit": "", "reading": line]) { _, v in v }
+    let step = try XCTUnwrap(GuideStep(manual))
+    XCTAssertFalse(step.applied)
+    XCTAssertEqual(step.reading, line)
+    XCTAssertNil(GuideStep(valid.merging(["reading": line]) { _, v in v }))
+    let invalid: [[String: Any]] = [
+      ["question": true], ["tour": true], ["from_model": true], ["applied": true],
+      ["reading": 7], ["reading": "bad\nvalue"], ["reading": String(repeating: "a", count: 181)],
+    ]
+    for field in invalid { XCTAssertNil(GuideStep(manual.merging(field) { _, v in v })) }
+  }
+
   func testNeverAcceptsEditFromUntrustedAdviceOrMalformedPacket() {
     let invalid: [[String: Any]] = [
       ["active": false], ["from_model": true], ["applied": true], ["token": ""],

@@ -159,6 +159,7 @@ struct Destination {
     private(set) var slowestMS = 0
     private(set) var transport: BarCore.Link.Failure?
     var armed: Bool { gate.active }
+    var cueWindow: UInt32? { gate.inkWindow }
   #endif
   private var link: BarCore.Link?
   private var desktop: Desktop?
@@ -862,6 +863,8 @@ struct Destination {
       if let guide {
         if guide.question {
           announce("The guide has a question. Answer or choose End guide.")
+        } else if !guide.reading.isEmpty {
+          announce("Slider value changed. Review it before the next step.")
         } else if guide.tour {
           announce(guide.heading + ". Control highlighted.")
         } else {

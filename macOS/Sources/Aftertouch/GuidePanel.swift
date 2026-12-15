@@ -39,7 +39,17 @@ struct GuidePanel: View {
         )
         .foregroundStyle(Color.honey).fontWeight(.medium)
       }
-      Text(verbatim: step.advice).fixedSize(horizontal: false, vertical: true)
+      if step.reading.isEmpty {
+        Text(verbatim: step.advice).fixedSize(horizontal: false, vertical: true)
+      } else {
+        Label {
+          Text(verbatim: step.reading).fixedSize(horizontal: false, vertical: true)
+            .monospacedDigit()
+        } icon: {
+          Image(systemName: "slider.horizontal.3").foregroundStyle(Color.sea)
+        }
+        .accessibilityIdentifier("guide.reading")
+      }
       if !step.edit.isEmpty && !studio.teaching {
         HStack(spacing: 10) {
           Text(verbatim: step.edit)
@@ -61,7 +71,10 @@ struct GuidePanel: View {
             .foregroundStyle(.white.opacity(0.8))
         } else if !step.applied {
           Button("Check again") { studio.advanceGuide("refresh step") }
-          if !step.tour { Text("Or do it yourself.").foregroundStyle(.white.opacity(0.8)) }
+          if !step.tour && step.reading.isEmpty {
+            Text(studio.teaching ? "Try it yourself." : "Or do it yourself.")
+              .foregroundStyle(.white.opacity(0.8))
+          }
         } else {
           Label("Checked in your window", systemImage: "checkmark").foregroundStyle(Color.sea)
         }
