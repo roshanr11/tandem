@@ -75,7 +75,7 @@ public struct GuideStep: Equatable {
     guard !body.isEmpty else { return "" }
     if body.range(
       of:
-        #"^(?:(?:please|can you|could you|would you)\s+){0,2}(?:guide me|help me|walk me through|how (?:can|do) i)\b"#,
+        #"^(?:(?:please|can you|could you|would you)\s+){0,2}(?:guide me|help me|walk me through|how (?:can|do|would|should) i|(?:show|teach|tell) me how to|what do i use to|which (?:tool|button|control) (?:can|should|do) i use to)\b"#,
       options: [.caseInsensitive, .regularExpression]) != nil
     {
       return body

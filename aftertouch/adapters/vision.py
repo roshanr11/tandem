@@ -15,7 +15,7 @@ from pathlib import Path
 import httpx
 
 from ..types import Frame, Proposal, Refused
-from . import dials
+from . import dials, wayfinding
 from .base import Capabilities, ModelError, ModelIssue, Request, decode, strict_json
 from .chat import PROTOCOLS, ChatProtocol
 from .format import (
@@ -486,7 +486,8 @@ class Vision:
                 elif (
                     self.capabilities.local
                     and self.labels_only
-                    and (menu := dials.guided_change(request)) is not None
+                    and (menu := dials.guided_change(request) or wayfinding.menu(request))
+                    is not None
                 ):
                     view = menu.view
                 else:

@@ -112,7 +112,7 @@ def _launch(args):
             raise Refused("Use unique profile aliases")
         aliases[key] = load(Path(value)).planner
     if args.native_pipe:
-        if args.window or args.allow or sys.platform != "darwin":
+        if args.window or args.allow or args.tools_only or sys.platform != "darwin":
             raise Refused("Use the native application on macOS")
         return lambda send: Service(send, profile, native_pipe=args.native_pipe, aliases=aliases)
     seen = {win.window: win for win in available()}
@@ -122,6 +122,15 @@ def _launch(args):
 
     surfaces = [seen[k] for k in args.window]
     allow = set(args.allow)
+    if args.tools_only:
+        from .desktop.tools import ToolDesktop
+
+        if allow or len(surfaces) != 1 or args.images:
+            raise Refused("Use --tools-only with one window and no control or images")
+        tools = ToolDesktop(surfaces[0])
+        return lambda send: Service(
+            send, profile, desktop=tools, grants=(Grant(surfaces[0]),), aliases=aliases
+        )
     desk = XDesktop(
         surfaces,
         pixel_only=profile.settings().route == Route.PIXEL,
@@ -149,6 +158,8 @@ async def shell(args):
         options.append("--include-images" if args.images else "--labels-only")
     if args.use_chat_key:
         options.append("--use-chat-key")
+    if args.tools_only:
+        options.append("--tools-only")
     for opt, key in (
         ("--model", [args.model] if args.model is not None else []),
         ("--endpoint", [args.endpoint] if args.endpoint is not None else []),
@@ -173,7 +184,15 @@ async def shell(args):
             f"Window {initial['window']} • {initial['provider']['name']} • {initial['phase']}",
             flush=True,
         )
-        print("Type instructions, /status, /enable, /pause, /resume or /disconnect.", flush=True)
+        if args.tools_only:
+            print(
+                "Local teaching · no images or input. Try “Show me around” or /disconnect.",
+                flush=True,
+            )
+        else:
+            print(
+                "Type instructions, /status, /enable, /pause, /resume or /disconnect.", flush=True
+            )
         tasks = set()
 
         async def submit(line):
@@ -201,7 +220,12 @@ async def shell(args):
                         f"{source} · step {m.data['number']} · " + plain(m.data["advice"]),
                         flush=True,
                     )
-                    print("Try “next step”, “check again” or “end guide”.", flush=True)
+                    if m.data.get("question"):
+                        print("Reply in your own words or type “end guide”.", flush=True)
+                    elif m.data.get("tour"):
+                        print("Try “next control” or “end tour”.", flush=True)
+                    else:
+                        print("Try “next step”, “check again” or “end guide”.", flush=True)
 
         reader = asyncio.StreamReader(limit=8192)
         transport, _ = await asyncio.get_running_loop().connect_read_pipe(
@@ -269,6 +293,11 @@ def main():
         )
         ap.add_argument(
             "--allow", action="append", choices=("text", "sliders", "focus", "scroll"), default=[]
+        )
+        ap.add_argument(
+            "--tools-only",
+            action="store_true",
+            help="Read only visible toolbar buttons and menu headings in one private window",
         )
         if name == "serve":
             ap.add_argument("--native-pipe", type=Path)

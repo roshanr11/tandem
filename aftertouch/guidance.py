@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 
 from . import steering as s
 from .gate import Ticket
+from .meanings import effects, meaning, vague
 from .policy import CONSEQUENCE, PRIVATE, control_snapshot, resolve
 from .timing import SECOND
 from .tour import Tour
@@ -22,7 +23,9 @@ from .types import Control, Frame, Op, Proposal, Refused, Role
 
 START = re.compile(
     r"^\s*(?:(?:please|can you|could you|would you)\s+){0,2}"
-    r"(?:guide me(?: through)?|help me(?: with)?|walk me through|how (?:do|can) i)"
+    r"(?:guide me(?: through)?|help me(?: with)?|walk me through|"
+    r"(?P<learn>how (?:do|can|would|should) i|(?:show|teach|tell) me how to|"
+    r"what do i use to|which (?:tool|button|control) (?:can|should|do) i use to))"
     r"(?:[\s,:]+|$)",
     re.I,
 )
@@ -131,6 +134,13 @@ def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
     words = s.clause(text)
     if s.NEGATE.search(s.normal(text)) or re.search(r"\b(not|avoid)\b", words):
         return p.op != Op.ASK
+    if c and c.role in (Role.BUTTON, Role.MENU, Role.LINK):
+        if c.name.casefold() == words:
+            return False
+        if vague(words) or re.search(r"\b(?:except|either|or)\b", words):
+            return True
+        matching = effects(frame.controls, words)
+        return bool(matching) and matching != [c]
     if not c or c.role != Role.SLIDER:
         return False
     if p.op == Op.ADJUST:
@@ -192,6 +202,7 @@ class Guide:
     tour: Tour | None = field(default=None, repr=False)
     seen: tuple[bytes, ...] = field(default=(), repr=False)
     clarifications: tuple[str, ...] = field(default=(), repr=False)
+    learn: bool = False
 
     @classmethod
     def start(cls, text: str) -> Guide:
@@ -206,7 +217,7 @@ class Guide:
             raise Refused("Tell me what you want to do after “Help me”.")
         if len(parts) > LIMIT:
             raise Refused("Let’s start with up to eight steps.")
-        return cls(parts)
+        return cls(parts, learn=bool(match["learn"]))
 
     @property
     def total(self) -> int:
@@ -330,7 +341,8 @@ def make_edit(
     acceptance. No free-form model advice, keystrokes or pointer clicks here.
     """
     if (
-        not frame.focused
+        guide.learn
+        or not frame.focused
         or not c.enabled
         or not c.name
         or len(c.name) > 48
@@ -420,6 +432,8 @@ def advice(p: Proposal, target: Control | None) -> tuple[str, bool]:
             return f"Move “{name}” {direction} a little and check the result.", False
         if p.op == Op.ANNOTATE and plain(p.text):
             return plain(p.text), True
+        if tool := meaning(target):
+            return f"“{name}” is usually used to {tool.explanation}.", False
         return f"Look for “{name}” in the highlighted area.", False
     if p.point and p.op in (Op.ANNOTATE, Op.POINT, Op.CLICK):
         return (plain(p.text), True) if plain(p.text) else ("Check the highlighted spot.", False)

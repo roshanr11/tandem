@@ -6,6 +6,7 @@ import math
 import re
 from dataclasses import dataclass, field, replace
 
+from .meanings import meaning, normalize
 from .policy import CONSEQUENCE, PRIVATE
 from .steering import normal
 from .types import Control, Frame, Refused, Role
@@ -61,19 +62,24 @@ PRIORITY = {
 }
 
 
-def _visible(frame: Frame, control: Control) -> bool:
+def safe_label(frame: Frame, control: Control) -> bool:
+    """Only a short, unambiguous label. This conveys no authority."""
     name = control.name
     return bool(
         control.enabled
         and control.role in PRIORITY
-        and control.ref
-        and NAME.fullmatch(name)
+        and NAME.fullmatch(normalize(name))
+        and len(name) <= 40
         and name == " ".join(name.split())
         and not any(pattern.search(name) for pattern in (PRIVATE, CONSEQUENCE, OMIT))
         and frame.find(name) is control
         and (frame.capture_region or frame.surface.bounds).encloses(control.rect)
         and frame.surface.bounds.encloses(control.rect)
     )
+
+
+def _visible(frame: Frame, control: Control) -> bool:
+    return bool(control.ref and safe_label(frame, control))
 
 
 def explain(c: Control) -> str:
@@ -90,10 +96,14 @@ def explain(c: Control) -> str:
     if c.role == Role.LINK:
         return f"{label} is a link. Check its destination before opening it."
     if c.role == Role.MENU:
+        if menu := meaning(c):
+            return f"Look in the {label} menu to {menu.explanation}. Escape usually closes it."
         return f"{label} is a menu of options. Escape usually closes it."
     if c.checked is not None:
         state = "on" if c.checked else "off"
         return f"{label} is a switch. It is {state} right now."
+    if tool := meaning(c):
+        return f"{label} is usually used to {tool.explanation}."
     return f"{label} is a button. This highlight leaves it untouched."
 
 

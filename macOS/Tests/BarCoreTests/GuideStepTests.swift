@@ -17,6 +17,12 @@ final class GuideStepTests: XCTestCase {
     XCTAssertEqual(GuideStep.request("How do I crop this?"), "How do I crop this?")
     XCTAssertEqual(GuideStep.request("please help me edit this"), "please help me edit this")
     XCTAssertEqual(GuideStep.request(" "), "")
+    for intro in [
+      "Teach me how to", "What do I use to", "Which tool should I use to", "How would I",
+    ] {
+      let question = intro + " add captions?"
+      XCTAssertEqual(GuideStep.request(question), question)
+    }
   }
 
   func testQuestionCannotOfferAnEditAndLateRepliesKeepTheirMeaning() throws {

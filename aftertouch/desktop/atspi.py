@@ -96,19 +96,18 @@ def document_title(app: str, name: str) -> str:
     return name[1:] if app == "Mousepad" and name.startswith(("*~/", "*/")) else name
 
 
-class Accessibility:
+class TreeReader:
+    """Read identity and hierarchy without opening the action connection."""
+
     def __init__(self):
-        address = _address()
-        self.reader = open_dbus_connection(address)
-        self.sender = open_dbus_connection(address)
-        self.sender.sock.settimeout(0.025)
+        self.address = _address()
+        self.reader = open_dbus_connection(self.address)
         self.pid_cache: dict[str, int] = {}
         self.guard = threading.Lock()
         self.bound: dict[Surface, Element] = {}
 
     def close(self):
         self.reader.close()
-        self.sender.close()
 
     def _get(self, node, interface, name):
         return _call(self.reader, node.addr(PROPS), "Get", "ss", (interface, name))[1]
@@ -194,6 +193,17 @@ class Accessibility:
         if self.bound.setdefault(surface, root) != root:
             raise Refused("The accessibility window was replaced")
         return root
+
+
+class Accessibility(TreeReader):
+    def __init__(self):
+        super().__init__()
+        self.sender = open_dbus_connection(self.address)
+        self.sender.sock.settimeout(0.025)
+
+    def close(self):
+        self.sender.close()
+        super().close()
 
     def read(
         self, surface: Surface, *, text_access: bool = False, inspect_menu: bool = False

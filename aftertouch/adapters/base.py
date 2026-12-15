@@ -51,6 +51,7 @@ class Request:
     reference: Reference | None = None
     cue: Cue | None = None
     guided: bool = False
+    learn: bool = False
 
 
 class Planner(Protocol):

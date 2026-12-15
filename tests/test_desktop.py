@@ -607,3 +607,54 @@ async def test_literal_status_words_in_an_unmodified_editor(tmp_path):
             assert (await session.command("Save")).verified
             await wait_until(lambda: file.read_text() == text)
         assert file.read_text() == text
+
+
+async def test_mousepad_real_menu_headings_no_desktop_pixels_or_input(monkeypatch):
+    from Xlib.ext import xtest
+    from Xlib.xobject import drawable
+
+    from aftertouch.desktop.atspi import Accessibility
+    from lab.tools import run
+
+    def unexpected(*args, **kwargs):
+        pytest.fail(
+            "The tool reader should not capture pixels, send input or open an action interface"
+        )
+
+    monkeypatch.setattr(xtest, "fake_input", unexpected)
+    monkeypatch.setattr(drawable.Drawable, "get_image", unexpected)
+    monkeypatch.setattr(Accessibility, "__init__", unexpected)
+    await run("mousepad")
+
+
+async def test_public_tool_client_cannot_arm_or_expose_the_document():
+    import asyncio
+
+    from aftertouch import protocol as p
+    from aftertouch.sdk import Client
+    from aftertouch.types import Refused
+    from lab.tools import selected
+
+    async with selected("mousepad") as (surface, document):
+        original = document.read_text()
+        client = await Client.launch("--window", surface.window, "--tools-only")
+        async with client:
+            ready = await client.connect()
+            assert ready["teaching"] and ready["muted"]
+            with pytest.raises(Refused):
+                await client.send(p.Control(enabled=True))
+            answer = await client.command("How do I look for a word?")
+            assert answer["status"] == "guided"
+            async with asyncio.timeout(5):
+                async for msg in client.events():
+                    assert original.strip() not in repr(msg)
+                    if msg.event == "guide" and msg.data.get("active"):
+                        assert "Search" in msg.data["advice"]
+                        assert not msg.data["edit"] and not msg.data["token"]
+                        break
+                else:
+                    pytest.fail("No tool hint")
+            await client.command("end guide")
+            response = await client.command("type changed")
+            assert not response.get("verified")
+        assert document.read_text() == original

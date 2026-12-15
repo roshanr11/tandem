@@ -10,7 +10,9 @@ from dataclasses import dataclass, replace
 
 from .. import steering as s
 from ..guidance import slider_hints
+from ..meanings import effects, normalize, vague
 from ..timing import Clock, RealClock
+from ..tour import safe_label
 from ..types import Op, Proposal, Role
 from .base import Capabilities, ModelError, Request, decode
 
@@ -18,6 +20,13 @@ from .base import Capabilities, ModelError, Request, decode
 def guided(request: Request) -> Proposal:
     source = request.instruction
     direct = decide(replace(request, guided=False, last_target="", last_change=""))
+    if direct.op == Op.INSERT and request.learn:
+        # "How do I write an exponent?" is a question about a tool.
+        # Never turn the apparent payload into guided slider or text input.
+        matches = effects(request.frame.controls, s.normal(source))
+        if len(matches) == 1 and safe_label(request.frame, matches[0]):
+            return Proposal(op=Op.ANNOTATE, target=matches[0].name)
+        return Proposal(op=Op.ASK, text="Which writing tool or text area should I show?")
     if direct.op in (Op.ANNOTATE, Op.ADJUST, Op.INSERT, Op.CLICK, Op.POINT):
         return direct
     words = s.normal(source)
@@ -37,13 +46,23 @@ def guided(request: Request) -> Proposal:
         if c.enabled
         and c.role not in (Role.LABEL, Role.UNKNOWN)
         and len(c.name.strip()) >= 2
-        and re.search(r"(?<!\w)" + re.escape(c.name.casefold()) + r"(?!\w)", words)
+        and normalize(c.name)
+        and re.search(r"(?<!\w)" + re.escape(normalize(c.name)) + r"(?!\w)", words)
+        and (
+            c.role != Role.MENU
+            or normalize(c.name) == words
+            or s.SHOW.search(words)
+            or "menu" in words.split()
+        )
     ]
-    if len(named) == 1:
+    tools = effects(request.frame.controls, words)
+    if tools:
+        if len(tools) == 1 and safe_label(request.frame, tools[0]):
+            return Proposal(op=Op.ANNOTATE, target=tools[0].name)
+        return Proposal(op=Op.ASK, text="I can see several possibilities. Which one fits?")
+    if len(named) == 1 and (not vague(words) or words == named[0].name.casefold()):
         return Proposal(op=Op.ANNOTATE, target=named[0].name)
-    labels = [
-        c.name for c in request.frame.controls if c.enabled and c.name and c.role != Role.LABEL
-    ]
+    labels = [c.name for c in request.frame.controls if safe_label(request.frame, c)]
     hint = " I can see " + ", ".join(labels[:3])[:80] + "." if labels else ""
     return Proposal(op=Op.ASK, text="Which control should I show you?" + hint)
 
@@ -71,12 +90,21 @@ def decide(request: Request) -> Proposal:
     if s.SHOW.search(text):
         if name and (names or ref or s.repeats_hint(text)):
             return Proposal(op=Op.ANNOTATE, target=name)
-        match = next(
-            (c for c in request.frame.controls if len(c.name) > 2 and c.name.casefold() in text),
-            None,
-        )
-        if match:
-            return Proposal(op=Op.ANNOTATE, target=match.name)
+        tools = effects(request.frame.controls, text)
+        if tools:
+            if len(tools) == 1 and safe_label(request.frame, tools[0]):
+                return Proposal(op=Op.ANNOTATE, target=tools[0].name)
+            return Proposal(op=Op.ASK, text="Which visible control should I point out?")
+        named = [
+            c
+            for c in request.frame.controls
+            if c.enabled
+            and len(c.name) > 2
+            and normalize(c.name)
+            and re.search(r"(?<!\w)" + re.escape(normalize(c.name)) + r"(?!\w)", text)
+        ]
+        if len(named) == 1:
+            return Proposal(op=Op.ANNOTATE, target=named[0].name)
         return Proposal(op=Op.ASK, text="Which visible control should I point out?")
     if s.UNDO.search(text):
         target = names[0] if names else request.last_change

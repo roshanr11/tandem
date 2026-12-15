@@ -413,6 +413,10 @@ class Session:
 
     def _permitted(self, planner: Planner, consent: str | None):
         cap = planner.capabilities
+        if getattr(self.desktop, "teaching_labels", False) and (
+            not cap.local or isinstance(planner, LivePlanner) or "image/jpeg" in cap.modalities
+        ):
+            raise Refused("This teaching view only accepts a local planner using control names")
         if self.grants and self.grant.drawing_tools and isinstance(planner, LivePlanner):
             raise Refused("Draw with a local, single-step planner")
         if self._series and (not cap.local or isinstance(planner, LivePlanner)):
@@ -426,6 +430,13 @@ class Session:
         if self._closed or self.grants or not grants:
             raise Refused("Select windows for a new session")
         self._permitted(self.planner, consent)
+        if getattr(self.desktop, "teaching_labels", False) and (
+            not self.settings.local_only
+            or self.settings.route != Route.AX
+            or len(grants) != 1
+            or grants[0] != Grant(grants[0].surface)
+        ):
+            raise Refused("Select one window for read-only teaching")
         if any(
             g.surface not in self.desktop.allowed or (g.inert and not g.disposable) for g in grants
         ):
@@ -1150,10 +1161,11 @@ class Session:
                 or self.phase == Phase.REVIEW
             ):
                 return
-            latest = await self.obs.fresh(after_ns=frame.ns)
+            latest = await self.obs.fresh(after_ns=self.clock.now())
             c = confirm_target(frame, latest, resolve(frame, p))
             if (
                 c
+                and resolve(latest, p) == c
                 and p.op in (Op.ANNOTATE, Op.ADJUST, Op.CLICK)
                 and len(c.name) > 1
                 and p.target == c.name
@@ -1618,7 +1630,7 @@ class Session:
             control = path.locate(frame)
             if not control:
                 raise Refused("Navigation control changed. Select it again.")
-            latest = await self.obs.fresh(after_ns=frame.ns)
+            latest = await self.obs.fresh(after_ns=self.clock.now())
             self.actions._check(ticket)
             current = confirm_target(frame, latest, control)
             if not current or path.locate(latest) != current:
@@ -1685,7 +1697,10 @@ class Session:
         if p.op == Op.CLEAR:
             self.desktop.overlay.clear()
             return Outcome("cleared", "Cue cleared")
-        latest = await self.obs.fresh(after_ns=observed.ns)
+        # The latest in-flight capture might precede a change made while
+        # the planner was working. Require both controls and pixels to be
+        # observed after the answer. Dispatch has its own final checks.
+        latest = await self.obs.fresh(after_ns=self.clock.now())
         self.actions._check(ticket)
         if p.op == Op.OBSERVE:
             names = ", ".join(c.name for c in latest.controls if c.name)[:240]
@@ -1704,6 +1719,8 @@ class Session:
             raise Refused("The indicated surface changed")
         original = resolve(observed, p)
         target = None if p.op == Op.FOCUS else confirm_target(observed, latest, original)
+        if target is not None and resolve(latest, p) != target:
+            raise Refused("That target is no longer unique. Please choose it again.")
         if p.op == Op.POINT and target and (self.teaching or s.SHOW.search(s.clause(self.goal))):
             # A pointer request in instruction mode is rendered as ink only.
             # No movement, click, focus change or mutation is allowed here.
@@ -1905,6 +1922,7 @@ class Session:
         request = replace(
             self._request(guide.current, observed),
             guided=True,
+            learn=guide.learn,
             # Independent clauses get a clean observation. Carry suggestions
             # only when continuing the same open-ended goal.
             history=guide.context,
@@ -1913,10 +1931,14 @@ class Session:
         )
         proposal = await self._plan(request, ticket.epoch)
         self.actions._check(ticket)
-        latest = await self.obs.fresh(after_ns=observed.ns)
+        latest = await self.obs.fresh(after_ns=self.clock.now())
         self.actions._check(ticket)
         if not latest.focused:
             raise Refused("Focus your selected window and ask again.")
+        if guide.learn and proposal.op == Op.INSERT:
+            proposal = Proposal(
+                op=Op.ASK, text="Would you like help finding a tool or a text area?"
+            )
         usable = proposal.op in (Op.POINT, Op.ANNOTATE, Op.CLICK, Op.INSERT, Op.ADJUST)
         target = None
         edit = None
@@ -1946,7 +1968,9 @@ class Session:
             target = None
             usable = False
             advice, model = (
-                "I couldn't match that change. Which control and direction do you want?",
+                "I couldn't match that change. Which control and direction do you want?"
+                if proposal.op == Op.ADJUST
+                else "I couldn't match that request to one control. What should it do?",
                 False,
             )
         else:

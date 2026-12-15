@@ -179,7 +179,11 @@ def pack(request: Request, side: int = 896, labels_only: bool = False) -> View:
             ]
     if request.guided:
         observation["guide"] = {
-            "step": "One suggestion. For a change to a visible slider choose adjust with a signed amount. Use annotate to teach where a control is. Never claim success.",
+            "step": (
+                "A how-to question. Point to the tool or ask a question. Do not dictate text."
+                if request.learn
+                else "One suggestion. For a change to a visible slider choose adjust with a signed amount. Use annotate to teach where a control is. Never claim success."
+            ),
             "previous": [item[:120] for item in request.history[-4:]],
         }
     if request.feedback:
