@@ -171,9 +171,7 @@ final class Inspection {
     // Plain insertion is restricted to named, local document editors.
     text = allowText && Self.textApps.contains(choice.bundle)
     app = AXUIElementCreateApplication(choice.pid)
-    // A cold application may still be populating the AX tree. This applies
-    // only to observation. Writing has its own short per-element timeout.
-    AXUIElementSetMessagingTimeout(app, 0.15)
+    AXUIElementSetMessagingTimeout(app, 0.04)
   }
 
   static let textApps: Set<String> = ["com.apple.TextEdit", "com.coteditor.CotEditor"]
@@ -263,9 +261,22 @@ final class Inspection {
     }
     let title = try Self.attribute(element, "AXTitle", String.self) ?? ""
     var label = title
-    if label.isEmpty { label = try Self.attribute(element, "AXDescription", String.self) ?? "" }
-    if label.isEmpty, let titleElement = try Self.object(element, "AXTitleUIElement") {
-      label = try Self.attribute(titleElement, "AXValue", String.self) ?? ""
+    if label.isEmpty {
+      do {
+        label = try Self.attribute(element, "AXDescription", String.self) ?? ""
+        if label.isEmpty, let titleElement = try Self.object(element, "AXTitleUIElement") {
+          label = try Self.attribute(titleElement, "AXValue", String.self) ?? ""
+        }
+      } catch let failure as ReadFailure
+        where failure.attribute == "AXDescription"
+        && failure.status == AXError.failure.rawValue && Self.textApps.contains(target.bundle)
+      {
+        // TextEdit can return kAXErrorFailure instead of noValue when a
+        // control lacks this optional description. Omit unnamed buttons.
+        // Only the existing text-area fallback may still be used. These
+        // reads cannot override required identity, privacy or focus checks.
+        if role != "AXTextArea" { return nil }
+      }
     }
     guard !Self.excluded(label) else { throw FlowError.privateWindow }
     if label.isEmpty {
