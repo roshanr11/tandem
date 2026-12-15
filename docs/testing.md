@@ -69,6 +69,8 @@ With an independently verified prefix, the **next** character can now use the sa
 
 **No first picture.** [Intel at 256d5fe](https://github.com/roshanr11/tandem/actions/runs/49656432138/job/152942975690) passed the TextEdit test but timed out connecting to Cove with no completed frames or input submissions. [Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49656432138/job/152942975845) passed all 127 checks. Neither run establishes which operation on Intel was slow. The [bridge test](../macOS/Tests/BarCoreTests/BridgeTests.swift) now withholds the first image from the Python process. It checks for a timeout report, refusal and a closed input gate with no observation or edit. The Mac bar can give a recovery hint based on the last stage reached. No extension to the three-second opening deadline or the one-second media write budget.
 
+[The next run](https://github.com/roshanr11/tandem/actions/runs/49660090154) passed 130 tests on each architecture, including the missing-image test and the live connection. The deadline can still expire under load. The stage shown at timeout is the last one reported, without document contents.
+
 ### Does a rebuild pick up the changes?
 
 On Linux we reproduced a stale non-editable install with the same uv command the Mac build used. Changing one Python module, changing the menu vocabulary and adding another module left all three out of the next install. The version and dependency lock had stayed the same. Our [runtime check](../scripts/verify_runtime.py) found one missing file and two whose bytes differed. Reinstalling only the local project brought all 60 files in that test into agreement. The Mac build now refreshes that package and checks it against the checkout. [Seven package tests](../tests/test_runtime_install.py) include a stale module, changed JSON, missing and extra files, an editable copy and an empty source tree.
@@ -323,6 +325,20 @@ The fixture opens a copy of the included [lighthouse](../macOS/Art/Point-Reyes.p
 In the first set, one correct answer under **Image** enables the handoff test. After the reader closes, a separate keyboard participant uses fixed English menu keys. It copies the visible composite **only to the disposable display’s clipboard**, checks each RGB triple at its new coordinates, undoes the change and verifies the source bytes. [The screenshots](experiments.md#did-it-save-the-right-thing) come from a separate keyboard pass at 50% zoom with the command highlighted. Both passes produced the same full-resolution RGB digest. There is no measure of a person’s ability to find the command unaided.
 
 The second set checks wording alone. On [67dbfc4](https://github.com/roshanr11/tandem/commit/67dbfc4bd74fe58009df51f52a7309de78c07a77) “Can I make this photo smaller?” had no match. Six more questions worked after adding common wording and distinguishing selection of a canvas from text. Supporting “What if…” at the start of a question added a seventh. Both suites are now regression cases in [Python](../tests/test_menus.py) and [Swift](../macOS/Tests/BarCoreTests/MenuIndexTests.swift). The Swift checks replay menu names. They do not run GIMP on a Mac.
+
+## Interrupt a connection
+
+[Freefall’s takeover update](https://github.com/walidboulanouar/freefall/commit/e92774592e0f7502c630040acdf3fe2df6da1872) prompted a question about Tandem. Could Stop arrive before the service had a session to pause? [A Swift interlock test](../macOS/Tests/BarCoreTests/BoundaryTests.swift) and [a packet test](../tests/test_opening.py) reproduced two separate paths. From a fresh Swift gate, invalidating it before the first connection still allowed that window to arm. On Linux a pending Stop could get the reply “Wait for the selected window” while the connection finished.
+
+```sh
+./scripts/offline ./scripts/isolated python -m benchmarks.opening --count 20 --output runs/opening.json
+```
+
+Each seed from 4110 to 4129 shuffles three fresh Cove launches. We wrote Connect and a halt or a trusted key notification to the child in one write. After both replies we checked the session status before disconnecting. In the third trial we connected normally, asked for one step of Exposure and checked the editor’s change log for just that edit. The takeover is a protocol event. No physical key press or microphone is involved.
+
+For the [baseline](../results/control/opening-12b2143.json), we unpacked [12b2143](https://github.com/roshanr11/tandem/commit/12b2143ffe6e7a34cd6688cb64118168187006cd), added only [this benchmark](../benchmarks/opening.py) and ran it from that directory with the same installed dependencies. All 40 interrupted attempts reported ready. In the [revised run](../results/control/opening.json), all 40 reported disconnected. Both runs verified 20/20 ordinary edits. All children replied and exited cleanly. Scheduling can change the order in which the reader and event loop run. A Stop after connection can leave a paused session. The scorer accepts paused or disconnected, and fails on missing replies.
+
+[Connection protocol](protocol.md#stop-while-connecting) · [Return to the experiments](experiments.md#what-happens-when-i-interrupt)
 
 ## Investigate a failure
 

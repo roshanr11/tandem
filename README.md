@@ -213,7 +213,7 @@ On supported moving controls, sound onset can hold the gesture locally before th
 
 [![Delayed pixel checks. 46 of 48 originally posted task input after a stop signal. After the fix, none did.](docs/media/stop.svg)](docs/experiments.md#what-happens-when-i-interrupt)
 
-**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute 47 measurements and three charts](docs/experiments.md#check-the-numbers)
+**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute 49 measurements and three charts](docs/experiments.md#check-the-numbers)
 
 **Stop and cleanup are different events.** In a [64-trial Linux rerun](results/control/brake-refresh.json), the time from receiving an injected desktop intervention to blocking new task input was **1.58 ms at p95**. No stale task input was posted. All 32 drags needed a release, and 31 drops became visible after acknowledgment. Stop cannot recall an event already posted.
 

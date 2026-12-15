@@ -22,6 +22,8 @@ Tandem can issue real input. Use disposable files and a dedicated session. Keep 
 
 **Stop** is local. Escape twice can also reach the application. The Mac client offers a configurable switch key. Say “stop” while listening. No speech path guarantees detection. A detected physical takeover invalidates control. Detection can fail. Test a separate stop route before editing. Resume explicitly with fresh intent. Cancel retires work, mute ends listening and disconnect releases the session. If the app stops responding, quit it and inspect the selected window before taking further action.
 
+During setup, Stop cancels the pending Mac connection. Choose the window again if you want to proceed. [A previous build could leave a connection ready](docs/testing.md#interrupt-a-connection) when Connect and Stop reached the reader together. Use current source.
+
 A veto blocks new task input. Events already accepted by the OS may still paint. Resume permits a fresh request. It does not repeat an interrupted insertion. A missing verification is never proof that a character failed to arrive. Releasing an agent-held mouse button can drop an object. Focus loss can commit an interrupted draft in an editor. No global undo or automatic replay repairs these safely.
 
 A failed Mac write can leave an edit in the document. The native gate closes permanently for that connection if the write throws. The app disconnects and asks you to check the result. Inspect the text, caret, slider or active window before doing anything else.

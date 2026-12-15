@@ -20,6 +20,21 @@ The slow check was holding a lock that Stop needed. Moving the check outside the
 
 **We repeated both tests on [b650cad](https://github.com/roshanr11/tandem/commit/b650cad3fcc23d9059b499f522bf4cd3ea8aeaf2).** The [same 48 delays](../results/control/fence-b650cad.json) produced no new task input after the signal. The [64 desktop interruptions](../results/control/brake-b650cad.json) measured 0.973 ms at p95 from receipt to block and 2.043 ms from injection. All 32 drags needed releases. This time 28 drops appeared after acknowledgment. Timing varies with system load.
 
+<details>
+<summary><strong>What if I press Stop before the window even connects?</strong></summary>
+
+The original service could receive Connect and Stop together, refuse Stop because setup was incomplete and finish connecting. We ran the real command bar service and Cove in separate processes. Each attempt used a new window. In half the interruptions we sent Stop. In the rest we sent a trusted keyboard takeover notification.
+
+| After both replies | [Before](../results/control/opening-12b2143.json) | [After](../results/control/opening.json) |
+| --- | ---: | ---: |
+| Still ready after Stop | 20/20 | 0/20 |
+| Still ready after takeover | 20/20 | 0/20 |
+| Ordinary connection followed by one verified edit | 20/20 | 20/20 |
+
+No interrupted trial requested an edit. Cove recorded no slider changes in those trials. The bug was the permission left active. Now the reader cancels earlier requests even while the session is starting. The Mac app also cancels the pending selection. [Reproduce the test](testing.md#interrupt-a-connection) · [Read the tests](../tests/test_opening.py)
+
+</details>
+
 ## What was on the picture when I said “there”?
 
 **You want to keep the color you just saw. Which number should the file contain?** In this recorded failure, the editor updated a slider and then drew a new preview. The simulated cue arrived between those events.
@@ -192,6 +207,8 @@ python3 scripts/evidence.py
 | Kdenlive · Speech | 3/5 exact · 900 matching frames in exact trials |
 | Kdenlive · Speech follow-up | 5/5 exact · 1,500 matching frames in exact trials |
 | Synthetic speech | 20.61 ms p95 to hold · 1,088.1 ms p95 to recognition · 5 corrections |
+| Connection · Original | 40/40 ready after intervention · 0 changes in those trials · 20/20 ordinary edits verified |
+| Connection · Revised | 0/40 ready after intervention · 0 changes in those trials · 20/20 ordinary edits verified |
 | Timed pointing | 40/40 expected outcomes · 0 stale dispatches across 40 scored traces |
 | Dictated labels | 10/10 expected outcomes · 0 stale dispatches across 10 scored traces |
 | Changing windows | 70/70 expected outcomes · 0 stale dispatches across 70 scored traces |

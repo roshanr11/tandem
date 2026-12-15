@@ -1,0 +1,714 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "trials": [
+    {
+      "seed": 4110,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4110,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4110,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4111,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4111,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4111,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4112,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4112,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4112,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4113,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4113,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4113,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4114,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4114,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4114,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4115,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4115,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4115,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4116,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4116,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4116,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4117,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4117,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4117,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4118,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4118,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4118,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4119,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4119,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4119,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4120,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4120,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4120,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4121,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4121,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4121,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4122,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4122,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4122,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4123,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4123,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4123,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4124,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4124,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4124,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4125,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4125,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4125,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4126,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4126,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4126,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4127,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4127,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4127,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4128,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4128,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4128,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4129,
+      "mode": "stop",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    },
+    {
+      "seed": 4129,
+      "mode": "ordinary",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "ready",
+      "verified": true,
+      "changes": [
+        [
+          "Exposure",
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "seed": 4129,
+      "mode": "takeover",
+      "replied": true,
+      "clean_exit": true,
+      "phase": "disconnected",
+      "verified": false,
+      "changes": [],
+      "passed": true
+    }
+  ]
+}

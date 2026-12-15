@@ -18,6 +18,24 @@ final class BoundaryTests: XCTestCase {
       expires: expiry, ref: "item", stroke: stroke ?? sample)
   }
 
+  func testStopBeforeWelcomeRetiresThePendingConnection() throws {
+    let cancelled = Interlock()
+    cancelled.invalidate()
+    let fence = cancelled.fence
+    for grant: Authority in [.slider, .plainText, []] {
+      XCTAssertThrowsError(try cancelled.connect(windows: ["a"], authority: grant))
+      cancelled.runtimeEpoch(2, blocked: false)
+      cancelled.arm(true)
+      cancelled.resume()
+      XCTAssertFalse(cancelled.active)
+      XCTAssertTrue(cancelled.paused)
+      XCTAssertEqual(cancelled.fence, fence)
+    }
+    let fresh = Interlock()
+    try fresh.connect(windows: ["a"], authority: .slider)
+    XCTAssertTrue(fresh.active)
+  }
+
   func running() throws -> Interlock {
     let lock = Interlock(now: { 99 })
     try lock.connect(windows: ["a"], authority: .slider)

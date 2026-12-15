@@ -92,6 +92,48 @@ extension FirstRunTests {
     }
   #endif
 
+  @MainActor func testInterruptionBeforeWelcomeEndsTheAttempt() async throws {
+    let env = ProcessInfo.processInfo.environment
+    guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
+      env["RUNNER_OS"] == "macOS", env["TANDEM_UI_CHECK"] == "1",
+      let runtime = env["AFTERTOUCH_PYTHON"]
+    else { throw XCTSkip("Use a disposable Mac with a window server.") }
+    _ = NSApplication.shared
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+        "Art/Point-Reyes.png")
+    let studio = Studio(runtime: runtime)
+    defer { studio.disconnect() }
+    for takeover in [false, true] {
+      let lesson = try await PictureLesson(url: file)
+      studio.startPicture(lesson)
+      XCTAssertTrue(studio.connecting)
+      // No suspension on the main actor between launch and intervention.
+      // The child has no opportunity to process a user grant.
+      if takeover {
+        studio.intervene("takeover", ns: DispatchTime.now().uptimeNanoseconds)
+      } else {
+        studio.stop()
+      }
+      XCTAssertFalse(studio.ready || studio.connecting || studio.microphone)
+      XCTAssertTrue(studio.detail.contains("cancelled"))
+      XCTAssertTrue(studio.sharingScope.isEmpty)
+      XCTAssertNil(studio.lesson)
+      studio.resume()
+      studio.begin()
+      try await waitForUI(for: .milliseconds(220))
+      XCTAssertEqual(studio.phase, .disconnected)
+      XCTAssertNil(studio.consent)
+      XCTAssertFalse(studio.ready || studio.connecting)
+      #if DEBUG
+        XCTAssertFalse(studio.armed)
+        XCTAssertEqual(studio.serial, 0)
+        XCTAssertEqual(studio.frameCount, 0)
+      #endif
+    }
+    print("Mac check | Stop and takeover before welcome retired both launches")
+  }
+
   @MainActor func testInsideTandem() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",

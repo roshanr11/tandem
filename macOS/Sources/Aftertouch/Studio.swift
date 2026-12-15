@@ -1763,6 +1763,12 @@ private final class SessionActivity {
 
   func intervene(_ reason: String, ns: UInt64, point: CGPoint? = nil) {
     guard link != nil else { return }
+    if connecting {
+      // There is no running task to resume. Close the interlock and retire
+      // this connection's callbacks before a late welcome or image can arrive.
+      disconnect("Connection cancelled. Choose the window again when you’re ready.")
+      return
+    }
     let pause = !["there", "cancel"].contains(reason)
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     gate.invalidate(pause: pause)
@@ -1809,7 +1815,7 @@ private final class SessionActivity {
   func cancel() { intervene("cancel", ns: DispatchTime.now().uptimeNanoseconds) }
   func settle() { intervene("there", ns: DispatchTime.now().uptimeNanoseconds) }
   func resume() {
-    guard phase == .paused else { return }
+    guard ready, phase == .paused else { return }
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     gate.resume()
     correction = nil

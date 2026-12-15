@@ -270,6 +270,44 @@ def menu_results():
                 )
 
 
+def opening_results():
+    """The early stop test measures the residual grant separately from actual edits."""
+    expected = {(s, m) for s in range(4110, 4130) for m in ("ordinary", "stop", "takeover")}
+    prior = None
+    for label, name in (("Original", "opening-12b2143"), ("Revised", "opening")):
+        data = read("control/" + name)
+        require(data["ip_filter"] is True, "Opening test requires a private desktop")
+        rows = data["trials"]
+        order = [(r["seed"], r["mode"]) for r in rows]
+        require(len(order) == len(expected) and set(order) == expected, "Missing opening pair")
+        require(prior is None or prior == order, "Opening order differs")
+        prior = order
+        for r in rows:
+            require(r["replied"] is True and r["clean_exit"] is True, "Missing opening reply")
+            if r["mode"] == "ordinary":
+                require(
+                    r["phase"] == "ready"
+                    and r["verified"] is True
+                    and r["changes"] == [["Exposure", 1]]
+                    and r["passed"] is True,
+                    "Wrong ordinary edit",
+                )
+            else:
+                require(r["changes"] == [] and r["verified"] is False, "Unexpected opening edit")
+                require(
+                    r["phase"] in {"ready", "paused", "disconnected"}
+                    and r["passed"] is (r["phase"] != "ready"),
+                    "Unexpected opening status",
+                )
+        ready = sum(r["phase"] == "ready" for r in rows if r["mode"] != "ordinary")
+        yield (
+            "Connection · " + label,
+            (
+                f"{ready}/40 ready after intervention · 0 changes in those trials · 20/20 ordinary edits verified"
+            ),
+        )
+
+
 def peer_result(row, *, original):
     """Verify a saved result. The earliest summaries lacked per-trial cue times."""
     doc = row["document"]
@@ -485,6 +523,7 @@ def overview(arms, pair):
         "Synthetic speech",
         f"{p95(r['source_to_hold_ms'] for r in voice):.2f} ms p95 to hold · {p95(r['source_to_detection_ms'] for r in voice):,.1f} ms p95 to recognition · {sum('correction' in r for r in voice)} corrections",
     )
+    yield from opening_results()
     yield from intervention_results()
     yield from menu_results()
     loopback = read("speech/loopback-brief")["rows"]

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Cancel a pending connection on Stop or takeover. A late welcome cannot clear an earlier stop. [Compare the service checks](docs/testing.md#interrupt-a-connection).
 * [Replay two cues during a redraw](docs/experiments.md#what-was-on-the-picture-when-i-said-there) without installing dependencies. Compare 160 editor trials or move the simulated cue in your own run.
 * Give a recovery hint after a Mac opening image timeout. Exercise the real transport with a missing first image before any input.
 * Refresh and check the Mac helper after a source update. Give TextEdit time to answer a busy window-list request on the first screen capture.

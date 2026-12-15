@@ -145,7 +145,8 @@ public final class Interlock: @unchecked Sendable {
     throws
   {
     try withLock {
-      guard !closed, windows.isEmpty, !ids.isEmpty, Set(ids).count == ids.count else {
+      // A delayed welcome must never activate a connection cancelled earlier.
+      guard !closed, counter == 0, windows.isEmpty, !ids.isEmpty, Set(ids).count == ids.count else {
         throw FlowError.invalid
       }
       windows = Set(ids)

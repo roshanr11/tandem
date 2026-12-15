@@ -131,9 +131,10 @@ class Service:
         if event.kind in TRACES:
             self.emit("trace", asdict(event))
 
-    async def connect(self, a: p.Connect, fence):
+    async def connect(self, a: p.Connect, fence, *, request_id: int | None = None):
         if self.opening or self.session or self.closing:
             raise Refused("Start a fresh session")
+        request_id = self.barrier if request_id is None else request_id
         self.opening = True
         try:
             settings = replace(
@@ -192,7 +193,13 @@ class Service:
             s.trace.notify = self.trace
             if self.native_pipe:
                 self.desktop.record = s.trace.add
+            # Publish the session before checking the reader's barrier. A stop
+            # during construction either wins here or reaches the session gate.
+            if request_id < self.barrier:
+                raise Refused("Connection interrupted")
             frame = await s.connect(grants, consent=a.consent, teaching=a.local_sliders)
+            if request_id < self.barrier or s.gate.paused:
+                raise Refused("Connection interrupted")
             return {"frame": frame.seq, "window": frame.surface.window, **self.status()}
         except Exception:
             if self.session:
@@ -218,9 +225,9 @@ class Service:
     def preempt(self, msg: p.Packet, ns: int) -> StopReceipt | None:
         """Called on the reader thread, before work is sent to asyncio."""
         s, a = self.session, msg.action
-        if not s or self.closing:
+        if self.closing:
             return None
-        if self.native_pipe and msg.fence >= self.desktop.fence:
+        if s and self.native_pipe and msg.fence >= self.desktop.fence:
             self.desktop.advance(msg.fence)
         cue = None
         reason = ""
@@ -230,7 +237,7 @@ class Service:
             reason = "disconnect"
         elif isinstance(a, p.Command | p.Speech):
             if isinstance(a, p.Speech) and (
-                s.muted or a.source != "microphone" or a.interval in self._stop_intervals
+                not s or s.muted or a.source != "microphone" or a.interval in self._stop_intervals
             ):
                 return None
             text = a.text
@@ -238,7 +245,7 @@ class Service:
                 address, text = self.channel.address(text, bool(s.actions.moving))
                 if address != Address.COMMAND:
                     return None
-            signal = local_signal(text, moving=bool(s.actions.moving))
+            signal = local_signal(text, moving=bool(s and s.actions.moving))
             if isinstance(a, p.Speech) and wait_for_phrase(
                 text, final=a.final, held=s.gate.suspended
             ):
@@ -260,21 +267,26 @@ class Service:
                     self._stop_intervals.add(a.interval)
                     if len(self._stop_intervals) > 512:
                         self._stop_intervals = {a.interval}
-        elif isinstance(a, p.Composing):
+        elif s and isinstance(a, p.Composing):
             s.composing(a.ns)
-        elif isinstance(a, p.Onset):
+        elif s and isinstance(a, p.Onset):
             if self.channel.armed:
                 s.voice_onset(a.ns)
-        elif (
-            isinstance(a, p.Physical)
-            and a.human
-            and (s.gate.enabled or a.event in ("escape", "failure"))
-        ):
-            if not s.gate.paused or a.event in ("escape", "failure"):
+        elif isinstance(a, p.Physical) and a.human:
+            if (
+                not s
+                or self.opening
+                or (s.gate.enabled and not s.gate.paused)
+                or a.event in ("escape", "failure")
+            ):
                 reason = {"failure": "host", "escape": "escape"}.get(a.event, "takeover")
         if reason:
-            self.barrier = msg.id
-            return s.brake_now(reason, cue_ns=cue, received_ns=ns)
+            # Connect and Stop can reach this reader before the loop handles
+            # either. Fence older packets even if there is no session yet.
+            self.barrier = max(self.barrier, msg.id)
+            current = self.session
+            if current:
+                return current.brake_now(reason, cue_ns=cue, received_ns=ns)
         return None
 
     async def handle(self, msg: p.Packet, receipt: StopReceipt | None = None):
@@ -282,12 +294,14 @@ class Service:
         if msg.id < self.barrier or self.closing:
             raise Refused("Superseded")
         if isinstance(a, p.Connect):
-            return await self.connect(a, msg.fence)
+            return await self.connect(a, msg.fence, request_id=msg.id)
         if a.type == "status":
             return self.status()
         if a.type == "disconnect" or (receipt and receipt.reason == "disconnect"):
             await self.close()
             return {"status": "disconnected", "message": "Disconnected"}
+        if s is None and msg.id == self.barrier:
+            return {"status": "disconnected", "message": "No window is connected."}
         if not s or not s.grants:
             raise Refused("Connect first")
         if self.native_pipe and msg.fence < self.desktop.fence and not receipt:

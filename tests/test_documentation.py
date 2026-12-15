@@ -204,6 +204,47 @@ def test_peer_evidence_reconciles_trials_with_failure_trace(monkeypatch, fault, 
         evidence.peer_history()
 
 
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("duplicate", "Missing opening pair"),
+        ("order", "Opening order differs"),
+        ("reply", "Missing opening reply"),
+        ("ordinary", "Wrong ordinary edit"),
+        ("extra", "Unexpected opening edit"),
+        ("verdict", "Unexpected opening status"),
+    ],
+)
+def test_connection_counts_require_both_quiet_and_successful_trials(monkeypatch, fault, message):
+    from scripts import evidence
+
+    read = evidence.read
+
+    def change(name):
+        data = read(name)
+        if name == "control/opening":
+            rows = data["trials"]
+            ordinary = next(r for r in rows if r["mode"] == "ordinary")
+            stopped = next(r for r in rows if r["mode"] == "stop")
+            if fault == "duplicate":
+                rows[0] = rows[1]
+            if fault == "order":
+                rows.reverse()
+            if fault == "reply":
+                stopped["replied"] = False
+            if fault == "ordinary":
+                ordinary["changes"] = []
+            if fault == "extra":
+                stopped["changes"] = ordinary["changes"]
+            if fault == "verdict":
+                stopped["passed"] = not stopped["passed"]
+        return data
+
+    monkeypatch.setattr(evidence, "read", change)
+    with pytest.raises(ValueError, match=message):
+        list(evidence.opening_results())
+
+
 def test_timeline_separates_slider_and_last_completed_preview():
     from scripts import evidence
 

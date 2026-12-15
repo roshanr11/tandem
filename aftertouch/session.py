@@ -566,14 +566,19 @@ class Session:
             or not grants[0].control
         ):
             raise Refused("Use a local disposable canvas with a tool and an effect check")
+        # A reader can interrupt between publishing this session and its
+        # first grant. Never clear an earlier brake by configuring the gate.
+        teach_only = teaching or not grants[0].control
+        opening_epoch = self.gate.configure(
+            grants[0].surface, not teach_only, False, expected_epoch=0
+        )
         self._loop = asyncio.get_running_loop()
         self.grants = {g.surface.window: g for g in grants}
         self._grant = grants[0]
         self._started_ns = self.clock.now()
         self._budget_end_ns = self._started_ns + self.settings.session_seconds * SECOND
         self._timer = asyncio.create_task(self._lifetime())
-        self.teaching = teaching or not self.grant.control
-        self.gate.configure(self.grant.surface, not self.teaching, False)
+        self.teaching = teach_only
         if hasattr(self.desktop, "listen"):
             self.desktop.listen(lambda: self.gate.active, self._input)
         self.obs.select(self.grant.surface)
@@ -589,6 +594,8 @@ class Session:
                 if self.gate.paused or self._closed:
                     raise Refused("Connection interrupted")
                 frame = await self.obs.fresh()
+            if self._closed or self.gate.paused or self.gate.epoch != opening_epoch:
+                raise Refused("Connection interrupted")
         except Refused:
             self._scope_lost()
             raise

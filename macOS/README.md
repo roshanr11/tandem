@@ -189,6 +189,7 @@ Keep the server terminal open. Launch the app from another terminal and select *
 
 ## Stop, recover or remove
 
+* During **Connecting**, choose **Cancel** or use **Stop** in the menu bar. The attempt ends. Resume can’t start it again. Select the window again when you’re ready. The global switch becomes available after registration.
 * **Stop** or Escape twice pauses control. Command period works inside the bar. Configure F8, F13 or F18 for a switch. The function key may require fn. While listening, “stop” works without the name. Escape may also reach the application. A posted edit can still appear. Inspect before using Shift Command R to resume.
 * Mute with Shift Command M. Cancel retires the task. Handoff returns authority and keeps a cue. Shift Command D disconnects. Quit with **Quit Tandem** in the menu. Reopen with `open macOS/.build/Tandem.app`. The optional Control Shift Space shortcut can be disabled in Settings.
 * An empty picker can mean missing permission, a hidden window, private title, spanning displays or no unique match. Reopen after permission changes, uncover the document, close dialogs and reconnect. For a shortcut conflict pick another switch. For missing on-device speech check English (US) dictation assets or use typing. If the child fails after moving the checkout, rebuild from its new location. Re-signing may require fresh permission choices. Never disable Gatekeeper or system integrity protections to get it running.
