@@ -24,8 +24,8 @@ jobs:
       - run: ./scripts/offline ./demo
       - run: ./scripts/offline ./scripts/isolated python -m lab.ordinary
   macos:
-    runs-on: macos-15
-    timeout-minutes: 15
+    runs-on: macos-15-intel
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:

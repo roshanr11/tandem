@@ -57,6 +57,50 @@ extension FirstRunTests {
     try await until { launched.isTerminated }
   }
 
+  #if DEBUG
+    @MainActor func testStopRemainsOutsideScrollingContentOnShortScreens() async throws {
+      let env = ProcessInfo.processInfo.environment
+      guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
+        env["TANDEM_UI_CHECK"] == "1"
+      else { throw XCTSkip("Disposable Mac only") }
+      _ = NSApplication.shared
+      let studio = Studio(runtime: nil)
+      let previous = (studio.large, studio.showRest)
+      let panel = Panels(studio, heightLimit: 310)
+      defer {
+        panel.window.orderOut(nil)
+        (studio.large, studio.showRest) = previous
+        studio.quit()
+      }
+      studio.large = true
+      studio.phase = .paused
+      studio.showRest = true
+      studio.transcript = "Help me make it warmer, then bring out the colors."
+      studio.voiceNotice = "The microphone is off. Use the text box."
+      studio.detail = "Control paused. Resume when ready."
+      panel.show(focus: false)
+      for top in [false, true] {
+        studio.dockTop = top
+        try await until {
+          guard let stop = studio.stopMarker, let visible = studio.viewport,
+            stop.window === panel.window, visible.window === panel.window,
+            let content = panel.window.contentView
+          else { return false }
+          let button = stop.convert(stop.bounds, to: content)
+          let middle = visible.convert(visible.bounds, to: content)
+          let height = panel.window.frame.height
+          guard (300...311).contains(height), button.height >= 30, button.width >= 50,
+            content.bounds.contains(button), content.bounds.contains(middle),
+            middle.height > 90, button.intersection(middle).isEmpty
+          else { return false }
+          let screen = stop.convert(stop.bounds, to: nil)
+          return top ? screen.midY > height / 2 : screen.midY < height / 2
+        }
+      }
+      print("Mac check | stop visible on both edges at 310 points with large type")
+    }
+  #endif
+
   @MainActor func testLocalSampleWithNoWindowAndNoPermissions() async throws {
     guard let runtime = ProcessInfo.processInfo.environment["AFTERTOUCH_PYTHON"] else {
       throw XCTSkip("Point AFTERTOUCH_PYTHON at the installed runtime interpreter")
@@ -94,7 +138,19 @@ extension FirstRunTests {
     XCTAssertTrue(studio.secondary.isEmpty)
     XCTAssertFalse(studio.sliders || studio.plainText)
     studio.sliders = true
+    studio.plainText = true
+    studio.secondary = "c"
+    XCTAssertFalse(studio.sliders || studio.plainText)
+    studio.sliders = true
+    studio.secondary = "c"
     XCTAssertTrue(studio.sliders)
+    studio.secondary = ""
+    XCTAssertFalse(studio.sliders)
+    studio.secondary = "c"
+    studio.plainText = true
+    studio.selected = "d"
+    XCTAssertTrue(studio.secondary.isEmpty)
+    XCTAssertFalse(studio.sliders || studio.plainText)
   }
 
   @MainActor func testNoPermissionStateReplacesWindowSelection() {

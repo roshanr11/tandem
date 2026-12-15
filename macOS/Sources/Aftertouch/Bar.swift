@@ -53,20 +53,17 @@ struct ActionButton: ButtonStyle {
   }
 }
 
-/// A blank patch of the real bar. It has no activation or drag action.
-struct RestMarker: NSViewRepresentable {
-  let studio: Studio
-
+/// An inert point of reference for the pointer rest and visible bar region.
+struct BarRegion: NSViewRepresentable {
+  let identify: (NSView) -> Void
   func makeNSView(context: Context) -> NSView {
     let marker = NSView()
     marker.setAccessibilityElement(false)
-    studio.restMarker = marker
+    identify(marker)
     return marker
   }
 
-  func updateNSView(_ nsView: NSView, context: Context) {
-    studio.restMarker = nsView
-  }
+  func updateNSView(_ nsView: NSView, context: Context) { identify(nsView) }
 }
 
 struct Bar: View {
@@ -74,6 +71,9 @@ struct Bar: View {
   var sample: NSImage? = Welcome.sample
   @FocusState private var writing: Bool
   @State private var page = "Model"
+  @State private var middleHeight: CGFloat = 300
+  @State private var headerHeight: CGFloat = 39
+  @State private var footerHeight: CGFloat = 39
   @Environment(\.accessibilityReduceMotion) var systemQuiet
   @Environment(\.colorSchemeContrast) var systemContrast
   private var quiet: Bool { studio.reduceMotion || systemQuiet }
@@ -98,6 +98,9 @@ struct Bar: View {
         "Pauses control immediately. Say Tandem, resume now or choose Resume."
       )
       .accessibilitySortPriority(10)
+      #if DEBUG
+        .background(BarRegion { studio.stopMarker = $0 })
+      #endif
   }
 
   private var header: some View {
@@ -208,6 +211,19 @@ struct Bar: View {
           }
         }
         if studio.target != nil {
+          if let other = studio.choices.first(where: { $0.id == studio.secondary }) {
+            HStack {
+              Label("Second window · " + other.label + " · " + other.id, systemImage: "macwindow")
+                .lineLimit(2).truncationMode(.middle).help(other.label)
+              Spacer()
+              Button("Remove") { studio.secondary = "" }
+                .buttonStyle(ActionButton(compact: true))
+                .accessibilityLabel("Remove second window")
+            }
+            Text("Both windows will be visible to Tandem. Edits also allow switching between them.")
+              .foregroundStyle(Color.honey)
+              .fixedSize(horizontal: false, vertical: true)
+          }
           HStack(spacing: 20) {
             Toggle("Allow slider changes", isOn: $studio.sliders)
             if studio.acceptsText {
@@ -574,7 +590,7 @@ struct Bar: View {
             ForEach(studio.choices.filter { $0.id != studio.selected }) { item in
               Text("\(item.label) · \(item.id)").tag(item.id)
             }
-          }.onChange(of: studio.secondary) { _, _ in studio.plainText = false }
+          }
         }
         HStack(spacing: 20) {
           Stepper("\(studio.budget) requests", value: $studio.budget, in: 5...300, step: 5)
@@ -654,9 +670,8 @@ struct Bar: View {
     }
   }
 
-  private var contents: some View {
+  private var middle: some View {
     VStack(alignment: .leading, spacing: 12) {
-      header
       if let check = studio.practice {
         voiceCheck(check)
       } else if studio.connecting {
@@ -680,7 +695,7 @@ struct Bar: View {
       if studio.ready && studio.showRest && !studio.showingOptions {
         Divider()
         HStack(spacing: 14) {
-          RestMarker(studio: studio)
+          BarRegion { studio.restMarker = $0 }
             .frame(width: 84, height: 84)
             .background(Circle().strokeBorder(Color.sea, lineWidth: 1.5))
             .overlay(
@@ -702,7 +717,48 @@ struct Bar: View {
             .help("Choose My turn or Stop first. Option Command P.")
         }
       }
-      if studio.ready { footer }
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// The real panel supplies the visible height of its current display.
+  /// Measure the unconstrained column, never the scroll view's default
+  /// preferred size. Stop and Disconnect stay outside the scrolling region.
+  private var contents: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      header
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.height.rounded(.up)
+        } action: {
+          headerHeight = $0
+        }
+      if let limit = studio.panelHeight {
+        let fixed = 34 + 12 + headerHeight + (studio.ready ? 12 + footerHeight : 0)
+        let room = max(48, (limit - fixed).rounded(.down))
+        ScrollView(.vertical) {
+          middle
+            .padding(.trailing, middleHeight > room ? 9 : 0)
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.height.rounded(.up)
+            } action: {
+              middleHeight = $0
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(room, middleHeight))
+        .background(BarRegion { studio.viewport = $0 })
+      } else {
+        middle
+      }
+      if studio.ready {
+        footer
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.height.rounded(.up)
+          } action: {
+            footerHeight = $0
+          }
+      }
     }
   }
 

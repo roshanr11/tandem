@@ -32,10 +32,16 @@ struct Destination {
       // clear a new choice or carry edits over to a different window.
       plainText = false
       sliders = false
-      if secondary == selected { secondary = "" }
+      secondary = ""
     }
   }
-  @Published var secondary = ""
+  @Published var secondary = "" {
+    didSet {
+      guard secondary != oldValue else { return }
+      sliders = false
+      plainText = false
+    }
+  }
   @Published var sliders = false
   @Published var plainText = false
   @Published var handsFree = false
@@ -108,7 +114,13 @@ struct Destination {
   @AppStorage("switchKey") var keyCode = 100
   @AppStorage("useSummonKey") var useSummonKey = true
   @AppStorage("showRest") var showRest = false
+  // Set by the panel for its current display. Only the middle scrolls.
+  @Published var panelHeight: CGFloat?
+  weak var viewport: NSView?
   weak var restMarker: NSView?
+  #if DEBUG
+    weak var stopMarker: NSView?
+  #endif
   @Published private(set) var summonRegistered = false
   private let priority = Priority()
   private let speech = Voice()
@@ -402,9 +414,10 @@ struct Destination {
       do {
         let list = try await Choice.list()
         guard !ready, !connecting, practice == nil, ticket == choiceToken else { return }
-        choices = list
-        if !list.contains(where: { $0.id == selected }) { selected = "" }
+        // Window numbers can be reused between refreshes. Re-select the pair.
+        selected = ""
         secondary = ""
+        choices = list
         detail =
           list.isEmpty
           ? "No eligible windows. Open a local document."
@@ -1142,6 +1155,13 @@ struct Destination {
       window.isVisible, !marker.isHiddenOrHasHiddenAncestor,
       let screen = window.screen, let top = NSScreen.screens.first?.frame.maxY
     else { return }
+    guard let viewport, viewport.window === window, !marker.bounds.isEmpty,
+      marker.visibleRect.contains(marker.bounds),
+      viewport.bounds.contains(marker.convert(marker.bounds, to: viewport))
+    else {
+      detail = "Scroll until the whole circle is visible before parking the pointer."
+      return
+    }
     let pad = window.convertToScreen(marker.convert(marker.bounds, to: nil))
     guard
       let position = PointerRest.position(

@@ -73,14 +73,16 @@ struct Grab: NSViewRepresentable {
   let window: BarWindow
   private let studio: Studio
   private let host: NSHostingView<Bar>
+  private let heightLimit: CGFloat?
   private var inkWindow: NSPanel?
   private var initialized = false
   private var markedControl: CGRect?
   private var dragging = false
   private var resizing = false
 
-  init(_ studio: Studio) {
+  init(_ studio: Studio, heightLimit: CGFloat? = nil) {
     self.studio = studio
+    self.heightLimit = heightLimit
     let panel = BarWindow(
       contentRect: NSRect(x: 0, y: 0, width: 582, height: 200),
       styleMask: [.borderless, .nonactivatingPanel],
@@ -99,6 +101,10 @@ struct Grab: NSViewRepresentable {
     panel.backgroundColor = .clear
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     panel.sharingType = .none
+    if let screen = panel.screen ?? NSScreen.main {
+      let work = screen.visibleFrame.insetBy(dx: 12, dy: 12)
+      studio.panelHeight = min(work.height, heightLimit ?? work.height)
+    }
     host = NSHostingView(rootView: Bar(studio: studio))
     super.init()
     // Preserve SwiftUI's ideal size when measuring the panel. With no
@@ -145,6 +151,8 @@ struct Grab: NSViewRepresentable {
       return
     }
     let work = screen.visibleFrame.insetBy(dx: 12, dy: 12)
+    let limit = min(work.height, heightLimit ?? work.height)
+    if studio.panelHeight != limit { studio.panelHeight = limit }
     var box = BarPlacement.fit(
       size: size, previous: initialized ? window.frame : nil, work: work, top: studio.dockTop)
     initialized = true
@@ -166,6 +174,8 @@ struct Grab: NSViewRepresentable {
     }
     if window.frame != box { window.setFrame(box, display: true) }
   }
+
+  func windowDidChangeScreen(_ notification: Notification) { scheduleSize() }
 
   func windowWillMove(_ notification: Notification) { dragging = true }
 
