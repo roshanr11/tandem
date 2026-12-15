@@ -13,7 +13,7 @@ from PIL import Image
 
 from aftertouch import protocol as p
 from aftertouch.config import Profile
-from aftertouch.desktop.native import NativeDesktop
+from aftertouch.desktop.native import Element, NativeDesktop
 from aftertouch.gate import Kind, Stroke, Ticket
 from aftertouch.service import Service
 from aftertouch.types import Rect, Refused, Surface
@@ -38,6 +38,21 @@ from aftertouch.types import Rect, Refused, Surface
 def test_malformed_packets(line):
     with pytest.raises(ValueError):
         p.packet(line)
+
+
+def test_checkboxes_are_observations_only():
+    data = dict(name="Show original", role="button", rect=[2, 4, 14, 24], ref="e2")
+    for value in (False, True, None):
+        element = Element.model_validate_json(json.dumps(data | {"checked": value}))
+        control = element.control()
+        assert control.checked is value and control.press_index is None
+    for invalid in (0, 1, 2, "yes"):
+        with pytest.raises(ValueError):
+            Element.model_validate_json(json.dumps(data | {"checked": invalid}))
+    with pytest.raises(Refused):
+        Element.model_validate_json(
+            json.dumps(data | {"checked": True, "role": "slider"})
+        ).control()
 
 
 def test_codec():

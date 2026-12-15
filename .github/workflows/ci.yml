@@ -20,7 +20,7 @@ jobs:
             fonts-dejavu-core fonts-open-sans libgl1 libegl1 tesseract-ocr-eng mousepad espeak-ng ffmpeg libseccomp2
       - run: uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
       - run: .venv/bin/ruff check && .venv/bin/ruff format --check
-      - run: ./scripts/offline ./scripts/isolated pytest -q
+      - run: ./scripts/offline ./scripts/isolated pytest -q --tb=short
       - run: ./scripts/offline ./demo
       - run: ./scripts/offline ./scripts/isolated python -m lab.ordinary
   macos:

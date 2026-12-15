@@ -146,6 +146,12 @@ class MissingReview(Exception):
     def __init__(self, session, status):
         self.status = status
         self.trace = [asdict(event) for event in session.trace.snapshot()]
+        stages = [e["kind"] for e in self.trace if e["kind"] != "frame"][-8:]
+        failure = next(
+            (e["data"]["failure"] for e in reversed(self.trace) if e["kind"] == "scope_lost"),
+            None,
+        )
+        super().__init__(f"{status} (scope {failure}, stages {stages})")
 
 
 async def request(s, messages, command):

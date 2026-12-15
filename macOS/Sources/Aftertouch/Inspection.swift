@@ -178,6 +178,7 @@ struct Field: Encodable, Equatable {
   let rect: [Int]
   let focused: Bool
   let enabled: Bool
+  var checked: Bool?
   var value: Double?
   var low: Double?
   var high: Double?
@@ -246,6 +247,42 @@ final class Inspection {
     }
   }
 
+  /// Read related attributes in one round trip. This is never a cache.
+  /// A missing attribute and a failed read have different meanings, just
+  /// like the single-read path. Fall back only for an unsupported batch
+  /// API or an ambiguous null, never to paper over a transport failure.
+  static func attributes(_ node: AXUIElement, _ names: [String]) throws -> [String: CFTypeRef] {
+    var raw: CFArray?
+    let status = AXUIElementCopyMultipleAttributeValues(
+      node, names as CFArray, AXCopyMultipleAttributeOptions(rawValue: 0), &raw)
+    var result = [String: CFTypeRef]()
+    if status == .notImplemented {
+      for key in names { result[key] = try read(node, key) }
+      return result
+    }
+    guard status == .success, let values = raw as? [AnyObject], values.count == names.count else {
+      throw ReadFailure(attribute: "attributes", status: status.rawValue)
+    }
+    for (key, value) in zip(names, values) {
+      if CFGetTypeID(value) == CFNullGetTypeID() {
+        result[key] = try read(node, key)
+      } else if CFGetTypeID(value) == AXValueGetTypeID(),
+        AXValueGetType(value as! AXValue) == .axError
+      {
+        var error = AXError.failure
+        guard AXValueGetValue(value as! AXValue, .axError, &error) else {
+          throw FlowError.invalid
+        }
+        guard error == .noValue || error == .attributeUnsupported else {
+          throw ReadFailure(attribute: key, status: error.rawValue)
+        }
+      } else {
+        result[key] = value
+      }
+    }
+    return result
+  }
+
   static func attribute<T>(_ element: AXUIElement, _ key: String, _ type: T.Type) throws -> T? {
     try read(element, key) as? T
   }
@@ -258,7 +295,8 @@ final class Inspection {
   }
 
   static func shape(_ element: AXUIElement) throws -> CGRect? {
-    guard let p = try read(element, "AXPosition"), let s = try read(element, "AXSize"),
+    let values = try attributes(element, ["AXPosition", "AXSize"])
+    guard let p = values["AXPosition"], let s = values["AXSize"],
       CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID()
     else { return nil }
     var pt = CGPoint.zero
@@ -309,11 +347,15 @@ final class Inspection {
     let map = [
       "AXSlider": "slider", "AXButton": "button", "AXTextArea": "text",
       "AXTextField": "text", "AXLink": "link", "AXMenuButton": "menu",
+      "AXCheckBox": "button", "AXRadioButton": "button", "AXPopUpButton": "menu",
     ]
     guard let kind = map[role], let r = try Self.shape(element), target.bounds.contains(r) else {
       return nil
     }
-    let title = try Self.attribute(element, "AXTitle", String.self) ?? ""
+    // A popup's title can be the selected content rather than a stable
+    // label. Use a description or a linked title for these controls.
+    let title =
+      role == "AXPopUpButton" ? "" : try Self.attribute(element, "AXTitle", String.self) ?? ""
     var label = title
     if label.isEmpty {
       do {
@@ -336,12 +378,13 @@ final class Inspection {
     if label.isEmpty {
       if role == "AXTextArea" { label = "Document" } else { return nil }
     }
-    let rawEnabled = try Self.read(element, "AXEnabled")
+    let flags = try Self.attributes(element, ["AXEnabled", "AXFocused"])
+    let rawEnabled = flags["AXEnabled"]
     if let rawEnabled, CFGetTypeID(rawEnabled) != CFBooleanGetTypeID() {
       throw FlowError.invalid
     }
     let declared = rawEnabled as? Bool
-    let focus = try Self.attribute(element, "AXFocused", Bool.self) ?? false
+    let focus = flags["AXFocused"] as? Bool ?? false
     // Some NSTextViews omit AXEnabled. Require positive support for *both*
     // editing operations on a focused local document in that case. An
     // explicit disabled value is final. A failed read still propagates.
@@ -353,11 +396,21 @@ final class Inspection {
     var result = Field(
       name: String(label.prefix(128)), role: kind, ref: token(for: element),
       rect: r.logical, focused: focus, enabled: enabled)
+    // Represent a checkbox only when the state is explicit. Mixed
+    // or missing values are not "off". No press method is exposed.
+    if role == "AXCheckBox" {
+      guard let raw = try Self.attribute(element, "AXValue", NSNumber.self),
+        raw.doubleValue == 0 || raw.doubleValue == 1
+      else { return nil }
+      result.checked = raw.boolValue
+    }
     if role == "AXSlider" {
-      result.value = try Self.attribute(element, "AXValue", NSNumber.self)?.doubleValue
-      result.low = try Self.attribute(element, "AXMinValue", NSNumber.self)?.doubleValue
-      result.high = try Self.attribute(element, "AXMaxValue", NSNumber.self)?.doubleValue
-      let increment = try Self.attribute(element, "AXValueIncrement", NSNumber.self)?.doubleValue
+      let range = try Self.attributes(
+        element, ["AXValue", "AXMinValue", "AXMaxValue", "AXValueIncrement"])
+      result.value = (range["AXValue"] as? NSNumber)?.doubleValue
+      result.low = (range["AXMinValue"] as? NSNumber)?.doubleValue
+      result.high = (range["AXMaxValue"] as? NSNumber)?.doubleValue
+      let increment = (range["AXValueIncrement"] as? NSNumber)?.doubleValue
       result.step = increment.flatMap { $0 > 0 ? $0 : nil } ?? 1
     }
     if role == "AXTextArea", focus, text {
@@ -395,10 +448,11 @@ final class Inspection {
     while let node = stack.popLast() {
       visited += 1
       guard visited <= 400 else { throw FlowError.unavailable }
-      guard let role = try Self.attribute(node, "AXRole", String.self) else {
+      let kind = try Self.attributes(node, ["AXRole", "AXSubrole"])
+      guard let role = kind["AXRole"] as? String else {
         throw FlowError.stale
       }
-      let sub = try Self.attribute(node, "AXSubrole", String.self) ?? ""
+      let sub = kind["AXSubrole"] as? String ?? ""
       if ["AXSheet", "AXDialog", "AXWebArea", "AXPopover", "AXMenu"].contains(role)
         || ["AXSecureTextField", "AXDialog", "AXSystemDialog"].contains(sub)
       {

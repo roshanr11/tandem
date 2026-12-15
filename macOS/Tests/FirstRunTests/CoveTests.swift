@@ -30,6 +30,59 @@ extension FirstRunTests {
     XCTAssertFalse(source == edited)
   }
 
+  @MainActor func testFastChangesAndOriginalComparisonKeepTheLatestPreview() async throws {
+    _ = NSApplication.shared
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Art/Point-Reyes.png")
+    let sample = try Photo(url: file)
+    let canvas = try Canvas(sample, sample: true)
+    defer { canvas.close() }
+    let content = try XCTUnwrap(canvas.window?.contentView)
+    var nodes = [content]
+    var views = [NSView]()
+    while let view = nodes.popLast() {
+      views.append(view)
+      nodes.append(contentsOf: view.subviews)
+    }
+    let sliders = views.compactMap { $0 as? NSSlider }
+    let controls = views.compactMap { $0 as? NSButton }
+    let slider = try XCTUnwrap(sliders.first { $0.tag == 0 })
+    let compare = try XCTUnwrap(controls.first { $0.title == "Show original" })
+    let export = try XCTUnwrap(controls.first { $0.title == "Export PNG…" })
+    let preview = try XCTUnwrap(views.compactMap { $0 as? NSImageView }.first)
+    let original = try XCTUnwrap(preview.image)
+    for value in [1, 7, -5, 8, 9, 31] {
+      slider.integerValue = value
+      XCTAssertTrue(slider.sendAction(slider.action, to: slider.target))
+      XCTAssertFalse(export.isEnabled)
+    }
+    try await until { export.isEnabled }
+    XCTAssertEqual(slider.integerValue, 31)
+    let edited = try XCTUnwrap(preview.image?.tiffRepresentation)
+    let expected = NSImage(cgImage: try sample.render(Grade(saturation: 31)), size: .zero)
+    XCTAssertTrue(edited == expected.tiffRepresentation)
+    XCTAssertFalse(edited == original.tiffRepresentation)
+    // Show the original while an edit is rendering. No stuck results
+    // may overwrite the comparison, and no export is possible during it.
+    canvas.back()
+    compare.performClick(nil)
+    XCTAssertTrue(preview.image === original)
+    XCTAssertFalse(export.isEnabled)
+    XCTAssertTrue(sliders.allSatisfy { !$0.isEnabled })
+    XCTAssertEqual(slider.integerValue, 9)
+    compare.performClick(nil)
+    try await until { export.isEnabled }
+    XCTAssertTrue(sliders.allSatisfy { $0.isEnabled })
+    let undone = NSImage(cgImage: try sample.render(Grade(saturation: 9)), size: .zero)
+    XCTAssertTrue(preview.image?.tiffRepresentation == undone.tiffRepresentation)
+    canvas.forward()
+    try await until { export.isEnabled }
+    XCTAssertTrue(preview.image?.tiffRepresentation == edited)
+    canvas.resetAll()
+    XCTAssertTrue(preview.image === original)
+  }
+
   @MainActor func testDisposableCove() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -90,6 +143,9 @@ extension FirstRunTests {
     }
     print("Mac check | found three named sliders, before any window image")
     let beforeCapture = try inspector.inspect()
+    let comparison = try XCTUnwrap(beforeCapture.fields.first { $0.name == "Show original" })
+    XCTAssertEqual(comparison.role, "button")
+    XCTAssertEqual(comparison.checked, false)
     let startup = try XCTUnwrap(beforeCapture.fields.first { $0.name == "Warmth" })
     let primary = try XCTUnwrap(NSScreen.screens.first)
     let r = startup.rect

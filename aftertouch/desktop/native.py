@@ -43,11 +43,14 @@ class Element(FrozenModel):
     step: float = Field(default=1, gt=0)
     focused: bool = False
     enabled: bool = True
+    checked: bool | None = None
     content: str | None = Field(default=None, max_length=8192)
     caret: int | None = Field(default=None, ge=0, le=8192)
     selection: tuple[int, int] | None = None
 
     def control(self):
+        if self.checked is not None and self.role != Role.BUTTON:
+            raise Refused("Only a switch can have a checked state")
         return Control(**{**self.model_dump(), "rect": Rect(*self.rect)})
 
 

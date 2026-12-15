@@ -117,7 +117,9 @@ extension FirstRunTests {
     }
     let view = ui.view()
     if view["permission.screen"] != nil || view["permission.access"] != nil {
-      print("Mac check | release stopped at a permission boundary without prompting")
+      print(
+        "Mac check | release stopped without prompting | screen required \(view["permission.screen"] != nil) | accessibility required \(view["permission.access"] != nil)"
+      )
       XCTAssertNil(ui.button(.teach))
       return
     }

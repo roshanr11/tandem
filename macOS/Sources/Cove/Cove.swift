@@ -4,6 +4,13 @@ import UniformTypeIdentifiers
 /// Independent user interface. All edits flow from ordinary slider actions.
 @MainActor final class Canvas: NSWindowController {
   private let photo: Photo
+  private let renderer: PhotoRenderer
+  private let original: NSImage
+  private let compare = NSButton(checkboxWithTitle: "Show original", target: nil, action: nil)
+  private let export = NSButton(title: "Export PNG…", target: nil, action: nil)
+  private var rendering = false
+  private var rendered: Grade? = Grade()
+  private var comparing: Bool { compare.state == .on }
   private let imageView = NSImageView()
   private let message = NSTextField(labelWithString: "")
   private var grade = Grade()
@@ -17,6 +24,8 @@ import UniformTypeIdentifiers
 
   init(_ picture: Photo, sample: Bool) throws {
     photo = picture
+    renderer = PhotoRenderer(picture)
+    original = NSImage(cgImage: try picture.render(Grade(), limit: 1920), size: .zero)
     let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 750)
     let width = min(1080, screen.width - 32)
     let height = max(378, min(580, screen.height - 305))
@@ -51,7 +60,7 @@ import UniformTypeIdentifiers
     side.translatesAutoresizingMaskIntoConstraints = false
     side.orientation = .vertical
     side.alignment = .leading
-    side.spacing = 12
+    side.spacing = 9
     tools.addSubview(side)
     let title = label("Light & color", size: 19, weight: .semibold)
     side.addArrangedSubview(title)
@@ -83,11 +92,17 @@ import UniformTypeIdentifiers
     message.textColor = mint
     message.lineBreakMode = .byTruncatingTail
     message.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    compare.target = self
+    compare.action = #selector(compareOriginal)
+    compare.toolTip = "Compare with the original. Uncheck to return to your edit."
+    compare.setAccessibilityIdentifier("preview.original")
+    side.addArrangedSubview(compare)
     side.addArrangedSubview(message)
     let undo = NSButton(title: "Undo", target: self, action: #selector(back))
     let reset = NSButton(title: "Reset", target: self, action: #selector(resetAll))
-    let save = NSButton(title: "Export PNG…", target: self, action: #selector(saveCopy))
-    let buttons = NSStackView(views: [undo, reset, NSView(), save])
+    export.target = self
+    export.action = #selector(saveCopy)
+    let buttons = NSStackView(views: [undo, reset, NSView(), export])
     buttons.spacing = 4
     side.addArrangedSubview(buttons)
     NSLayoutConstraint.activate([
@@ -105,7 +120,7 @@ import UniformTypeIdentifiers
       buttons.widthAnchor.constraint(equalTo: side.widthAnchor),
       message.widthAnchor.constraint(lessThanOrEqualTo: side.widthAnchor),
     ])
-    imageView.image = NSImage(cgImage: try photo.render(grade, limit: 1920), size: .zero)
+    imageView.image = original
   }
 
   required init?(coder: NSCoder) { fatalError("Use an image") }
@@ -125,19 +140,58 @@ import UniformTypeIdentifiers
       }
     }
     guard requested != grade else { return }
-    guard let rendered = try? photo.render(requested, limit: 1920) else {
-      message.stringValue = "Couldn’t render this change."
-      return
-    }
     if remember {
       undoStack.append(grade)
       if undoStack.count > 256 { undoStack.removeFirst() }
       redoStack.removeAll()
     }
     grade = requested
-    imageView.image = NSImage(cgImage: rendered, size: .zero)
+    refreshPreview()
+  }
+
+  private func present(_ image: NSImage, grade ready: Grade) {
+    rendered = ready
+    imageView.image = image
+    export.isEnabled = !comparing
     message.stringValue =
-      grade == Grade() ? "Original colors" : "Edited · export to keep this version"
+      comparing
+      ? "Original · edits are still here"
+      : ready == Grade() ? "Original colors" : "Edited · export to keep this version"
+  }
+
+  /// At most one render runs. Intermediate grades can disappear during a
+  /// rapid drag, and an old result must never overwrite a newer preview.
+  private func refreshPreview() {
+    if comparing || grade == Grade() {
+      present(original, grade: Grade())
+      return
+    }
+    export.isEnabled = false
+    message.stringValue = "Updating preview…"
+    guard !rendering else { return }
+    rendering = true
+    let requested = grade
+    Task { [weak self, renderer] in
+      let result = await renderer.preview(requested)
+      guard let self else { return }
+      self.rendering = false
+      guard !self.comparing, self.grade == requested else {
+        self.refreshPreview()
+        return
+      }
+      guard let result else {
+        self.rendered = nil
+        self.imageView.image = nil
+        self.message.stringValue = "Preview unavailable. Adjust again or reset."
+        return
+      }
+      self.present(NSImage(cgImage: result, size: .zero), grade: requested)
+    }
+  }
+
+  @objc func compareOriginal() {
+    for row in rows { row.0.isEnabled = !comparing }
+    refreshPreview()
   }
 
   @objc private func change(_ slider: NSSlider) {
@@ -161,7 +215,7 @@ import UniformTypeIdentifiers
   @objc func resetAll() { display(Grade(), remember: true) }
 
   @objc func saveCopy() {
-    guard let window else { return }
+    guard let window, !comparing, rendered == grade, export.isEnabled else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.png]
     panel.nameFieldStringValue = photo.name + " – edit.png"

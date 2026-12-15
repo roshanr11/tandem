@@ -5,13 +5,24 @@ import UniformTypeIdentifiers
 
 /// Cove is a standalone editor. It has no IPC or knowledge of the assistant.
 /// Keep one original and always render from it. Export never rewrites input.
-struct Grade: Equatable {
+struct Grade: Equatable, Sendable {
   var saturation = 0
   var exposure = 0
   var warmth = 0
 }
 
 enum ImageProblem: Error { case unreadable, existing, export }
+
+/// The original image and context are immutable references. Core Image
+/// renders here, outside the AppKit slider action and accessibility reply.
+actor PhotoRenderer {
+  let photo: Photo
+  init(_ photo: Photo) { self.photo = photo }
+
+  func preview(_ grade: Grade) -> CGImage? {
+    try? photo.render(grade, limit: 1920)
+  }
+}
 
 struct Photo {
   let original: CIImage
