@@ -168,40 +168,54 @@ final class FirstRunTests: XCTestCase {
       throw XCTSkip("No existing Screen Recording and Accessibility grants. Verified denial only.")
     }
 
-    // Require a unique match to our exact editor process and synthetic name.
-    var candidates: [Choice] = []
-    // Initial animation can still change size after isFinishedLaunching.
-    // Require two consecutive stable observations before selecting a window.
+    // Before selecting or granting anything, require two consecutive matches
+    // across both APIs. An early SCWindow can change as the app lays out its
+    // first document. Never follow a new window once selection is complete.
+    let application = AXUIElementCreateApplication(editor.processIdentifier)
+    guard AXUIElementSetMessagingTimeout(application, 0.16) == .success
+    else { throw FlowError.unavailable }
+    let opening = ContinuousClock.now
     var previous: Choice?
-    for _ in 0..<24 {
+    var selectedDocument: Choice?
+    var waitingFor = "window"
+    var checks = 0
+    while ContinuousClock.now < opening + .seconds(20) {
+      guard !editor.isTerminated else { throw FlowError.lost }
+      if checks > 0 { try await Task.sleep(for: .milliseconds(350)) }
+      checks += 1
+      let priorMatch = previous
+      previous = nil
+      waitingFor = "activation"
+      guard editor.isActive else { continue }
+      waitingFor = "window"
       let poll = try await Choice.list().filter {
         $0.pid == editor.processIdentifier && $0.bundle == bundle
           && [$0.title, $0.title + ".txt"].contains(file.lastPathComponent)
       }
-      if poll.count == 1, let found = poll.first, let last = previous,
-        last.id == found.id, last.bounds == found.bounds, last.title == found.title
-      {
-        candidates = poll
-        break
-      }
-      previous = poll.count == 1 ? poll.first : nil
-      try await Task.sleep(for: .milliseconds(350))
-    }
-    guard candidates.count == 1, let target = candidates.first else { throw FlowError.lost }
-    // ScreenCaptureKit can see a stable window before TextEdit is ready to
-    // answer even its first AXWindows request. Wait for the two APIs to
-    // agree on this new test document before running the real inspector.
-    let application = AXUIElementCreateApplication(target.pid)
-    guard AXUIElementSetMessagingTimeout(application, 0.16) == .success
-    else { throw FlowError.unavailable }
-    try await until {
-      guard editor.isActive,
-        let window = try? Inspection.object(application, "AXFocusedWindow"),
+      guard poll.count == 1, let found = poll.first else { continue }
+      waitingFor = "accessibility"
+      guard let window = try? Inspection.object(application, "AXFocusedWindow"),
         let title = try? Inspection.attribute(window, "AXTitle", String.self),
         let shape = try? Inspection.shape(window)
-      else { return false }
-      return title == target.title && shape == target.bounds
+      else { continue }
+      waitingFor = "document"
+      guard title == found.title else { continue }
+      waitingFor = "geometry"
+      guard shape == found.bounds, editor.isActive else { continue }
+      waitingFor = "stability"
+      previous = found
+      if let last = priorMatch, last.id == found.id, last.bounds == found.bounds,
+        last.title == found.title
+      {
+        selectedDocument = found
+        break
+      }
     }
+    guard let target = selectedDocument else {
+      print("Mac check | TextEdit still awaiting \(waitingFor) after \(checks) checks")
+      throw FlowError.lost
+    }
+    print("Mac check | TextEdit agreed across APIs in \(checks) checks")
     let inspection = Inspection(choice: target, allowText: true)
     try target.current()
     let first = try inspection.inspect()

@@ -109,7 +109,7 @@ extension FirstRunTests {
     guard editor.bundleIdentifier == bundle,
       !before.contains(where: { $0.processIdentifier == editor.processIdentifier })
     else { throw FlowError.refused }
-    defer { editor.terminate() }
+    defer { if !editor.isTerminated { editor.terminate() } }
     try await until { editor.isFinishedLaunching && editor.isActive }
     print("Mac check | opened bundled Cove with the disposable illustration")
     var target: Choice?
@@ -310,5 +310,9 @@ extension FirstRunTests {
     studio.disconnect()
     XCTAssertTrue(studio.sharingScope.isEmpty)
     print("Mac check | teaching reported an outside slider change and waited for Next step")
+    // Let this disposable process finish closing before the next test
+    // launches TextEdit. Its focus transition belongs to this test.
+    editor.terminate()
+    try await until { editor.isTerminated }
   }
 }

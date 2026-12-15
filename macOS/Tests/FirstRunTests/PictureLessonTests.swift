@@ -178,12 +178,29 @@ extension FirstRunTests {
     try await until { studio.detail == "Guide closed." }
     studio.enable()
     try await until { studio.phase == .ready && !studio.teaching }
+    #if DEBUG
+      var releasePreview: CheckedContinuation<Void, Never>?
+      defer { releasePreview?.resume() }
+      lesson.beforeComparison = {
+        await withCheckedContinuation { releasePreview = $0 }
+      }
+    #endif
     ask("Help me bring out the colors")
     try await until { studio.guide?.edit == "Saturation  0 → 1" && studio.phase == .ready }
     let preview = try XCTUnwrap(studio.guide)
     try await Task.sleep(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, 1)
+    #if DEBUG
+      try await until { releasePreview != nil && lesson.previewMessage != nil }
+      XCTAssertNil(lesson.comparison)
+      XCTAssertFalse(lesson.showingPreview)
+      XCTAssertEqual(lesson.revision, 1)
+      lesson.beforeComparison = nil
+      releasePreview?.resume()
+      releasePreview = nil
+    #endif
     try await until { lesson.comparison != nil }
+    XCTAssertNil(lesson.previewMessage)
     let proof = try XCTUnwrap(lesson.comparison)
     XCTAssertEqual(proof.proposal.control, .saturation)
     let illustration = try example()
@@ -249,8 +266,15 @@ extension FirstRunTests {
     XCTAssertEqual(lesson.revision, settled + 1)
     print("Mac check | delayed cue, one fresh correction, stale choice ignored")
     studio.changePace(initialPace)
+    let asked = ContinuousClock.now
     ask("Help me raise exposure by one")
+    try await until { studio.guide?.picture?.control == .exposure && studio.phase == .ready }
+    print("Mac check | exposure offer after \(asked.duration(to: .now))")
     try await until { lesson.comparison != nil && studio.phase == .ready }
+    #if DEBUG
+      print("Mac check | exposure comparison after \(try XCTUnwrap(lesson.previewTime))")
+    #endif
+    XCTAssertNil(lesson.previewMessage)
     let light = try XCTUnwrap(lesson.comparison)
     XCTAssertEqual(light.proposal.control, .exposure)
     let skipped = try XCTUnwrap(studio.guide)

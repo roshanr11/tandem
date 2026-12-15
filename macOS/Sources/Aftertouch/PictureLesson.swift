@@ -26,13 +26,17 @@ import SwiftUI
   }
   @Published private(set) var comparison: Comparison?
   @Published private(set) var showingPreview = false
+  @Published private(set) var previewMessage: String?
   private var pending: Task<Void, Never>?
   private var candidate = UUID()
   #if DEBUG
     enum PreviewCheck: String {
-      case idle, blocked, observation, rendering, unavailable, superseded, displayed, discarded
+      case idle, blocked, observation, scheduled, rendering, unavailable, superseded, displayed,
+        discarded
     }
     private(set) var previewCheck = PreviewCheck.idle
+    private(set) var previewTime: Duration?
+    var beforeComparison: (() async -> Void)?
   #endif
   var displayed: NSImage { showingPreview ? comparison?.image ?? image : image }
   @Published private(set) var highlighted: PictureControl?
@@ -111,7 +115,10 @@ import SwiftUI
       return
     }
     #if DEBUG
-      previewCheck = .rendering
+      previewCheck = .scheduled
+      previewTime = nil
+      let started = ContinuousClock.now
+      let beforeComparison = self.beforeComparison
     #endif
     var target = grade
     switch proposal.control {
@@ -122,16 +129,43 @@ import SwiftUI
     let version = revision
     let id = candidate
     let renderer = self.renderer
-    pending = Task { [weak self, target] in
+    pending = Task(priority: .userInitiated) { [weak self, target] in
       guard !Task.isCancelled else { return }
-      let sample = await renderer.checked(target)
+      let notice = Task { @MainActor [weak self] in
+        try await Task.sleep(for: .milliseconds(300))
+        guard !Task.isCancelled, let self, !self.closed, self.candidate == id,
+          self.comparison == nil, gate.fence == fence, gate.active, !gate.isHeld,
+          !gate.adjusting
+        else { return }
+        self.previewMessage = "Preparing preview…"
+      }
+      defer { notice.cancel() }
+      #if DEBUG
+        await beforeComparison?()
+        guard !Task.isCancelled else { return }
+        self?.previewCheck = .rendering
+      #endif
+      // A comparison is never an observation. Do not draw and hash a
+      // second copy. A real edit still renders and fingerprints fresh pixels.
+      let sample = await renderer.preview(target)
       guard !Task.isCancelled, let self, !self.closed, self.candidate == id else { return }
-      guard let sample, self.revision == version, self.complete,
+      #if DEBUG
+        self.previewTime = started.duration(to: .now)
+      #endif
+      if self.previewMessage != nil { self.previewMessage = nil }
+      guard self.revision == version, self.complete,
         gate.fence == fence, gate.active, !gate.isHeld, !gate.adjusting
       else {
         #if DEBUG
-          self.previewCheck = sample == nil ? .unavailable : .superseded
+          self.previewCheck = .superseded
         #endif
+        return
+      }
+      guard let sample else {
+        #if DEBUG
+          self.previewCheck = .unavailable
+        #endif
+        self.previewMessage = "Preview unavailable. No change made."
         return
       }
       #if DEBUG
@@ -139,7 +173,7 @@ import SwiftUI
       #endif
       self.comparison = Comparison(
         id: id, proposal: proposal,
-        image: NSImage(cgImage: sample.image, size: .zero),
+        image: NSImage(cgImage: sample, size: .zero),
         revision: version, fence: fence)
     }
   }
@@ -151,6 +185,7 @@ import SwiftUI
     pending?.cancel()
     pending = nil
     candidate = UUID()
+    if previewMessage != nil { previewMessage = nil }
     if showingPreview { showingPreview = false }
     if comparison != nil { comparison = nil }
   }
@@ -337,7 +372,8 @@ struct PictureCard: View {
         Image(systemName: "lock.shield").foregroundStyle(Color.sea)
         Text(
           lesson.showingPreview
-            ? "Preview only. No edit applied." : "Only this picture. Resets on disconnect."
+            ? "Preview only. No edit applied."
+            : (lesson.previewMessage ?? "Only this picture. Resets on disconnect.")
         )
         .foregroundStyle(.white.opacity(studio.contrast ? 1 : 0.8))
         .fixedSize(horizontal: false, vertical: true)
