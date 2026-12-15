@@ -231,6 +231,7 @@ class Panel(QWidget):
         self.scope = label("scope", scope)
         head.addWidget(self.scope)
         head.addStretch(1)
+        self.local_commands = provider == "Local commands"
         self.flow = label("muted", ("Synthetic speech   ·   " if synthetic else "") + provider)
         head.addWidget(self.flow)
         self.usage = label("muted", "")
@@ -355,9 +356,22 @@ class Panel(QWidget):
             "Next step", "next", "Continue without applying a change", small=True
         )
         self.dismiss = self.button("End guide", "end-guide", "Dismiss suggestion", small=True)
+        self.topics = []
+        self.menu_id = ""
+        self.topic_press = None
+        for position in range(1, 4):
+            b = QPushButton()
+            b.setProperty("small", True)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.setObjectName("explore-" + str(position))
+            b.pressed.connect(lambda pos=position: self._press_topic(pos))
+            b.clicked.connect(lambda checked=False, pos=position: self._pick_topic(pos))
+            b.hide()
+            self.topics.append(b)
         for item in (
             self.step_count,
             self.advice,
+            *self.topics,
             self.change,
             self.apply,
             self.again,
@@ -506,6 +520,7 @@ class Panel(QWidget):
             self.show_samples({"active": False})
         self.sample_box.setEnabled(phase in {"ready", "listening"} and not self.dirty)
         self.apply.setEnabled(phase in {"ready", "listening"} and not self.dirty)
+        self._enable_topics()
         self.advance.setEnabled(phase != "working")
         self.again.setEnabled(phase != "working")
         self.stop.setEnabled(not off)
@@ -585,10 +600,49 @@ class Panel(QWidget):
             return
         self.callback("sample", pressed)
 
+    def _press_topic(self, position):
+        self.topic_press = (self.menu_id, position)
+
+    def _pick_topic(self, position):
+        # Guard against a question changing under the pointer on mouse-down.
+        pressed, self.topic_press = self.topic_press, None
+        b = self.topics[position - 1]
+        if (
+            self.menu_id
+            and pressed == (self.menu_id, position)
+            and not self.dirty
+            and b.isVisible()
+            and b.isEnabled()
+        ):
+            self.callback("explore", pressed)
+
+    def _enable_topics(self):
+        for b in self.topics:
+            b.setEnabled(not self.dirty and self.active in {"ready", "teaching", "listening"})
+
+    def _show_topics(self, menu):
+        self.topic_press = None
+        self.menu_id = menu["id"] if menu else ""
+        titles = menu["titles"] if menu else []
+        for i, button in enumerate(self.topics):
+            title = titles[i] if i < len(titles) else ""
+            button.setVisible(bool(title))
+            button.setText(f"{i + 1}  {title}" if title else "")
+            button.setAccessibleName(f"Show option {i + 1}, {title}" if title else "")
+            hint = (
+                f"Show and explain this control. No edit. Or say “Show option {i + 1}”."
+                if title
+                else ""
+            )
+            button.setToolTip(hint)
+            button.setAccessibleDescription(hint)
+        self._enable_topics()
+
     def show_step(self, data):
         self.review_token = ""
         was_asking = self.question
         self.question = bool(data["active"] and data.get("question") is True)
+        self._show_topics(data.get("explore") if self.question else None)
         if self.question or was_asking:
             self.guide.setChecked(False)
             self.guide.setEnabled(
@@ -615,10 +669,14 @@ class Panel(QWidget):
         kind = "Control" if tour else "Step"
         self.step_count.setText(f"{kind} {number} of {total}" if total else f"Step {number}")
         if self.question:
-            self.step_count.setText("Your turn")
+            self.step_count.setText("Explore" if self.menu_id else "Your turn")
+        elif tour and total == 1:
+            self.step_count.setText("Highlighted")
+        self.dismiss.setVisible(not (tour and total == 1))
         self.dismiss.setText("End tour" if tour else "End guide")
         reading = data.get("reading", "")
-        advice = reading or (("Model suggestion · " if data["from_model"] else "") + data["advice"])
+        model = data["from_model"] and not self.local_commands
+        advice = reading or (("Model suggestion · " if model else "") + data["advice"])
         self.advice.setAccessibleName(advice)
         self.advice.setToolTip(escape(advice) if "<" in advice else advice)
         self.advice.setText(advice)
@@ -824,6 +882,7 @@ class Panel(QWidget):
         if not self.dirty:
             self.reply_draft = self.question
         self.dirty = True
+        self._enable_topics()
         self.sample_box.setEnabled(False)
         self.tour.setEnabled(False)
         self.apply.setEnabled(False)

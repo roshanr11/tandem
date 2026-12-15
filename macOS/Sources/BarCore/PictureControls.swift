@@ -41,6 +41,9 @@ public final class PictureControls {
   public private(set) var receipt: InputReceipt?
   private var values = Dictionary(uniqueKeysWithValues: PictureControl.allCases.map { ($0, 0) })
   private var sequence = 0
+  // A display-only proof. A busy main thread can fall behind many identical
+  // reads. Keep one contiguous run without extending the ten input snapshots.
+  private var illustration: (first: Int, fence: Int)?
   private var snapshots = [Int: (revision: UInt64, fence: Int)]()
 
   public init() {}
@@ -53,6 +56,7 @@ public final class PictureControls {
     guard (-key.limit...key.limit).contains(value), value != self[key] else { return false }
     values[key] = value
     revision += 1
+    illustration = nil
     snapshots.removeAll(keepingCapacity: true)
     return true
   }
@@ -65,15 +69,20 @@ public final class PictureControls {
     }
     sequence = next
     snapshots = snapshots.filter { $0.key + 10 > next }
-    if rendered { snapshots[next] = (revision, fence) }
+    if rendered {
+      snapshots[next] = (revision, fence)
+      if illustration?.fence != fence { illustration = (next, fence) }
+    } else {
+      illustration = nil
+    }
     return receipt
   }
 
   /// A proposed image must start from a rendered observation. Even a
   /// round trip to the same slider values retires the original snapshot.
   func canPreview(_ proposed: PictureProposal, fence: Int) -> Bool {
-    guard let observed = snapshots[proposed.frame] else { return false }
-    return observed.revision == revision && observed.fence == fence
+    guard let run = illustration else { return false }
+    return run.fence == fence && (run.first...sequence).contains(proposed.frame)
       && self[proposed.control] == proposed.before
   }
 

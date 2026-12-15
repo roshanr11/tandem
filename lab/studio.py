@@ -422,6 +422,14 @@ class Desk:
         if generation == self.generation:
             self.show_result(answer)
 
+    async def show_option(self, menu_id, number, generation):
+        s = self.session
+        if not s or self.exit.is_set() or generation != self.generation or not self.attached:
+            return
+        answer = await s.show_option(menu_id, number)
+        if generation == self.generation:
+            self.show_result(answer)
+
     async def choose_sample(self, token, choice, generation):
         s = self.session
         if not s or self.exit.is_set() or generation != self.generation or not self.attached:
@@ -550,6 +558,21 @@ class Desk:
                 self.panel.mic.opening()
                 self.panel.message("Loading local speech recognition. Choose Cancel to stop setup.")
                 self.schedule(self.listen(self._opening, self.panel.hands_free.isChecked()))
+            return
+        if name == "explore":
+            menu_id, number = value
+            if (
+                not menu_id
+                or menu_id != self.panel.menu_id
+                or self.panel.dirty
+                or s.gate.paused
+                or s.phase not in {Phase.READY, Phase.LISTENING, Phase.TEACHING}
+            ):
+                return
+            self.generation += 1
+            self.composing = False
+            self.focus(self.editor_id)
+            self.schedule(self.show_option(menu_id, number, self.generation))
             return
         if name == "apply":
             if not s.step or not s.step.edit or self.panel.dirty or self.composing or s.gate.paused:

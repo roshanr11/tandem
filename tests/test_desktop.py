@@ -71,6 +71,62 @@ async def test_sample_buttons_on_child_protocol():
         assert client.process.returncode == 0
 
 
+async def test_explain_topic_by_button_or_speech_across_the_real_child_boundary():
+    import asyncio
+    import time
+
+    from aftertouch import protocol as p
+    from aftertouch.sdk import Client
+    from lab.environment import editor, wait_until
+
+    async with editor(48) as trial:
+        client = await Client.launch("--window", trial.surface.window, "--allow", "sliders")
+        guides, events = [], []
+
+        async def consume():
+            async for msg in client.events():
+                if msg.event == "guide" and msg.data["active"]:
+                    guides.append(msg.data)
+                if msg.event == "trace":
+                    events.append(msg.data)
+
+        watch = asyncio.create_task(consume())
+        async with client:
+            await client.connect(control=True, sliders=True)
+            for i in [0, 1]:
+                await client.command("Help me improve this picture")
+                await wait_until(lambda i=i: len(guides) == 2 * i + 1)
+                topics = guides[-1]["explore"]
+                token = topics["id"]
+                assert (await client.apply_step(token))["status"] == "held"
+                number = topics["titles"].index("Color intensity") + 1
+                if i:
+                    await client.send(p.Microphone(enabled=True))
+                    now = time.monotonic_ns()
+                    result = await client.send(
+                        p.Speech(
+                            interval="phrase",
+                            revision=1,
+                            start_ns=now,
+                            end_ns=now,
+                            text=f"Tandem, show option {number}",
+                            final=True,
+                        )
+                    )
+                else:
+                    result = await client.show_option(token, number)
+                assert result["status"] == "guided"
+                await wait_until(lambda i=i: len(guides) == 2 * i + 2)
+                cue = guides[-1]
+                assert cue["tour"] and not cue["token"] and "Saturation" in cue["advice"]
+                assert (await client.show_option(token, number))["status"] == "held"
+                assert (await client.send(p.Simple(type="status")))["usage"]["requests"] == i + 1
+                assert token not in str(events)
+        await watch
+        assert not any(e["kind"] == "dispatch" for e in events)
+        assert client.process.returncode == 0
+
+
 async def test_child_session():
     import asyncio
     import time
@@ -303,7 +359,7 @@ async def test_mid_utterance_reflow_at_live_transport(image):
         assert r["exact"] and r["document"]["actions"] == 1
 
 
-@pytest.mark.parametrize("options", [("--tour", "--clarify"), ("--follow",)])
+@pytest.mark.parametrize("options", [("--tour", "--clarify", "--topics"), ("--follow",)])
 async def test_guided_practice_verifies_the_reopened_image(options):
     import asyncio
     import sys

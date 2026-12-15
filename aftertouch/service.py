@@ -324,6 +324,8 @@ class Service:
             raise Refused("Wait for the selected window")
         if isinstance(a, p.Halt):
             return asdict(await s.stop(a.reason, a.cue_ns))
+        if isinstance(a, p.ShowOption):
+            return asdict(await s.show_option(a.id, a.number))
         if isinstance(a, p.ChooseSample):
             return asdict(await s.choose_sample(a.token, a.choice))
         if isinstance(a, p.ApplyStep):

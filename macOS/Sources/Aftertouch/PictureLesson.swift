@@ -28,6 +28,12 @@ import SwiftUI
   @Published private(set) var showingPreview = false
   private var pending: Task<Void, Never>?
   private var candidate = UUID()
+  #if DEBUG
+    enum PreviewCheck: String {
+      case idle, blocked, observation, rendering, unavailable, superseded, displayed, discarded
+    }
+    private(set) var previewCheck = PreviewCheck.idle
+  #endif
   var displayed: NSImage { showingPreview ? comparison?.image ?? image : image }
   @Published private(set) var highlighted: PictureControl?
   @Published private(set) var gold = false
@@ -90,10 +96,23 @@ import SwiftUI
   /// publish, or the session. The observed picture is always the real one.
   func prepareComparison(_ proposal: PictureProposal?, gate: Interlock) {
     discardComparison()
+    guard let proposal else { return }
     let fence = gate.fence
-    guard let proposal, !closed, gate.active, !gate.isHeld, !gate.adjusting,
-      controls.canPreview(proposal, fence: fence)
-    else { return }
+    guard !closed, gate.active, !gate.isHeld, !gate.adjusting else {
+      #if DEBUG
+        previewCheck = .blocked
+      #endif
+      return
+    }
+    guard controls.canPreview(proposal, fence: fence) else {
+      #if DEBUG
+        previewCheck = .observation
+      #endif
+      return
+    }
+    #if DEBUG
+      previewCheck = .rendering
+    #endif
     var target = grade
     switch proposal.control {
     case .saturation: target.saturation = proposal.after
@@ -104,10 +123,20 @@ import SwiftUI
     let id = candidate
     let renderer = self.renderer
     pending = Task { [weak self, target] in
-      guard !Task.isCancelled, let sample = await renderer.checked(target),
-        !Task.isCancelled, let self, !self.closed, self.candidate == id,
-        self.revision == version, self.complete, gate.fence == fence, gate.active
-      else { return }
+      guard !Task.isCancelled else { return }
+      let sample = await renderer.checked(target)
+      guard !Task.isCancelled, let self, !self.closed, self.candidate == id else { return }
+      guard let sample, self.revision == version, self.complete,
+        gate.fence == fence, gate.active, !gate.isHeld, !gate.adjusting
+      else {
+        #if DEBUG
+          self.previewCheck = sample == nil ? .unavailable : .superseded
+        #endif
+        return
+      }
+      #if DEBUG
+        self.previewCheck = .displayed
+      #endif
       self.comparison = Comparison(
         id: id, proposal: proposal,
         image: NSImage(cgImage: sample.image, size: .zero),
@@ -116,6 +145,9 @@ import SwiftUI
   }
 
   func discardComparison() {
+    #if DEBUG
+      if pending != nil { previewCheck = .discarded }
+    #endif
     pending?.cancel()
     pending = nil
     candidate = UUID()

@@ -15,6 +15,34 @@ public struct GuideStep: Equatable {
   public let edit: String
   public let token: String
   public let picture: PictureProposal?
+  public let topics: Topics?
+
+  /// Only the question identifier and one-based position may cross back.
+  /// Display copy never becomes an instruction, an edit or an approval.
+  public struct Topics: Equatable {
+    public let id: String
+    public let titles: [String]
+
+    init?(_ fields: [String: Any]) {
+      guard fields.count == 2,
+        let id = fields["id"] as? String,
+        id.range(of: #"^[a-f0-9]{32}\z"#, options: .regularExpression) != nil,
+        let titles = fields["titles"] as? [String], (2...3).contains(titles.count),
+        Set(titles.map { $0.lowercased() }).count == titles.count,
+        titles.allSatisfy({
+          $0.utf8.count <= 24
+            && $0.range(of: #"^[A-Z][a-z]+(?: [a-z]+)*\z"#, options: .regularExpression) != nil
+        })
+      else { return nil }
+      self.id = id
+      self.titles = titles
+    }
+
+    public func request(at index: Int) -> [String: Any]? {
+      guard titles.indices.contains(index) else { return nil }
+      return ["type": "show_option", "id": id, "number": index + 1]
+    }
+  }
 
   public init?(_ data: [String: Any]) {
     guard data["active"] as? Bool == true,
@@ -58,6 +86,14 @@ public struct GuideStep: Equatable {
     } else {
       picture = nil
     }
+    if let raw = data["explore"] {
+      guard asking, let fields = raw as? [String: Any], let topics = Topics(fields) else {
+        return nil
+      }
+      self.topics = topics
+    } else {
+      topics = nil
+    }
     self.number = number
     self.total = total
     self.goal = goal
@@ -71,7 +107,8 @@ public struct GuideStep: Equatable {
   }
 
   public var heading: String {
-    if question { return "Your turn" }
+    if question { return topics == nil ? "Your turn" : "Explore" }
+    if tour && total == 1 { return "Highlighted" }
     if tour { return "Control \(number) of \(total)" }
     return total == 0 ? "Step \(number)" : "Step \(number) of \(total)"
   }

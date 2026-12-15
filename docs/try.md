@@ -10,6 +10,8 @@ On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offli
 
 ## 2. Teach without touching the picture
 
+Start with the picture in **Try it here** on Mac or the Linux practice editor. Ask **“Help me improve this picture.”** What looks wrong to you? If the light feels flat, choose **Light or dark**. If the water looks washed out, choose **Color intensity**. You can also say **“Tandem, show option two”** for the second title. The numbers follow the layout, so read the current choices. Only a hint appears. You can give your own answer instead.
+
 Use the Linux practice editor. Press **F2**, type `Show me saturation`, then Return. Repeat with `Make the cue gold`, `Make the cue larger` and `Clear cue`. Look for one outline that changes in place. At this point no slider should have moved. Try `increase exposure` before allowing edits. Check the refusal.
 
 On Mac, choose **Try it here**. Ask `How do I make it warmer?` Move the highlighted Warmth slider and pause. The guide can report a stable value without running another model request. **End guide** clears the step. Ask `Show me around` for a tour. Advance one control at a time. While a control is highlighted, ask “What does this do?” Tandem uses the current cue and two fresh readings. It keeps your place without approving anything. If you were reviewing an edit, choose **Check again** for a new suggestion. During a tour, “What else is here?” moves to the next control. You can also [use a separate window](../macOS/README.md#connect-to-a-window).

@@ -203,3 +203,38 @@ async def test_no_monitor_in_control_cloud_or_serial_modes(grant, settings):
         await s.command("Help me bring out the colors")
         assert s.step and not s._practice and not s.obs.practicing
         assert bool(s.step.edit) == grant
+
+
+def test_reading_waits_while_typing_in_the_bar_and_rechecks_an_unchanged_editor():
+    r = Rig()
+    watch = cue(r)
+    assert sample(watch, r, 110, focused=False, bar_focused=True) == ""
+    assert sample(watch, r, 1250, focused=False, bar_focused=True) == ""
+    assert sample(watch, r, 1300) == ""
+    r.replace(r.items[0], value=1)
+    assert sample(watch, r, 1340) == ""
+    assert "moved from 0 to 1" in sample(watch, r, 1490)
+    assert not r.events
+
+
+@pytest.mark.parametrize("change", ["value", "selection", "document", "late", "both", "focus"])
+def test_bar_time_cannot_supplant_focus_or_credit_an_unseen_edit(change):
+    r = Rig()
+    watch = cue(r)
+    if change == "value":
+        r.replace(r.items[0], value=3)
+    if change == "selection":
+        r.replace(r.items[2], selection=(0, 2))
+    if change == "document":
+        r.state = "document-2"
+    assert (
+        sample(
+            watch,
+            r,
+            45_000 if change == "late" else 110,
+            focused=change == "both",
+            bar_focused=change != "focus",
+        )
+        is None
+    )
+    assert not r.events

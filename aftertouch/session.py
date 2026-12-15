@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 
 from . import cues as ink
-from . import guidance
+from . import explore, guidance
 from . import steering as s
 from . import tour as window_tour
 from .adapters.base import Cue, LivePlanner, ModelError, Planner, Request, bounded, model_issue
@@ -335,6 +335,10 @@ class Session:
                 self._rest("That reading changed or expired. Check the current value.")
         if self._practice:
             self._read_slider(frame)
+        if self.step and (topics := self.step.explore):
+            if topics.epoch != self.gate.epoch or not topics.visible(frame, self.clock.now()):
+                # Keep the question open so a late reply stays a suggestion.
+                self._set_step(replace(self.step, explore=None))
         if self.step and self.step.edit:
             edit = self.step.edit
             if (
@@ -2077,6 +2081,7 @@ class Session:
         mark: Mark | None = None,
         prior: guidance.Step | None = None,
         watching: guidance.Practice | None = None,
+        options: explore.Options | None = None,
     ) -> Outcome:
         """The tour has no planner, edit token, dispatch or text extraction path."""
         tour = guide.tour
@@ -2085,9 +2090,13 @@ class Session:
         if not tour.anchors:
             tour = tour.start(observed, guidance.LIMIT, mark)
             guide = replace(guide, parts=tour.names, tour=tour)
+        if options:
+            options.check(observed, self.clock.now())
         before = tour.find(observed, guide.index)
         latest = await self._tour_read(observed.ns)
         self.actions._check(ticket)
+        if options:
+            options.check(latest, self.clock.now())
         current = tour.find(latest, guide.index)
         if confirm_target(observed, latest, before) != current:
             raise Refused("That control changed. Ask me to show you around again.")
@@ -2114,6 +2123,10 @@ class Session:
                 latest.seq,
             )
         self._set_step(guidance.Step(guide, advice, "Explored a control"))
+        if options:
+            return Outcome(
+                "guided", "Here’s the control. This highlight makes no edit.", latest.seq
+            )
         if mark is not None:
             return Outcome("guided", "Here’s the highlighted control.", latest.seq)
         message = (
@@ -2224,6 +2237,9 @@ class Session:
             practice = guidance.Practice.start(
                 guide, latest, ticket, self.clock.now(), proposal, target
             )
+        options = None
+        if question and not self._live and control_snapshot(observed) == control_snapshot(latest):
+            options = explore.Options.offer(latest, ticket, self.clock.now() + guidance.LIFETIME)
         self._set_step(
             guidance.Step(
                 guide,
@@ -2233,6 +2249,7 @@ class Session:
                 from_model=model,
                 question=question,
                 fingerprint=signature,
+                explore=options,
             ),
             practice=practice,
         )
@@ -2240,7 +2257,9 @@ class Session:
         if question:
             return Outcome(
                 "guided",
-                "Answer the guide or choose End guide. Replies never approve an edit.",
+                "Answer in your own words or choose a topic. A topic only highlights a control."
+                if options
+                else "Answer the guide or choose End guide. Replies never approve an edit.",
                 latest.seq,
             )
         return Outcome("guided", "Suggestion ready. You decide what happens next.", latest.seq)
@@ -2343,6 +2362,24 @@ class Session:
         self.trace.add("outcome", self.gate.epoch, status=result.status, steps=result.steps)
         return result
 
+    async def show_option(self, menu_id: str, number: int) -> Outcome:
+        """A UI selection names a question and a slot. It carries no executable text."""
+        if type(menu_id) is not str or type(number) is not int or not 1 <= number <= 3:
+            return Outcome("held", "Choose an available topic.")
+        options = self.step.explore if self.step and self.step.question else None
+        if (
+            not options
+            or menu_id != options.id
+            or number > len(options.titles)
+            or options.fence != self.desktop.fence
+            or options.epoch != self.gate.epoch
+            or self.clock.now() >= options.expires_ns
+        ):
+            return Outcome("held", "Choose a current topic or ask for a new guide.")
+        return await self.command(
+            f"Show option {number}", expected_epoch=options.epoch, _menu_id=menu_id
+        )
+
     async def command(
         self,
         text: str,
@@ -2353,6 +2390,7 @@ class Session:
         _spoken: bool = False,
         expected_epoch: int | None = None,
         _prepared: Prepared | None = None,
+        _menu_id: str | None = None,
     ) -> Outcome:
         """Submit concurrently. A newer request invalidates a stalled older one.
 
@@ -2423,7 +2461,27 @@ class Session:
         # suggestion. Even a complete command is never dispatched as input.
         # An explicitly tagged late reply cannot become a new command.
         prompted = self.step is not None and self.step.question
-        if guidance.ANSWER.match(text) or (
+        options = None
+        position = guidance.option_number(text)
+        if position or _menu_id is not None:
+            options = self.step.explore if prompted else None
+            if (
+                not options
+                or not 1 <= position <= len(options.titles)
+                or options.epoch != epoch
+                or self.clock.now() >= options.expires_ns
+                or (
+                    _menu_id is not None
+                    and (_menu_id != options.id or options.fence != self.desktop.fence)
+                )
+            ):
+                return Outcome("held", "Choose a current topic or ask for a new guide.")
+            # An ordinal reply is a new read-only request. The native fence
+            # may advance on typing. An actual button must still have its
+            # original fence. Both require the same currently observed controls.
+            tour = options.tour(position)
+            guide = guidance.Guide(tour.names, tour=tour)
+        elif guidance.ANSWER.match(text) or (
             prompted and not guidance.is_guide(text) and not signal and not appearance
         ):
             if not self.step or not self.step.question:
@@ -2590,7 +2648,9 @@ class Session:
                 frame = await self.obs.fresh()
             self.actions._check(ticket)
             if guide and guide.tour:
-                result = await self._explore(guide, ticket, frame, cue, prior, watching)
+                if _menu_id is not None and ticket.fence != options.fence:
+                    raise Refused("This choice changed. Ask for a new guide.")
+                result = await self._explore(guide, ticket, frame, cue, prior, watching, options)
             elif guide:
                 result = await self._advise(guide, ticket, frame)
             else:

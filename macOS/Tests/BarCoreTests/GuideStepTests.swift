@@ -78,6 +78,38 @@ final class GuideStepTests: XCTestCase {
     }
   }
 
+  func testTopicsAreOnlyForOneQuestionAndOnlyReturnTheirPosition() throws {
+    let question = valid.merging(["question": true, "token": "", "edit": ""]) { _, v in v }
+    let id = String(repeating: "f", count: 32)
+    let names = ["Light or dark", "Color intensity", "Warm or cool"]
+    let menu: [String: Any] = ["id": id, "titles": names]
+    func check(_ data: [String: Any]) -> GuideStep? {
+      var packet = question
+      packet["explore"] = data
+      return GuideStep(packet)
+    }
+    let step = try XCTUnwrap(check(menu))
+    let topics = try XCTUnwrap(step.topics)
+    XCTAssertEqual(step.heading, "Explore")
+    XCTAssertTrue(step.token.isEmpty && step.edit.isEmpty)
+    XCTAssertEqual(topics.titles, names)
+    let request = try XCTUnwrap(topics.request(at: 2))
+    XCTAssertEqual(request.count, 3)
+    XCTAssertEqual(request["type"] as? String, "show_option")
+    XCTAssertEqual(request["number"] as? Int, 3)
+    XCTAssertEqual(request["id"] as? String, id)
+    XCTAssertNil(topics.request(at: -1))
+    XCTAssertNil(topics.request(at: 3))
+    XCTAssertNil(GuideStep(valid.merging(["explore": menu]) { _, v in v }))
+    let invalid: [[String: Any]] = [
+      ["id": id + "\n"], ["id": "x"], ["extra": "command"], ["titles": []],
+      ["titles": ["Low", "Low"]], ["titles": ["Button"]], ["titles": names + ["Too many"]],
+      ["titles": ["A\nB", "Low"]], ["titles": ["One", "Two."]],
+      ["titles": ["One", "Really very very long title"]], ["titles": ["Name", 7]],
+    ]
+    for fields in invalid { XCTAssertNil(check(menu.merging(fields) { _, v in v })) }
+  }
+
   func testAWindowTourHasNoEditOrProviderReply() throws {
     let record = valid.merging(["tour": true, "token": "", "edit": ""]) { _, new in new }
     let step = try XCTUnwrap(GuideStep(record))

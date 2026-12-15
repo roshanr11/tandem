@@ -13,6 +13,7 @@ import secrets
 import unicodedata
 from dataclasses import dataclass, field, replace
 
+from . import explore as options
 from . import steering as s
 from .gate import Ticket
 from .meanings import effects, meaning, vague
@@ -134,10 +135,14 @@ def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
     words = s.clause(text)
     if s.NEGATE.search(s.normal(text)) or re.search(r"\b(not|avoid)\b", words):
         return p.op != Op.ASK
+    if p.op != Op.ASK and vague(words) and (not c or c.name.casefold() != words):
+        # A vague request does not identify a slider or a point any more
+        # than it identifies one member of a pair of buttons.
+        return True
     if c and c.role in (Role.BUTTON, Role.MENU, Role.LINK):
         if c.name.casefold() == words:
             return False
-        if vague(words) or re.search(r"\b(?:except|either|or)\b", words):
+        if re.search(r"\b(?:except|either|or)\b", words):
             return True
         matching = effects(frame.controls, words)
         return bool(matching) and matching != [c]
@@ -153,9 +158,14 @@ def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
     return bool(matches) and (len(matches) != 1 or c != matches[0][0])
 
 
+def option_number(text: str) -> int:
+    return options.number(s.normal(ANSWER.sub("", text, count=1)))
+
+
 def is_guide(text: str) -> bool:
     return (
         bool(START.match(text) or ANSWER.match(text))
+        or bool(option_number(text))
         or s.normal(text) in NEXT | REFRESH | END
         or Tour.parse(text) is not None
     )
@@ -320,6 +330,7 @@ class Step:
     fingerprint: bytes = field(default=b"", repr=False)
 
     reading: str = field(default="", repr=False)
+    explore: options.Options | None = field(default=None, repr=False)
 
     def event(self) -> dict:
         fields = {
@@ -336,6 +347,8 @@ class Step:
             "edit": self.edit.label if self.edit else "",
             "token": self.edit.token if self.edit else "",
         }
+        if self.explore and self.question and not self.edit:
+            fields["explore"] = dict(id=self.explore.id, titles=list(self.explore.titles))
         if self.edit and self.edit.picture:
             frame, name, before, after = self.edit.picture
             fields["picture"] = dict(frame=frame, name=name, before=before, after=after)
@@ -538,6 +551,8 @@ class Practice:
         """Keep watching the same, still-unmoved slider for the original time only."""
         if (
             now >= self.expires_ns
+            or not frame.focused
+            or frame.bar_focused
             or not 0 <= now - frame.oldest_ns <= 250 * MS
             or target.name != self.name
             or target.value != self.initial
@@ -559,7 +574,7 @@ class Practice:
         c = frame.find(self.name)
         if (
             now >= self.expires_ns
-            or not frame.focused
+            or frame.focused == frame.bar_focused
             or frame.seq <= self.sequence
             or frame.oldest_ns <= self.captured
             or not 0 <= now - frame.oldest_ns <= 250 * MS
@@ -568,9 +583,23 @@ class Practice:
             or c.precision != (None, None)
             or c.value is None
             or not math.isfinite(c.value)
-            or _practice_scope(frame, c) != self.binding
             or not c.low <= c.value <= c.high
         ):
+            return None
+        if frame.bar_focused:
+            # Only suspend this read-only lesson while composing in our
+            # own bar. Compare everything except the temporary focus switch.
+            # Never pass the normalized copy to a planner, gate or executor.
+            if (
+                c.value != self.initial
+                or _practice_scope(replace(frame, focused=True, bar_focused=False), c)
+                != self.binding
+            ):
+                return None
+            self.sequence, self.captured = frame.seq, frame.oldest_ns
+            self.pending = None
+            return ""
+        if _practice_scope(frame, c) != self.binding:
             return None
         gap = frame.oldest_ns - self.captured
         self.sequence, self.captured = frame.seq, frame.oldest_ns

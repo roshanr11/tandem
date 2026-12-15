@@ -1047,7 +1047,13 @@ struct Destination {
       guide = GuideStep(values)
       if let guide {
         if guide.question {
-          announce("The guide has a question. Answer or choose End guide.")
+          if let topics = guide.topics {
+            announce(
+              "Choose a topic to highlight a control. \(topics.titles.joined(separator: ", ")). Or type an answer."
+            )
+          } else {
+            announce("The guide has a question. Answer or choose End guide.")
+          }
         } else if !guide.reading.isEmpty {
           announce("Slider value changed. Review it before the next step.")
         } else if guide.tour {
@@ -1380,6 +1386,17 @@ struct Destination {
     else { return }
     lesson.compare(current, gate: gate)
     announce(lesson.showingPreview ? "Preview only. No edit applied." : "Current picture.")
+  }
+
+  func showOption(_ index: Int, in step: GuideStep) {
+    guard ready, guide == step, step.question, step.token.isEmpty, !adjusting,
+      !draft.active, !gate.paused, review == nil,
+      phase == .ready || phase == .teaching || phase == .listening,
+      let request = step.topics?.request(at: index)
+    else { return }
+    guide = nil
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    link?.send(request)
   }
 
   func applyStep(_ step: GuideStep) {

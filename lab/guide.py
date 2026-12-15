@@ -30,6 +30,7 @@ async def check(
     tour=False,
     clarify=False,
     follow=False,
+    topics=False,
 ):
     require_isolated()
     if follow and clarify:
@@ -85,6 +86,56 @@ async def check(
                 await asyncio.sleep(pace)
             await click(p.delegate)
             await wait_until(lambda: desk.attached and p.active == "teaching")
+            chosen = []
+
+            async def choose_topic(phase, title, expected):
+                stop = p.stop.mapToGlobal(p.stop.rect().center())
+                await click(p.guide)
+                await wait_until(lambda: p.guide.isChecked() and p.entry.hasFocus())
+                for ch in "improve this picture":
+                    d.key("space" if ch == " " else ch)
+                d.key("Return")
+                await wait_until(
+                    lambda: p.guide_box.isVisible() and p.active == phase,
+                    profile.settings().planner_seconds + 5,
+                )
+                if not p.question or p.apply.isVisible() or not p.menu_id:
+                    await picture(f"missed-topics-{phase}")
+                    raise AssertionError("Expected a question, with a choice of topics.")
+                await picture(f"topics-{phase}")
+                count = desk.session.usage["requests"]
+                topic = next(b for b in p.topics if b.isVisible() and b.text().endswith(title))
+                if p.stop.mapToGlobal(p.stop.rect().center()) != stop:
+                    raise AssertionError("Stop moved when the question appeared")
+                started = time.monotonic()
+                await click(topic)
+                await wait_until(lambda: p.advance.text() == "Finish" and p.active == phase)
+                mark = desk.session.desktop.overlay.mark
+                if (
+                    not mark
+                    or mark.owner[0] != expected
+                    or expected not in p.advice.accessibleName()
+                    or p.apply.isVisible()
+                    or count != desk.session.usage["requests"]
+                    or p.menu_id
+                    or p.stop.mapToGlobal(p.stop.rect().center()) != stop
+                    or any(e.kind == "dispatch" for e in desk.session.trace.snapshot())
+                ):
+                    raise AssertionError(
+                        "A topic can only highlight and explain the chosen control."
+                    )
+                chosen.append(
+                    dict(
+                        phase=phase,
+                        topic=title,
+                        control=expected,
+                        wait_ms=round(1000 * (time.monotonic() - started), 2),
+                    )
+                )
+                await picture(f"explained-{phase}")
+                await click(p.advance)
+                await wait_until(lambda: not p.guide_box.isVisible())
+
             if tour:
                 await click(p.tour)
                 viewed = set()
@@ -114,11 +165,15 @@ async def check(
                 await wait_until(lambda: not p.guide_box.isVisible())
                 if viewed != {"Warmth", "Saturation", "Exposure"}:
                     raise AssertionError("Expected the three real picture controls")
+            if topics:
+                await choose_topic("teaching", "Color intensity", "Saturation")
             if pace:
                 await asyncio.sleep(pace)
             if not follow:
                 await click(p.delegate)
                 await wait_until(lambda: p.active == "ready")
+                if topics:
+                    await choose_topic("ready", "Warm or cool", "Warmth")
             if clarify:
                 await click(p.guide)
                 await wait_until(lambda: p.guide.isChecked() and p.entry.hasFocus())
@@ -158,6 +213,7 @@ async def check(
             await wait_until(lambda: p.entry.text() == REQUEST)
             await picture("goal")
             anchor = p.stop.mapToGlobal(p.stop.rect().center())
+            requests_before = desk.session.usage["requests"]
             d.key("Return")
 
             def posts():
@@ -208,11 +264,15 @@ async def check(
                     await asyncio.sleep(0.08)
                     tick = time.monotonic()
                     d.key("Right")
-                    await wait_until(
-                        lambda control=control: (
-                            f"“{control}” moved from 0 to 1" in p.advice.accessibleName()
+                    try:
+                        await wait_until(
+                            lambda control=control: (
+                                f"“{control}” moved from 0 to 1" in p.advice.accessibleName()
+                            )
                         )
-                    )
+                    except TimeoutError:
+                        await picture(f"missed-{step + 1}")
+                        raise
                     observations.append(round((time.monotonic() - tick) * 1000, 1))
                     await picture(f"observed-{step + 1}")
                     if (
@@ -220,7 +280,7 @@ async def check(
                         or p.apply.isVisible()
                         or p.active != phase
                         or p.stop.mapToGlobal(p.stop.rect().center()) != anchor
-                        or desk.session.usage["requests"] != step + 1
+                        or desk.session.usage["requests"] != requests_before + step + 1
                         or p.step_count.text() != f"Step {step + 1} of 2"
                     ):
                         raise AssertionError("Practice must await the user's decision.")
@@ -288,6 +348,7 @@ async def check(
                 "requests": requests,
                 "tour_controls": sorted(viewed) if tour else [],
                 "answered_and_declined": clarify,
+                "explored": chosen,
                 "approved": [] if follow else calls,
                 "followed": calls if follow else [],
                 "readback_ms": observations,
@@ -315,6 +376,7 @@ def main():
     parser.add_argument(
         "--follow", action="store_true", help="Use the visible sliders in teaching mode"
     )
+    parser.add_argument("--topics", action="store_true", help="Explore a control by its effect")
     parser.add_argument("--seed", type=int, default=48)
     parser.add_argument(
         "--capture", type=Path, help="Write the fresh, isolated practice desktop only"
@@ -332,6 +394,7 @@ def main():
             tour=opts.tour,
             clarify=opts.clarify,
             follow=opts.follow,
+            topics=opts.topics,
         )
     )
     print(json.dumps(result, indent=2))

@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Try the included picture inside the Mac bar without granting desktop access. Open Cove separately to edit and export an image. Rehearse voice commands with the mic off before requesting access.
+* Ask for help without knowing a tool's name. Pick an effect by button, number or speech to learn about one control. No extra model call or edit. Keep manual feedback while typing a follow-up in the Linux bar.
 * Compare a suggested change to the current Mac picture before approval. Cancel picture startup during loading. Check Kdenlive’s reopened slider and rendered output on two layouts.
 * Explore control names, ask a question in your own words, see a manual slider change or approve a specific edit once. The guide waits for you. Direct commands can act under an existing grant.
 * Find a menu path in TextEdit or Mousepad without opening the menu. Choose an earlier or later reading after “there”, or keep the result. Wait for the previous adjustment to be verified before starting the viewing pause.

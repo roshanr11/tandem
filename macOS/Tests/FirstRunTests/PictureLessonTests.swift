@@ -59,6 +59,11 @@ extension FirstRunTests {
     let before = (AXIsProcessTrusted(), CGPreflightScreenCaptureAccess())
     defer {
       report(studio)
+      #if DEBUG
+        print(
+          "Mac check | preview \(lesson.previewCheck.rawValue) | offer \(studio.guide?.picture != nil) | draft \(studio.draft.active) | revision \(lesson.revision)"
+        )
+      #endif
       print("Mac check | picture reads off UI thread \(lesson.independentReads)")
       studio.quit()
       panels.clear()
@@ -126,6 +131,31 @@ extension FirstRunTests {
       let bytes = try XCTUnwrap(lesson.image.tiffRepresentation)
       XCTAssertTrue(try bytes == XCTUnwrap(expected.tiffRepresentation))
     }
+    ask("Help me improve this picture")
+    try await until { studio.guide?.topics != nil && studio.phase == .teaching }
+    let question = try XCTUnwrap(studio.guide)
+    let choices = try XCTUnwrap(question.topics)
+    let index = try XCTUnwrap(choices.titles.firstIndex(of: "Color intensity"))
+    XCTAssertTrue(question.edit.isEmpty && question.token.isEmpty)
+    let budget = studio.remaining
+    try await Task.sleep(for: .milliseconds(240))
+    let topicsImage = try example()
+    studio.showOption(index, in: question)
+    try await until {
+      studio.guide?.tour == true && studio.phase == .teaching && lesson.highlighted == .saturation
+    }
+    let cue = try XCTUnwrap(studio.guide)
+    XCTAssertEqual(cue.total, 1)
+    XCTAssertTrue(cue.advice.contains("Saturation") && cue.token.isEmpty)
+    XCTAssertNil(lesson.comparison)
+    studio.showOption(index, in: question)
+    XCTAssertEqual(studio.guide, cue)
+    XCTAssertEqual(lesson.revision, 0)
+    XCTAssertEqual(studio.remaining, budget)
+    studio.advanceGuide("end guide")
+    try await until { studio.detail == "Guide closed." }
+    print(
+      "Mac check | local effect choice explained Saturation without input or another planner call")
     let initialPace = studio.pace
     ask("slower")
     try await until { abs(studio.pace - min(0.70, initialPace * 1.35)) < 0.000_001 }
@@ -224,6 +254,9 @@ extension FirstRunTests {
     let light = try XCTUnwrap(lesson.comparison)
     XCTAssertEqual(light.proposal.control, .exposure)
     let skipped = try XCTUnwrap(studio.guide)
+    try await Task.sleep(for: .milliseconds(250))
+    XCTAssertFalse(lesson.showingPreview)
+    let currentLight = try example()
     studio.comparePicture(light)
     try await Task.sleep(for: .milliseconds(250))
     XCTAssertTrue(lesson.showingPreview)
@@ -258,8 +291,10 @@ extension FirstRunTests {
       print("Mac check | microphone requests abandoned before start on mute and disconnect")
     #endif
     // PNG compression and disk IO stay out of the live session.
+    try save(topicsImage, name: "inside-topics")
     try save(illustration, name: "inside-tandem")
     try save(readings, name: "inside-readings")
+    try save(currentLight, name: "inside-current")
     try save(proposedLight, name: "inside-preview")
     XCTAssertGreaterThan(lesson.independentReads, 0)
     XCTAssertTrue(studio.sharingScope.isEmpty)

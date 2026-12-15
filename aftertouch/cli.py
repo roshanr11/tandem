@@ -239,12 +239,15 @@ async def shell(args):
                     print(m.data["message"], flush=True)
                 elif m.event == "guide" and m.data.get("active"):
                     # CLI guidance is advisory. Never echo or accept a review token.
-                    source = "Model suggestion" if m.data["from_model"] else "Guide"
+                    source = "Planner suggestion" if m.data["from_model"] else "Guide"
                     print(
                         f"{source} · step {m.data['number']} · " + plain(m.data["advice"]),
                         flush=True,
                     )
                     if m.data.get("question"):
+                        if topics := m.data.get("explore"):
+                            for i, label in enumerate(topics["titles"], 1):
+                                print(f"Show option {i} · {plain(label)}", flush=True)
                         print("Reply in your own words or type “end guide”.", flush=True)
                     elif m.data.get("tour"):
                         print("Try “next control” or “end tour”.", flush=True)

@@ -209,6 +209,13 @@ async def test_real_fifo_guide_permission_and_selective_correction(tmp_path, mon
         connected = await send(p.Connect(**CONNECT))
         assert connected["teaching"] and connected["muted"]
         s = service.session
+        await send(p.Command(text="Help me improve this picture"))
+        topics = s.step.event()["explore"]
+        request = p.ShowOption(id=topics["id"], number=topics["titles"].index("Warm or cool") + 1)
+        assert (await send(request))["status"] == "guided"
+        assert s.desktop.overlay.mark.owner[0] == "Warmth"
+        assert not panel.posts and not s.step.edit and s.usage["requests"] == 1
+        assert (await send(request))["status"] == "held"
         await send(p.Command(text="Help me make it warmer"))
         assert not s.step.edit and "picture" not in s.step.event()
         assert s.desktop.overlay.mark.owner[0] == "Warmth"

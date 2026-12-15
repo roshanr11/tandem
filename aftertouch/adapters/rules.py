@@ -62,9 +62,7 @@ def guided(request: Request) -> Proposal:
         return Proposal(op=Op.ASK, text="I can see several possibilities. Which one fits?")
     if len(named) == 1 and (not vague(words) or words == named[0].name.casefold()):
         return Proposal(op=Op.ANNOTATE, target=named[0].name)
-    labels = [c.name for c in request.frame.controls if safe_label(request.frame, c)]
-    hint = " I can see " + ", ".join(labels[:3])[:80] + "." if labels else ""
-    return Proposal(op=Op.ASK, text="Which control should I show you?" + hint)
+    return Proposal(op=Op.ASK, text="What would you like to change?")
 
 
 def decide(request: Request) -> Proposal:

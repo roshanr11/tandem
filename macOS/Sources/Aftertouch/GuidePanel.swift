@@ -11,6 +11,27 @@ struct GuidePanel: View {
     studio.phase == .working || studio.phase == .paused || studio.draft.active
   }
 
+  @ViewBuilder private func options(_ topics: GuideStep.Topics) -> some View {
+    ForEach(topics.titles.indices, id: \.self) { index in
+      let number = index + 1
+      let title = topics.titles[index]
+      Button {
+        studio.showOption(index, in: step)
+      } label: {
+        HStack(spacing: 6) {
+          Text(String(number)).foregroundStyle(Color.sea).monospacedDigit()
+          Text(verbatim: title)
+        }
+      }
+      .fixedSize()
+      .buttonStyle(ActionButton(compact: true))
+      .accessibilityIdentifier("guide.option.\(number)")
+      .accessibilityLabel("Show option \(number), \(title)")
+      .accessibilityHint("Highlights and explains a control without editing.")
+      .help("Highlight only. Or ask “Show option \(number)”.")
+    }
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 9) {
       HStack(spacing: 9) {
@@ -27,9 +48,11 @@ struct GuidePanel: View {
         Text(verbatim: step.goal).lineLimit(1).foregroundStyle(.white.opacity(0.8))
           .help(step.goal)
         Spacer(minLength: 0)
-        Button(step.tour ? "End tour" : "End guide") { studio.advanceGuide("end guide") }
-          .buttonStyle(.plain).foregroundStyle(.white.opacity(0.85))
-          .accessibilityHint("Closes the suggestion and clears the cue")
+        if !step.tour || step.total != 1 {
+          Button(step.tour ? "End tour" : "End guide") { studio.advanceGuide("end guide") }
+            .buttonStyle(.plain).foregroundStyle(.white.opacity(0.85))
+            .accessibilityHint("Closes the suggestion and clears the cue")
+        }
       }
       if step.fromModel {
         Label(
@@ -50,6 +73,14 @@ struct GuidePanel: View {
         }
         .accessibilityIdentifier("guide.reading")
       }
+      if let topics = step.topics {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) { options(topics) }
+          VStack(alignment: .leading, spacing: 6) { options(topics) }
+        }
+        .id(topics.id)
+        .disabled(busy)
+      }
       if !step.edit.isEmpty && !studio.teaching {
         HStack(spacing: 10) {
           Text(verbatim: step.edit)
@@ -67,8 +98,14 @@ struct GuidePanel: View {
       }
       HStack(spacing: 8) {
         if step.question {
-          Text(studio.microphone ? "Or say “Tandem, I mean…”" : "Replies only refine a suggestion.")
-            .foregroundStyle(.white.opacity(0.8))
+          Text(
+            step.topics == nil
+              ? (studio.microphone
+                ? "Or say “Tandem, I mean…”" : "Replies only refine a suggestion.")
+              : (studio.microphone
+                ? "Or say “Tandem, show option two”." : "Topics only highlight a control.")
+          )
+          .foregroundStyle(.white.opacity(0.8))
         } else if !step.applied {
           Button("Check again") { studio.advanceGuide("refresh step") }
           if !step.tour && step.reading.isEmpty {

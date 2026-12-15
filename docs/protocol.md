@@ -41,9 +41,21 @@ An ordinary how-to question can also start a guide. `show me around` starts a lo
 
 Offer a separate **Apply once** button only for a nonempty `edit` with a nonempty `token`. Display the **entire** edit verbatim. Submit `{"type":"apply_step","token":"…"}` once, with that exact token, only on a distinct user activation. Never expose this packet as a model tool, keyboard default or speech shortcut. The approval expires in 45 seconds. It is bound to one local control snapshot, grant, epoch, native fence and literal edit. If a check fails, show the refusal. Do not retry. Reset the UI on typing, speech onset, takeover, permission changes and disconnect. A posted event cannot be recalled. Text insertion may have partially completed when interrupted.
 
+### Read-only topics
+
+A question can include an optional `explore` object. Render the two or three literal headings in order, with one-based numbers. Keep the normal reply field available. Older clients can ignore the field.
+
+```json
+{"explore":{"id":"00000000000000000000000000000000","titles":["Color intensity","Light or dark","Warm or cool"]}}
+```
+
+For the second button, send `{"type":"show_option","id":"00000000000000000000000000000000","number":2}` using that question’s ID. In the Python SDK use `await client.show_option(menu["id"], 2)`. The ID is a routing key for a question. It is invalid as an edit token. A spoken or typed “Show option two” refers to the current question. If the session requires an address, say “Tandem, show option two.”
+
+These headings come from a local vocabulary. The host binds them to distinct visible controls for up to 45 seconds. A changed observation or epoch retires them, and a stale button also fails after a native fence change. Focus can briefly move to the trusted reply field while typing. Highlighting requires two fresh, focused, matching observations. It starts a one-control tour with no model call and no edit. Discard old buttons even if a later question has the same headings. If the choices disappear, a reply can still refine the suggestion.
+
 ### In-app picture comparison
 
-A guide for the built-in practice picture can also contain `"picture":{"frame":12,"name":"Warmth","before":0,"after":1}`. Only the local host creates this field, after validating a small integer adjustment. It identifies an observation in that host. Match the numbers to the displayed edit and check the frame, fence and current revision before rendering a separate comparison. Neither a preview nor a toggle sends a packet, changes the baseline or certifies the render as the current edit. Drop it when the guide or picture changes. Approval still requires the same **Apply once** decision.
+A guide for the built-in practice picture can also contain `"picture":{"frame":12,"name":"Warmth","before":0,"after":1}`. Only the local host creates this field, after validating a small integer adjustment. It identifies an observation in that host. Match the numbers to the displayed edit and check the frame, fence and current revision before rendering a separate comparison. Neither a preview nor a toggle sends a packet, changes the baseline or certifies the render as the current edit. Drop it when the guide or picture changes. Approval still requires the same **Apply once** decision. The host can illustrate an unbroken run of identical rendered observations on the same fence. The ten-observation limit for an input submission remains separate.
 
 ## Native route
 

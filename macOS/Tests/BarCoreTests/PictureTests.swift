@@ -82,6 +82,34 @@ final class PictureTests: XCTestCase {
     try host.observe(window: "0", sequence: seq, after: after, fence: gate.fence, rendered: ready)
   }
 
+  func testSlowPreviewNeverExtendsPermissionToPost() throws {
+    try start()
+    enable()
+    func proposal(_ frame: Int) throws -> PictureProposal {
+      try XCTUnwrap(
+        PictureProposal(
+          ["frame": frame, "name": "Warmth", "before": 0, "after": 1],
+          edit: "Warmth  0 → 1"))
+    }
+    let first = try proposal(1)
+    for sequence in 1...25 { try sample(sequence) }
+    XCTAssertTrue(host.canPreview(first, fence: gate.fence))
+    XCTAssertThrowsError(try host.apply(request(1), gate: gate, visible: true))
+    XCTAssertFalse(host.canPreview(try proposal(26), fence: gate.fence))
+    XCTAssertFalse(host.canPreview(first, fence: gate.fence + 1))
+    try sample(26, ready: false)
+    try sample(27)
+    XCTAssertFalse(host.canPreview(try proposal(25), fence: gate.fence))
+    XCTAssertFalse(host.canPreview(try proposal(26), fence: gate.fence))
+    XCTAssertTrue(host.canPreview(try proposal(27), fence: gate.fence))
+    _ = try host.observe(window: "0", sequence: 28, after: 0, fence: gate.fence + 1, rendered: true)
+    try sample(29)
+    XCTAssertFalse(host.canPreview(try proposal(27), fence: gate.fence))
+    XCTAssertTrue(host.canPreview(try proposal(29), fence: gate.fence))
+    XCTAssertNil(host.receipt)
+    XCTAssertEqual(host.revision, 0)
+  }
+
   func testOnlyOneVisibleEditUnderOneFreshGrant() throws {
     try start()
     try sample()

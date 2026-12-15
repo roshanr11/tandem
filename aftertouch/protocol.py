@@ -138,6 +138,14 @@ class ApplyStep(FrozenModel):
     token: str = Field(pattern=r"^[a-f0-9]{32}$")
 
 
+class ShowOption(FrozenModel):
+    """Ask for the explanation of one locally displayed option."""
+
+    type: Literal["show_option"] = "show_option"
+    id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    number: int = Field(ge=1, le=3)
+
+
 class ChooseSample(FrozenModel):
     """Local UI only. Bind to the readings from the displayed gesture."""
 
@@ -186,6 +194,7 @@ Action = Annotated[
     | Answer
     | ApplyStep
     | ChooseSample
+    | ShowOption
     | Switch
     | Physical
     | Onset
