@@ -592,3 +592,79 @@ def test_expired_text_requires_a_bound_pre_call_receipt(tmp_path, monkeypatch, f
         assert host.missed_text_preflight(task, frame, seen) == (fault == "none")
     finally:
         host.close()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX IPC")
+@pytest.mark.parametrize("variant", ["recent", "old", "wrong-window"])
+def test_before_first_input_one_slow_native_image_is_discarded(tmp_path, monkeypatch, variant):
+    from aftertouch.types import SupersededFrame
+
+    surface = Surface("9", 45, "15", "Editor", "View", Rect(0, 0, 50, 80))
+    path = tmp_path / "media"
+    os.mkfifo(path, 0o600)
+    events = []
+    parent = os.open(path, os.O_RDWR)
+    desktop = NativeDesktop([surface], path, lambda *event: events.append(event))
+    data = io.BytesIO()
+    Image.new("RGB", (50, 80)).save(data, "JPEG")
+    jpeg = data.getvalue()
+    exact = desktop._exactly
+    headers = []
+    requested = threading.Event()
+
+    def measured(length, deadline):
+        if length == 8:
+            headers.append(deadline - time.monotonic())
+            if len(headers) == 2:
+                requested.set()
+        return exact(length, deadline)
+
+    monkeypatch.setattr(desktop, "_exactly", measured)
+
+    def write(seq, delayed=False):
+        if delayed:
+            assert requested.wait(2)
+        started = time.monotonic_ns()
+        if delayed:
+            # A stall before or after capture misses the transport budget.
+            # Both the recent and the old image must stay out of the timeline.
+            time.sleep(1.26)
+        meta = json.dumps(
+            dict(
+                v=1,
+                seq=seq,
+                window="99" if delayed and variant == "wrong-window" else "15",
+                ns=started if delayed and variant == "old" else time.monotonic_ns(),
+                fence=0,
+                focused=True,
+                pointer=[-1, -1],
+                state="ok",
+                controls=[],
+            )
+        ).encode()
+        os.write(parent, struct.pack(">II", len(meta), len(jpeg)) + meta + jpeg)
+
+    try:
+        write(1)
+        assert desktop.capture(surface).seq == 1
+        wait = threading.Thread(target=write, args=(2, True))
+        wait.start()
+        try:
+            if variant == "wrong-window":
+                with pytest.raises(Refused, match="Mismatched capture"):
+                    desktop.capture(surface)
+                with pytest.raises(Refused, match="Reconnect"):
+                    desktop.capture(surface)
+                return
+            with pytest.raises(SupersededFrame):
+                desktop.capture(surface)
+        finally:
+            wait.join()
+        write(3)
+        assert desktop.capture(surface).seq == 3
+        assert headers[0] > headers[1] > 1.1 >= headers[2]
+        assert [kind for kind, _ in events] == ["host.capture"] * 3
+        assert desktop.receipt is None
+    finally:
+        desktop.close()
+        os.close(parent)

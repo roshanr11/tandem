@@ -2062,6 +2062,13 @@ class Session:
         if self.step and self.step.edit and self.step.edit.token == token:
             self._set_step(replace(self.step, edit=None))
 
+    async def _tour_read(self, after_ns: int) -> Frame:
+        # Native read-only tours can wait for one discarded image and a
+        # fresh one. No increase to frame age, ticket or input deadlines.
+        if getattr(self.desktop, "native", False):
+            return await self.obs.fresh(after_ns=after_ns, timeout=2.7)
+        return await self.obs.fresh(after_ns=after_ns)
+
     async def _explore(
         self,
         guide: guidance.Guide,
@@ -2079,7 +2086,7 @@ class Session:
             tour = tour.start(observed, guidance.LIMIT, mark)
             guide = replace(guide, parts=tour.names, tour=tour)
         before = tour.find(observed, guide.index)
-        latest = await self.obs.fresh(after_ns=observed.ns)
+        latest = await self._tour_read(observed.ns)
         self.actions._check(ticket)
         current = tour.find(latest, guide.index)
         if confirm_target(observed, latest, before) != current:
@@ -2565,7 +2572,10 @@ class Session:
             )
             # Tours describe a current value or location. Both readings
             # must postdate the request, including a manual check again.
-            frame = await self.obs.fresh(after_ns=self.clock.now() if guide and guide.tour else -1)
+            if guide and guide.tour:
+                frame = await self._tour_read(self.clock.now())
+            else:
+                frame = await self.obs.fresh()
             self.actions._check(ticket)
             if guide and guide.tour:
                 result = await self._explore(guide, ticket, frame, cue, prior, watching)

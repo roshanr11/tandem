@@ -166,6 +166,7 @@ class NativeDesktop:
         self._fd = _private_pipe(path)
         self.fence = fence
         self._seq = 0
+        self._drain_used = False
         self._pointer = (-1, -1)
         self._text = text
         self._closed = threading.Event()
@@ -204,6 +205,7 @@ class NativeDesktop:
         if self._failed or self._closed.is_set() or surface not in self.allowed:
             raise Refused("Reconnect to this window")
         self._seq += 1
+        requested = time.monotonic_ns()
         # Serialize only the queue insertion. A capture never holds this
         # lock while reading the media FIFO or validating the image.
         with self._outbox:
@@ -218,14 +220,16 @@ class NativeDesktop:
                 },
             )
         try:
-            # The very first ScreenCaptureKit request can start slowly.
-            # Only wait for its header during the existing 4s connection
-            # phase. Normal transport, frame age, and every dispatch
-            # deadline are unchanged. A stale frame cannot authorize input.
+            # During initial connection we may wait for ScreenCaptureKit
+            # startup. Subsequently, before *any* task input, we can drain
+            # one slow image response to preserve stream framing. A drained
+            # frame is never published, regardless of the timestamp on it.
             opening = self._seq == 1 and serial == 0
-            deadline = time.monotonic() + (3.0 if opening else 1.1)
+            drain = not (opening or self._no_pixels or serial or self._drain_used)
+            normal = time.monotonic() + 1.1
+            deadline = normal + (1.9 if opening else 1.15 if drain else 0)
             sizes = self._exactly(8, deadline)
-            if opening:
+            if opening or drain:
                 deadline = min(deadline, time.monotonic() + 1.1)
             meta, length = struct.unpack(">II", sizes)
             if not (
@@ -235,7 +239,12 @@ class NativeDesktop:
                 raise Refused("Invalid frame size")
             raw = self._exactly(meta, deadline)
             jpeg = self._exactly(length, deadline)
+            received = time.monotonic()
+            if received > deadline:
+                raise CaptureDeadline("Media response timed out")
+            late = drain and received > normal
             header = Snapshot.model_validate_json(json.dumps(strict_json(raw)))
+            age = time.monotonic_ns() - header.ns
             if (
                 header.v != 1
                 or header.teaching_labels != self.teaching_labels
@@ -244,10 +253,13 @@ class NativeDesktop:
                 or header.seq != self._seq
                 or header.window != surface.window
                 or header.fence > self.fence
-                or not 0 <= time.monotonic_ns() - header.ns < 1100 * MS
+                or age < 0
+                or (age >= 1100 * MS and not (late and header.ns >= requested))
             ):
                 raise Refused("Mismatched capture")
             self._report(serial, header)
+            if late:
+                self._drain_used = True
             if not header.coherent or serial != self._delivered:
                 raise SupersededFrame("The view changed during capture")
             if header.fence < self.fence:
@@ -289,6 +301,8 @@ class NativeDesktop:
                     if im.size != (round(b.w * surface.scale), round(b.h * surface.scale)):
                         raise Refused("Display scale changed")
                     image = im.convert("RGB")
+            if late:
+                raise SupersededFrame("Discarded a slow image before the first input")
             self._pointer = header.pointer
             self._latest_fence = header.fence
             return Frame(
