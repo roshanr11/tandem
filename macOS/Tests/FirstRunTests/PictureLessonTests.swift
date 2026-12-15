@@ -212,6 +212,19 @@ extension FirstRunTests {
     try await until { studio.detail == "Guide closed." }
     print(
       "Mac check | local effect choice explained Saturation without input or another planner call")
+    ask("The colors look washed out")
+    try await until {
+      studio.guide?.tour == true && studio.phase == .teaching && lesson.highlighted == .saturation
+    }
+    let hint = try XCTUnwrap(studio.guide)
+    XCTAssertTrue(hint.advice.contains("raising") && hint.advice.contains("Saturation"))
+    XCTAssertTrue(hint.edit.isEmpty && hint.token.isEmpty)
+    XCTAssertNil(lesson.comparison)
+    XCTAssertEqual(lesson.revision, 0)
+    XCTAssertEqual(studio.remaining, budget)
+    studio.advanceGuide("end guide")
+    try await until { studio.detail == "Guide closed." }
+    print("Mac check | plain description pointed to Saturation, no edit or model request")
     let initialPace = studio.pace
     ask("slower")
     try await until { abs(studio.pace - min(0.70, initialPace * 1.35)) < 0.000_001 }

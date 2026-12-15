@@ -53,3 +53,15 @@ def test_readme_artwork_is_local_and_decodable():
                 assert image.width >= 480 and image.height >= 240
                 assert not image.getexif()
                 assert not {"comment", "Author", "Description", "Software"} & image.info.keys()
+
+
+def test_public_feedback_links_lead_to_forms_with_privacy_guidance():
+    links = re.compile(r"https://github\.com/roshanr11/tandem/issues/new\?template=([\w.-]+)")
+    for doc in ["README.md", "CONTRIBUTING.md"]:
+        templates = set(links.findall((ROOT / doc).read_text(encoding="utf-8")))
+        assert templates == {"interaction.yml", "reproduce.yml"}
+        for filename in templates:
+            form = (ROOT / ".github/ISSUE_TEMPLATE" / filename).read_text(encoding="utf-8")
+            intro = form.split("  - type: input")[0]
+            assert "public" in intro and "tandem/security/policy" in intro
+            assert "screenshots" in intro and "recordings" in intro

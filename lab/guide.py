@@ -175,6 +175,28 @@ async def check(
                 if viewed != {"Warmth", "Saturation", "Exposure"}:
                     raise AssertionError("Expected the three real picture controls")
             if topics:
+                await click(p.entry)
+                await wait_until(p.entry.hasFocus)
+                d.key("Control_L", "a")
+                prompt = "the picture looks too dark"
+                for ch in prompt:
+                    d.key("space" if ch == " " else ch)
+                await wait_until(lambda: p.entry.text() == prompt)
+                d.key("Return")
+                await wait_until(lambda: p.guide_box.isVisible() and p.active == "teaching")
+                await picture("hint")
+                mark = desk.session.desktop.overlay.mark
+                if (
+                    not mark
+                    or mark.owner[0] != "Exposure"
+                    or "raising" not in p.advice.accessibleName()
+                    or p.apply.isVisible()
+                    or desk.session.usage["requests"]
+                    or any(e.kind == "dispatch" for e in desk.session.trace.snapshot())
+                ):
+                    raise AssertionError("A description should only highlight Exposure")
+                await click(p.advance)
+                await wait_until(lambda: not p.guide_box.isVisible())
                 await choose_topic("teaching", "Color intensity", "Saturation")
             if pace:
                 await asyncio.sleep(pace)

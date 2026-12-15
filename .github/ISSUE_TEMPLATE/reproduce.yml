@@ -1,0 +1,46 @@
+name: A reproducible problem
+description: Report a setup, editor or model issue using a disposable example.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is public.** If you saw unexpected input, a failed stop or a privacy issue, disconnect.
+        Inspect the document before doing anything else. A posted event can still take effect.
+        Use the [security policy](https://github.com/roshanr11/tandem/security/policy) for sensitive reports.
+
+        Please use invented content only. Leave out screenshots, recordings, logs, transcripts, keys, host names and file paths.
+        [Setup help](https://github.com/roshanr11/tandem#quickstart) · [Known limitations](https://github.com/roshanr11/tandem/blob/main/docs/testing.md)
+  - type: input
+    id: version
+    attributes:
+      label: Which version and platform?
+      description: A short commit ID or release and the OS version are enough.
+      placeholder: main, macOS 15, Intel
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: How did you run it?
+      options:
+        - Setup stopped before I could start
+        - Local commands
+        - Local model server
+        - Compatible or hosted provider
+        - Custom adapter
+        - Unsure
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this with a disposable example?
+      description: Include which permissions were enabled if relevant. Please do not repeat an uncertain edit.
+      placeholder: Open the built-in picture. Choose Show me around. Use the keyboard to move to the next control.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Tell us what the app showed, whether anything changed and how you recovered.
+    validations:
+      required: true

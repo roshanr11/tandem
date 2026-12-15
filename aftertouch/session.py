@@ -2181,7 +2181,7 @@ class Session:
             and prior.guide.tour.find(latest, prior.guide.index) != current
         ):
             raise Refused("The highlighted control changed. Start a fresh tour.")
-        advice = window_tour.explain(current)
+        advice = tour.hint.explain(current) if tour.hint else window_tour.explain(current)
         self.actions._check(ticket)
         self.actions.show(latest, current, current.name)
         self.actions.remember(current, taught=self.teaching)
@@ -2202,6 +2202,8 @@ class Session:
             return Outcome(
                 "guided", "Here’s the control. This highlight makes no edit.", latest.seq
             )
+        if tour.hint:
+            return Outcome("guided", "Hint only. You can try the slider yourself.", latest.seq)
         if mark is not None:
             return Outcome("guided", "Here’s the highlighted control.", latest.seq)
         message = (

@@ -1,0 +1,52 @@
+name: A confusing moment
+description: Tell us what you tried and what you wanted to happen next.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is public.** Use a made-up example in the practice picture or worksheet.
+        Leave out recordings, screenshots, logs, real names, document text, keys and paths.
+        If control or privacy failed, disconnect and follow the [security policy](https://github.com/roshanr11/tandem/security/policy) instead.
+  - type: input
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      placeholder: I wanted the water to look less gray.
+    validations:
+      required: true
+  - type: dropdown
+    id: moment
+    attributes:
+      label: Where did you get stuck?
+      options:
+        - Getting started
+        - Asking a question
+        - Finding a control
+        - Understanding a suggestion
+        - Previewing or approving a change
+        - Taking over or undoing a change
+        - Something else
+  - type: textarea
+    id: experience
+    attributes:
+      label: What happened, and what would have helped?
+      placeholder: I tried “bring out the blue.” I wanted to see the difference before choosing a slider.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Which example did you use?
+      options:
+        - Mac picture inside Tandem
+        - Mac Cove
+        - Mac with a disposable text document
+        - Linux picture
+        - Linux spreadsheet
+        - Another example
+  - type: input
+    id: interaction
+    attributes:
+      label: How did you interact?
+      description: Optional. Input methods are useful. Please leave out personal or medical details.
+      placeholder: Keyboard and screen reader, local commands

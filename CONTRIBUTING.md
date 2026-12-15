@@ -4,6 +4,12 @@ A good change makes it easier to tell what will happen, to stop it or to verify 
 
 [Install and test](docs/testing.md) · [Protocol](docs/protocol.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
+## Help without writing code
+
+[Describe one confusing moment](https://github.com/roshanr11/tandem/issues/new?template=interaction.yml) with a made-up example. A useful report could be “I wanted to soften the colors. I tried ‘make it less loud’ and didn’t know which slider to move.” A phrase that works in your everyday vocabulary can guide both language tests and interface design.
+
+For a [reproducible problem](https://github.com/roshanr11/tandem/issues/new?template=reproduce.yml), include the platform and a short path through a practice task. Keep screenshots, transcripts, logs, paths and personal information out of public issues. For unexpected input, failed interruption or disclosure follow [SECURITY.md](SECURITY.md).
+
 ## Add a planner
 
 Keep the package separate. The public command is `tandem`. The Python import, extension group and environment variable prefix retain the original `aftertouch` names to keep integrations compatible. Plugins run as trusted local code.

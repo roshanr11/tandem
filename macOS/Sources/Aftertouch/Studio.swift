@@ -894,6 +894,52 @@ private final class SessionActivity {
     } catch { disconnect("Couldn't enable local interruption. Check Accessibility access.") }
   }
 
+  private func completedInput(_ req: Submission, current: UUID) {
+    #if DEBUG
+      if current == token {
+        boundary = .completed
+        slackMS.1 =
+          Int64(req.expires_ns / 1_000_000)
+          - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
+        leastSlackMS = min(leastSlackMS ?? Int64.max, slackMS.1)
+      }
+    #endif
+  }
+
+  private func failedInput(_ req: Submission, current: UUID, error: Error) {
+    guard current == token else { return }
+    #if DEBUG
+      if let failure = error as? Inspection.ReadFailure {
+        boundary = .readFailure(failure.attribute, failure.status)
+      } else if let failure = error as? Inspection.WriteFailure {
+        boundary = .writeFailure(failure.operation.rawValue, failure.status)
+      } else {
+        boundary = .input(error as? FlowError)
+      }
+      slackMS.1 =
+        Int64(req.expires_ns / 1_000_000)
+        - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
+      // Never wait for instrumentation before disarming the host.
+      let failedHost = desktop
+      Task { [weak self] in
+        let failedAt = await failedHost?.failureStage(req.window)
+        if self?.serial == req.serial && self?.desktop == nil { self?.stage = failedAt }
+      }
+    #endif
+    switch error {
+    case let failure as Inspection.WriteFailure:
+      disconnect(after: failure.operation)
+    case FlowError.covered:
+      disconnect("The control was covered. Uncover it and choose the window again.")
+    case FlowError.stale:
+      disconnect("The window or control changed. Check the result before reconnecting.")
+    case FlowError.refused:
+      disconnect("The app didn’t allow this edit. Check the control and permissions.")
+    default:
+      disconnect("Stopped at the input boundary. Inspect the document before reconnecting.")
+    }
+  }
+
   private func receive(_ message: [String: Any]) {
     guard let values = message["data"] as? [String: Any], let link else { return }
     guard let kind = message["event"] as? String else {
@@ -1114,59 +1160,34 @@ private final class SessionActivity {
           - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
         slackMS = (arrived, arrived)
       #endif
+      if let lesson {
+        // An in-app lesson is isolated from external windows. Handle the
+        // small synchronous mutation in this ordered main-queue message.
+        // A second task could wait behind an entire SwiftUI layout pass.
+        // The same visible-row, frame, fence and deadline checks still
+        // run at commit. Rendering and independent reads stay asynchronous.
+        guard barrier == nil else {
+          disconnect()
+          return
+        }
+        do {
+          try lesson.perform(req, gate: gate)
+          completedInput(req, current: current)
+        } catch {
+          failedInput(req, current: current, error: error)
+        }
+        return
+      }
       lastSubmission = Task {
         await barrier?.value
         guard current == token else { return }
         do {
-          if let lesson {
-            try lesson.perform(req, gate: gate)
-          } else if let desktop {
-            let dock = accepted.first(where: { $0.id == req.window })?.dockSurface
-            try await desktop.perform(req, dock: dock)
-          } else {
-            throw FlowError.lost
-          }
-          #if DEBUG
-            if current == token {
-              boundary = .completed
-              slackMS.1 =
-                Int64(req.expires_ns / 1_000_000)
-                - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
-              leastSlackMS = min(leastSlackMS ?? Int64.max, slackMS.1)
-            }
-          #endif
+          guard let desktop else { throw FlowError.lost }
+          let dock = accepted.first(where: { $0.id == req.window })?.dockSurface
+          try await desktop.perform(req, dock: dock)
+          completedInput(req, current: current)
         } catch {
-          guard current == token else { return }
-          #if DEBUG
-            if let failure = error as? Inspection.ReadFailure {
-              boundary = .readFailure(failure.attribute, failure.status)
-            } else if let failure = error as? Inspection.WriteFailure {
-              boundary = .writeFailure(failure.operation.rawValue, failure.status)
-            } else {
-              boundary = .input(error as? FlowError)
-            }
-            slackMS.1 =
-              Int64(req.expires_ns / 1_000_000)
-              - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
-            // Never wait for instrumentation before disarming the host.
-            let failedHost = desktop
-            Task { [weak self] in
-              let failedAt = await failedHost?.failureStage(req.window)
-              if self?.serial == req.serial && self?.desktop == nil { self?.stage = failedAt }
-            }
-          #endif
-          switch error {
-          case let failure as Inspection.WriteFailure:
-            disconnect(after: failure.operation)
-          case FlowError.covered:
-            disconnect("The control was covered. Uncover it and choose the window again.")
-          case FlowError.stale:
-            disconnect("The window or control changed. Check the result before reconnecting.")
-          case FlowError.refused:
-            disconnect("The app didn’t allow this edit. Check the control and permissions.")
-          default:
-            disconnect("Stopped at the input boundary. Inspect the document before reconnecting.")
-          }
+          failedInput(req, current: current, error: error)
         }
       }
     case "overlay":

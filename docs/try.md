@@ -14,6 +14,12 @@ On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offli
 
 Start with the picture in **Try it here** on Mac or the Linux practice editor. Ask **“Help me improve this picture.”** What looks wrong to you? If the light feels flat, choose **Light or dark**. If the water looks washed out, choose **Color intensity**. You can also say **“Tandem, show option two”** for the second title. The numbers follow the layout, so read the current choices. Only a hint appears. You can give your own answer instead.
 
+**Try describing the problem.** Type `The picture looks too dark`, `The colors look washed out` or `This photo looks too blue`. Tandem looks for one visible slider by name, checks it again and gives you a direction to try. These phrases work locally with no model request. A hint has no Apply button, even with edits enabled. If two sliders could fit, ask “Show me around.” Other wording can take a different route. Start with **How do I** to ask for guidance.
+
+[![Tandem points to Exposure and suggests checking the shadows and the brightest areas. The picture stays at zero.](media/hint.png)](media/hint.png)
+
+*Real Linux practice session at 1248 × 648. The [test driver](../lab/guide.py) typed the description, checked the highlight and verified that no input was dispatched to the editor.*
+
 Use the Linux practice editor. Press **F2**, type `Show me saturation`, then Return. Repeat with `Make the cue gold`, `Make the cue larger` and `Clear cue`. Look for one outline that changes in place. At this point no slider should have moved. Try `increase exposure` before allowing edits. Check the refusal.
 
 On Mac, choose **Try it here**. Ask `How do I make it warmer?` Move the highlighted Warmth slider and pause. The guide can report a stable value without running another model request. **End guide** clears the step. Ask `Show me around` for a tour. Advance one control at a time. While a control is highlighted, ask “What does this do?” Tandem uses the current cue and two fresh readings. It keeps your place without approving anything. If you were reviewing an edit, choose **Check again** for a new suggestion. During a tour, “What else is here?” moves to the next control. You can also [use a separate window](../macOS/README.md#connect-to-a-window).

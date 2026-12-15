@@ -38,7 +38,7 @@ cd tandem
 ./start
 ```
 
-The first run can download Python and locked dependencies. `./start --check` lists missing prerequisites without installing anything. Keep the checkout in place.
+Use the current `main` branch for the launcher and Mac fixes. The first run can download Python and locked dependencies. `./start --check` lists missing prerequisites without installing anything. Keep the checkout in place.
 
 ### Mac
 
@@ -85,6 +85,7 @@ In Mac teaching mode, choose **Ask by voice**. Say “How do I make the picture 
 
 | You say | What happens |
 | --- | --- |
+| **“The picture looks too dark.”** | [A hint points to Exposure](docs/media/hint.png). The slider stays put, even with edits enabled. |
 | **“How do I make it warmer?”** | A cue points to Warmth. Ask “What does this do?” or move it yourself and see what changed. |
 | **“Where can I select everything?”** | In TextEdit, [search by what you want to do](macOS/README.md#search-the-front-apps-menus). Tandem can show **Edit → Select All** without opening a menu or starting a session. |
 | **“How do I add these up?”** | [Find ∑ in a spreadsheet](#how-do-i-add-these-up). The guide sees toolbar names and menu headings. You choose the cells and enter the formula. |
@@ -231,7 +232,11 @@ The runtime does not save a default archive of screens, transcripts or audio. A 
 
 ## Build with us
 
-A useful contribution can be as small as a reproducible phrase that points to the wrong control. Use synthetic content. We’re especially interested in accessible input, new adapters, faster local inference, independent effect checks and desktop hosts that preserve interruption.
+**What did you want to say?** If you had to learn a control’s name before Tandem could help, [tell us the phrase you tried](https://github.com/roshanr11/tandem/issues/new?template=interaction.yml). A made-up example is enough. Leave out screenshots, recordings and private details.
+
+[Report a reproducible problem](https://github.com/roshanr11/tandem/issues/new?template=reproduce.yml) · [Report a safety concern privately](SECURITY.md) · [Add a planner](CONTRIBUTING.md#add-a-planner)
+
+We’re especially interested in accessible input, new adapters, faster local inference, independent effect checks and desktop hosts that preserve interruption.
 
 Does a teaching cue help someone complete the next edit alone? How often does the system interrupt a wanted action? The harness records requests, dispatches and verified outcomes separately to support work on human intervention, multimodal grounding and model-independent safety. Open-weight activation monitoring is a research direction.
 

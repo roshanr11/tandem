@@ -120,6 +120,94 @@ def explain(c: Control) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class Hint:
+    """A description of a problem is never permission to fix it."""
+
+    names: tuple[str, ...]
+    up: bool
+    compare: str
+
+    def choose(self, frame: Frame) -> Control:
+        # Do not silently rank close alternatives, or pick the first of
+        # several channels. Repeat the uniqueness test on the second read.
+        choices = [
+            c
+            for c in frame.controls
+            if c.role == Role.SLIDER and c.enabled and c.name.casefold() in self.names
+        ]
+        if len(choices) != 1 or not _visible(frame, choices[0]):
+            label = self.names[0].capitalize()
+            raise Refused(
+                f"I couldn’t identify just one slider for that. Look for {label} or ask “Show me around”."
+            )
+        return choices[0]
+
+    def explain(self, c: Control) -> str:
+        bound = c.high if self.up else c.low
+        end = "highest" if self.up else "lowest"
+        if (
+            c.value is not None
+            and bound is not None
+            and (c.value >= bound if self.up else c.value <= bound)
+        ):
+            return f"“{c.name}” is already at its {end} setting. {self.compare}"
+        direction = "raising" if self.up else "lowering"
+        return f"Try {direction} “{c.name}” a little. {self.compare}"
+
+
+# Full utterances only. No search inside dictation, negations or commands.
+# These refer to the person's description, never an inference from pixels.
+_PICTURE = r"(?:(?:(?:the|my|this) )?(?:photo|picture|image|scene)|it|this|everything)(?: is|'s| looks| seems)"
+_COLOR = r"(?:(?:the|these|my) )?colou?rs (?:are|look|seem)"
+_AUDIO = r"(?:(?:the|this|my) )?(?:sound|volume|music|audio)(?: is|'s| sounds)"
+_VIDEO = r"(?:(?:the|this|my) )?(?:video|playback|clip)(?: is|'s| plays| runs)"
+_TEXT = r"(?:(?:the|this) )?text(?: is|'s| looks)"
+_LIGHT = ("exposure", "brightness", "lightness")
+_TINT = ("warmth", "temperature")
+_RICH = ("saturation", "vibrance")
+_HINTS = (
+    (_PICTURE + " too dark", Hint(_LIGHT, True, "Check the shadows and the brightest areas.")),
+    (_PICTURE + " too bright", Hint(_LIGHT, False, "Look for detail in the brightest areas.")),
+    (_PICTURE + " too (?:blue|cool)", Hint(_TINT, True, "Check something that should look white.")),
+    (
+        _PICTURE + " too (?:orange|yellow|warm)",
+        Hint(_TINT, False, "Check something that should look white."),
+    ),
+    (
+        _COLOR + " (?:washed out|too (?:dull|faded|muted))",
+        Hint(_RICH, True, "Watch for colors that start to look unnatural."),
+    ),
+    (
+        _COLOR + " too (?:strong|intense|bright|vivid)",
+        Hint(_RICH, False, "Check whether the colors look more natural."),
+    ),
+    (_AUDIO + " too loud", Hint(("volume",), False, "Start low, especially with headphones.")),
+    (_AUDIO + " too quiet", Hint(("volume",), True, "Listen at a comfortable level.")),
+    (
+        _VIDEO + " too fast",
+        Hint(("playback speed", "speed"), False, "Play the same part again to compare."),
+    ),
+    (
+        _VIDEO + " too slow",
+        Hint(("playback speed", "speed"), True, "Play the same part again to compare."),
+    ),
+    (
+        _TEXT + " too small(?: to read)?",
+        Hint(
+            ("zoom", "magnification"),
+            True,
+            "Zoom usually changes the view without editing the text.",
+        ),
+    ),
+    (
+        _TEXT + " too (?:large|big)",
+        Hint(("zoom", "magnification"), False, "Check how much of the page fits on screen."),
+    ),
+)
+_HINT_PATTERNS = tuple((re.compile(pattern), hint) for pattern, hint in _HINTS)
+
+
+@dataclass(frozen=True, slots=True)
 class Tour:
     """Keep only window and control identities across steps, never a Frame."""
 
@@ -128,6 +216,7 @@ class Tour:
     anchors: tuple[tuple, ...] = field(default=(), repr=False)
     about_cue: bool = False
     role: Role | None = None
+    hint: Hint | None = None
 
     @classmethod
     def parse(cls, text: str) -> Tour | None:
@@ -139,6 +228,9 @@ class Tour:
             return cls(about_cue=True, role=role)
         if words in MORE or AROUND.fullmatch(words):
             return cls()
+        for pattern, hint in _HINT_PATTERNS:
+            if pattern.fullmatch(words):
+                return cls(hint=hint)
         if match := NAMED.fullmatch(words):
             name = match[1] or match[2]
             return cls(name.removesuffix(" slider").removesuffix(" button"))
@@ -165,6 +257,9 @@ class Tour:
             ):
                 raise Refused("The highlight changed. Ask to see that control again.")
             return Tour(window=frame.surface.identity, anchors=(current.identity,))
+        if self.hint:
+            choice = self.hint.choose(frame)
+            return replace(self, window=frame.surface.identity, anchors=(choice.identity,))
         controls = sorted(
             (c for c in frame.controls if _visible(frame, c)),
             key=lambda c: (PRIORITY[c.role], c.rect.y, c.rect.x, c.name),
@@ -191,6 +286,7 @@ class Tour:
             or c is None
             or not _visible(frame, c)
             or c.identity != self.anchors[index]
+            or (self.hint and self.hint.choose(frame) is not c)
         ):
             raise Refused("The controls changed. Ask “Show me around” to start again.")
         return c

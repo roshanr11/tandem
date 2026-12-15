@@ -403,3 +403,96 @@ async def test_new_native_observation_cannot_reinstate_teaching_after_stop():
         await s.stop("takeover")
         await asyncio.wait_for(question, 2)
         assert s.gate.paused and not r.events and not r.overlay.mark
+
+
+@pytest.mark.parametrize(
+    ("complaint", "label", "direction"),
+    [
+        ("The picture looks too dark!", "Exposure", "raising"),
+        ("My photo’s too bright", "Brightness", "lowering"),
+        ("It looks too blue", "Warmth", "raising"),
+        ("This image seems too orange", "Temperature", "lowering"),
+        ("The colours look washed out", "Saturation", "raising"),
+        ("These colors are too intense", "Vibrance", "lowering"),
+        ("My music is too quiet", "Volume", "raising"),
+        ("The sound's too loud", "Volume", "lowering"),
+        ("The video plays too fast", "Playback speed", "lowering"),
+        ("Playback is too slow", "Speed", "raising"),
+        ("The text is too small to read", "Zoom", "raising"),
+        ("Help me, the text looks too big", "Magnification", "lowering"),
+    ],
+)
+async def test_describing_a_problem_only_offers_a_local_hint(complaint, label, direction):
+    r = Rig()
+    r.items = (replace(r.items[0], name=label), r.items[-1])
+    async with Session(r, NeverAsk()) as s:
+        await s.connect([r.grant()])
+        assert is_guide(complaint)
+        await s.prepare(complaint, "test", stable=True)
+        assert (await s.command(complaint)).status == "guided"
+        assert r.overlay.mark.owner[0] == label
+        assert direction in s.step.advice and label in s.step.advice
+        assert not s.step.edit and not s.step.event()["token"]
+        assert (await s.command("next step")).status == "cleared"
+        assert not r.events and not s.usage["requests"]
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "The picture is not too dark",
+        "The music is too dark",
+        "type the picture looks too dark",
+        "The photo is too warm and too bright",
+        "The password is too small",
+        "The picture is too dark, raise it",
+        "It's loud",
+        "Don't say it's too warm",
+        "It is too dark stop",
+    ],
+)
+def test_no_guess_from_fragments_or_dictation(words):
+    assert Tour.parse(words) is None
+
+
+@pytest.mark.parametrize(
+    "change", ["duplicate", "alternative", "disabled", "wrong role", "offscreen", "missing"]
+)
+async def test_hint_requires_one_visible_slider(change):
+    r = Rig()
+    c = r.items[1]
+    if change in ("alternative", "duplicate"):
+        r.replace(r.items[0], name="Brightness" if change == "alternative" else "Exposure")
+    elif change == "disabled":
+        r.replace(c, enabled=False)
+    elif change == "offscreen":
+        r.replace(c, rect=Rect(-20, 0, 100, 80))
+    elif change == "wrong role":
+        r.replace(c, role=Role.BUTTON)
+    else:
+        r.items = r.items[:1]
+    async with Session(r, NeverAsk()) as s:
+        await s.connect([r.grant()])
+        assert (await s.command("It's too dark")).status == "held"
+        assert not r.overlay.mark and not r.events and not s.step
+
+
+def test_an_alternative_appearing_after_the_first_read_invalidates_a_hint():
+    r = Rig()
+    tour = Tour.parse("It's too dark").start(r.capture(None), 1)
+    r.replace(r.items[0], name="Brightness")
+    with pytest.raises(Refused):
+        tour.find(r.capture(None), 0)
+
+
+@pytest.mark.parametrize(
+    ("words", "limit", "message"),
+    [("It's too dark", 20, "highest"), ("It's too bright", -20, "lowest")],
+)
+async def test_do_not_suggest_going_beyond_an_endpoint(words, limit, message):
+    r = Rig()
+    r.replace(r.items[1], value=limit)
+    async with Session(r, NeverAsk()) as s:
+        await s.connect([r.grant(control=False)], teaching=True)
+        assert (await s.command(words)).status == "guided"
+        assert message in s.step.advice and not r.events

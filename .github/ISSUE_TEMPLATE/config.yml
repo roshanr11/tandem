@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a safety or privacy concern
+    url: https://github.com/roshanr11/tandem/security/policy
+    about: Read the private reporting guidance before sharing any details.
+  - name: Try a first task
+    url: https://github.com/roshanr11/tandem/blob/main/docs/try.md
+    about: Walk through a picture or a spreadsheet with invented content.

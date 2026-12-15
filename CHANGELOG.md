@@ -2,10 +2,11 @@
 
 ## Unreleased
 
+* Describe a problem such as “the picture looks too dark” for a local suggestion. One unambiguous visible slider is required. There is no model call or edit for these hints.
 * Start the Mac app or Linux practice desktop with `./start`. Check prerequisites with `./start --check`. Try the [Gnumeric exercise](docs/try.md#total-a-column-in-gnumeric) by keyboard or pointer. The assistant sees only toolbar and menu labels.
 * Ask one question by voice on Mac, review the words with the mic off and decide whether to ask. Move a practice slider one unit with the arrow keys or Accessibility actions.
-* List model IDs on one local server from Mac settings or the CLI. Choose a model explicitly and keep it selected through a refresh.
-
+* List model IDs on one local server from Mac settings or the CLI. Choose a model explicitly and keep it selected through a refresh. Reject replies that contain a proposal alongside a failure or refusal.
+* Keep the bar and Stop in view during Linux picture and spreadsheet lessons on smaller displays. Keep desktop services separate from the verification report.
 * Try the included picture inside the Mac bar without granting desktop access. Open Cove separately to edit and export an image. Rehearse voice commands with the mic off before requesting access.
 * Ask for help without knowing a tool's name. Pick an effect by button, number or speech to learn about one control. No extra model call or edit. Keep manual feedback while typing a follow-up in the Linux bar.
 * Compare a suggested change to the current Mac picture before approval. Cancel picture startup during loading. Check Kdenlive’s reopened slider and rendered output on two layouts.
