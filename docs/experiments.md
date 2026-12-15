@@ -2,7 +2,7 @@
 
 **If you say “stop” during a drag, the picture might still change.** We wanted to know exactly when that happens. So we put a second program on the desktop to watch the input, reopened the files and kept the trials that went wrong.
 
-[Stop](#what-happens-when-i-interrupt) · [Speed](#what-makes-a-cue-feel-immediate) · [Saved work](#did-it-save-the-right-thing) · [Intent](#what-if-i-change-my-mind) · [Voice](#what-if-i-pause-mid-sentence) · [Models](#when-should-the-guide-ask) · [Mac](#what-ran-on-a-mac) · [Reproduce](#check-the-numbers)
+[Stop](#what-happens-when-i-interrupt) · [Replay](#what-was-on-the-picture-when-i-said-there) · [Speed](#what-makes-a-cue-feel-immediate) · [Saved work](#did-it-save-the-right-thing) · [Intent](#what-if-i-change-my-mind) · [Voice](#what-if-i-pause-mid-sentence) · [Models](#when-should-the-guide-ask) · [Mac](#what-ran-on-a-mac) · [Reproduce](#check-the-numbers)
 
 These are development experiments. Linux tests use disposable desktops and scripted participants. We identify simulated timing, synthetic audio and hosted hardware separately. We haven’t measured usability with people who depend on accessible input.
 
@@ -19,6 +19,34 @@ The slow check was holding a lock that Stop needed. Moving the check outside the
 **On a loaded desktop**, a second input source interrupted 32 slider moves and 32 drags. A planner reply arrived two seconds late. Across [64 attempts](../results/control/brake-refresh.json), the gate blocked new task input in **1.576 ms at p95** from receipt. No stale task input was posted. All 32 drags needed a release. **31 drops became visible after acknowledgment.** An event already posted can still take effect. Check the result before you resume.
 
 **We repeated both tests on [b650cad](https://github.com/roshanr11/tandem/commit/b650cad3fcc23d9059b499f522bf4cd3ea8aeaf2).** The [same 48 delays](../results/control/fence-b650cad.json) produced no new task input after the signal. The [64 desktop interruptions](../results/control/brake-b650cad.json) measured 0.973 ms at p95 from receipt to block and 2.043 ms from injection. All 32 drags needed releases. This time 28 drops appeared after acknowledgment. Timing varies with system load.
+
+## What was on the picture when I said “there”?
+
+**You want to keep the color you just saw. Which number should the file contain?** In this recorded failure, the editor updated a slider and then drew a new preview. The simulated cue arrived between those events.
+
+[![Trial 810. Saturation changed from 2 to 3 about 10.95 ms before the cue. The new preview finished drawing 1.09 ms after it.](media/at-the-cue.svg)](../results/failures/peer-initial.jsonl)
+
+<details>
+<summary><strong>See what the file contained and replay the mistake</strong></summary>
+
+**The file held 3. The scorer expected 2.** The slider reached 4 before the delayed word arrived. A correction brought it back to 3. At cue time, though, the last completed preview was still 2. We use the end of the Qt paint routine as a reference. We can’t tell exactly what reached the display or what a person saw.
+
+Read the [recording](../results/failures/peer-initial.jsonl) with just Python. No app opens and no input goes to the desktop. Omit `--within 80` to follow the rest of the edit.
+
+```sh
+python3 -m benchmarks.replay results/failures/peer-initial.jsonl --within 80
+python3 -m benchmarks.replay results/slider/3182-final.json --within 80
+```
+
+In the [second recording](../results/slider/3182-final.json), the slider changed **0.51 ms before** the cue and the preview finished **11.87 ms after**. The requested correction saved **2**. It was a new edit. The input that moved the slider to 3 had already taken effect.
+
+**Can a different program catch this?** A [separate participant](peer.md) gives the instructions, checks the guidance, makes an unrelated change and saves after Tandem exits. It compares the reopened work against an [independent calculation](../lab/score.py). The planner and speech timing are simulated. The display, app, input and saved picture are real.
+
+**A pass can miss the interesting case.** [Forty repeats](../results/slider/peer-256d5fe.json) all passed. No cue fell between a change and its paint. We moved the cues later and ran [40 fresh trials](../results/slider/peer-late.json). Six landed in that gap. All 40 saved pictures matched the reference in every color channel.
+
+[First 40 trials](../results/slider/peer-initial.json) · [40 follow-ups](../results/slider/peer.json) · [Scoring, tolerances and reproduction](testing.md#investigate-a-failure)
+
+</details>
 
 ## What makes a cue feel immediate?
 
@@ -124,7 +152,7 @@ A later [write failure](https://github.com/roshanr11/tandem/actions/runs/4962908
 
 ## Check the numbers
 
-From the repository root, use Python 3.10 or newer. The [checker](../scripts/evidence.py) reads committed results, matches trials by seed, checks saved outputs and regenerates both charts in memory. It needs no packages, account, model, microphone or desktop access.
+From the repository root, use Python 3.10 or newer. The [checker](../scripts/evidence.py) reads committed results, matches trials by seed, checks saved outputs and regenerates all three charts in memory. It needs no packages, account, model, microphone or desktop access.
 
 ```sh
 python3 scripts/evidence.py --check
@@ -181,6 +209,10 @@ python3 scripts/evidence.py
 | Gnumeric · Smol 0.5B | 22/30 right tools · 9/18 right questions · 16 wrong cues |
 | Gnumeric · pointer and keyboard | 32 original cells intact · reopened total 102 · 0 Tandem edits |
 | Gnumeric · keyboard | 32 original cells intact · reopened total 139 · 0 Tandem edits |
+| Peer · First run | 19/20 with word only · 20/20 with onset signal · 35/40 pixel matches |
+| Peer · Follow-up | 20/20 with word only · 20/20 with onset signal · 36/40 pixel matches · 3 during redraw |
+| Peer · 256d5fe | 20/20 with word only · 20/20 with onset signal · 36/40 pixel matches · 0 during redraw |
+| Peer · Later cues | 20/20 with word only · 20/20 with onset signal · 40/40 pixel matches · 6 during redraw |
 
 <!-- end evidence -->
 

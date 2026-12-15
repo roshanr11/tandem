@@ -213,9 +213,11 @@ On supported moving controls, sound onset can hold the gesture locally before th
 
 [![Delayed pixel checks. 46 of 48 originally posted task input after a stop signal. After the fix, none did.](docs/media/stop.svg)](docs/experiments.md#what-happens-when-i-interrupt)
 
-**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute 43 measurements and both charts](docs/experiments.md#check-the-numbers)
+**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute 47 measurements and three charts](docs/experiments.md#check-the-numbers)
 
 **Stop and cleanup are different events.** In a [64-trial Linux rerun](results/control/brake-refresh.json), the time from receiving an injected desktop intervention to blocking new task input was **1.58 ms at p95**. No stale task input was posted. All 32 drags needed a release, and 31 drops became visible after acknowledgment. Stop cannot recall an event already posted.
+
+**Which color would you keep?** A slider reached 3 before “there”. The last completed preview showed 2. [Replay those 12 milliseconds](docs/experiments.md#what-was-on-the-picture-when-i-said-there).
 
 **What if you change your mind?** We switched the recipient while an approval was open. In 40 of 80 trials we switched it back. Every old approval stayed invalid. A separate program checked the practice outbox. [See these and 160 other tests of intent](docs/experiments.md#what-if-i-change-my-mind).
 

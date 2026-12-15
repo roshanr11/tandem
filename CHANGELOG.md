@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* [Replay two cues during a redraw](docs/experiments.md#what-was-on-the-picture-when-i-said-there) without installing dependencies. Compare 160 editor trials or move the simulated cue in your own run.
+* Give a recovery hint after a Mac opening image timeout. Exercise the real transport with a missing first image before any input.
 * Refresh and check the Mac helper after a source update. Give TextEdit time to answer a busy window-list request on the first screen capture.
 * Test an installed planner against Cove with `./scripts/check-planner --desktop` on Linux. Check the position and click-through region of actual cues.
 * Read menu hints, command help and the experiment table on terminals that cannot print arrows or typographic punctuation.

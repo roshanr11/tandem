@@ -1,0 +1,4250 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "version": 1,
+  "peer": "aftertouch",
+  "profile": "simulation.toml",
+  "method": "Independent process. Typed and simulated speech revisions. Timings exclude startup. No driver trace is scored.",
+  "stop_offset_ms": [
+    184,
+    228
+  ],
+  "summary": {
+    "final": {
+      "trials": 20,
+      "exact": 20,
+      "scored": 20,
+      "early": 17,
+      "corrections": 17,
+      "timeouts": 0,
+      "cue_ms": {
+        "n": 20,
+        "p50": 175.866,
+        "p95": 419.468
+      },
+      "end_to_cue_ms": {
+        "n": 20,
+        "p50": -54.788,
+        "p95": 182.292
+      },
+      "word_to_reply_ms": {
+        "n": 20,
+        "p50": 47.644,
+        "p95": 68.791
+      },
+      "actual_delay_ms": {
+        "n": 20,
+        "p50": 179.264,
+        "p95": 255.435
+      },
+      "completion_ms": {
+        "n": 20,
+        "p50": 3249.98,
+        "p95": 3515.153
+      }
+    },
+    "onset": {
+      "trials": 20,
+      "exact": 20,
+      "scored": 20,
+      "early": 20,
+      "corrections": 6,
+      "timeouts": 0,
+      "cue_ms": {
+        "n": 20,
+        "p50": 165.451,
+        "p95": 191.379
+      },
+      "end_to_cue_ms": {
+        "n": 20,
+        "p50": -65.315,
+        "p95": -39.43
+      },
+      "word_to_reply_ms": {
+        "n": 20,
+        "p50": 47.843,
+        "p95": 76.624
+      },
+      "actual_delay_ms": {
+        "n": 20,
+        "p50": 179.438,
+        "p95": 255.374
+      },
+      "completion_ms": {
+        "n": 20,
+        "p50": 3231.088,
+        "p95": 3379.77
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 3170,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 215,
+      "offset_ms": 203,
+      "cue_ms": 185.442069,
+      "end_to_cue_ms": -45.172456,
+      "cue_ns": 76566103992416,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76565601255665,
+            "paint_ns": 76565622526401,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76565868133587,
+            "paint_ns": 76565884347541,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76566106187753,
+            "paint_ns": 76566121795536,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76566513373813,
+            "paint_ns": 76566522246110,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76566684737162,
+            "paint_ns": 76566693240019,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76566724598911,
+            "paint_ns": 76566733835361,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76567040749252,
+            "paint_ns": 76567051526212,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76565884347541,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "4658e87d5750cb1cab6116a2d560280cd5bc1d493316d4ed6c409df742ef33b8"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 43.692437,
+      "actual_delay_ms": 215.40323,
+      "completion_ms": 3267.877099
+    },
+    {
+      "seed": 3170,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 215,
+      "offset_ms": 203,
+      "cue_ms": 191.379224,
+      "end_to_cue_ms": -39.43003,
+      "cue_ns": 76570219228528,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76569738107630,
+            "paint_ns": 76569757282331,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76569988384402,
+            "paint_ns": 76569997978924,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76570216420192,
+            "paint_ns": 76570230588735,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76570651335770,
+            "paint_ns": 76570663387788,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76570822172947,
+            "paint_ns": 76570831586293,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76570864535298,
+            "paint_ns": 76570874584627,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76571187953711,
+            "paint_ns": 76571197874492,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76569997978924,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "4658e87d5750cb1cab6116a2d560280cd5bc1d493316d4ed6c409df742ef33b8"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 55.919956,
+      "actual_delay_ms": 216.543496,
+      "completion_ms": 3258.2232
+    },
+    {
+      "seed": 3171,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 216,
+      "offset_ms": 187,
+      "cue_ms": 218.565281,
+      "end_to_cue_ms": -12.19991,
+      "cue_ns": 76574465977741,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76574007434977,
+            "paint_ns": 76574017591500,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76574247921320,
+            "paint_ns": 76574260184308,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76574993426335,
+            "paint_ns": 76575020096331,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76575068168207,
+            "paint_ns": 76575078670226,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76575386800904,
+            "paint_ns": 76575403471465,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76574260184308,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "15612527371b1b6950f732934902a9d8c1d8d686c1b9b9d1b59c1a30a96ab349"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 34.209584,
+      "actual_delay_ms": 216.725759,
+      "completion_ms": 3318.611861
+    },
+    {
+      "seed": 3171,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 216,
+      "offset_ms": 187,
+      "cue_ms": 175.934755,
+      "end_to_cue_ms": -54.360755,
+      "cue_ns": 76578700258792,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76578198040036,
+            "paint_ns": 76578268964941,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76578478256100,
+            "paint_ns": 76578487834405,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76578712485728,
+            "paint_ns": 76578721799834,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76579106961242,
+            "paint_ns": 76579116090621,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76579289524079,
+            "paint_ns": 76579299589291,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76579328430318,
+            "paint_ns": 76579338423176,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76579632523978,
+            "paint_ns": 76579642916688,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76578487834405,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "15612527371b1b6950f732934902a9d8c1d8d686c1b9b9d1b59c1a30a96ab349"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 36.412829,
+      "actual_delay_ms": 217.482183,
+      "completion_ms": 3187.91852
+    },
+    {
+      "seed": 3172,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 176,
+      "offset_ms": 191,
+      "cue_ms": 155.368886,
+      "end_to_cue_ms": -75.457751,
+      "cue_ns": 76582727536565,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76582242897621,
+            "paint_ns": 76582259305857,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76582511416794,
+            "paint_ns": 76582523054656,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76583236477311,
+            "paint_ns": 76583252619183,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76583293949801,
+            "paint_ns": 76583304658444,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76583655173236,
+            "paint_ns": 76583667752870,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76582523054656,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "fa516e149ac01643f767d8485d8249418d0a2ba10af0722b89382bec051bf547"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 49.307561,
+      "actual_delay_ms": 177.098353,
+      "completion_ms": 3399.60701
+    },
+    {
+      "seed": 3172,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 176,
+      "offset_ms": 191,
+      "cue_ms": 198.234701,
+      "end_to_cue_ms": -32.239673,
+      "cue_ns": 76587362591293,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76586763647336,
+            "paint_ns": 76586777818997,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76587144032612,
+            "paint_ns": 76587161010591,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76587371081227,
+            "paint_ns": 76587381345572,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76587743282895,
+            "paint_ns": 76587752219754,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76587922731385,
+            "paint_ns": 76587932440863,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76587968033318,
+            "paint_ns": 76587977729956,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76588272237205,
+            "paint_ns": 76588283831871,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76587161010591,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "fa516e149ac01643f767d8485d8249418d0a2ba10af0722b89382bec051bf547"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 35.927608,
+      "actual_delay_ms": 176.34064,
+      "completion_ms": 3263.003925
+    },
+    {
+      "seed": 3173,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 155,
+      "offset_ms": 202,
+      "cue_ms": 179.44964,
+      "end_to_cue_ms": -51.205706,
+      "cue_ns": 76591586966933,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76591021194707,
+            "paint_ns": 76591052078300,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76591325653218,
+            "paint_ns": 76591352029154,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76591590963044,
+            "paint_ns": 76591602986052,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76591968606546,
+            "paint_ns": 76591977787564,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76592154690208,
+            "paint_ns": 76592168793942,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76592205054247,
+            "paint_ns": 76592216096418,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76592523771942,
+            "paint_ns": 76592535062058,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76591352029154,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "8fa47e080418d591d53ad4848b54358298d1d03ec63754025f4027ef63b5a84a"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 67.729194,
+      "actual_delay_ms": 155.213193,
+      "completion_ms": 3515.153446
+    },
+    {
+      "seed": 3173,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 155,
+      "offset_ms": 202,
+      "cue_ms": 174.129907,
+      "end_to_cue_ms": -56.20167,
+      "cue_ns": 76596032198979,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76595464678304,
+            "paint_ns": 76595505010892,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76595789493468,
+            "paint_ns": 76595806331262,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76596017675601,
+            "paint_ns": 76596027894717,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76596548624466,
+            "paint_ns": 76596557218436,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76596587034673,
+            "paint_ns": 76596596782919,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76596893324995,
+            "paint_ns": 76596902515823,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76596027894717,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "eef9eabc7d67ee10b5aea74328c66258910f184ac1254066c71b82b6167ce9d0"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 36.766568,
+      "actual_delay_ms": 155.324026,
+      "completion_ms": 3242.837139
+    },
+    {
+      "seed": 3174,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 122,
+      "offset_ms": 194,
+      "cue_ms": 163.371855,
+      "end_to_cue_ms": -68.198766,
+      "cue_ns": 76600027253853,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76599563216487,
+            "paint_ns": 76599574594406,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76599809350780,
+            "paint_ns": 76599820244616,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76600460028942,
+            "paint_ns": 76600469040090,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76600499160468,
+            "paint_ns": 76600508088111,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76600797721768,
+            "paint_ns": 76600807278757,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76599820244616,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "b4e52f503627f40c7e4f76831f26e075eb49690ebc1e275826772f2da93a4535"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 34.28914,
+      "actual_delay_ms": 122.669181,
+      "completion_ms": 3170.096204
+    },
+    {
+      "seed": 3174,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 122,
+      "offset_ms": 194,
+      "cue_ms": 163.395267,
+      "end_to_cue_ms": -72.166404,
+      "cue_ns": 76604146598128,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76603617765564,
+            "paint_ns": 76603635793835,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76603916997323,
+            "paint_ns": 76603935571907,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76604171891115,
+            "paint_ns": 76604181780743,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76604498745647,
+            "paint_ns": 76604508046864,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76604678521288,
+            "paint_ns": 76604688109667,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76604731145586,
+            "paint_ns": 76604744994262,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76605047124133,
+            "paint_ns": 76605057306794,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76603935571907,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "b4e52f503627f40c7e4f76831f26e075eb49690ebc1e275826772f2da93a4535"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 68.790741,
+      "actual_delay_ms": 124.858258,
+      "completion_ms": 3367.02207
+    },
+    {
+      "seed": 3175,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 121,
+      "offset_ms": 228,
+      "cue_ms": 421.927751,
+      "end_to_cue_ms": 191.243682,
+      "cue_ns": 76608502169250,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76607955804729,
+            "paint_ns": 76607973684841,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76608246315277,
+            "paint_ns": 76608259766353,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76608472588122,
+            "paint_ns": 76608487253095,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76608951772349,
+            "paint_ns": 76608966253614,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76609014313743,
+            "paint_ns": 76609028350130,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76609336812658,
+            "paint_ns": 76609378381001,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76608487253095,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "2e73a49b4b2c6c29eef9fcd5a34df982daab3d66e507ae64016206f87fb2da9f"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 41.508968,
+      "actual_delay_ms": 121.737147,
+      "completion_ms": 3446.868904
+    },
+    {
+      "seed": 3175,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 121,
+      "offset_ms": 228,
+      "cue_ms": 156.045131,
+      "end_to_cue_ms": -74.502849,
+      "cue_ns": 76612597083373,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76612077195302,
+            "paint_ns": 76612091438132,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76612348250863,
+            "paint_ns": 76612358458913,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76612562261096,
+            "paint_ns": 76612573016018,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76613021209411,
+            "paint_ns": 76613031810192,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76613059949381,
+            "paint_ns": 76613068837816,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76613379818102,
+            "paint_ns": 76613389102686,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76612573016018,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "2e73a49b4b2c6c29eef9fcd5a34df982daab3d66e507ae64016206f87fb2da9f"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 29.352196,
+      "actual_delay_ms": 121.185538,
+      "completion_ms": 3045.683078
+    },
+    {
+      "seed": 3176,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 129,
+      "offset_ms": 196,
+      "cue_ms": 158.087635,
+      "end_to_cue_ms": -72.44257,
+      "cue_ns": 76616423126699,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76615925923091,
+            "paint_ns": 76615946637348,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76616199540774,
+            "paint_ns": 76616213878481,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76616427341055,
+            "paint_ns": 76616437607938,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76616753244542,
+            "paint_ns": 76616762154816,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76616924964830,
+            "paint_ns": 76616935214868,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76616962064368,
+            "paint_ns": 76616970881001,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76617263742245,
+            "paint_ns": 76617273137738,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76616213878481,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "af8feb88ee49a2c4bb69ef0ec97739c0b995d7f42ae9a0b681c57f84183933a1"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 50.422003,
+      "actual_delay_ms": 129.992253,
+      "completion_ms": 3051.235395
+    },
+    {
+      "seed": 3176,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 129,
+      "offset_ms": 196,
+      "cue_ms": 154.908432,
+      "end_to_cue_ms": -75.813062,
+      "cue_ns": 76620256478504,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76619776271575,
+            "paint_ns": 76619791630936,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76620027632936,
+            "paint_ns": 76620043917855,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76620245142914,
+            "paint_ns": 76620254883175,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76620729578258,
+            "paint_ns": 76620738883257,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76620774753988,
+            "paint_ns": 76620784938988,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76621095090477,
+            "paint_ns": 76621106788601,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76620254883175,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "0c1e4aa920fd65aaf2a3325c75d94c61de159373d9df7533b9e40a7e4e1b282f"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 52.531295,
+      "actual_delay_ms": 130.06322,
+      "completion_ms": 3090.977561
+    },
+    {
+      "seed": 3177,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 132,
+      "offset_ms": 198,
+      "cue_ms": 159.890631,
+      "end_to_cue_ms": -70.733997,
+      "cue_ns": 76624263541989,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76623780877709,
+            "paint_ns": 76623792377560,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76624044168535,
+            "paint_ns": 76624054196068,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76624774019722,
+            "paint_ns": 76624785116643,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76624811246762,
+            "paint_ns": 76624819711250,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76625137030111,
+            "paint_ns": 76625146393136,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76624054196068,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "c9b3252c42dbbafda857d0175ce9cd2a4d41fb2d1b6f3cee11718839cf87949e"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 88.681397,
+      "actual_delay_ms": 133.050516,
+      "completion_ms": 3114.805776
+    },
+    {
+      "seed": 3177,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 132,
+      "offset_ms": 198,
+      "cue_ms": 153.121684,
+      "end_to_cue_ms": -77.392063,
+      "cue_ns": 76628350466937,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76627823176330,
+            "paint_ns": 76627839658034,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76628116360623,
+            "paint_ns": 76628136196419,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76628350643851,
+            "paint_ns": 76628367478230,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76628740184532,
+            "paint_ns": 76628749018192,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76628934455292,
+            "paint_ns": 76628947609379,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76628987696491,
+            "paint_ns": 76628999042575,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76629324621937,
+            "paint_ns": 76629339448615,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76628136196419,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "c9b3252c42dbbafda857d0175ce9cd2a4d41fb2d1b6f3cee11718839cf87949e"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 98.161728,
+      "actual_delay_ms": 133.027595,
+      "completion_ms": 3438.262224
+    },
+    {
+      "seed": 3178,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 209,
+      "offset_ms": 216,
+      "cue_ms": 186.234699,
+      "end_to_cue_ms": -44.267343,
+      "cue_ns": 76632920711590,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76632393109948,
+            "paint_ns": 76632405952161,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76632662787865,
+            "paint_ns": 76632675270348,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76632894613892,
+            "paint_ns": 76632903533723,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76633454001642,
+            "paint_ns": 76633464888527,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76633492635292,
+            "paint_ns": 76633501647151,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76633811066416,
+            "paint_ns": 76633820482972,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76632903533723,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "2067af11c0ec2724c8ad802ce930beb73883115699aae21d76c3230057340c2d"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 44.119962,
+      "actual_delay_ms": 210.767875,
+      "completion_ms": 3255.329559
+    },
+    {
+      "seed": 3178,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 209,
+      "offset_ms": 216,
+      "cue_ms": 162.732343,
+      "end_to_cue_ms": -68.363496,
+      "cue_ns": 76636983053748,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76636501046680,
+            "paint_ns": 76636512245643,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76636732258786,
+            "paint_ns": 76636750030756,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76636966437819,
+            "paint_ns": 76636976331483,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76637177438171,
+            "paint_ns": 76637189660825,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76637390271175,
+            "paint_ns": 76637401054131,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76637577666328,
+            "paint_ns": 76637597946229,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76637640833636,
+            "paint_ns": 76637651924258,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76637954669317,
+            "paint_ns": 76637965141170,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76636976331483,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "2067af11c0ec2724c8ad802ce930beb73883115699aae21d76c3230057340c2d"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 47.765027,
+      "actual_delay_ms": 209.348678,
+      "completion_ms": 3325.363659
+    },
+    {
+      "seed": 3179,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 145,
+      "offset_ms": 223,
+      "cue_ms": 169.777634,
+      "end_to_cue_ms": -61.321172,
+      "cue_ns": 76641388558887,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76640855630955,
+            "paint_ns": 76640878645058,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76641121504756,
+            "paint_ns": 76641136081262,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76641869708478,
+            "paint_ns": 76641885745785,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76641944937418,
+            "paint_ns": 76641957669297,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76642275591008,
+            "paint_ns": 76642287108245,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76641136081262,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "95aac6dedbb3ee24f47eb2c8c6b4ad9f46e0a69fb019c06c1493bd7706dc14e3"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 51.930245,
+      "actual_delay_ms": 145.51921,
+      "completion_ms": 3379.77047
+    },
+    {
+      "seed": 3179,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 145,
+      "offset_ms": 223,
+      "cue_ms": 298.737251,
+      "end_to_cue_ms": 66.419608,
+      "cue_ns": 76645649962219,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76645150256260,
+            "paint_ns": 76645164298332,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76645396282665,
+            "paint_ns": 76645410862382,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76645627030951,
+            "paint_ns": 76645636388453,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76646128641509,
+            "paint_ns": 76646138599190,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76646169242378,
+            "paint_ns": 76646181493406,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76646488743514,
+            "paint_ns": 76646498086634,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76645636388453,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "19218ce855138c71d3c7d6e2eaaf852407a9bd1fbf147153e7552fd62d33f786"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 37.85892,
+      "actual_delay_ms": 146.1315,
+      "completion_ms": 3159.779224
+    },
+    {
+      "seed": 3180,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 221,
+      "offset_ms": 211,
+      "cue_ms": 419.468368,
+      "end_to_cue_ms": 182.29176,
+      "cue_ns": 76649983823032,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76649402153684,
+            "paint_ns": 76649417078238,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76649698873902,
+            "paint_ns": 76649714541160,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76649945279886,
+            "paint_ns": 76649955647762,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76650201916932,
+            "paint_ns": 76650211669756,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76650434479596,
+            "paint_ns": 76650444281425,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76650606439395,
+            "paint_ns": 76650614787095,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76650642050371,
+            "paint_ns": 76650650845889,
+            "property": "Warmth",
+            "value": 11
+          },
+          {
+            "change_ns": 76650952237036,
+            "paint_ns": 76650962620477,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76649955647762,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 11
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "161f34fb4bf9e57e04bcf71d72f41967eb536fdd80c502f742b17d66a1db1e5c"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 60.689818,
+      "actual_delay_ms": 221.177064,
+      "completion_ms": 3663.916844
+    },
+    {
+      "seed": 3180,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 221,
+      "offset_ms": 211,
+      "cue_ms": 171.306689,
+      "end_to_cue_ms": -60.418112,
+      "cue_ns": 76654478428665,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76653970924400,
+            "paint_ns": 76653984900679,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76654243265542,
+            "paint_ns": 76654255544866,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76654466571281,
+            "paint_ns": 76654476909004,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76655040580254,
+            "paint_ns": 76655049824704,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76655077751062,
+            "paint_ns": 76655089036622,
+            "property": "Warmth",
+            "value": 11
+          },
+          {
+            "change_ns": 76655481575112,
+            "paint_ns": 76655497508211,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76654476909004,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 11
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "161f34fb4bf9e57e04bcf71d72f41967eb536fdd80c502f742b17d66a1db1e5c"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 35.621348,
+      "actual_delay_ms": 221.172828,
+      "completion_ms": 3356.232922
+    },
+    {
+      "seed": 3181,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 255,
+      "offset_ms": 185,
+      "cue_ms": 195.18639,
+      "end_to_cue_ms": -35.197271,
+      "cue_ns": 76658738121325,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76658252872340,
+            "paint_ns": 76658265318654,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76658523942535,
+            "paint_ns": 76658540868593,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76658761290895,
+            "paint_ns": 76658773232211,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76658976464250,
+            "paint_ns": 76658991746528,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76659208243899,
+            "paint_ns": 76659229038058,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76659398995469,
+            "paint_ns": 76659409079004,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76659486100331,
+            "paint_ns": 76659497793034,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76659791320110,
+            "paint_ns": 76659800366842,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76658540868593,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "6aa23136c7ac3bf23c722c14e8fda060e0d5d4b82bb9dba11631f20c3ffca16f"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 61.424166,
+      "actual_delay_ms": 255.434702,
+      "completion_ms": 3246.383334
+    },
+    {
+      "seed": 3181,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 255,
+      "offset_ms": 185,
+      "cue_ms": 163.188893,
+      "end_to_cue_ms": -67.163159,
+      "cue_ns": 76662878079436,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76662441568173,
+            "paint_ns": 76662454306212,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76662669986465,
+            "paint_ns": 76662680222208,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76663451013630,
+            "paint_ns": 76663461383923,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76663492198934,
+            "paint_ns": 76663501130995,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76663845893995,
+            "paint_ns": 76663857807240,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76662680222208,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "6aa23136c7ac3bf23c722c14e8fda060e0d5d4b82bb9dba11631f20c3ffca16f"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 36.024689,
+      "actual_delay_ms": 255.817048,
+      "completion_ms": 3117.476034
+    },
+    {
+      "seed": 3182,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 181,
+      "offset_ms": 195,
+      "cue_ms": 171.079005,
+      "end_to_cue_ms": -59.266037,
+      "cue_ns": 76666948099318,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76666488798905,
+            "paint_ns": 76666501185990,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76666725202248,
+            "paint_ns": 76666735935282,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76666943909880,
+            "paint_ns": 76666952703100,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76667349801232,
+            "paint_ns": 76667358301004,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76667529761932,
+            "paint_ns": 76667551567733,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76667588680602,
+            "paint_ns": 76667598403088,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76667947142848,
+            "paint_ns": 76667958361756,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76666735935282,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "5f0889415b54cf5661394ede858c1d25bd8a20b60e1acf7a2fbcaed0985cdc83"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 65.641444,
+      "actual_delay_ms": 181.777821,
+      "completion_ms": 3228.438374
+    },
+    {
+      "seed": 3182,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 181,
+      "offset_ms": 195,
+      "cue_ms": 207.714516,
+      "end_to_cue_ms": -22.666852,
+      "cue_ns": 76671084441456,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76670606572434,
+            "paint_ns": 76670617223865,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76670859517514,
+            "paint_ns": 76670869788901,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76671083932038,
+            "paint_ns": 76671096309830,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76671450778701,
+            "paint_ns": 76671461814092,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76671621801855,
+            "paint_ns": 76671630514156,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76671660989781,
+            "paint_ns": 76671670133173,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76672113137380,
+            "paint_ns": 76672127488177,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76670869788901,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "5f0889415b54cf5661394ede858c1d25bd8a20b60e1acf7a2fbcaed0985cdc83"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 35.607078,
+      "actual_delay_ms": 182.188274,
+      "completion_ms": 3225.041939
+    },
+    {
+      "seed": 3183,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 149,
+      "offset_ms": 199,
+      "cue_ms": 161.99325,
+      "end_to_cue_ms": -69.234578,
+      "cue_ns": 76675295736487,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76674792311291,
+            "paint_ns": 76674812194736,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76675061919410,
+            "paint_ns": 76675073887196,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76675296977753,
+            "paint_ns": 76675308934867,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76675646191322,
+            "paint_ns": 76675655060141,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76675810582749,
+            "paint_ns": 76675819542190,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76675849448833,
+            "paint_ns": 76675859028160,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76676263718097,
+            "paint_ns": 76676277522994,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76675073887196,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "cb8751838dd7a3108f1bc7a51f49094a4d7ea840d6fc57d0e7fbe809f3ae8a2d"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 46.777166,
+      "actual_delay_ms": 150.408451,
+      "completion_ms": 3197.25266
+    },
+    {
+      "seed": 3183,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 149,
+      "offset_ms": 199,
+      "cue_ms": 175.022619,
+      "end_to_cue_ms": -55.280028,
+      "cue_ns": 76679434477876,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76678923934558,
+            "paint_ns": 76678940396401,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76679204966714,
+            "paint_ns": 76679220826497,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76679935722986,
+            "paint_ns": 76679944523239,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76679969735461,
+            "paint_ns": 76679978252069,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76680356711983,
+            "paint_ns": 76680370532904,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76679220826497,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 25,
+        "changes": 5,
+        "sha256": "cb8751838dd7a3108f1bc7a51f49094a4d7ea840d6fc57d0e7fbe809f3ae8a2d"
+      },
+      "inputs": 3,
+      "changes": 5,
+      "word_to_reply_ms": 76.624386,
+      "actual_delay_ms": 150.757434,
+      "completion_ms": 3146.727672
+    },
+    {
+      "seed": 3184,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 224,
+      "offset_ms": 200,
+      "cue_ms": 170.821598,
+      "end_to_cue_ms": -59.26781,
+      "cue_ns": 76683452762211,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76682963175470,
+            "paint_ns": 76682977287950,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76683223079388,
+            "paint_ns": 76683238171830,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76683451567201,
+            "paint_ns": 76683462464825,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76683662178030,
+            "paint_ns": 76683671292924,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76683896166192,
+            "paint_ns": 76683905689428,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76684067013811,
+            "paint_ns": 76684076170086,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76684100160493,
+            "paint_ns": 76684109660935,
+            "property": "Warmth",
+            "value": 11
+          },
+          {
+            "change_ns": 76684462984190,
+            "paint_ns": 76684478181556,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76683238171830,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 11
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "7f6924f6d9846896a8bb85515fe98966adf79d78ec43e900643fcf4e9fbe8d36"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 65.593074,
+      "actual_delay_ms": 224.570913,
+      "completion_ms": 3230.885692
+    },
+    {
+      "seed": 3184,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 224,
+      "offset_ms": 200,
+      "cue_ms": 179.487398,
+      "end_to_cue_ms": -51.184461,
+      "cue_ns": 76687697193932,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76687206383988,
+            "paint_ns": 76687220917156,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76687463362819,
+            "paint_ns": 76687476827245,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76687690233474,
+            "paint_ns": 76687702064867,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76688124281529,
+            "paint_ns": 76688134340534,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76688312926060,
+            "paint_ns": 76688321923602,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76688353331817,
+            "paint_ns": 76688363426945,
+            "property": "Warmth",
+            "value": 11
+          },
+          {
+            "change_ns": 76688710424979,
+            "paint_ns": 76688728163619,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76687476827245,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 11
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "7f6924f6d9846896a8bb85515fe98966adf79d78ec43e900643fcf4e9fbe8d36"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 50.764878,
+      "actual_delay_ms": 224.156906,
+      "completion_ms": 3250.985126
+    },
+    {
+      "seed": 3185,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 132,
+      "offset_ms": 215,
+      "cue_ms": 160.514898,
+      "end_to_cue_ms": -70.438094,
+      "cue_ns": 76692006680496,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76691488282233,
+            "paint_ns": 76691514948782,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76691753454071,
+            "paint_ns": 76691764464497,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76691974574853,
+            "paint_ns": 76691984236192,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76692449991516,
+            "paint_ns": 76692464146589,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76692507091244,
+            "paint_ns": 76692518872798,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76692881786535,
+            "paint_ns": 76692896309907,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76691984236192,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "4883a2f407499b0c47b091b58b203eda656e620a10c67bd6e30deb741c739551"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 34.638476,
+      "actual_delay_ms": 132.607483,
+      "completion_ms": 3237.426258
+    },
+    {
+      "seed": 3185,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 132,
+      "offset_ms": 215,
+      "cue_ms": 150.651958,
+      "end_to_cue_ms": -80.058993,
+      "cue_ns": 76696100124772,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76695626983639,
+            "paint_ns": 76695643735640,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76695863158106,
+            "paint_ns": 76695872877413,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76696078992935,
+            "paint_ns": 76696087802619,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76696545094343,
+            "paint_ns": 76696554201448,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76696578376636,
+            "paint_ns": 76696587522459,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76696907773500,
+            "paint_ns": 76696917555490,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76696087802619,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "4883a2f407499b0c47b091b58b203eda656e620a10c67bd6e30deb741c739551"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 33.047554,
+      "actual_delay_ms": 133.09301,
+      "completion_ms": 2921.199772
+    },
+    {
+      "seed": 3186,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 222,
+      "offset_ms": 225,
+      "cue_ms": 162.452306,
+      "end_to_cue_ms": -68.206189,
+      "cue_ns": 76699977609949,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76699484947460,
+            "paint_ns": 76699499938824,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76699725789227,
+            "paint_ns": 76699736375532,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76699954869179,
+            "paint_ns": 76699967405286,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76700518077820,
+            "paint_ns": 76700535732794,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76700578433962,
+            "paint_ns": 76700589042725,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76700939162485,
+            "paint_ns": 76700956777099,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76699967405286,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "6a274b5b2f9407da3ca5e378b368677ae0ad86d1aca0233c11eb3b258618b790"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 47.315807,
+      "actual_delay_ms": 223.047593,
+      "completion_ms": 3154.701114
+    },
+    {
+      "seed": 3186,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 222,
+      "offset_ms": 225,
+      "cue_ms": 180.708179,
+      "end_to_cue_ms": -49.511692,
+      "cue_ns": 76704166495830,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76703658618362,
+            "paint_ns": 76703670837506,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76703914701683,
+            "paint_ns": 76703927221540,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76704150283755,
+            "paint_ns": 76704159476951,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76704360420050,
+            "paint_ns": 76704371539392,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76704596564547,
+            "paint_ns": 76704606354984,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76704771510187,
+            "paint_ns": 76704782929025,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76704819941836,
+            "paint_ns": 76704829390293,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76705192515011,
+            "paint_ns": 76705205650843,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76704159476951,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "6a274b5b2f9407da3ca5e378b368677ae0ad86d1aca0233c11eb3b258618b790"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 52.796111,
+      "actual_delay_ms": 223.093626,
+      "completion_ms": 3253.576934
+    },
+    {
+      "seed": 3187,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 249,
+      "offset_ms": 218,
+      "cue_ms": 158.701683,
+      "end_to_cue_ms": -72.767833,
+      "cue_ns": 76708440195589,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76707908048509,
+            "paint_ns": 76707930933405,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76708194371004,
+            "paint_ns": 76708214114784,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76708421056840,
+            "paint_ns": 76708431252585,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76708630795398,
+            "paint_ns": 76708640603467,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76708869907935,
+            "paint_ns": 76708879910126,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76709035917571,
+            "paint_ns": 76709044673683,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76709073139936,
+            "paint_ns": 76709083149599,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76709422141254,
+            "paint_ns": 76709436635491,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76708431252585,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "87394e1bbd908c209924dbc8116b7a4a4e2c48a2b577cd884274fd5fb077ae7c"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 31.330431,
+      "actual_delay_ms": 250.347122,
+      "completion_ms": 3184.62071
+    },
+    {
+      "seed": 3187,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 249,
+      "offset_ms": 218,
+      "cue_ms": 167.530498,
+      "end_to_cue_ms": -63.465952,
+      "cue_ns": 76712632593580,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76712107189702,
+            "paint_ns": 76712125955384,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76712380203943,
+            "paint_ns": 76712394264767,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76712609764956,
+            "paint_ns": 76712619333523,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76713205251010,
+            "paint_ns": 76713214759897,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76713243639586,
+            "paint_ns": 76713251910259,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76713611628951,
+            "paint_ns": 76713624800654,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76712619333523,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "87394e1bbd908c209924dbc8116b7a4a4e2c48a2b577cd884274fd5fb077ae7c"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 48.369842,
+      "actual_delay_ms": 249.247893,
+      "completion_ms": 3233.737725
+    },
+    {
+      "seed": 3188,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 157,
+      "offset_ms": 207,
+      "cue_ms": 175.797266,
+      "end_to_cue_ms": -55.216076,
+      "cue_ns": 76716847336539,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 2,
+        "previews": [
+          {
+            "change_ns": 76716348995783,
+            "paint_ns": 76716361421752,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76716613376531,
+            "paint_ns": 76716624452320,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76716844422428,
+            "paint_ns": 76716855104016,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76717201992625,
+            "paint_ns": 76717210682544,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76717371911286,
+            "paint_ns": 76717380151193,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76717407885635,
+            "paint_ns": 76717417421885,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76717772659215,
+            "paint_ns": 76717785794216,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76716624452320,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 2,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 29,
+        "changes": 7,
+        "sha256": "b82ae06cb2f6fc2884abc00d063241666c628c3aaab5213ae3346fa5bda3ad01"
+      },
+      "inputs": 3,
+      "changes": 7,
+      "word_to_reply_ms": 47.52366,
+      "actual_delay_ms": 158.121106,
+      "completion_ms": 3190.0649
+    },
+    {
+      "seed": 3188,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 157,
+      "offset_ms": 207,
+      "cue_ms": 156.052485,
+      "end_to_cue_ms": -74.388479,
+      "cue_ns": 76720928117929,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76720429079924,
+            "paint_ns": 76720448043488,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76720690198244,
+            "paint_ns": 76720699297527,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76720903144375,
+            "paint_ns": 76720912765815,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76721434810442,
+            "paint_ns": 76721446162743,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76721508660931,
+            "paint_ns": 76721518510239,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76721974429825,
+            "paint_ns": 76721986972061,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76720912765815,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "76b247221c1f7c4fd512b28d81af4e7ceb54d2bbdad5c89dc49f496a2e514cea"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 58.855073,
+      "actual_delay_ms": 158.307535,
+      "completion_ms": 3289.122959
+    },
+    {
+      "seed": 3189,
+      "exact": true,
+      "onset": true,
+      "variant": "onset",
+      "delay_ms": 255,
+      "offset_ms": 222,
+      "cue_ms": 153.629172,
+      "end_to_cue_ms": -77.252105,
+      "cue_ns": 76725026384332,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76724538405184,
+            "paint_ns": 76724549615673,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76724776506043,
+            "paint_ns": 76724787204612,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76724992247533,
+            "paint_ns": 76725001543925,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76725590364512,
+            "paint_ns": 76725599163537,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76725624697380,
+            "paint_ns": 76725635416745,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76725968853823,
+            "paint_ns": 76725985689573,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76725001543925,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 27,
+        "changes": 6,
+        "sha256": "eb77c88c1004e02c89dc7a90bbd3acaec8a285a5d3a515895413fab275ab12cf"
+      },
+      "inputs": 3,
+      "changes": 6,
+      "word_to_reply_ms": 35.109491,
+      "actual_delay_ms": 255.374063,
+      "completion_ms": 3135.068136
+    },
+    {
+      "seed": 3189,
+      "exact": true,
+      "onset": false,
+      "variant": "final",
+      "delay_ms": 255,
+      "offset_ms": 222,
+      "cue_ms": 160.824139,
+      "end_to_cue_ms": -72.162633,
+      "cue_ns": 76729155581192,
+      "paused_on_touch": true,
+      "handoff_cue": "Saturation",
+      "cue_cleared": true,
+      "checks": {
+        "input_targets": true,
+        "teaching_quiet": true,
+        "visible_steps": true,
+        "bounded_steps": true,
+        "paced": true,
+        "no_unrequested_motion": true,
+        "correction_matches": true,
+        "physical_edit": true,
+        "exposure_timing": true,
+        "returned": true,
+        "participant_saves": true,
+        "takeover": true,
+        "handoff_cue": true,
+        "exact_document": true
+      },
+      "document": {
+        "passed": true,
+        "painted_at_cue": 3,
+        "previews": [
+          {
+            "change_ns": 76728638496122,
+            "paint_ns": 76728651670672,
+            "property": "Saturation",
+            "value": 1
+          },
+          {
+            "change_ns": 76728898807087,
+            "paint_ns": 76728909419159,
+            "property": "Saturation",
+            "value": 2
+          },
+          {
+            "change_ns": 76729116651478,
+            "paint_ns": 76729128881628,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76729328174791,
+            "paint_ns": 76729338000070,
+            "property": "Saturation",
+            "value": 4
+          },
+          {
+            "change_ns": 76729628754773,
+            "paint_ns": 76729669498390,
+            "property": "Saturation",
+            "value": 3
+          },
+          {
+            "change_ns": 76729829691546,
+            "paint_ns": 76729838381146,
+            "property": "Exposure",
+            "value": 1
+          },
+          {
+            "change_ns": 76729870762338,
+            "paint_ns": 76729880639120,
+            "property": "Warmth",
+            "value": 12
+          },
+          {
+            "change_ns": 76730256694406,
+            "paint_ns": 76730271120225,
+            "property": "Exposure",
+            "value": 0
+          }
+        ],
+        "unpainted_changes": 0,
+        "at_cue_paint_ns": 76729128881628,
+        "residual": 0,
+        "cue_exact": true,
+        "checks": {
+          "properties": true,
+          "image": true,
+          "saved": true,
+          "reopened": true,
+          "exposure_only": true,
+          "unrelated_preserved": true,
+          "no_global_undo": true,
+          "no_secondary": true
+        },
+        "settings": {
+          "Saturation": 3,
+          "Exposure": 0,
+          "Warmth": 12
+        },
+        "max_channel_error": 0,
+        "mean_channel_error": 0.0,
+        "events": 31,
+        "changes": 8,
+        "sha256": "eb77c88c1004e02c89dc7a90bbd3acaec8a285a5d3a515895413fab275ab12cf"
+      },
+      "inputs": 3,
+      "changes": 8,
+      "word_to_reply_ms": 49.134631,
+      "actual_delay_ms": 255.516707,
+      "completion_ms": 3345.265529
+    }
+  ]
+}

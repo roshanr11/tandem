@@ -34,6 +34,61 @@ struct ChildFixture {
 /// Test the real stdio + media transport on either Linux or macOS.
 /// This double deliberately has no OS input APIs or file access to a fixture.
 final class BridgeTests: XCTestCase {
+  func testOpeningTimeoutOnlyReflectsThisConnection() throws {
+    let gate = Interlock()
+    let first = try Link(interlock: gate, onMessage: { _ in }, onError: {})
+    let second = try Link(interlock: Interlock(), onMessage: { _ in }, onError: {})
+    defer {
+      first.disconnect()
+      second.disconnect()
+    }
+    let timeout: [String: Any] = [
+      "kind": "scope_lost", "data": ["failure": "timeout", "text": "test-only"],
+    ]
+    let before = gate.fence
+    first.noteOpening(.reading)
+    let step = try XCTUnwrap(first.openingTimeout(timeout, connecting: true))
+    XCTAssertEqual(step, .reading)
+    XCTAssertTrue(step.hint.contains("finish loading"))
+    XCTAssertFalse(step.hint.contains("test-only"))
+    XCTAssertEqual(second.openingTimeout(timeout, connecting: true), .waiting)
+    XCTAssertNil(first.openingTimeout(timeout, connecting: false))
+    XCTAssertNil(
+      first.openingTimeout(
+        ["kind": "scope_lost", "data": ["failure": "unverified"]], connecting: true))
+    XCTAssertNil(
+      first.openingTimeout(["kind": "other", "data": ["failure": "timeout"]], connecting: true))
+    XCTAssertNil(first.openingTimeout(["kind": "scope_lost", "data": [:]], connecting: true))
+    first.noteOpening(.screenshot)
+    XCTAssertEqual(first.openingTimeout(timeout, connecting: true), .screenshot)
+    XCTAssertEqual(step, .reading)
+    first.noteOpening(.writing)
+    XCTAssertTrue(
+      first.openingTimeout(timeout, connecting: true)?.hint.contains("smaller window") == true)
+    XCTAssertEqual(gate.fence, before)
+    XCTAssertFalse(gate.active)
+  }
+
+  func testLateWriterCannotDescribeANewerObservationOrReactivateControl() throws {
+    let gate = Interlock()
+    let link = try Link(interlock: gate, onMessage: { _ in }, onError: {})
+    defer { link.disconnect() }
+    let timeout: [String: Any] = ["kind": "scope_lost", "data": ["failure": "timeout"]]
+    try gate.connect(windows: ["15"], authority: .slider)
+    link.noteOpening(.writing)
+    gate.invalidate()
+    let fence = gate.fence
+    link.noteOpening(.refreshing)
+    link.noteOpening(.written)
+    XCTAssertEqual(link.openingTimeout(timeout, connecting: true), .refreshing)
+    XCTAssertTrue(gate.paused)
+    XCTAssertEqual(gate.fence, fence)
+    link.disconnect()
+    link.noteOpening(.reading)
+    XCTAssertNil(link.openingTimeout(timeout, connecting: true))
+    XCTAssertFalse(gate.active)
+  }
+
   func testPrivateMediaLifetimes() throws {
     func openLink() throws -> Link {
       try Link(interlock: Interlock(), onMessage: { _ in }, onError: {})
@@ -149,6 +204,54 @@ final class BridgeTests: XCTestCase {
     wait(for: [offered, selected, done], timeout: 10, enforceOrder: true)
   }
 
+  func testMissingOpeningImageTimesOutWithoutDispatch() throws {
+    let child = try ChildFixture()
+    let requested = expectation(description: "First frame requested")
+    let timeout = expectation(description: "Private media read reached its deadline")
+    let refused = expectation(description: "Connection was not granted")
+    let gate = Interlock()
+    try gate.connect(windows: ["15"], authority: .slider)
+    var link: Link!
+    link = try Link(
+      interlock: gate,
+      onMessage: { message in
+        guard let d = message["data"] as? [String: Any] else { return }
+        switch message["event"] as? String {
+        case "welcome":
+          let window: [String: Any] = [
+            "pid": 100, "display": "4", "window": "15", "app": "Test",
+            "document": "Still", "bounds": [0, 0, 120, 120],
+          ]
+          link.send(["type": "connect", "control": true, "sliders": true, "windows": [window]])
+        case "host.capture":
+          // Deliberately send no bytes. Exercise the real reader's deadline.
+          XCTAssertEqual(d["seq"] as? Int, 1)
+          link.noteOpening(.screenshot)
+          requested.fulfill()
+        case "host.input", "observation":
+          XCTFail("An absent image cannot provide an observation or authorize input")
+        case "trace":
+          if let step = link.openingTimeout(d, connecting: true) {
+            XCTAssertEqual(step, .screenshot)
+            XCTAssertTrue(step.hint.contains("visible"))
+            timeout.fulfill()
+          }
+        default:
+          if message["reply"] as? Int == 1 {
+            XCTAssertEqual(message["ok"] as? Bool, false)
+            XCTAssertFalse(gate.active)
+            refused.fulfill()
+          }
+        }
+      }, onError: { XCTFail("Transport closed before reporting a result") })
+    defer {
+      link.disconnect()
+      link = nil
+    }
+    try link.run(python: child.executable, prefix: [child.script.path])
+    wait(for: [requested, timeout, refused], timeout: 12, enforceOrder: true)
+  }
+
   func testPythonRoundTrip() throws {
     let child = try ChildFixture()
     let images = try [child.jpeg(0), child.jpeg(200)]
@@ -189,7 +292,8 @@ final class BridgeTests: XCTestCase {
                   with: JSONEncoder().encode(receipt))
               }
               link.frame(
-                header: try JSONSerialization.data(withJSONObject: header), jpeg: images[value])
+                header: try JSONSerialization.data(withJSONObject: header), jpeg: images[value],
+                initialImage: d["seq"] as? Int == 1)
             case "host.input":
               let post = try JSONDecoder().decode(
                 Submission.self, from: JSONSerialization.data(withJSONObject: d))
@@ -223,5 +327,7 @@ final class BridgeTests: XCTestCase {
     }
     try link.run(python: child.executable, prefix: [child.script.path])
     wait(for: [posted, confirmed, verified, done], timeout: 10, enforceOrder: true)
+    let timedOut: [String: Any] = ["kind": "scope_lost", "data": ["failure": "timeout"]]
+    XCTAssertEqual(link.openingTimeout(timedOut, connecting: true), .written)
   }
 }

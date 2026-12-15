@@ -190,6 +190,7 @@ private final class SessionActivity {
   private var practiceTimer: Timer?
   private var choiceToken = UUID()
   private var gate = Interlock()
+  private(set) var openingTimeout: BarCore.Link.Opening?
   #if DEBUG
     // Test instrumentation deliberately has no access to the message body,
     // frame, URL, text, token, control names or any value in the document.
@@ -770,6 +771,7 @@ private final class SessionActivity {
     if scope.count > 1 && !selectedGrant.isEmpty { selectedGrant.insert(.focus) }
     gate = Interlock()
     unconfirmed = nil
+    openingTimeout = nil
     connecting = true
     showingOptions = false
     remaining = budget
@@ -956,7 +958,11 @@ private final class SessionActivity {
           progress = .refused
         #endif
         let why = values["message"] as? String ?? "Request held"
-        if connecting { disconnect(why) } else if !gate.paused { detail = why }
+        if connecting {
+          disconnect(openingTimeout?.hint ?? why)
+        } else if !gate.paused {
+          detail = why
+        }
       } else if let status = values["status"] as? String, status != "ignored",
         status != "listening",
         let text = values["message"] as? String, text != "Superseded"
@@ -1007,6 +1013,13 @@ private final class SessionActivity {
       }
       return
     }
+    // Snapshot an opening timeout for the disconnect message. A trace can
+    // never change the grant, reconnect a window or retire a user stop.
+    if connecting, kind == "trace", openingTimeout == nil, desktop != nil,
+      accepted.first?.labelsOnly == false
+    {
+      openingTimeout = link.openingTimeout(values, connecting: connecting)
+    }
     switch kind {
     case "welcome":
       #if DEBUG
@@ -1052,7 +1065,8 @@ private final class SessionActivity {
       if next == .disconnected {
         if connecting {
           disconnect(
-            "No verified window arrived. Bring it forward, check permissions and reconnect.")
+            openingTimeout?.hint
+              ?? "No verified window arrived. Bring it forward, check permissions and reconnect.")
         } else {
           disconnect()
         }
@@ -1100,6 +1114,7 @@ private final class SessionActivity {
         }
       }
       let current = token
+      if connecting && req.sequence > 1 { link.noteOpening(.refreshing) }
       // Preserve input → capture ordering without ever waiting on this task
       // on the main actor or in the stop path.
       let barrier = lastSubmission

@@ -153,3 +153,62 @@ def test_menu_study_validates_each_pair_and_handoff(monkeypatch, change):
         ValueError, match="Menu answers changed|Menu score mismatch|Incomplete GIMP"
     ):
         list(evidence.menu_results())
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("missing", "Missing peer pair"),
+        ("checks", "Incomplete peer checks"),
+        ("paint", "Incomplete paint timing"),
+        ("verdict", "peer verdict"),
+        ("preview", "peer preview"),
+        ("pixels", "outside tolerance"),
+        ("timing", "peer timing"),
+        ("trace", "Failure trace differs"),
+        ("summary", "Peer totals changed"),
+    ],
+)
+def test_peer_evidence_reconciles_trials_with_failure_trace(monkeypatch, fault, message):
+    from scripts import evidence
+
+    read = evidence.read
+
+    def modified(name):
+        study = read(name)
+        if name == "slider/peer-initial" and fault == "trace":
+            next(r for r in study["trials"] if not r["exact"])["inputs"] += 1
+        if name == "slider/peer-256d5fe":
+            rows = study["trials"]
+            row = rows[0]
+            if fault == "missing":
+                rows.pop()
+            elif fault == "checks":
+                del row["checks"]["paced"]
+            elif fault == "paint":
+                row["document"]["unpainted_changes"] = 1
+            elif fault == "verdict":
+                row["exact"] = not row["exact"]
+            elif fault == "preview":
+                row["document"]["at_cue_paint_ns"] -= 1
+            elif fault == "pixels":
+                row["document"]["max_channel_error"] = 2
+            elif fault == "timing":
+                row["offset_ms"] += 1
+            elif fault == "summary":
+                study["summary"]["final"]["exact"] -= 1
+        return study
+
+    monkeypatch.setattr(evidence, "read", modified)
+    with pytest.raises(ValueError, match=message):
+        evidence.peer_history()
+
+
+def test_timeline_separates_slider_and_last_completed_preview():
+    from scripts import evidence
+
+    _, split = evidence.peer_history()
+    change, paint, old, new = split
+    assert (round(change, 2), round(paint, 2), old, new) == (-10.95, 1.09, 2, 3)
+    with pytest.raises(ValueError, match="time scale"):
+        evidence.preview_plot((change, 10, old, new))

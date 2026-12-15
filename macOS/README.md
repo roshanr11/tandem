@@ -111,6 +111,8 @@ Desktop permissions apply system-wide. Use **Allow Accessibility** and **Allow S
 
 Local front-window teaching reads accessible names, positions and settings. It cannot use images, send edits or switch windows. Names can contain private information. Screen-based connections can capture the selected window for verification even if the planner sees only labels. [What the system shares](../SECURITY.md)
 
+If the first window check times out, Tandem disconnects. Wait for the app to finish opening, keep the document visible and select its window again. For a slow image transfer, try resizing the window before you reconnect. A timeout alone doesn’t tell you that the app needs more permissions. [What we tested](../docs/testing.md#macos)
+
 ## Search the front app’s menus
 
 In TextEdit, try `select everything` or `check spelling` in **Find a menu command**. Press Return or choose **Find**. Check the path in the actual menu. A command might be dimmed. Use **Close search** to clear the query and results.

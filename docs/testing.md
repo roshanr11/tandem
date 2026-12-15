@@ -67,6 +67,8 @@ With an independently verified prefix, the **next** character can now use the sa
 
 **A busy app at connection.** [Apple silicon at 8e99f1c](https://github.com/roshanr11/tandem/actions/runs/49650735190/job/152922498613) passed all 124 tests including the insertion that paused on Intel. [Apple silicon at 0b6c247](https://github.com/roshanr11/tandem/actions/runs/49653073361/job/152930888073) finished teaching, then TextEdit could not return its window list for the new connection. Zero frames and zero submissions. Only during the first screen capture can repeated busy window-list reads now wait 80 and 160 ms. [Timing tests](../macOS/Tests/BarCoreTests/ObservationRetryTests.swift) check the two waits, expiry while asleep and other attributes. The [host](../macOS/Sources/Aftertouch/Desktop.swift) rechecks interruption before another full sample. No write can take this path.
 
+**No first picture.** [Intel at 256d5fe](https://github.com/roshanr11/tandem/actions/runs/49656432138/job/152942975690) passed the TextEdit test but timed out connecting to Cove with no completed frames or input submissions. [Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49656432138/job/152942975845) passed all 127 checks. Neither run establishes which operation on Intel was slow. The [bridge test](../macOS/Tests/BarCoreTests/BridgeTests.swift) now withholds the first image from the Python process. It checks for a timeout report, refusal and a closed input gate with no observation or edit. The Mac bar can give a recovery hint based on the last stage reached. No extension to the three-second opening deadline or the one-second media write budget.
+
 ### Does a rebuild pick up the changes?
 
 On Linux we reproduced a stale non-editable install with the same uv command the Mac build used. Changing one Python module, changing the menu vocabulary and adding another module left all three out of the next install. The version and dependency lock had stayed the same. Our [runtime check](../scripts/verify_runtime.py) found one missing file and two whose bytes differed. Reinstalling only the local project brought all 60 files in that test into agreement. The Mac build now refreshes that package and checks it against the checkout. [Seven package tests](../tests/test_runtime_install.py) include a stale module, changed JSON, missing and extra files, an editable copy and an empty source tree.
@@ -260,7 +262,7 @@ Run `./scripts/offline ./scripts/isolated python -m lab.readings`. The driver se
 * Injecting a 68–124 ms preflight delay exposed a lock problem. [Before](../results/control/stop-before-check.json), 46/48 issued a post after the signal. [After](../results/control/stop-reserved.json), 0/48 did. Staging slow checks outside the final serialized decision brought p95 cutoff before a press from 119.45 to 0.063 ms. Cleanup acknowledgment during a drag could still take 119.92 ms.
 * [Mock reviews](../results/review/guard-extended.json) verified 96/96 outcomes including 24 authorized inert commits. Median reviewer time was 0.109 ms. The [closed policy set](../results/review/watch-direct.json) allowed 130 intended direct actions and 0/920 risky actions. Neither result estimates attack resistance in open-ended real apps.
 
-A second [48-delay run](../results/control/fence-b650cad.json) on `b650cad` had zero new posts after the signal. The [64 desktop interventions](../results/control/brake-b650cad.json) passed, with 0.226 ms median and 0.973 ms p95 to block from receipt. All 32 drags needed a release and 28 drops appeared after acknowledgment. Same seeds and CPU quota as the earlier runs. Use `python3 scripts/evidence.py --check` to verify both figures and the measurements in the [experiment notes](experiments.md#check-the-numbers).
+A second [48-delay run](../results/control/fence-b650cad.json) on `b650cad` had zero new posts after the signal. The [64 desktop interventions](../results/control/brake-b650cad.json) passed, with 0.226 ms median and 0.973 ms p95 to block from receipt. All 32 drags needed a release and 28 drops appeared after acknowledgment. Same seeds and CPU quota as the earlier runs. Use `python3 scripts/evidence.py --check` to verify all three figures and the measurements in the [experiment notes](experiments.md#check-the-numbers).
 
 ## When intent changes
 
@@ -324,4 +326,31 @@ The second set checks wording alone. On [67dbfc4](https://github.com/roshanr11/t
 
 ## Investigate a failure
 
-The replay command above reads the first [peer timeline](../results/failures/peer-initial.jsonl). Seed 810 sampled 2 at the cue but saved 3. Compare the application change, the participant’s cue and the following paint. This is a trace inspection, without replaying input on your desktop. See [the participant contract](peer.md) to evaluate another harness. [Other failures](../results/failures) contain synthetic or redacted trial events. Old results describe earlier builds. Use current scripts to rerun the conditions, not to expect identical timings.
+Read [two trials](experiments.md#what-was-on-the-picture-when-i-said-there) offline with just Python. No desktop, device, model or dependency installation required. Times are relative to the simulated “there”.
+
+```sh
+python3 -m benchmarks.replay results/failures/peer-initial.jsonl --within 80
+python3 -m benchmarks.replay results/slider/3182-final.json --within 80
+```
+
+Seed 810 saved Saturation 3 when the last completed preview showed 2. Seed 3182 saved 2. Remove `--within 80` to see the extra step and the requested correction. Use `--verbose` for the full audit. An application change and the matching preview record can share a timestamp. The short view shows the change once. [More recordings](../results/failures)
+
+### Repeat the cue experiment
+
+With the [Linux dependencies](#install-on-linux), use two fresh directories. A separate participant runs the editor, provides simulated cue timing, checks the visible guidance, takes over, then saves and reopens the picture after the peer process exits. The planner is simulated. [Use another harness](peer.md).
+
+```sh
+./scripts/offline ./scripts/isolated python -m benchmarks.peer --start 810 --count 20 --output runs/repeat
+./scripts/offline ./scripts/isolated python -m benchmarks.peer --start 3170 --count 20 --stop-offset-ms 184 228 --output runs/later
+```
+
+| Run | Word only | Onset then word | Exact pixels | Cues during redraw |
+| --- | ---: | ---: | ---: | ---: |
+| [Original](../results/slider/peer-initial.json) | 19/20 | 20/20 | 35/40 | Incomplete timing |
+| [Follow-up](../results/slider/peer.json) | 20/20 | 20/20 | 36/40 | 3/40 |
+| [Repeat on 256d5fe](../results/slider/peer-256d5fe.json) | 20/20 | 20/20 | 36/40 | 0/40 |
+| [Later cues](../results/slider/peer-late.json) | 20/20 | 20/20 | 40/40 | 6/40 |
+
+The first three sets reuse seeds 810–829. After the reply to “more”, the participant waits 30–184 ms to mark the cue. The configured delay to the final word is 110–275 ms. One arm supplies an immediate onset signal as well. Order is shuffled within each pair. The later set uses seeds 3170–3189 with a longer 184–228 ms wait chosen after inspecting the repeat. A cue counts as during redraw when it falls strictly between a Saturation change and its corresponding completed Qt paint. This is a targeted test. It doesn’t estimate how often someone hits that gap.
+
+Passing requires the exact requested settings and a matching file digest on reopen. The [reference renderer](../lab/score.py) allows up to one unit in any RGB channel and a mean absolute error below 0.005 on a 0–255 scale. “Exact pixels” counts only zero error. On the repeat, four pictures had one channel off by one in one pixel. The original scorer had no separate pacing or correction-target checks. All four sets are development results. Use the saved rows to check the figures and run fresh trials for new timings.

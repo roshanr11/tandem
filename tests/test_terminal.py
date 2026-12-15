@@ -57,3 +57,35 @@ def test_guidance_and_stop_are_readable_without_rewriting_unknown_labels(encodin
         r'_say("Image \u2192 Rotate 90\xb0 \xb7 \u201cStop\u201d \u2022 \u6696")'
     )
     assert run("-c", snippet, encoding=encoding).strip() == expected
+
+
+@pytest.mark.parametrize("encoding", ["ascii", "utf-8", "latin-1"])
+def test_peer_failure_replay_survives_basic_terminals(encoding):
+    output = run(
+        "-m",
+        "benchmarks.replay",
+        "results/failures/peer-initial.jsonl",
+        "--within",
+        "80",
+        encoding=encoding,
+    )
+    arrow = "→" if encoding == "utf-8" else "->"
+    lines = output.splitlines()
+    before, after = (line for line in lines if arrow in line)
+    assert before.lstrip().startswith("-10.95") and "change" in before
+    assert after.lstrip().startswith("1.09") and "paint" in after
+    assert before.endswith(f'"Saturation" {arrow} 3') and after.endswith(f'"Saturation" {arrow} 3')
+    assert output.index(before) < output.index("cue_onset") < output.index(after)
+    assert "Sampled 2" in output and "saved 3" in output and "match False" in output
+
+
+@pytest.mark.parametrize("within", ["-5", "nan", "inf"])
+def test_replay_rejects_invalid_windows(within):
+    result = subprocess.run(
+        [sys.executable, "-m", "benchmarks.replay", "--within", within],
+        cwd=ROOT,
+        capture_output=True,
+        timeout=15,
+    )
+    assert result.returncode == 2 and not result.stdout
+    assert b"finite nonnegative window" in result.stderr

@@ -145,6 +145,8 @@ actor Desktop {
     _ request: Capture, choice: Choice, inspector: Inspection, receipt: InputReceipt?, link: Link
   ) async throws {
     guard let window = choice.window else { throw FlowError.refused }
+    let initial = request.sequence == 1
+    if initial { link.noteOpening(.reading) }
     let before = try inspector.inspect()
     let config = SCStreamConfiguration()
     config.width = Int(choice.bounds.width) * choice.scale
@@ -153,6 +155,7 @@ actor Desktop {
     config.ignoreShadowsSingleWindow = true
     config.scalesToFit = true
     let filter = SCContentFilter(desktopIndependentWindow: window)
+    if initial { link.noteOpening(.screenshot) }
     let start = DispatchTime.now().uptimeNanoseconds
     let image = try await SCScreenshotManager.captureImage(
       contentFilter: filter, configuration: config)
@@ -161,6 +164,7 @@ actor Desktop {
       throw FlowError.stale
     }
     async let compression = Self.encode(image)
+    if initial { link.noteOpening(.checking) }
     let after = try inspector.inspect()
     guard CFEqual(before.window, after.window), before.document == after.document else {
       throw FlowError.stale
@@ -175,11 +179,12 @@ actor Desktop {
       focused: before.focused && after.focused,
       controls: after.fields, pointer: [Int(cursor.x), Int(cursor.y)], state: after.identity,
       receipt: receipt, coherent: before.fields == after.fields && before.focused == after.focused)
+    if initial { link.noteOpening(.encoding) }
     let jpeg = try await compression
     guard !closed, lastFrame == request.sequence else { throw FlowError.stale }
     views = views.filter { $0.key + 10 > request.sequence }
     views[request.sequence] = (request.window, after)
-    link.frame(header: try JSONEncoder().encode(header), jpeg: jpeg)
+    link.frame(header: try JSONEncoder().encode(header), jpeg: jpeg, initialImage: initial)
   }
 
   #if DEBUG

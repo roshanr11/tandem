@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 400" width="1180" height="400" role="img" aria-labelledby="title desc">
+<title id="title">Which value was on the picture?</title>
+<desc id="desc">At the simulated cue the slider read 3. The last completed preview showed 2. The change began 10.95 ms before the cue. Its paint completed 1.09 ms after.</desc>
+<rect width="1180" height="400" rx="28" fill="#112237"/>
+<g font-family="Open Sans, Arial, sans-serif">
+<text x="44" y="58" font-size="34" fill="#f6f6f4" font-weight="700" text-anchor="start">Which value was on the picture?</text>
+<text x="1133" y="54" font-size="22" fill="#b9c8d8" font-weight="500" text-anchor="end">Cove   /   Trial 810</text>
+<text x="884" y="114" font-size="25" fill="#81ead2" font-weight="700" text-anchor="middle">“There”</text>
+<text x="446.05" y="139" font-size="22" fill="#ffbd8d" font-weight="600" text-anchor="middle">10.95 ms before</text>
+<text x="927.75" y="354" font-size="22" fill="#ffbd8d" font-weight="600" text-anchor="middle">1.09 ms after</text>
+<text x="45" y="200" font-size="27" fill="#f6f6f4" font-weight="600" text-anchor="start">Slider</text>
+<rect x="244" y="159" width="880" height="64" rx="15" fill="#294562"/>
+<path d="M446.05 159H1109q15 0 15 15v34q0 15 -15 15H446.05Z" fill="#805139"/>
+<path d="M446.05 159v64" stroke="#ffbd8d" stroke-width="4"/>
+<text x="345.025" y="202" font-size="32" fill="#f6f6f4" font-weight="700" text-anchor="middle">2</text>
+<text x="785.025" y="202" font-size="32" fill="#f6f6f4" font-weight="700" text-anchor="middle">3</text>
+<text x="45" y="291" font-size="27" fill="#f6f6f4" font-weight="600" text-anchor="start">Preview</text>
+<rect x="244" y="250" width="880" height="64" rx="15" fill="#294562"/>
+<path d="M927.75 250H1109q15 0 15 15v34q0 15 -15 15H927.75Z" fill="#805139"/>
+<path d="M927.75 250v64" stroke="#ffbd8d" stroke-width="4"/>
+<text x="585.875" y="293" font-size="32" fill="#f6f6f4" font-weight="700" text-anchor="middle">2</text>
+<text x="1025.875" y="293" font-size="32" fill="#f6f6f4" font-weight="700" text-anchor="middle">3</text>
+<path d="M884 128V322" stroke="#81ead2" stroke-width="4" stroke-dasharray="7 5"/>
+<text x="44" y="367" font-size="20" fill="#b9c8d8" font-weight="500" text-anchor="start">Time runs left to right. Both rows use the same scale.</text>
+</g></svg>

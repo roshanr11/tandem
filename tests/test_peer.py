@@ -7,9 +7,24 @@ import sys
 import pytest
 
 pytest.importorskip("Xlib")
-from benchmarks.peer import run, score_events
+from benchmarks.peer import run, schedule, score_events
 
 MS = 1_000_000
+
+
+def test_stop_window_adjusts_cue_without_changing_recognition_delay():
+    assert schedule(810) == (256, 149)
+    assert schedule(810, (207, 207)) == (256, 207)
+    for seed in range(3170, 3190):
+        late = schedule(seed, (184, 228))
+        assert late == schedule(seed, [184, 228])
+        assert late[0] == schedule(seed)[0] and 184 <= late[1] <= 228
+
+
+@pytest.mark.parametrize("window", [(-1, 10), (80, 20), (1000, 1001)])
+def test_stop_window_rejects_invalid_bounds(window):
+    with pytest.raises(SystemExit, match="ordered stop offsets"):
+        schedule(810, window)
 
 
 @pytest.mark.desktop

@@ -33,6 +33,45 @@ public final class Link: @unchecked Sendable {
       }
     }
   }
+  /// Per-connection progress only. Never use timing or this value to authorize an edit.
+  /// The reader can inspect this even while the desktop actor waits on the target app.
+  public enum Opening: String, Sendable {
+    case waiting, reading, screenshot, checking, encoding, queued, writing, written, refreshing
+
+    public var hint: String {
+      switch self {
+      case .reading, .checking:
+        return
+          "Timed out checking the app. Wait for it to finish loading, then choose its window again."
+      case .screenshot:
+        return "The window image took too long. Keep the window visible and choose it again."
+      case .encoding, .queued, .writing:
+        return "Timed out preparing the window image. Try a smaller window and choose it again."
+      case .waiting, .written, .refreshing:
+        return
+          "The window check timed out. Wait for the app to settle, then choose the window again."
+      }
+    }
+  }
+
+  private var opening = Opening.waiting
+
+  public func noteOpening(_ step: Opening) {
+    lock.lock()
+    defer { lock.unlock() }
+    // A second request can arrive just as the writer finishes its final byte.
+    if !ended && opening != .refreshing { opening = step }
+  }
+
+  public func openingTimeout(_ event: [String: Any], connecting: Bool) -> Opening? {
+    guard connecting, event["kind"] as? String == "scope_lost",
+      let data = event["data"] as? [String: Any], data["failure"] as? String == "timeout"
+    else { return nil }
+    lock.lock()
+    defer { lock.unlock() }
+    return ended ? nil : opening
+  }
+
   private var cause: Failure?
   public var failure: Failure? {
     lock.lock()
@@ -149,10 +188,13 @@ public final class Link: @unchecked Sendable {
     }
   }
 
-  public func frame(header: Data, jpeg: Data, labelsOnly: Bool = false) {
+  public func frame(header: Data, jpeg: Data, labelsOnly: Bool = false, initialImage: Bool = false)
+  {
+    if initialImage { noteOpening(.queued) }
     mediaWriter.async { [weak self] in
       guard let self, !self.closed else { return }
       do {
+        if initialImage { self.noteOpening(.writing) }
         let data = try Lines.media(metadata: header, jpeg: jpeg, labelsOnly: labelsOnly)
         try data.withUnsafeBytes { bytes in
           guard let start = bytes.baseAddress else { throw FlowError.invalid }
@@ -172,6 +214,7 @@ public final class Link: @unchecked Sendable {
             offset += n
           }
         }
+        if initialImage { self.noteOpening(.written) }
       } catch { self.fail(.media) }
     }
   }

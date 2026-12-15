@@ -270,6 +270,159 @@ def menu_results():
                 )
 
 
+def peer_result(row, *, original):
+    """Verify a saved result. The earliest summaries lacked per-trial cue times."""
+    doc = row["document"]
+    require(
+        {"image", "saved", "properties", "reopened", "unrelated_preserved"} <= doc["checks"].keys()
+        and {"takeover", "teaching_quiet", "returned", "input_targets", "exact_document"}
+        <= row["checks"].keys()
+        and (original or {"paced", "correction_matches"} <= row["checks"].keys())
+        and row["checks"]["exact_document"] is doc["passed"],
+        "Incomplete peer checks",
+    )
+    completed = doc["passed"] and all(row["checks"].values())
+    require(
+        completed is row["exact"] and doc["passed"] is all(doc["checks"].values()),
+        "Inconsistent peer verdict",
+    )
+    require(
+        not doc["checks"]["image"]
+        or (0 <= doc["max_channel_error"] <= 1 and 0 <= doc["mean_channel_error"] < 0.005),
+        "Peer image outside tolerance",
+    )
+    pixel_match = doc["max_channel_error"] == 0
+    if pixel_match:
+        require(doc["mean_channel_error"] == 0, "Inconsistent channel errors")
+    redraw = False
+    if not original:
+        require(
+            not doc["unpainted_changes"]
+            and all(p["change_ns"] <= p["paint_ns"] for p in doc["previews"]),
+            "Incomplete paint timing",
+        )
+        redraw = any(
+            p["property"] == "Saturation" and p["change_ns"] < row["cue_ns"] < p["paint_ns"]
+            for p in doc["previews"]
+        )
+        saved = doc["settings"]["Saturation"]
+        painted = [p for p in doc["previews"] if p["paint_ns"] <= row["cue_ns"]]
+        require(
+            painted
+            and painted[-1]["paint_ns"] == doc["at_cue_paint_ns"]
+            and painted[-1]["property"] == "Saturation"
+            and painted[-1]["value"] == doc["painted_at_cue"]
+            and (saved == doc["painted_at_cue"]) is doc["cue_exact"]
+            and (not completed or doc["cue_exact"]),
+            "Inconsistent peer preview",
+        )
+    return pixel_match, redraw
+
+
+def peer_history():
+    """Cross-check the failure trace, the paired studies and the independent renderer."""
+    history = []
+    failure = json.loads((ROOT / "results/failures/peer-initial.jsonl").read_text(encoding="utf-8"))
+    require(
+        failure["seed"] == 810 and failure["variant"] == "final" and failure["exact"] is False,
+        "Unexpected failure record",
+    )
+    cue = failure["cue_ns"]
+    require(
+        [e["ns"] for e in failure["trace"] if e["data"].get("event") == "cue"] == [cue],
+        "Inconsistent cue time",
+    )
+    timing = {}
+    for label, name, start in (
+        ("First run", "peer-initial", 810),
+        ("Follow-up", "peer", 810),
+        ("256d5fe", "peer-256d5fe", 810),
+        ("Later cues", "peer-late", 3170),
+    ):
+        study = read("slider/" + name)
+        require(
+            study["ip_filter"] and study["profile"] == "simulation.toml", "Unexpected peer profile"
+        )
+        attempts = {}
+        crossings = 0
+        matching_pixels = 0
+        if start == 3170:
+            require(study["stop_offset_ms"] == [184, 228], "Unexpected stop offsets")
+        for row in study["trials"]:
+            seed = row["seed"]
+            mode = "onset" if row["onset"] else "final"
+            key = (seed, mode)
+            require(key not in attempts and row.get("variant", mode) == mode, "Repeated peer trial")
+            delays = (row["offset_ms"], row["delay_ms"])
+            require(timing.setdefault(seed, delays) == delays, "Different peer timing")
+            if start == 3170:
+                require(184 <= row["offset_ms"] <= 228, "Unexpected stop offsets")
+            pixel_match, redraw = peer_result(row, original=name == "peer-initial")
+            matching_pixels += pixel_match
+            crossings += redraw
+            attempts[key] = row
+        require(
+            set(attempts) == {(s, m) for s in range(start, start + 20) for m in ("final", "onset")},
+            "Missing peer pair",
+        )
+        if name == "peer-initial":
+            require(
+                all(failure[k] == v for k, v in attempts[810, "final"].items()),
+                "Failure trace differs from the trial",
+            )
+        if start == 3170:
+            followup = read("slider/3182-final")
+            require(
+                {k: v for k, v in followup.items() if k != "trace"} == attempts[3182, "final"]
+                and [e["ns"] for e in followup["trace"] if e["data"].get("event") == "cue"]
+                == [followup["cue_ns"]]
+                and any(e["data"].get("event") == "correction" for e in followup["trace"]),
+                "Follow-up trace differs from the trial",
+            )
+        counts = []
+        for mode in ("final", "onset"):
+            exact = sum(r["exact"] for (_, m), r in attempts.items() if m == mode)
+            summary = study["summary"][mode]
+            require(summary["exact"] == exact and summary["trials"] == 20, "Peer totals changed")
+            counts.append(exact)
+        result = (
+            f"{counts[0]}/20 with word only · {counts[1]}/20 with onset signal · "
+            f"{matching_pixels}/40 pixel matches"
+        )
+        if name != "peer-initial":
+            result += f" · {crossings} during redraw"
+        history.append(("Peer · " + label, result))
+    return history, split_preview(failure)
+
+
+def split_preview(row):
+    cue = row["cue_ns"]
+    doc = row["document"]
+    events = [p for p in doc["previews"] if p["property"] == "Saturation"]
+    before = [p for p in events if p["paint_ns"] <= cue]
+    crossing = [p for p in events if p["change_ns"] < cue < p["paint_ns"]]
+    require(before and len(crossing) == 1, "No change spans the cue")
+    old, pending = before[-1], crossing[0]
+    require(
+        old["paint_ns"] == doc["at_cue_paint_ns"] < pending["change_ns"]
+        and old["value"] == doc["painted_at_cue"] != doc["settings"]["Saturation"]
+        and doc["cue_exact"] is False
+        and any(
+            e["kind"] == "application"
+            and e["ns"] == pending["change_ns"]
+            and e["data"] == {"name": "Saturation", "value": pending["value"]}
+            for e in row["trace"]
+        ),
+        "Inconsistent split preview",
+    )
+    return (
+        (pending["change_ns"] - cue) / 1e6,
+        (pending["paint_ns"] - cue) / 1e6,
+        old["value"],
+        pending["value"],
+    )
+
+
 def overview(arms, pair):
     before, after = pair
     rerun = read("control/fence-b650cad")["trials"]
@@ -379,6 +532,42 @@ def figure(title, desc, height, items):
             *items,
             "</g></svg>\n",
         ]
+    )
+
+
+def preview_plot(split):
+    # Zoom to the two transitions around the cue. Both tracks share the same linear time scale.
+    change, paint, old, new = split
+    require(-13 < change < -6 and 0 < paint < 3, "Review the preview time scale")
+    left, right, zero = 244, 1124, 884
+    x_change, x_paint = round(zero + change * 40, 2), round(zero + paint * 40, 2)
+    heading = "Which value was on the picture?"
+    items = [
+        label(44, 58, heading, 34, weight=700),
+        label(1133, 54, "Cove   /   Trial 810", 22, PEARL, align="end"),
+        label(zero, 114, "“There”", 25, SEA, 700, "middle"),
+        label(x_change, 139, f"{-change:.2f} ms before", 22, GOLD, 600, "middle"),
+        label(x_paint, 354, f"{paint:.2f} ms after", 22, GOLD, 600, "middle"),
+    ]
+    for text, y, x in (("Slider", 191, x_change), ("Preview", 282, x_paint)):
+        items += [
+            label(45, y + 9, text, 27, weight=600),
+            f'<rect x="{left}" y="{y - 32}" width="{right - left}" height="64" rx="15" fill="#294562"/>',
+            f'<path d="M{x} {y - 32}H{right - 15}q15 0 15 15v34q0 15 -15 15H{x}Z" fill="#805139"/>',
+            f'<path d="M{x} {y - 32}v64" stroke="{GOLD}" stroke-width="4"/>',
+            label((left + x) / 2, y + 11, old, 32, weight=700, align="middle"),
+            label((x + right) / 2, y + 11, new, 32, weight=700, align="middle"),
+        ]
+    items += [
+        f'<path d="M{zero} 128V322" stroke="{SEA}" stroke-width="4" stroke-dasharray="7 5"/>',
+        label(44, 367, "Time runs left to right. Both rows use the same scale.", 20, PEARL),
+    ]
+    return figure(
+        heading,
+        f"At the simulated cue the slider read {new}. The last completed preview showed {old}. "
+        f"The change began {-change:.2f} ms before the cue. Its paint completed {paint:.2f} ms after.",
+        400,
+        items,
     )
 
 
@@ -507,15 +696,16 @@ def main():
     mode.add_argument(
         "--write",
         action="store_true",
-        help="Regenerate both charts and the table inside the experiment notes",
+        help="Regenerate the charts and the table inside the experiment notes",
     )
     mode.add_argument(
-        "--check", action="store_true", help="Fail if either chart or the table is stale"
+        "--check", action="store_true", help="Fail if any chart or the table is stale"
     )
     args = parser.parse_args()
     arms = paired()
     pair = stalled()
-    rows = list(overview(arms, pair))
+    history, split = peer_history()
+    rows = list(overview(arms, pair)) + history
     table = "\n".join(
         [
             "| Experiment | From the saved trials |",
@@ -543,6 +733,7 @@ def main():
         page: first + sep + "\n\n" + table + "\n\n" + end + last,
         DOCS / "media/stop.svg": stop_plot(pair),
         DOCS / "media/first-cue.svg": cue_plot(arms),
+        DOCS / "media/at-the-cue.svg": preview_plot(split),
     }
     for path, content in artifacts.items():
         if args.write:
@@ -550,7 +741,7 @@ def main():
         elif content != path.read_text(encoding="utf-8"):
             raise SystemExit(f"{path.name} is out of date. Check the inputs before using --write.")
     print(
-        f"{len(rows)} measurements and 2 figures {'regenerated' if args.write else 'checked'} from saved trials."
+        f"{len(rows)} measurements and {len(artifacts) - 1} figures {'regenerated' if args.write else 'checked'} from saved trials."
     )
 
 

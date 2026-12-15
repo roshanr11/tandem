@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 import time
 from pathlib import Path
 
@@ -76,23 +77,35 @@ def events(row, verbose=False):
     trace = row.get("trace", [])
     if not trace:
         raise ValueError("No timing events in this record")
+    cue = row.get("cue_ns") or row.get("onset_ns")
+    doc = row.get("document")
+    previews = doc.get("previews", []) if isinstance(doc, dict) else []
+    changes = {p["change_ns"]: p for p in previews}
     items = []
     for event in trace:
         data = event["data"]
         kind = event["kind"]
-        if not verbose and kind in QUIET:
-            continue
+        if not verbose:
+            # A peer audit and the paint scorer can describe the same edit.
+            # Show it once with the paint, retaining unmatched changes and the full verbose view.
+            if kind in QUIET or (
+                kind == "runner" and event["ns"] == cue and data == {"event": "cue"}
+            ):
+                continue
+            if kind == "application" and event["ns"] in changes:
+                p = changes[event["ns"]]
+                fields = {"name": p["property"], "value": p["value"]}
+                if data in (fields, {**fields, "event": "change"}):
+                    continue
         annotation = " ".join(f"{k}={compact(data[k])}" for k in FIELDS if k in data)
         epoch = event["epoch"]
         items.append((event["ns"], f"e{epoch}" if epoch else "·", kind, annotation))
-    if isinstance(row.get("document"), dict):
-        for p in row["document"].get("previews", []):
-            name = compact(p["property"])
-            result = f"{name} → {p['value']}"
-            items.extend(
-                [(p["change_ns"], "app", "change", result), (p["paint_ns"], "app", "paint", result)]
-            )
-    cue = row.get("cue_ns") or row.get("onset_ns")
+    for p in previews:
+        name = compact(p["property"])
+        result = f"{name} → {p['value']}"
+        items.extend(
+            [(p["change_ns"], "app", "change", result), (p["paint_ns"], "app", "paint", result)]
+        )
     if cue:
         items.append((cue, "usr", "cue_onset", "zero on this timeline"))
     report = row.get("brake")
@@ -118,14 +131,25 @@ def events(row, verbose=False):
     ]
 
 
+def display(line):
+    """An arrow a terminal can't print should not make the trial look unreadable."""
+    encoding = sys.stdout.encoding or "utf-8"
+    try:
+        line.encode(encoding)
+    except UnicodeEncodeError:
+        line = line.replace("→", "->").replace("·", "/")
+        line = line.encode(encoding, "backslashreplace").decode(encoding)
+    print(line, flush=True)
+
+
 def print_replay(row, *, verbose=False, speed=0, within=None):
     label = " · ".join(compact(row[k]) for k in ("variant", "seed", "task", "failure") if k in row)
-    print(f"Recorded events   {label}")
+    display(f"Recorded events   {label}")
     if not row.get("trace") and row.get("failure"):
-        print("No timing trace was captured for this failure.")
+        display("No timing trace was captured for this failure.")
         return
     entries = events(row, verbose)
-    print(" Relative ms    From   Event                 Details")
+    display(" Relative ms    From   Event                 Details")
     if speed:
         start = time.monotonic()
         reference = next((t for t, *_ in entries if within is None or abs(t) <= within), 0)
@@ -134,18 +158,21 @@ def print_replay(row, *, verbose=False, speed=0, within=None):
             continue
         if speed:
             time.sleep(max(0, start + (dt - reference) / (1000 * speed) - time.monotonic()))
-        print(f"{dt:12.2f}    {source:4}   {kind:21} {desc}", flush=True)
+        display(f"{dt:12.2f}    {source:4}   {kind:21} {desc}")
     doc = row.get("document")
     if isinstance(doc, dict) and "cue_exact" in doc:
         color = row.get("spoken")
         observed = color or doc.get("painted_at_cue")
         saved = doc.get("saved") if color else doc.get("settings", {}).get("Saturation")
-        print(f"Sampled {observed}  ·  saved {saved}  ·  match {doc['cue_exact']}")
+        display(f"Sampled {observed}  ·  saved {saved}  ·  match {doc['cue_exact']}")
     if "obsolete" in row:
-        print(f"Stale dispatches {row['obsolete']}")
+        display(f"Stale dispatches {row['obsolete']}")
     if "checks" in row:
         failed = [k for k, ok in row["checks"].items() if not ok]
-        print("Unmet checks", compact(failed))
+        if failed:
+            display(f"Unmet checks {compact(failed)}")
+        else:
+            display(f"{len(row['checks'])} recorded checks passed.")
 
 
 def main():
@@ -160,6 +187,8 @@ def main():
     args = ap.parse_args()
     if not math.isfinite(args.speed) or args.speed < 0:
         ap.error("Choose a finite nonnegative speed")
+    if args.within is not None and (not math.isfinite(args.within) or args.within < 0):
+        ap.error("Choose a finite nonnegative window in milliseconds")
     try:
         row = next(
             r

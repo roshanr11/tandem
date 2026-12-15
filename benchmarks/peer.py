@@ -275,19 +275,33 @@ async def exchange(child, trial, ax, driver, row, mark, patience):
     return int(edited["Warmth"].value)
 
 
-async def run(seed, onset, *, command=None, config=None, patience=8):
+DEFAULT_STOP_OFFSET = (30, 184)
+
+
+def schedule(seed, stop_offset_ms=DEFAULT_STOP_OFFSET):
+    """Choose both timings before launching the peer. Keep the original RNG draw order."""
+    low, high = stop_offset_ms
+    if not (0 <= low <= high <= 1000):
+        raise SystemExit("Choose ordered stop offsets between 0 and 1000 ms")
+    rng = random.Random(seed)
+    return rng.randint(110, 275), rng.randint(low, high)
+
+
+async def run(
+    seed, onset, *, command=None, config=None, patience=8, stop_offset_ms=DEFAULT_STOP_OFFSET
+):
     require_isolated()
     if os.getenv("AFTERTOUCH_IP_BLOCKED") != "1":
         raise SystemExit("Run with scripts/offline scripts/isolated")
     require(not (command and config), "Choose a driver or a profile")
-    rng = random.Random(seed)
+    delay, offset = schedule(seed, stop_offset_ms)
     row = dict(
         seed=seed,
         exact=False,
         onset=onset,
         variant="onset" if onset else "final",
-        delay_ms=rng.randint(110, 275),
-        offset_ms=rng.randint(30, 184),
+        delay_ms=delay,
+        offset_ms=offset,
         trace=[],
     )
     phases = {}
@@ -405,7 +419,9 @@ def summarize(rows):
     return modes
 
 
-async def series(start, count, output, patience, mode, command, config):
+async def series(
+    start, count, output, patience, mode, command, config, stop_offset_ms=DEFAULT_STOP_OFFSET
+):
     require_isolated()
     if not (1 <= count <= 500 and 2 <= patience <= 120):
         raise SystemExit("Expected 1–500 seeds and 2–120 seconds of patience")
@@ -413,6 +429,7 @@ async def series(start, count, output, patience, mode, command, config):
         command = command[1:]
     if command and config:
         raise SystemExit("Pass the peer's own options after --")
+    schedule(start, stop_offset_ms)
     rows = []
     output.mkdir(parents=True, exist_ok=True)
     for seed in range(start, start + count):
@@ -421,7 +438,12 @@ async def series(start, count, output, patience, mode, command, config):
         for onset in order:
             name = "onset" if onset else "final"
             row = await run(
-                seed, onset, command=tuple(command) or None, config=config, patience=patience
+                seed,
+                onset,
+                command=tuple(command) or None,
+                config=config,
+                patience=patience,
+                stop_offset_ms=stop_offset_ms,
             )
             rows.append(row)
             print(seed, name, "PASS" if row["exact"] else row["failure"], flush=True)
@@ -433,6 +455,7 @@ async def series(start, count, output, patience, mode, command, config):
         peer="external" if command else "aftertouch",
         profile=Path(config or "configs/simulation.toml").name if not command else None,
         method="Independent process. Typed and simulated speech revisions. Timings exclude startup. No driver trace is scored.",
+        stop_offset_ms=stop_offset_ms,
         summary=summarize(rows),
         trials=[{k: v for k, v in r.items() if k != "trace"} for r in rows],
     )
@@ -446,6 +469,14 @@ if __name__ == "__main__":
     ap.add_argument("--start", type=int, default=810)
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--patience", type=float, default=8)
+    ap.add_argument(
+        "--stop-offset-ms",
+        nargs=2,
+        type=int,
+        metavar=("MIN", "MAX"),
+        default=DEFAULT_STOP_OFFSET,
+        help="Simulate the cue this many ms after the follow-up reply (default 30 184).",
+    )
     ap.add_argument("--mode", choices=("final", "onset", "both"), default="both")
     ap.add_argument("--output", type=Path, default=Path("runs/peer"))
     ap.add_argument("--config", type=Path)

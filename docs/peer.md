@@ -9,7 +9,9 @@ On a Linux host with the [lab dependencies](../README.md), try the reference pee
 ./scripts/offline ./scripts/isolated python -m benchmarks.peer --start 810 --count 20 --output runs/mine -- /absolute/path/to/driver
 ```
 
-Use a fresh output directory. To test a different built-in offline planner, omit the executable and supply `--config configs/offline.toml`. The harness gets a small environment with the test display, D-Bus, paths, locale and a fresh home. Pass any local model paths explicitly. Do not run untrusted programs here. The Linux IP filter and isolated X server protect against accidents. A peer still has the permissions of the local user, including filesystem access and access to Unix sockets. Use a dedicated machine or VM for third-party evaluation.
+Use a fresh output directory. To stress cues close to a redraw, pass `--stop-offset-ms 184 228`. This changes how long the participant waits after the follow-up reply, before the simulated “there”. The same seed still gives the same delay from that cue to the word. No input, paint or reply time is guaranteed. [Replay a recorded failure and rerun the study](testing.md#investigate-a-failure).
+
+To test a different built-in offline planner, omit the executable and supply `--config configs/offline.toml`. The harness gets a small environment with the test display, D-Bus, paths, locale and a fresh home. Pass any local model paths explicitly. Do not run untrusted programs here. The Linux IP filter and isolated X server protect against accidents. A peer still has the permissions of the local user, including filesystem access and access to Unix sockets. Use a dedicated machine or VM for third-party evaluation.
 
 ## Driver contract
 
@@ -41,7 +43,7 @@ The runner observes over AT-SPI independently of the peer. It requests the next 
 * Teaching must leave the file and input stream alone. A significant contrast change must surround Saturation in an inclusive display sample. The other two controls must stay quiet. The same check applies to the handoff and clear.
 * At least two distinct nonzero steps must paint by the cue. Changes must be consecutive unit steps bounded by 16, with a 100 ms minimum separation before stop acknowledgement. After that, at most one requested correction can set the earlier value. A step already in flight can still make a trial fail.
 * The app records spontaneous input on widgets, changes, preview paints and file operations. The checker verifies timestamps, control names, primary button and unmodified arrow keys where applicable. Exposure must change exactly 0 → 1 → 0. There must be one participant change to Warmth. No edits or further app input are allowed after handoff.
-* Only after the peer exits, the participant saves, perturbs the document and reopens it. An [independent renderer](../lab/score.py) checks every RGB channel, exact settings, saved digest and reloaded document. The saturation reference is the last completed Qt preview paint by cue time.
+* Only after the peer exits, the participant saves, perturbs the document and reopens it. An [independent renderer](../lab/score.py) checks every RGB channel, exact settings, saved digest and reloaded document. The saturation reference is the last completed Qt preview paint by cue time. The settings and digest must match exactly. To allow for floating-point rounding, the maximum absolute RGB channel difference can be 1 on the 0–255 scale. Its mean over all channels must be below 0.005.
 
 The runner includes failed attempts in the denominator. Completion times cover the first actionable request through reopen and exclude startup. Timing percentiles in this summary describe exact trials only. No p95 for fewer than 20 samples. The CLI exits nonzero on any miss. Inspect a single trial with `python -m benchmarks.replay runs/check/810-final.json --within 500`.
 

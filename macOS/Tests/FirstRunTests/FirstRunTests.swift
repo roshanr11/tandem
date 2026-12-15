@@ -48,6 +48,9 @@ final class FirstRunTests: XCTestCase {
       print(
         "Mac check | longest main delivery \(studio.longestDelivery) | handler \(studio.longestHandler)"
       )
+      if let stage = studio.openingTimeout {
+        print("Mac check | opening timeout at \(stage.rawValue)")
+      }
       print(
         "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS) | transport \(studio.transport?.rawValue ?? "ok") | scope \(studio.scopeDiagnostic.rawValue)"
       )
