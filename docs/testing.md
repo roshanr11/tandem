@@ -66,7 +66,19 @@ An independent keyboard and pointer driver operates the same practice bar a pers
 
 * [42 isolated synthetic phrases](../results/speech/tour-phrases.json) exercised three voice mixes and 14 instructions with the Linux Vosk grammar. Each final transcript matched and passed the address check. A continuous session can still mishear the very same phrase. The study did not dispatch any input.
 * On [4,890 Speech Commands clips](../results/speech/tour-ambient.json) Vosk recognized 393 of 411 examples of “stop”. With addressed commands and uncertainty filtering, zero single-word clips were eligible to enable movement. Removing both checks made 1,286 eligible. An onset can still hold a moving control. These are isolated public recordings scored against a policy. They cannot estimate false activations per hour or prove who is speaking.
-* The [Mac rehearsal](../macOS/README.md#check-voice) uses another recognizer. Local tests check failure callbacks and cancellation during startup without opening a device. Treat any recognition error or failed hardware stop as a reason to disable voice and inspect the document.
+
+**Does a bigger vocabulary weaken Stop?** After adding three follow-up questions, the [single pass](../results/speech/follow-up-one-pass.json) recognized 392 of 411 stop clips. The Linux Cove practice bar now also listens with a fixed general command vocabulary. Its only possible contribution is a stop. In the [two-pass replay](../results/speech/follow-up-stop-veto.json) the addressed channel recognized **402/411**. Other braking events went from 39 to 42 in 4,479 other clips. With guarded hands-free speech the count was 401/411. Neither guarded mode made an action eligible in the 4,890 examples. The bare comparison did so 1,256 times. The corpus influenced development. This is a regression check.
+
+The second decoder costs CPU. Median CPU per clip including silence rose from 63 to 129 ms. On [51 clean synthetic phrases](../results/speech/follow-up-phrases.json), each pass configuration got all final strings and address decisions right. With both decoders a 20 ms audio block cost 11.5 ms of CPU at p95. The callback can hold a gesture on sound before either transcript arrives. Nine isolated stop clips still went unrecognized in the addressed channel. Keep a physical stop available.
+
+With the [pinned files](../scripts/weights.json), set `VOSK_MODEL` to the extracted directory and `COMMANDS` to the test archive. These runs open no input device.
+
+```sh
+./scripts/offline python -m benchmarks.ambient "$VOSK_MODEL" "$COMMANDS" --practice --group all --output runs/one-pass
+./scripts/offline python -m benchmarks.ambient "$VOSK_MODEL" "$COMMANDS" --practice --stop-guard --group all --output runs/stop-veto
+```
+
+The [Mac rehearsal](../macOS/README.md#check-voice) uses another recognizer. Local tests check failure callbacks and cancellation during startup without opening a device. Treat any recognition error or failed hardware stop as a reason to disable voice and inspect the document.
 
 ## Compare interaction strategies
 

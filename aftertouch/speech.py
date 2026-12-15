@@ -137,34 +137,11 @@ def voice_energy(pcm: bytes) -> bool:
     return sum(x * x for x in samples) > len(samples) * 230**2
 
 
-class VoskStream:
-    """One decoder per microphone. A continuous span has exactly one mutable transcript."""
+class _VoskPass:
+    """One independent decoder and a bounded short-sound buffer."""
 
-    capabilities = Capabilities(
-        "vosk",
-        ("pcm16/16000/mono",),
-        "word revisions",
-        "monotonic ns",
-        "local reset",
-        "in process",
-        16000 * 15,
-        50,
-        True,
-        "on device",
-    )
-
-    def __init__(self, path: Path, *, commands=False, extra_words: tuple[str, ...] = ()):
-        if not (path / "am" / "final.mdl").is_file():
-            raise Refused("Provision a local Vosk model first")
-        import vosk
-
-        vosk.SetLogLevel(-1)
-        self.model = vosk.Model(str(path))
-        # Every bounded language must include both spoken choices in the
-        # overshoot prompt. The open recognizer remains unrestricted.
-        self.grammar = (
-            COMMANDS + extra_words + ("earlier sample", "later sample") if commands else ()
-        )
+    def __init__(self, model, grammar: tuple[str, ...]):
+        self.model, self.grammar = model, grammar
         self.reset()
 
     def _decoder(self):
@@ -198,7 +175,7 @@ class VoskStream:
             return ""
         local = self._decoder()
         audio = bytes(self._candidate)
-        self.forget_audio()
+        self._candidate = None
         result = local.Result() if local.AcceptWaveform(audio) else local.FinalResult()
         text = json.loads(result).get("text", "").strip()
         signal = local_signal(text, moving=True)
@@ -233,7 +210,7 @@ class VoskStream:
                 if len(self._candidate) + len(pcm) <= RATE * 2 * 2:
                     self._candidate.extend(pcm)
                 else:
-                    self.forget_audio()
+                    self._candidate = None
         if finish:
             result = self.decoder.FinalResult()
             final = True
@@ -257,7 +234,7 @@ class VoskStream:
             corrected = final and CORRECT.search(text) and direction in (1, 2)
             conflict = self.directions == 3 and not corrected
         if text:
-            self.forget_audio()
+            self._candidate = None
         elif (
             self.grammar
             and self.onset is not None
@@ -308,6 +285,83 @@ class VoskStream:
         if final:
             self._next()
         return words
+
+
+class VoskStream(_VoskPass):
+    """One mutable transcript per interval. A second pass may only stop input."""
+
+    capabilities = Capabilities(
+        "vosk",
+        ("pcm16/16000/mono",),
+        "word revisions",
+        "monotonic ns",
+        "local reset",
+        "in process",
+        16000 * 15,
+        50,
+        True,
+        "on device",
+    )
+
+    _stop_pass: _VoskPass | None = None
+    _stopped = ""
+    _detected = ""
+
+    def __init__(
+        self, path: Path, *, commands=False, extra_words: tuple[str, ...] = (), stop_guard=False
+    ):
+        if not (path / "am" / "final.mdl").is_file():
+            raise Refused("Provision a local Vosk model first")
+        import vosk
+
+        vosk.SetLogLevel(-1)
+        model = vosk.Model(str(path))
+        choices = ("earlier sample", "later sample")
+        # A fixed recognition grammar limits dependence on new task vocabulary.
+        # Share the immutable model but never share decoder or waveform history.
+        if stop_guard and commands and extra_words:
+            self._stop_pass = _VoskPass(model, COMMANDS + choices)
+        super().__init__(model, COMMANDS + extra_words + choices if commands else ())
+
+    def reset(self):
+        super().reset()
+        if self._stop_pass:
+            self._stop_pass.reset()
+        self._stopped = self._detected = ""
+
+    def forget_audio(self):
+        super().forget_audio()
+        if self._stop_pass:
+            self._stop_pass.forget_audio()
+
+    def feed(self, ns: int, pcm: bytes, *, finish=False) -> Words | None:
+        if not self._stop_pass:
+            return super().feed(ns, pcm, finish=finish)
+        active, revision, onset = self.interval, self.revision, self.onset
+        sealed = self._stopped == active
+        veto = self._stop_pass.feed(ns, pcm, finish=finish)
+        words = super().feed(ns, pcm, finish=finish)
+        if sealed:
+            return None
+        if (
+            not veto
+            or self._detected == veto.interval
+            or local_signal(veto.text, moving=True) != "stop"
+        ):
+            return words
+        self._detected = veto.interval
+        if words:
+            primary = local_signal(words.text, moving=True)
+            if primary in ("disconnect", "end session", "stop") or (
+                words.final and primary == "mute"
+            ):
+                return words
+        # Never publish the second transcript, an adjustment or a resume.
+        # Seal the primary interval even when the two endpoints disagree.
+        self._stopped = active
+        return Words(
+            active, revision + 1, "stop", onset or veto.start_ns, veto.end_ns, True, veto_only=True
+        )
 
     async def stream(self, chunks: AsyncIterator[tuple[int, bytes]]) -> AsyncIterator[Words]:
         async for ns, chunk in chunks:
@@ -466,6 +520,18 @@ class VoiceInput:
             return None
         if getattr(self.session, "_audio_shared", False):
             self.loop.call_soon_threadsafe(self.session.live_chunk, ns, pcm)
+        # The energy hold is due on this packet even when decoding it is
+        # slow. Keep the fallback below for recognizers with their own VAD.
+        if (
+            self.hold_on_voice
+            and self.channel.armed
+            and isinstance(self.recognizer, VoskStream)
+            and self.recognizer.onset is None
+            and self.recognizer.interval not in (self.blocked_interval, self.held_interval)
+            and voice_energy(pcm)
+        ):
+            self.held_interval = self.recognizer.interval
+            self.session.voice_onset(ns)
         words = self.recognizer.feed(ns, pcm)
         if self.terminated or self.failure:
             return None

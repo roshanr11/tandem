@@ -846,3 +846,100 @@ async def test_decoder_failure_is_distinct_from_silence_and_cannot_reopen_the_se
         await session.resume()
         device.quiet()
         assert not session.gate.paused and session.muted and not rig.events
+
+
+def paired_decoders(monkeypatch, guard, main):
+    """Two endpoint schedules. No dependency on a native model or device."""
+    import json
+
+    from aftertouch.speech import VoskStream, _VoskPass
+
+    class Decoder:
+        def __init__(self, script):
+            self.script = iter(script)
+
+        def SetWords(self, enabled):
+            pass
+
+        def AcceptWaveform(self, pcm):
+            self.text, self.final = next(self.script)
+            return self.final
+
+        def PartialResult(self):
+            return json.dumps(dict(partial=self.text))
+
+        def Result(self):
+            return json.dumps(dict(text=self.text))
+
+    def make(stream):
+        return Decoder(main if isinstance(stream, VoskStream) else guard)
+
+    monkeypatch.setattr(_VoskPass, "_decoder", make)
+    stream = object.__new__(VoskStream)
+    stream.grammar = ("main",)
+    stream._stop_pass = _VoskPass(None, ("guard",))
+    stream.reset()
+    return stream
+
+
+@pytest.mark.parametrize(
+    "other", ["resume now", "disconnect", "keep going", "there", "raise exposure"]
+)
+def test_second_decoder_can_never_supply_an_instruction(monkeypatch, other):
+    stream = paired_decoders(monkeypatch, [(other, True)], [("what does this do", True)])
+    word = stream.feed(MS, b"\x00\x11" * 320)
+    assert word.text == "what does this do" and word.final and not word.veto_only
+
+
+def test_second_decoder_seals_the_interval_and_cannot_veto_twice(monkeypatch):
+    stream = paired_decoders(
+        monkeypatch,
+        [("", False), ("stop", False), ("stop now", False), ("stop", True)],
+        [("raise", False), ("raise exposure", False), ("raise exposure", True), ("show me", True)],
+    )
+    loud = b"\x00\x11" * 320
+    first = stream.feed(MS, loud)
+    word = stream.feed(21 * MS, loud)
+    assert word == Words(first.interval, 2, "stop", MS, 41 * MS, True, veto_only=True)
+    assert stream.feed(41 * MS, loud) is None
+    later = stream.feed(61 * MS, loud)
+    assert later.text == "show me" and later.interval != first.interval
+
+
+@pytest.mark.parametrize("original", ["stop", "disconnect", "end session", "mute"])
+def test_regular_emergency_command_keeps_priority(monkeypatch, original):
+    stream = paired_decoders(monkeypatch, [("stop", True)], [(original, True)])
+    word = stream.feed(MS, b"\x00\x11" * 320)
+    assert word.text == original and not word.veto_only
+
+
+def test_primary_final_cannot_resume_over_a_simultaneous_veto(monkeypatch):
+    stream = paired_decoders(monkeypatch, [("stop", False)], [("resume now", True)])
+    before = stream.interval
+    word = stream.feed(MS, b"\x00\x11" * 320)
+    assert word.text == "stop" and word.veto_only and before == word.interval != stream.interval
+    stream.reset()
+    assert stream._detected == stream._stopped == ""
+    assert stream.onset is stream._stop_pass.onset is None
+    stream.forget_audio()
+    assert stream._candidate is stream._stop_pass._candidate is None
+
+
+async def test_non_device_speech_also_holds_before_either_decoder(monkeypatch):
+    calls = []
+    session = SimpleNamespace(voice_onset=lambda ns: calls.append(("hold", ns)))
+    stream = paired_decoders(monkeypatch, [("", False)] * 2, [("", False)] * 2)
+    for name, decoder in [("primary", stream), ("guard", stream._stop_pass)]:
+        old = decoder.decoder.AcceptWaveform
+
+        def accept(pcm, old=old, name=name):
+            calls.append((name, None))
+            return old(pcm)
+
+        decoder.decoder.AcceptWaveform = accept
+    voice = VoiceInput(session, stream, Channel(armed=True))
+    voice.feed(MS, b"\x00\x11" * 320)
+    voice.feed(21 * MS, b"\x00\x11" * 320)
+    assert calls[0] == ("hold", MS)
+    assert [name for name, ns in calls].count("hold") == 1
+    assert len(calls) == 5

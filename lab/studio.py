@@ -329,6 +329,7 @@ class Desk:
                     self.model,
                     commands=True,
                     extra_words=extra,
+                    stop_guard=not self.inkscape and not self.passage,
                 )
             if not current():
                 return

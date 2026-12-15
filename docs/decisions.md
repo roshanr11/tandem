@@ -160,3 +160,11 @@ A bundled practice editor originally needed two system permissions just to show 
 On a hosted Intel Mac, the last focus and visibility checks sometimes used up the rest of an observation’s 200 ms lifetime. The right safeguard is to refuse before posting. An interruption after several characters still leaves a partial document.
 
 We batch native metadata reads, allow time for final validation and report verified progress on interruption. If the locked gate can prove a particular character never reached the OS, it consumes that submission and may use [one independent fresh check](protocol.md#native-route). It cannot extend an approval, renew authority or repeat an uncertain call. A test that tried to force this by sleeping occasionally missed the entire refusal interval. The test now sets the clock at the boundary and keeps the child’s independent observation clock live. Production still checks real elapsed time.
+
+## How much vocabulary should Stop depend on?
+
+Extending the English command vocabulary changed results on a public speech replay. A very small grammar dedicated to braking had already produced false stops in [development](../results/speech/commands-development.json). A second decoder with the broader original commands recovered more stops while keeping other instructions out of the extra path. The decoders share model weights and keep their own hypotheses. Only the main one can suggest an edit. A stop from the second one seals that interval and rules out automatic correction. The packet callback can still hold on sound first.
+
+[The cost](testing.md#voice-checks) is extra processing and some additional interruptions. We enabled this in the Linux Cove practice bar where it was measured. The Mac speech recognizer and existing research profiles keep their own vocabularies.
+
+[Freefall issue 214](https://github.com/walidboulanouar/freefall/issues/214) describes a report of typing that appeared successful while the target stayed unchanged. A successful input call is weak evidence for an edit. Tandem checks the visible control or text and caret between effects, and distinguishes an unknown outcome from an event proven to have expired before submission. That can make typing slower, especially when the app is busy. The decision to stop applies even when the next letter looks obvious.

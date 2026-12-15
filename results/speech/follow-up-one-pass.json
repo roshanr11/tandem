@@ -1,0 +1,101 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "recognizer": "Vosk small English US 0.15",
+  "test": "Speech Commands v0.02 test set",
+  "sha256": "cc2a00c1147c2254e9be3fa0f779d8c17421dc349b86366567a8edfa9acd51df",
+  "partition": "all",
+  "vocabulary": "studio-cove",
+  "classes": {
+    "yes": 419,
+    "no": 405,
+    "_silence_": 408,
+    "left": 412,
+    "go": 402,
+    "_unknown_": 408,
+    "down": 406,
+    "off": 402,
+    "right": 396,
+    "stop": 411,
+    "up": 425,
+    "on": 396
+  },
+  "scope": "Eligibility for slider adjustment, restoration, continuation, pace or resume. No dispatch.",
+  "summary": {
+    "bare": {
+      "trials": 4890,
+      "energy_hold": 4792,
+      "stop_recognized": 392,
+      "other_brake": 38,
+      "would_enable": 1261,
+      "result_other": 2686,
+      "result_adjust": 1246,
+      "result_repeat": 97,
+      "result_none": 416,
+      "result_there": 22,
+      "result_slower": 4,
+      "result_pause": 14,
+      "result_faster": 1,
+      "result_renew": 9,
+      "result_cancel": 2,
+      "result_stop": 392,
+      "result_restore": 1
+    },
+    "phrases": {
+      "trials": 4890,
+      "energy_hold": 4792,
+      "stop_recognized": 392,
+      "other_brake": 38,
+      "would_enable": 0,
+      "result_repeat": 3960,
+      "result_other": 84,
+      "result_none": 416,
+      "result_there": 22,
+      "result_pause": 14,
+      "result_cancel": 2,
+      "result_stop": 392
+    },
+    "name": {
+      "trials": 4890,
+      "energy_hold": 4792,
+      "stop_recognized": 392,
+      "other_brake": 39,
+      "would_enable": 0,
+      "result_none": 4459,
+      "result_there": 23,
+      "result_pause": 14,
+      "result_cancel": 2,
+      "result_stop": 392
+    }
+  },
+  "risks_by_class": {
+    "bare": {
+      "yes": 198,
+      "no": 2,
+      "left": 254,
+      "go": 2,
+      "_unknown_": 23,
+      "down": 361,
+      "off": 85,
+      "right": 7,
+      "up": 327,
+      "on": 2
+    },
+    "phrases": {},
+    "name": {}
+  },
+  "decoder_cpu_ms": {
+    "n": 4890,
+    "p50": 62.993,
+    "p95": 107.421
+  },
+  "stop_guard": false
+}

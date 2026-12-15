@@ -1,0 +1,94 @@
+{
+  "scope": "Clean synthetic US English, isolated utterances. No hardware microphone, Apple Speech, dialog loop or desktop. No action accuracy claim.",
+  "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1",
+  "generator": "Kokoro v1.0, three stock voice mixes by weighted style. CPU. ffmpeg mono s16le, 16000 Hz.",
+  "styles": [
+    {
+      "af_heart": 0.58,
+      "af_bella": 0.22,
+      "af_nicole": 0.2
+    },
+    {
+      "am_michael": 0.55,
+      "am_echo": 0.3,
+      "am_fenrir": 0.15
+    },
+    {
+      "af_sarah": 0.48,
+      "af_heart": 0.37,
+      "af_nova": 0.15
+    }
+  ],
+  "cyclic_speed": [
+    0.97,
+    1.02,
+    1.01,
+    0.98,
+    1.0,
+    0.99,
+    1.0
+  ],
+  "scoring": "Exactly one matching final string after lowercasing and stripping punctuation. Then Channel(armed=True, hands_free=False) must accept that final transcript, including unconditional exits. Moving assumed for brake phrases. No user input dispatched.",
+  "phrases": [
+    "Tandem, show me around.",
+    "Tandem, what can I do here?",
+    "Tandem, next control.",
+    "Tandem, end tour.",
+    "Tandem, what does saturation do?",
+    "Tandem, show me saturation.",
+    "Right there.",
+    "Stop.",
+    "Tandem, resume now.",
+    "Disconnect.",
+    "Tandem, help me make this brighter.",
+    "Tandem, make the colors pop.",
+    "Tandem, undo exposure.",
+    "Tandem, how do I make it warmer?",
+    "Tandem, what does this do?",
+    "Tandem, can you explain that?",
+    "Tandem, what else is here?"
+  ],
+  "decoder": "Vosk small US English 0.15. COMMANDS with VOICE and PRACTICE_WORDS, 440 ms of silence before and 1200 ms after. A fresh interval per phrase. IP blocked.",
+  "cost": "Decode CPU per 20 ms block. Max backlog per utterance assumes immediate access to one CPU and a block every 20 ms. Excludes initial loading and scheduling. Not end-to-end latency. Shared Linux CPU, four-core quota, Vosk uses one stream at a time.",
+  "one_pass": {
+    "exact": 51,
+    "accepted": 51,
+    "trials": 51,
+    "block_ms": {
+      "n": 8448,
+      "p50": 0.094,
+      "p95": 6.561
+    },
+    "peak_backlog_ms": {
+      "n": 51,
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "cpu_to_audio": {
+      "n": 51,
+      "p50": 0.034,
+      "p95": 0.037
+    }
+  },
+  "additional_stop_veto": {
+    "exact": 51,
+    "accepted": 51,
+    "trials": 51,
+    "block_ms": {
+      "n": 8448,
+      "p50": 0.137,
+      "p95": 11.498
+    },
+    "peak_backlog_ms": {
+      "n": 51,
+      "p50": 0.0,
+      "p95": 55.413
+    },
+    "cpu_to_audio": {
+      "n": 51,
+      "p50": 0.059,
+      "p95": 0.088
+    }
+  },
+  "commit_for_phrases": "e54b6e4"
+}
