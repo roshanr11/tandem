@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+  import CoreGraphics
+#endif
 
 /// Automatic screen-reader output is deliberately narrower than the visible
 /// status. Even a legitimate control label can be an instruction if overheard.

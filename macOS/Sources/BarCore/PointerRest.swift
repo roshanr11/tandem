@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+  import CoreGraphics
+#endif
 
 /// Convert an on-screen bar inset from AppKit points to Quartz points.
 /// Refuse the entire inset if its margin overlaps an authorized window.

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+  import CoreGraphics
+#endif
 
 /// Top-left screen points, front to back. A single-window capture can
 /// contain a control that the person cannot see through another window.

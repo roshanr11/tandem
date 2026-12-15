@@ -1,5 +1,8 @@
 import BarCore
 import XCTest
+#if canImport(CoreGraphics)
+  import CoreGraphics
+#endif
 
 final class FeedbackTests: XCTestCase {
   func testQuietByDefaultWhileListening() {
