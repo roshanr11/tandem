@@ -263,7 +263,7 @@ async def test_guided_practice_verifies_the_reopened_image():
     import asyncio
     import sys
 
-    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "lab.guide")
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "lab.guide", "--tour")
     try:
         assert await asyncio.wait_for(child.wait(), 32) == 0
     finally:

@@ -139,6 +139,10 @@ struct Destination {
       case readFailure(String, Int32)
     }
     private(set) var boundary: Boundary = .idle
+    private(set) var stage: Inspection.Preflight?
+    private(set) var serial = 0
+    private(set) var slackMS: (Int64, Int64) = (0, 0)
+    private(set) var leastSlackMS: Int64?
     var armed: Bool { gate.active }
   #endif
   private var link: BarCore.Link?
@@ -661,6 +665,12 @@ struct Destination {
       let barrier = lastSubmission
       #if DEBUG
         boundary = .queued
+        serial = req.serial
+        stage = nil
+        let arrived =
+          Int64(req.expires_ns / 1_000_000)
+          - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
+        slackMS = (arrived, arrived)
       #endif
       lastSubmission = Task {
         await barrier?.value
@@ -669,7 +679,13 @@ struct Destination {
           let dock = accepted.first(where: { $0.id == req.window })?.dockSurface
           try await desktop.perform(req, dock: dock)
           #if DEBUG
-            if current == token { boundary = .completed }
+            if current == token {
+              boundary = .completed
+              slackMS.1 =
+                Int64(req.expires_ns / 1_000_000)
+                - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
+              leastSlackMS = min(leastSlackMS ?? Int64.max, slackMS.1)
+            }
           #endif
         } catch {
           guard current == token else { return }
@@ -678,6 +694,14 @@ struct Destination {
               boundary = .readFailure(failure.attribute, failure.status)
             } else {
               boundary = .input(error as? FlowError)
+            }
+            slackMS.1 =
+              Int64(req.expires_ns / 1_000_000)
+              - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
+            // Never wait for instrumentation before disarming the host.
+            Task { [weak self] in
+              let failedAt = await desktop.failureStage(req.window)
+              if self?.serial == req.serial { self?.stage = failedAt }
             }
           #endif
           switch error {
@@ -723,7 +747,11 @@ struct Destination {
       guard !gate.paused else { return }
       guide = GuideStep(values)
       if let guide {
-        announce(guide.applied ? "Step verified." : guide.heading + ". Suggestion ready.")
+        if guide.tour {
+          announce(guide.heading + ". Control highlighted.")
+        } else {
+          announce(guide.applied ? "Step verified." : guide.heading + ". Suggestion ready.")
+        }
       }
     case "review":
       if let n = values["nonce"] as? String, let v = values["verb"] as? String,
@@ -992,6 +1020,16 @@ struct Destination {
     // This is the only UI path that can accept a guide token. The runtime
     // checks the same native fence and fresh state before every submission.
     link?.send(["type": "apply_step", "token": step.token])
+  }
+
+  func tour() {
+    guard ready, !draft.active, !adjusting, !gate.paused,
+      !microphone, !enablingVoice, review == nil, guide == nil,
+      phase == .ready || phase == .teaching
+    else { return }
+    guideDraft = false
+    editDraft("Show me around")
+    typeCommand()
   }
 
   func advanceGuide(_ command: String) {

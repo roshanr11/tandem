@@ -421,9 +421,17 @@ final class Inspection {
       identity: identifier)
   }
 
+  #if DEBUG
+    enum Preflight: String, Sendable { case window, focus, field, visibility, commit }
+    private(set) var stage = Preflight.window
+  #endif
+
   func post(_ request: Submission, seen: Tree, gate: Interlock, dock: DockSurface?) throws
     -> InputReceipt
   {
+    #if DEBUG
+      stage = .window
+    #endif
     let fresh = try inspect()
     guard CFEqual(seen.window, fresh.window), seen.document == fresh.document,
       seen.identity == fresh.identity
@@ -438,8 +446,14 @@ final class Inspection {
         }
       }
     }
-    guard fresh.focused, seen.focused,
-      let expected = seen.fields.first(where: { $0.ref == request.ref }),
+    #if DEBUG
+      stage = .focus
+    #endif
+    guard fresh.focused, seen.focused else { throw FlowError.stale }
+    #if DEBUG
+      stage = .field
+    #endif
+    guard let expected = seen.fields.first(where: { $0.ref == request.ref }),
       let field = fresh.fields.first(where: { $0.ref == request.ref }), field == expected,
       let node = fresh.elements[request.ref], let old = seen.elements[request.ref],
       CFEqual(old, node), field.enabled
@@ -473,7 +487,13 @@ final class Inspection {
     guard Self.settable(node, key), AXUIElementSetMessagingTimeout(node, 0.032) == .success else {
       throw FlowError.refused
     }
+    #if DEBUG
+      stage = .visibility
+    #endif
     try target.requireVisible(field.rect, ink: gate.inkWindow, dock: dock, bound: fresh.window)
+    #if DEBUG
+      stage = .commit
+    #endif
     return try gate.commit(request) {
       guard AXUIElementSetAttributeValue(node, key as CFString, value) == .success else {
         throw FlowError.unavailable

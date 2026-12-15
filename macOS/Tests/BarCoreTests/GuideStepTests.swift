@@ -19,6 +19,19 @@ final class GuideStepTests: XCTestCase {
     XCTAssertEqual(GuideStep.request(" "), "")
   }
 
+  func testAWindowTourHasNoEditOrProviderReply() throws {
+    let record = valid.merging(["tour": true, "token": "", "edit": ""]) { _, new in new }
+    let step = try XCTUnwrap(GuideStep(record))
+    XCTAssertTrue(step.tour)
+    XCTAssertFalse(step.last)
+    XCTAssertEqual(step.heading, "Control 1 of 2")
+    for field in [["from_model": true], ["applied": true]] {
+      XCTAssertNil(GuideStep(record.merging(field) { _, new in new }))
+    }
+    XCTAssertNil(GuideStep(valid.merging(["tour": true]) { _, new in new }))
+    XCTAssertNil(GuideStep(record.merging(["total": 0]) { _, new in new }))
+  }
+
   func testNeverAcceptsEditFromUntrustedAdviceOrMalformedPacket() {
     let invalid: [[String: Any]] = [
       ["active": false], ["from_model": true], ["applied": true], ["token": ""],

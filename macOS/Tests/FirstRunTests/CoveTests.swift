@@ -139,6 +139,24 @@ extension FirstRunTests {
     }
     try await until { panels.window.isVisible && panels.window.frame.height > 205 }
     let teachingHeight = panels.window.frame.height
+    let prior = studio.remaining
+    studio.tour()
+    var visited = Set<String>()
+    for number in 1...3 {
+      try await until { studio.guide?.number == number && studio.phase == .ready }
+      let card = try XCTUnwrap(studio.guide)
+      XCTAssertTrue(card.tour && card.token.isEmpty && card.edit.isEmpty)
+      XCTAssertFalse(card.applied || card.fromModel)
+      XCTAssertTrue(card.advice.contains(card.goal))
+      visited.insert(card.goal)
+      XCTAssertTrue(try sliders() == initial)
+      XCTAssertEqual(prior, studio.remaining)
+      if number < 3 { studio.advanceGuide("next step") }
+    }
+    XCTAssertEqual(visited, Set(initial.keys))
+    studio.advanceGuide("end guide")
+    try await until { studio.detail == "Guide closed." }
+    print("Mac check | visible Cove tour read three controls with no changes or model requests")
     func ask(_ command: String) {
       studio.editDraft(command)
       studio.typeCommand()

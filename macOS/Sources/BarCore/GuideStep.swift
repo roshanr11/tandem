@@ -8,6 +8,7 @@ public struct GuideStep: Equatable {
   public let goal: String
   public let advice: String
   public let fromModel: Bool
+  public let tour: Bool
   public let applied: Bool
   public let edit: String
   public let token: String
@@ -22,6 +23,8 @@ public struct GuideStep: Equatable {
       let edit = data["edit"] as? String, edit.count <= 188,
       let token = data["token"] as? String, token.isEmpty == edit.isEmpty
     else { return nil }
+    let isTour = data["tour"] as? Bool ?? false
+    guard !isTour || (edit.isEmpty && !applied && !fromModel && total > 0) else { return nil }
     if !edit.isEmpty {
       guard !applied, !fromModel,
         !edit.unicodeScalars.contains(where: {
@@ -36,12 +39,16 @@ public struct GuideStep: Equatable {
     self.goal = goal
     self.advice = advice
     self.fromModel = fromModel
+    self.tour = isTour
     self.applied = applied
     self.edit = edit
     self.token = token
   }
 
-  public var heading: String { total == 0 ? "Step \(number)" : "Step \(number) of \(total)" }
+  public var heading: String {
+    if tour { return "Control \(number) of \(total)" }
+    return total == 0 ? "Step \(number)" : "Step \(number) of \(total)"
+  }
   public var last: Bool { total == 0 ? applied || number == 8 : total == number }
 
   public static func request(_ draft: String) -> String {

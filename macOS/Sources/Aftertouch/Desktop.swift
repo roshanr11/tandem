@@ -112,6 +112,10 @@ actor Desktop {
     link.frame(header: try JSONEncoder().encode(header), jpeg: encoded as Data)
   }
 
+  #if DEBUG
+    func failureStage(_ window: String) -> Inspection.Preflight? { inspect[window]?.stage }
+  #endif
+
   func perform(_ request: Submission, dock: DockSurface?) throws {
     guard !closed, request.serial == lastInput + 1,
       let inspector = inspect[request.window],

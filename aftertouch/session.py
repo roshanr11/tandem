@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from . import cues as ink
 from . import guidance
 from . import steering as s
+from . import tour as window_tour
 from .adapters.base import Cue, LivePlanner, ModelError, Planner, Request, bounded
 from .executor import Brake, Change, Executor, Expectation, Outcome, confirm_target, same
 from .gate import Gate, Kind, Stroke, Ticket
@@ -1869,8 +1870,37 @@ class Session:
         if self.step and self.step.edit and self.step.edit.token == token:
             self._set_step(replace(self.step, edit=None))
 
+    async def _explore(self, guide: guidance.Guide, ticket: Ticket, observed: Frame) -> Outcome:
+        """The tour has no planner, edit token, dispatch or text extraction path."""
+        tour = guide.tour
+        if not tour or self.clock.now() >= self._budget_end_ns:
+            raise Refused("The session has ended.")
+        if not tour.anchors:
+            tour = tour.start(observed, guidance.LIMIT)
+            guide = replace(guide, parts=tour.names, tour=tour)
+        before = tour.find(observed, guide.index)
+        latest = await self.obs.fresh(after_ns=observed.ns)
+        self.actions._check(ticket)
+        current = tour.find(latest, guide.index)
+        if confirm_target(observed, latest, before) != current:
+            raise Refused("That control changed. Ask me to show you around again.")
+        advice = window_tour.explain(current)
+        self.actions._check(ticket)
+        self.actions.show(latest, current, current.name)
+        self.actions.remember(current, taught=self.teaching)
+        self._set_step(guidance.Step(guide, advice, "Explored a control"))
+        self.trace.add("suggested", ticket.epoch, frame=latest.seq, reviewable=False)
+        message = (
+            "Choose Next control to look around."
+            if guide.index + 1 < guide.total
+            else "That’s the last control in this tour."
+        )
+        return Outcome("guided", message, latest.seq)
+
     async def _advise(self, guide: guidance.Guide, ticket: Ticket, observed: Frame) -> Outcome:
         """Suggestions have no dispatch path, even in a control session."""
+        if guide.tour:
+            return await self._explore(guide, ticket, observed)
         request = replace(
             self._request(guide.current, observed),
             guided=True,
@@ -2108,6 +2138,8 @@ class Session:
             if words in guidance.END:
                 if self._active:
                     return await self.stop("cancel")
+                if self.step and self.step.guide.tour:
+                    self.actions.remember(None)
                 self._set_step(None)
                 self.desktop.overlay.clear()
                 return Outcome("cleared", "Guide closed.")
@@ -2127,6 +2159,11 @@ class Session:
                 if guide is None:
                     self._set_step(None)
                     self.desktop.overlay.clear()
+                    if step.guide.tour:
+                        self.actions.remember(None)
+                        return Outcome(
+                            "cleared", "Tour finished. You can ask about any visible control."
+                        )
                     return Outcome("cleared", "End of the guide. Check the result in your window.")
             else:
                 try:
@@ -2218,7 +2255,9 @@ class Session:
             self.trace.add(
                 "intent", ticket.epoch, word_ns=cue_ns if cue_ns is not None else self.clock.now()
             )
-            frame = await self.obs.fresh()
+            # Tours describe a current value or location. Both readings
+            # must postdate the request, including a manual check again.
+            frame = await self.obs.fresh(after_ns=self.clock.now() if guide and guide.tour else -1)
             self.actions._check(ticket)
             if guide:
                 result = await self._advise(guide, ticket, frame)

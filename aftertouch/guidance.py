@@ -16,6 +16,7 @@ from . import steering as s
 from .gate import Ticket
 from .policy import CONSEQUENCE, PRIVATE, control_snapshot, resolve
 from .timing import SECOND
+from .tour import Tour
 from .types import Control, Frame, Op, Proposal, Refused, Role
 
 START = re.compile(
@@ -24,9 +25,11 @@ START = re.compile(
     r"(?:[\s,:]+|$)",
     re.I,
 )
-NEXT = frozenset({"next step", "what's next", "what is next", "continue guide"})
+NEXT = frozenset({"next step", "next control", "what's next", "what is next", "continue guide"})
 REFRESH = frozenset({"check again", "refresh step", "show this step again"})
-END = frozenset({"end guide", "close guide", "finish guide", "stop guiding"})
+END = frozenset(
+    {"end guide", "close guide", "finish guide", "stop guiding", "end tour", "finish tour"}
+)
 LIMIT = 8
 LIFETIME = 45 * SECOND
 
@@ -139,7 +142,11 @@ def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
 
 
 def is_guide(text: str) -> bool:
-    return bool(START.match(text)) or s.normal(text) in NEXT | REFRESH | END
+    return (
+        bool(START.match(text))
+        or s.normal(text) in NEXT | REFRESH | END
+        or Tour.parse(text) is not None
+    )
 
 
 def plain(text: str) -> str:
@@ -180,10 +187,14 @@ class Guide:
     parts: tuple[str, ...] = field(repr=False)
     index: int = 0
     history: tuple[str, ...] = field(default=(), repr=False)
+    tour: Tour | None = field(default=None, repr=False)
 
     @classmethod
     def start(cls, text: str) -> Guide:
         match = START.match(text)
+        tour = Tour.parse(text) or (Tour.parse(text[match.end() :]) if match else None)
+        if tour:
+            return cls(("Explore this window",), tour=tour)
         if not match:
             raise Refused("Try “Help me…” and tell me what you want to do.")
         parts = clauses(text[match.end() :])
@@ -194,12 +205,16 @@ class Guide:
         return cls(parts)
 
     @property
+    def total(self) -> int:
+        return len(self.parts) if self.tour or len(self.parts) > 1 else 0
+
+    @property
     def current(self) -> str:
         return self.parts[self.index] if len(self.parts) > 1 else self.parts[0]
 
     def advance(self, record: str) -> Guide | None:
         index = self.index + 1
-        if index == LIMIT or (len(self.parts) > 1 and index == len(self.parts)):
+        if index == LIMIT or index == self.total:
             return None
         return replace(self, index=index, history=(*self.history, record)[-4:])
 
@@ -243,7 +258,8 @@ class Step:
         return {
             "active": True,
             "number": self.guide.index + 1,
-            "total": len(self.guide.parts) if len(self.guide.parts) > 1 else 0,
+            "tour": self.guide.tour is not None,
+            "total": self.guide.total,
             "goal": plain(self.guide.current),
             "advice": self.advice,
             "from_model": self.from_model,

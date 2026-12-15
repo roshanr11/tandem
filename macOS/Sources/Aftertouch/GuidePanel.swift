@@ -26,7 +26,7 @@ struct GuidePanel: View {
         Text(verbatim: step.goal).lineLimit(1).foregroundStyle(.white.opacity(0.8))
           .help(step.goal)
         Spacer(minLength: 0)
-        Button("End guide") { studio.advanceGuide("end guide") }
+        Button(step.tour ? "End tour" : "End guide") { studio.advanceGuide("end guide") }
           .buttonStyle(.plain).foregroundStyle(.white.opacity(0.85))
           .accessibilityHint("Closes the suggestion and clears the cue")
       }
@@ -52,7 +52,7 @@ struct GuidePanel: View {
       HStack(spacing: 8) {
         if !step.applied {
           Button("Check again") { studio.advanceGuide("refresh step") }
-          Text("Or do it yourself.").foregroundStyle(.white.opacity(0.8))
+          if !step.tour { Text("Or do it yourself.").foregroundStyle(.white.opacity(0.8)) }
         } else {
           Label("Checked in your window", systemImage: "checkmark").foregroundStyle(Color.sea)
         }
@@ -61,10 +61,12 @@ struct GuidePanel: View {
           studio.advanceGuide("next step")
         } label: {
           Label(
-            step.last ? "Finish" : "Next step", systemImage: step.last ? "checkmark" : "arrow.right"
+            step.last ? "Finish" : step.tour ? "Next control" : "Next step",
+            systemImage: step.last ? "checkmark" : "arrow.right"
           )
         }
-        .accessibilityHint("Continues without applying a change.")
+        .accessibilityHint(
+          step.last ? "Closes this guide." : "Continues without applying a change.")
       }.buttonStyle(ActionButton(compact: true)).disabled(busy)
     }
     .padding(13)

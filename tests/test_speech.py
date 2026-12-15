@@ -776,6 +776,11 @@ def test_guides_need_a_wake_name_in_default_listening(wake):
         "how do i make the colors pop",
         "help me make it warmer then bring out the colors",
         "next step",
+        "show me around",
+        "what can i do here",
+        "what does saturation do",
+        "next control",
+        "end tour",
         "check again",
         "end guide",
     ):

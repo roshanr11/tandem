@@ -225,7 +225,8 @@ private final class Feed: @unchecked Sendable {
     request.addsPunctuation = false
     request.taskHint = .dictation
     request.contextualStrings = [
-      "Tandem", "saturation", "exposure", "stop", "right there",
+      "Tandem", "saturation", "exposure", "warmth", "stop", "right there",
+      "show me around", "next control", "end tour", "next step", "check again",
       "keep going", "resume now", "restore exposure", "hand it back", "disconnect",
     ]
     let gen = generation

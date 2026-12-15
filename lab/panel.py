@@ -227,6 +227,14 @@ class Panel(QWidget):
         head.addWidget(self.flow)
         self.usage = label("muted", "")
         head.addWidget(self.usage)
+        self.tour = self.button(
+            "Show me around",
+            "tour",
+            "Explain the visible controls without making changes  ·  Alt + T",
+            small=True,
+        )
+        if not steering:
+            head.addWidget(self.tour)
         self.options = self.button(
             "Settings", "settings", "Adjust pace and appearance  ·  Alt + S", small=True
         )
@@ -358,6 +366,7 @@ class Panel(QWidget):
             ("Alt+P", "park"),
             ("Alt+H", "control"),
             ("Alt+G", "guide-key"),
+            ("Alt+T", "tour"),
             ("Alt+C", "cancel"),
             ("Alt+Q", "leave"),
             ("Ctrl+.", "brake"),
@@ -447,6 +456,9 @@ class Panel(QWidget):
         self.stop.style().polish(self.stop)
         self.cancel.setEnabled(not off and not paused)
         self.guide.setEnabled(not off and not paused)
+        self.tour.setEnabled(
+            phase in {"ready", "teaching"} and not self.dirty and not self.steering
+        )
         if off or paused:
             self.submit_button.setText("Run")
             self.guide.setChecked(False)
@@ -487,7 +499,10 @@ class Panel(QWidget):
                 self.appearance()
             return
         number, total = data["number"], data["total"]
-        self.step_count.setText(f"Step {number} of {total}" if total else f"Step {number}")
+        tour = data.get("tour") is True
+        kind = "Control" if tour else "Step"
+        self.step_count.setText(f"{kind} {number} of {total}" if total else f"Step {number}")
+        self.dismiss.setText("End tour" if tour else "End guide")
         advice = ("Model suggestion · " if data["from_model"] else "") + data["advice"]
         self.advice.setAccessibleName(advice)
         self.advice.setToolTip(escape(advice) if "<" in advice else advice)
@@ -495,7 +510,9 @@ class Panel(QWidget):
         # Keep the local edit label whole or decline to offer a button.
         edit = data["edit"]
         can_apply = bool(edit and data["token"]) and not (data["from_model"] or data["applied"])
-        can_apply &= self.change.fontMetrics().horizontalAdvance(edit) <= self.width() // 4
+        can_apply &= (
+            not tour and self.change.fontMetrics().horizontalAdvance(edit) <= self.width() // 4
+        )
         self.change.setVisible(can_apply)
         self.apply.setVisible(can_apply)
         self.change.setText(edit if can_apply else "")
@@ -503,7 +520,7 @@ class Panel(QWidget):
         self.review_token = data["token"] if can_apply else ""
         self.again.setVisible(not data["applied"])
         last = number == total or number == 8 or not total and data["applied"]
-        self.advance.setText("Finish" if last else "Next step")
+        self.advance.setText("Finish" if last else "Next control" if tour else "Next step")
         self.guide_box.show()
         self.appearance()
         self.guide_box.layout().activate()
@@ -599,6 +616,12 @@ class Panel(QWidget):
             self.appearance()
         elif name == "run":
             self.submit()
+        elif name == "tour":
+            if self.tour.isEnabled() and not self.dirty and self.active in {"teaching", "ready"}:
+                self.guide.setChecked(False)
+                self.submit_button.setText("Run")
+                self.show_words("Show me around")
+                self.callback("command", "Show me around")
         elif name == "guide-key":
             self.guide.click()
         elif name == "guide":
@@ -626,6 +649,7 @@ class Panel(QWidget):
 
     def edited(self, text):
         self.dirty = True
+        self.tour.setEnabled(False)
         self.apply.setEnabled(False)
         self.submit_button.setEnabled(bool(text.strip()))
         if text and self.active == "working":

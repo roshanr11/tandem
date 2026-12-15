@@ -409,21 +409,29 @@ struct Bar: View {
       && (studio.phase == .teaching || studio.phase == .ready),
       let window = studio.sharingScope.first(where: { $0.id == studio.currentWindow })
     {
-      if window.bundle == "org.tandem.computeruse.cove" {
-        HStack(spacing: 9) {
-          Text("Try").foregroundStyle(subdued)
-          example("Show me saturation", draft: "Show me saturation")
-          example(
-            "Warm up the picture", draft: "make it warmer then bring out the colors",
-            guide: true)
+      HStack(spacing: 9) {
+        Button(action: studio.tour) {
+          Label("Show me around", systemImage: "map")
         }
-      } else if Inspection.textApps.contains(window.bundle) {
-        HStack(spacing: 9) {
-          Text("Try").foregroundStyle(subdued)
+        .buttonStyle(ActionButton(compact: true))
+        .keyboardShortcut("t", modifiers: [.command, .shift])
+        .accessibilityHint("Explain controls one by one without making changes.")
+        if window.bundle == "org.tandem.computeruse.cove" {
+          example("Find saturation", draft: "Show me saturation")
+          example(
+            "Warm up the picture", draft: "make it warmer then bring out the colors", guide: true)
+        } else if Inspection.textApps.contains(window.bundle) {
           example("Find the document", draft: "Show me Document")
           if studio.plainText {
             example("Insert a line", draft: "type \"A morning by the sea.\"", guide: true)
           }
+        } else {
+          Button {
+            studio.guideDraft = true
+            writing = true
+          } label: {
+            Label("Ask about a task", systemImage: "signpost.right")
+          }.buttonStyle(ActionButton(compact: true))
         }
       }
     }

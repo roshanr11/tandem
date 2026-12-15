@@ -21,7 +21,7 @@ from .studio import Desk, application
 REQUEST = "make it warmer then bring out the colors"
 
 
-async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0):
+async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0, *, tour=False):
     require_isolated()
     app = application()
     desk = Desk(app)
@@ -71,6 +71,35 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
                 await asyncio.sleep(pace)
             await click(p.delegate)
             await wait_until(lambda: desk.attached and p.active == "teaching")
+            if tour:
+                await click(p.tour)
+                viewed = set()
+                for index in range(3):
+                    await wait_until(
+                        lambda index=index: (
+                            p.guide_box.isVisible()
+                            and p.active == "teaching"
+                            and p.step_count.text().startswith(f"Control {index + 1} of ")
+                        )
+                    )
+                    await picture(f"tour-{index + 1}")
+                    mark = desk.session.desktop.overlay.mark
+                    if (
+                        not mark
+                        or mark.owner[0] in viewed
+                        or mark.owner[0] not in p.advice.accessibleName()
+                        or p.apply.isVisible()
+                        or desk.session.usage["requests"]
+                        or any(e.kind == "dispatch" for e in desk.session.trace.snapshot())
+                    ):
+                        raise AssertionError("A tour must point to distinct controls without input")
+                    viewed.add(mark.owner[0])
+                    if (p.advance.text() == "Finish") != (index == 2):
+                        raise AssertionError("The three-control tour should lead to a clear finish")
+                    await click(p.advance)
+                await wait_until(lambda: not p.guide_box.isVisible())
+                if viewed != {"Warmth", "Saturation", "Exposure"}:
+                    raise AssertionError("Expected the three real picture controls")
             if pace:
                 await asyncio.sleep(pace)
             await click(p.delegate)
@@ -164,6 +193,7 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
                 "profile": profile.planner.adapter,
                 "model": profile.planner.model,
                 "requests": requests,
+                "tour_controls": sorted(viewed) if tour else [],
                 "approved": calls,
                 "checks": checks,
                 "settings": evidence["settings"],
@@ -180,6 +210,9 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/offline.toml"))
+    parser.add_argument(
+        "--tour", action="store_true", help="Explore the picture before allowing edits"
+    )
     parser.add_argument("--seed", type=int, default=48)
     parser.add_argument(
         "--capture", type=Path, help="Write the fresh, isolated practice desktop only"
@@ -188,7 +221,9 @@ def main():
         "--pace", type=float, default=0, help="Pause after each user decision in seconds"
     )
     opts = parser.parse_args()
-    result = asyncio.run(check(load(opts.config), opts.seed, opts.capture, opts.pace))
+    result = asyncio.run(
+        check(load(opts.config), opts.seed, opts.capture, opts.pace, tour=opts.tour)
+    )
     print(json.dumps(result, indent=2))
     if not result["passed"]:
         raise SystemExit(1)

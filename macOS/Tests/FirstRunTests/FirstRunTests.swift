@@ -28,6 +28,9 @@ final class FirstRunTests: XCTestCase {
   @MainActor @nonobjc func report(_ studio: Studio) {
     #if DEBUG
       print(
+        "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"
+      )
+      print(
         "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary)"
       )
     #endif
@@ -202,10 +205,20 @@ final class FirstRunTests: XCTestCase {
       try await until { studio.detail == "Caret at the end" }
     }
     print("Mac check | caret at end")
+    let expected = "Field notes — Jo, Inez, and Jules."
     studio.editDraft("type \" — Jo, Inez, and Jules.\"")
     studio.typeCommand()
-    try await until { studio.detail == "Inserted the exact text" }
-    let expected = "Field notes — Jo, Inez, and Jules."
+    do {
+      try await until { studio.detail == "Inserted the exact text" }
+    } catch {
+      if let text = try? inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content
+      {
+        print(
+          "Mac check | verified fixture prefix \(expected.hasPrefix(text)) | inserted count \(text.count - 11)"
+        )
+      }
+      throw error
+    }
     XCTAssertEqual(
       try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, expected)
     // Drive the takeover callback, never claim a physical device event.
