@@ -11,6 +11,7 @@ from jeepney import DBusAddress, HeaderFields, new_method_call
 from jeepney.io.blocking import open_dbus_connection
 from jeepney.wrappers import DBusErrorResponse, unwrap_msg
 
+from ..policy import PRIVATE
 from ..types import Control, Rect, Refused, Role, Surface
 
 ROOT = "/org/a11y/atspi/accessible/root"
@@ -272,6 +273,8 @@ class Accessibility(TreeReader):
                 enabled = bool(state & (1 << 8))
                 focused = bool(state & (1 << 12))
                 label = next(results)[1]
+                if not isinstance(label, str) or PRIVATE.search(label):
+                    raise Refused("Private or unavailable control")
                 press_index = (
                     activation_index(next(results)) if role in (Role.BUTTON, Role.MENU) else None
                 )

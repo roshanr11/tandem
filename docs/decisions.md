@@ -168,3 +168,9 @@ Extending the English command vocabulary changed results on a public speech repl
 [The cost](testing.md#voice-checks) is extra processing and some additional interruptions. We enabled this in the Linux Cove practice bar where it was measured. The Mac speech recognizer and existing research profiles keep their own vocabularies.
 
 [Freefall issue 214](https://github.com/walidboulanouar/freefall/issues/214) describes a report of typing that appeared successful while the target stayed unchanged. A successful input call is weak evidence for an edit. Tandem checks the visible control or text and caret between effects, and distinguishes an unknown outcome from an event proven to have expired before submission. That can make typing slower, especially when the app is busy. The decision to stop applies even when the next letter looks obvious.
+
+## Names can withhold authority
+
+[Freefall issue 193](https://github.com/walidboulanouar/freefall/issues/193) prompted an independent check of our English label rules. In a synthetic grant that explicitly included each test button, 19 of 24 concerning names and 12 of 13 private names were allowed. Examples included “Deleting file” and “Credentials”. In an ordinary session the Mac host does not offer an unrestricted button grant. No test invoked an external action.
+
+The [local checks](../tests/test_review.py) now also cover inflections, plurals, common credential labels and ordinary names like “Poster”. With the change, none of those 37 names authorized a click in that exercise and all 25 ordinary names remained eligible. Independently reported consequences also take precedence over literal text entry. These English rules miss unfamiliar languages and ambiguous wording. They only withhold authority. A concrete action still needs the grant, intent, control, timing and effect checks.

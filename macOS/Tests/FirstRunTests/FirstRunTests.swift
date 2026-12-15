@@ -42,6 +42,18 @@ final class FirstRunTests: XCTestCase {
     #endif
   }
 
+  func testCredentialLabelsStayOutOfWindowSelection() {
+    for title in [
+      "Saved passwords", "Credentials", "api_key", "Security tokens", "One-time code",
+      "Recovery codes", "access-token",
+    ] {
+      XCTAssertTrue(Inspection.excluded(title))
+    }
+    for title in ["Field notes", "Brush settings", "Open palette", "Security gradient"] {
+      XCTAssertFalse(Inspection.excluded(title))
+    }
+  }
+
   func testFrontWindowRequiresOneGeometryMatchFromTheSameProcess() {
     let bounds = CGRect(x: 40, y: 80, width: 500, height: 220)
     let row: [String: Any] = [

@@ -16,13 +16,14 @@ from Xlib import XK, X, Xatom, display, error
 from Xlib.ext import composite, damage, xtest
 
 from ..gate import Block, Blocked, CaretRepaint, Kind, Stroke, Ticket
+from ..policy import PRIVATE
 from ..timing import Clock, RealClock
 from ..types import Control, Frame, Rect, Refused, Role, Surface
 from .atspi import Accessibility, document_title
 from .overlay import Overlay
 
 SENSITIVE = re.compile(
-    r"password|passcode|private browsing|incognito|keychain|authentication|"
+    PRIVATE.pattern + r"|password|passcode|private browsing|incognito|keychain|authentication|"
     r"sign in|secret|permission|authorize|security settings",
     re.I,
 )
@@ -61,7 +62,11 @@ def windows(*, pid: int | None = None) -> list[Surface]:
                     if not prop or int(prop.value[0]) != pid:
                         continue
                 surface = surface_of(conn, window)
-                if surface and not SENSITIVE.search(surface.document):
+                if (
+                    surface
+                    and not SENSITIVE.search(surface.document)
+                    and not SENSITIVE.search(surface.app)
+                ):
                     items.append(surface)
         return items
     finally:

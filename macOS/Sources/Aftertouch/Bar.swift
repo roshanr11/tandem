@@ -124,7 +124,12 @@ struct Bar: View {
       .padding(.horizontal, 8).padding(.vertical, 4)
       .background(signal.opacity(0.09), in: Capsule())
       .accessibilityLabel(
-        studio.practice == nil ? "Session, \(studio.phase.label)" : "Voice check, disconnected")
+        studio.practice != nil
+          ? "Voice check, disconnected"
+          : studio.connecting ? "Session, connecting" : "Session, \(studio.phase.label)"
+      )
+      .accessibilityIdentifier(
+        "phase." + (studio.connecting ? "connecting" : studio.phase.rawValue))
       Spacer(minLength: 6)
       if studio.practice != nil {
         Text(studio.readiness == nil ? "\(studio.practiceSeconds)s left" : "Mic off")
@@ -775,6 +780,7 @@ struct Bar: View {
         .font(.system(size: font, weight: .medium))
         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel("Status, \(studio.detail)")
+        .accessibilityIdentifier("session.status")
       if studio.lesson == nil && studio.ready && studio.showRest && !studio.showingOptions {
         Divider()
         HStack(spacing: 14) {

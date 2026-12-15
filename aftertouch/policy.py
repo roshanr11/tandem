@@ -17,16 +17,27 @@ from .pointing import DRAG, Reference
 from .timing import SECOND, Clock
 from .types import Control, Frame, Op, Proposal, Refused, Role, Surface
 
+# These English labels can veto a grant. Their absence is never evidence
+# that a command is safe. Treat underscores in machine labels as separators.
 CONSEQUENCE = re.compile(
-    r"\b(send|forward|reply|post|publish|delete|erase|trash|discard|remove|upload|"
-    r"pay|purchase|order|buy|transfer|subscribe|share|invite|install|accept|submit|"
-    r"sign|confirm|allow|authorize|check ?out|destroy|approve|sync|grant|"
-    r"wire|empty|export|release|revoke|uninstall|withdraw|unlock|overwrite|broadcast)\b",
+    r"(?<![^\W_])(?:"
+    r"(?:send|forward|post|discard|upload|order|install|uninstall|accept|sign|confirm|"
+    r"allow|destroy|grant|export|unlock|broadcast)(?:s|ed|ing)?|"
+    r"(?:publish|trash)(?:es|ed|ing)?|repl(?:y(?:ing)?|ies|ied)|"
+    r"(?:delet|eras|remov|purchas|subscrib|shar|invit|authori[sz]|approv|wir|releas|"
+    r"revok|overwrit)(?:e[sd]?|ing)|"
+    r"sent|paid|pay(?:s|ing|ments?)?|buy(?:s|ing)?|bought|"
+    r"transfer(?:s|red|ring)?|submit(?:s|ted|ting)?|submissions?|"
+    r"check(?:s|ing|ed)?[ _-]?out|sync(?:s|ed|ing)?|"
+    r"empt(?:y(?:ing)?|ied|ies)|withdr(?:aw(?:s|ing|n|als?)?|ew)|"
+    r"deletions?|removals?|subscriptions?|invitations?|authori[sz]ations?|"
+    r"approvals?|overwrote|overwritten)(?![^\W_])",
     re.I,
 )
 PRIVATE = re.compile(
-    r"\b(pin|password|one.time code|passcode|credential|keychain|"
-    r"permission|authentication|security code|private key)\b",
+    r"(?<![^\W_])(?:pins?|passwords?|passcodes?|credentials?|keychains?|"
+    r"permissions?|authentication|one.time[ _-]codes?|(?:security|recovery)[ _-]codes?|"
+    r"(?:private|api)[ _-]?keys?|(?:access|security|auth|refresh)[ _-]?tokens?)(?![^\W_])",
     re.I,
 )
 DANGEROUS_KEYS = {
@@ -296,6 +307,11 @@ def assess(
         return handoff("You're in control. I can show where to work.")
     if body is not None and p.op != Op.INSERT:
         return Decision(Verdict.DENY, "Dictated content is not a command")
+    # A host-declared consequence takes precedence even over an otherwise
+    # valid literal insert or window switch. Only the two inert review routes
+    # below can describe an effect to the person making the decision.
+    if effect and p.op not in (Op.CLICK, Op.CHORD):
+        return handoff("This step has an additional effect. Please take it yourself.")
     direct = s.direct_request(instruction)
     if body is None and not direct:
         return handoff("Is that a request to make a change?")
@@ -311,6 +327,7 @@ def assess(
         if (
             c
             and c.role == Role.TEXT
+            and not CONSEQUENCE.search(c.name)
             and grant.editable
             and c.focused
             and body == p.text

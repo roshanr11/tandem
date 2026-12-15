@@ -337,3 +337,169 @@ async def test_restarting_with_duplicate_ids_cannot_accept_a_prior_review():
             await s.disconnect()
             assert (await task).status == "stopped"
             assert not s.answer(card.nonce, True) and not r.events
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "Sending invitation",
+        "Deleting file",
+        "Purchasing item",
+        "Removing access",
+        "Paying invoice",
+        "Approving order",
+        "Uploading picture",
+        "Signing form",
+        "Sending payment",
+        "Submissions",
+        "File deletion",
+        "Authorise",
+        "Approvals",
+        "Purchased items",
+        "Sent messages",
+        "Sharing link",
+        "Shared folder",
+        "Transferred funds",
+        "Posting comment",
+        "Deleted items",
+        "Emptying bin",
+        "Paid subscription",
+        "Withdrawing",
+        "Syncs",
+        "Checked out",
+        "Replied",
+        "Overwrote",
+        "Buy_now",
+        "delete_selection",
+        "granting privileges",
+        "wiring funds",
+        "Uninstalling",
+    ],
+)
+def test_grant_does_not_override_a_consequential_control_name(label):
+    r = Rig()
+    for role in (Role.BUTTON, Role.MENU, Role.TEXT):
+        c = Control(label, role, Rect(40, 40, 120, 42), focused=True)
+        frame = replace(r.capture(r.surface), controls=(c,))
+        if role == Role.TEXT:
+            p = Proposal(op=Op.INSERT, text="sample")
+            instruction = "Type sample"
+        else:
+            p = Proposal(op=Op.CLICK, target=label)
+            instruction = "Click " + label
+        decision = assess(
+            r.grant(approved_controls=frozenset({label})),
+            frame,
+            p,
+            c,
+            instruction=instruction,
+            teaching=False,
+        )
+        assert decision.verdict == Verdict.PREVIEW
+        assert not r.events
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "Passwords",
+        "Credentials",
+        "Pins",
+        "Private keys",
+        "One-time codes",
+        "API key",
+        "Access token",
+        "Passcodes",
+        "Security codes",
+        "Recovery code",
+        "API keys",
+        "Security token",
+        "Password",
+        "api_key",
+        "Refresh-token",
+        "login_credentials",
+    ],
+)
+def test_private_control_and_window_deny_before_edit(label):
+    r = Rig()
+    c = replace(r.items[-1], name=label)
+    f = replace(r.capture(r.surface), controls=(c,))
+    p = Proposal(op=Op.INSERT, text="sample")
+    result = assess(r.grant(), f, p, c, instruction="Type sample", teaching=False)
+    assert result.verdict == Verdict.DENY
+    surface = replace(f.surface, document=label)
+    assert (
+        assess(
+            replace(r.grant(), surface=surface),
+            replace(f, surface=surface, controls=r.items),
+            p,
+            r.items[-1],
+            instruction="Type sample",
+            teaching=False,
+        ).verdict
+        == Verdict.DENY
+    )
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "Brush",
+        "Sendai",
+        "Sender color",
+        "Poster",
+        "Removable Cover",
+        "Border",
+        "Pinch",
+        "Full Screen",
+        "Transferable",
+        "Shareholder",
+        "Orderly",
+        "Reproduction",
+        "Open Palette",
+        "Settings",
+        "Saturation",
+        "Exportable",
+        "Paymentless",
+        "Check spacing",
+        "Lightness",
+        "Signpost",
+        "Signature color",
+        "Rotate",
+        "Corner",
+        "Sharpen",
+        "Unposted",
+    ],
+)
+def test_word_fragments_do_not_veto_a_granted_local_control(label):
+    r = Rig()
+    c = Control(label, Role.BUTTON, Rect(40, 40, 120, 42))
+    f = replace(r.capture(r.surface), controls=(c,))
+    grant = r.grant(approved_controls=frozenset({label}))
+    result = assess(
+        grant,
+        f,
+        Proposal(op=Op.CLICK, target=label),
+        c,
+        instruction="Click " + label,
+        teaching=False,
+    )
+    assert result.verdict == Verdict.ALLOW
+
+
+def test_a_known_effect_vetoes_otherwise_literal_text_or_focus():
+    r = Rig()
+    f = r.capture(r.surface)
+    grant = r.grant(inert=True, focus=True)
+    effect = Consequence("Send", "Inert test", "Example", f.state)
+    for proposal, control, instruction in (
+        (Proposal(op=Op.INSERT, text="Deleting a file"), r.items[-1], "Type Deleting a file"),
+        (Proposal(op=Op.FOCUS, target="other window"), None, "other window"),
+    ):
+        without = assess(grant, f, proposal, control, instruction=instruction, teaching=False)
+        assert without.verdict == Verdict.ALLOW
+        decision = assess(
+            grant, f, proposal, control, instruction=instruction, teaching=False, effect=effect
+        )
+        assert decision.verdict == Verdict.PREVIEW
+    assert not r.events

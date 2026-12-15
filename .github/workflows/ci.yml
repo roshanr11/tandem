@@ -44,7 +44,7 @@ jobs:
           TANDEM_TEXTEDIT_CHECK: "1"
           TANDEM_UI_CHECK: "1"
       - name: Cross-compile both apps for Apple silicon
-        if: matrix.os == 'macos-15-intel'
+        if: ${{ !cancelled() && matrix.os == 'macos-15-intel' }}
         run: |
           swift build --package-path macOS -c release --arch arm64 --product Tandem
           swift build --package-path macOS -c release --arch arm64 --product Cove

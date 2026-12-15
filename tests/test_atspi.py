@@ -94,3 +94,29 @@ def test_require_an_explicit_os_activation_verb(verbs, expected):
     from aftertouch.desktop.atspi import activation_index
 
     assert activation_index([(name, "", "") for name in verbs]) == expected
+
+
+@pytest.mark.parametrize("name", ["Passwords", "API key", "access_token", "One-time codes"])
+def test_private_name_blocks_even_a_focused_text_read(name):
+    import threading
+
+    pytest.importorskip("jeepney")
+    from aftertouch.desktop.atspi import Accessibility, Element
+    from aftertouch.types import Rect, Refused, Surface
+
+    ax = Accessibility.__new__(Accessibility)
+    ax.guard = threading.Lock()
+    ax._selected_root = lambda _: Element(":1.3", "/org/a11y/atspi/accessible/7")
+    replies = iter(
+        [
+            ["text"],
+            [(10, 12, 120, 40), [sum(1 << n for n in (8, 12, 25, 30))]],
+            [("s", name)],
+        ]
+    )
+    ax._batch = lambda _: next(replies)
+    ax._get = lambda *_: pytest.fail("Read private text metadata before refusing the control")
+    surface = Surface("a", 38, "1", "Editor", "Test image", Rect(0, 0, 200, 120))
+    with pytest.raises(Refused, match="Private") as error:
+        ax.read(surface, text_access=True)
+    assert name not in str(error.value)

@@ -271,12 +271,15 @@ final class Inspection {
   // This is a conservative denylist, not a secret detector. The parent also
   // checks protected fields and modal sheets before and after capture.
   static func excluded(_ string: String) -> Bool {
-    let normalized = string.lowercased()
+    let normalized = string.lowercased().replacingOccurrences(of: "_", with: " ")
+      .replacingOccurrences(of: "-", with: " ")
     let words = [
       "password", "keychain", "security code", "1password", "keepass", "bitwarden",
       "private browsing", "incognito", "private window", "authentication", "passcode",
       "sign in", "system settings", "permission", "authorize", "terminal", "iterm",
-      "private key", "one-time code", "loginwindow", "accessibility settings",
+      "private key", "one time code", "loginwindow", "accessibility settings",
+      "credential", "api key", "access token", "auth token", "refresh token",
+      "security token", "recovery code",
     ]
     return words.contains(where: { normalized.contains($0) })
   }

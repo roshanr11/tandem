@@ -7,7 +7,7 @@ import XCTest
 
 /// Closed list of button presses in our own freshly launched app. No
 /// global input, grant prompts, model calls, edits, or microphone activation.
-private enum ReleaseButton: String {
+private enum ReleaseButton: String, CaseIterable {
   case preview = "voice.preview"
   case end = "voice.cancel"
   case options = "settings.open"
@@ -56,6 +56,32 @@ private enum ReleaseButton: String {
     return result
   }
 
+  /// Restrict output to known states in Tandem’s own UI. Never log the
+  /// accessible tree, status text, user instructions or window title.
+  func reportWaiting(for action: ReleaseButton) {
+    let nodes = view()
+    let phases = Phase.allCases.map(\.rawValue) + ["connecting"]
+    let phase = phases.first(where: { nodes["phase." + $0] != nil }) ?? "unknown"
+    let buttons = ReleaseButton.allCases.filter { nodes[$0.rawValue] != nil }.map(\.rawValue)
+    var problem = "unknown"
+    if let status = nodes["session.status"],
+      let value = try? Inspection.attribute(status, "AXValue", String.self)
+    {
+      let hints = [
+        "Couldn't open the included": "image", "Run the app builder": "setup",
+        "Checking the local": "opening", "Checking the selected": "binding",
+        "Couldn't start": "launch", "No fresh": "timeout", "No verified": "observation",
+        "Window or permission": "capture", "Too many requests": "queue",
+        "Time budget": "budget", "Session ended": "runtime", "Disconnected": "closed",
+        "Stopped": "stopped", "Permission changed": "permission",
+      ]
+      problem = hints.first { value.hasPrefix($0.key) }?.value ?? "other"
+    }
+    print(
+      "Mac check | waiting for \(action.rawValue) | phase \(phase) | status \(problem) | available \(buttons)"
+    )
+  }
+
   func button(_ action: ReleaseButton) -> AXUIElement? {
     guard let node = view()[action.rawValue], owned(node),
       (try? Inspection.attribute(node, "AXRole", String.self)) == "AXButton",
@@ -73,15 +99,23 @@ extension FirstRunTests {
     }
     let ui = ReleasePanel(app: launched)
     @MainActor func press(_ action: ReleaseButton, line: UInt = #line) async throws {
+      let start = ContinuousClock.now
       var match: AXUIElement?
-      try await until(line: line) {
-        match = ui.button(action)
-        return match != nil
+      do {
+        try await until(line: line) {
+          match = ui.button(action)
+          return match != nil
+        }
+      } catch {
+        ui.reportWaiting(for: action)
+        throw error
       }
       guard let node = match, ui.owned(node),
         AXUIElementPerformAction(node, kAXPressAction as CFString) == .success
       else { throw FlowError.refused }
-      print("Mac check | release button \(action.rawValue)")
+      print(
+        "Mac check | release button \(action.rawValue) | wait and press \(start.duration(to: .now))"
+      )
     }
 
     try await press(.preview)
