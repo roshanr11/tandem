@@ -118,9 +118,14 @@ def decode(decoder, pcm):
     return events, holding
 
 
-def run(model, archive, output, group):
+def run(model, archive, output, group, practice=False):
     output.mkdir(parents=True, exist_ok=True)
-    decoder = VoskStream(model, commands=True)
+    from aftertouch.cues import VOICE
+    from aftertouch.speech import PRACTICE_WORDS
+
+    decoder = VoskStream(
+        model, commands=True, extra_words=VOICE + PRACTICE_WORDS if practice else ()
+    )
     stats = {key: Counter() for key in VARIANTS}
     risks = {key: Counter() for key in VARIANTS}
     counts = Counter()
@@ -156,6 +161,7 @@ def run(model, archive, output, group):
         test="Speech Commands v0.02 test set",
         sha256=SHA256,
         partition=group,
+        vocabulary="studio-cove" if practice else "commands",
         classes=counts,
         scope="Eligibility for slider adjustment, restoration, continuation, pace or resume. No dispatch.",
         summary=stats,
@@ -171,4 +177,5 @@ if __name__ == "__main__":
     p.add_argument("archive", type=Path)
     p.add_argument("--group", choices=("development", "check", "all"), default="development")
     p.add_argument("--output", type=Path, default=Path("runs/ambient"))
+    p.add_argument("--practice", action="store_true", help="Use the interactive Cove vocabulary")
     run(**vars(p.parse_args()))

@@ -765,6 +765,29 @@ def test_revised_partial_does_not_flash_a_withdrawn_slider():
     )
 
 
+@pytest.mark.parametrize("wake", ("Tandem", "Aftertouch"))
+def test_guides_need_a_wake_name_in_default_listening(wake):
+    from aftertouch.guidance import is_guide
+    from aftertouch.speech import PRACTICE_WORDS
+
+    assert "tandem" in PRACTICE_WORDS
+    channel = Channel(armed=True)
+    for goal in (
+        "how do i make the colors pop",
+        "help me make it warmer then bring out the colors",
+        "next step",
+        "check again",
+        "end guide",
+    ):
+        assert is_guide(goal)
+        assert channel.address(goal, False)[0] == Address.AMBIENT
+        addressed = f"{wake}, {goal}"
+        assert channel.address(addressed, False) == (Address.COMMAND, goal)
+        assert channel.address(addressed, False, uncertain=True)[0] == Address.REPEAT
+    for brake in ("stop", "there", "disconnect"):
+        assert channel.address(brake, True, uncertain=True)[0] == Address.COMMAND
+
+
 def test_overshoot_prompt_matches_bounded_speech_vocabulary(tmp_path, monkeypatch):
     import sys
     from types import SimpleNamespace

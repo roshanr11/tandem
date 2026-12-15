@@ -104,6 +104,26 @@ COMMANDS = (
 )
 
 
+# Extra vocabulary for the interactive Linux bar. The short benchmark
+# grammar stays available so historical speech trials remain reproducible.
+PRACTICE_WORDS = (
+    "tandem",
+    "guide me",
+    "help me",
+    "next step",
+    "check again",
+    "end guide",
+    "make it warmer",
+    "make it cooler",
+    "make this brighter",
+    "make it darker",
+    "then bring out the colors",
+    "how do i make the colors pop",
+    "can you show me how to make the colors pop",
+    "undo just that",
+)
+
+
 def voice_energy(pcm: bytes) -> bool:
     samples = memoryview(pcm).cast("h")
     return sum(x * x for x in samples) > len(samples) * 230**2

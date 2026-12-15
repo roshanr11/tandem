@@ -284,10 +284,11 @@ class Desk:
         self.panel.mic.setEnabled(False)
         try:
             from aftertouch.cues import VOICE
+            from aftertouch.speech import PRACTICE_WORDS
 
             from .printshop import COLOR_WORDS
 
-            extra = VOICE + (COLOR_WORDS if self.inkscape else ())
+            extra = VOICE + PRACTICE_WORDS + (COLOR_WORDS if self.inkscape else ())
             if self.passage:
                 from .chart_host import VOICE as directions
 
@@ -310,16 +311,16 @@ class Desk:
             await voice.start()
             if self.voice is not voice or voice.terminated:
                 return
-            style = "Hands-free" if hands_free else "Say “Aftertouch”"
+            style = "Hands-free" if hands_free else "Say “Tandem”"
             self.panel.flow.setText(f"{style}   ·   {self.provider_label}")
             self.panel.message(
                 "Say “move left”. Nearby speech can sound like instructions."
                 if hands_free and self.passage
-                else "Say “Aftertouch, show me the next move”. You can always say “stop”."
+                else "Say “Tandem, show me the next move”. You can always say “stop”."
                 if self.passage
                 else "Use a phrase like “a bit more”. Nearby speech can sound like instructions."
                 if hands_free
-                else "Say “Aftertouch, show me saturation”. You can always say “stop” or “disconnect”."
+                else "Say “Tandem, show me saturation”. You can always say “stop” or “disconnect”."
             )
             self.schedule(self.responses(voice))
         except Refused as error:

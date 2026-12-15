@@ -45,7 +45,7 @@ uv sync --locked --python 3.12 --extra x11 --extra lab --extra voice
   --new-print "$HOME/TandemSun.svg" --model "$PWD/.weights/vosk-model-small-en-us-0.15"
 ```
 
-The slider shows rounded HSL values. `--exact-color` enables a verified RGBA restoration. `--skip-missing` allows a two-point step after an extra wait where one point cannot be represented reliably. Omit both voice arguments and use F2 if you prefer typing. The Linux command grammar retains its tested wake phrase **“Aftertouch”**. The Mac bar uses **“Tandem”**. In quiet surroundings only, select hands-free before enabling the mic to omit the name. Anyone audible can issue commands in this mode.
+The slider shows rounded HSL values. `--exact-color` enables a verified RGBA restoration. `--skip-missing` allows a two-point step after an extra wait where one point cannot be represented reliably. Omit both voice arguments and use F2 if you prefer typing. Say **“Tandem”** before commands on either bar. Linux also recognizes the older **“Aftertouch”** wake phrase. Stop and disconnect work without the name while listening. In quiet surroundings only, select hands-free before enabling the mic to omit the name. Anyone audible can issue commands in this mode.
 
 Start recording with the sun selected, the HSL controls visible, teaching connected and the mic deliberately armed. Wait for the response between lines.
 
