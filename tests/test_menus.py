@@ -99,7 +99,7 @@ def test_all_known_titles_resolve_under_an_allowed_heading():
             assert MenuQuery(title).matches((one,)) == (one,)
 
 
-@pytest.mark.parametrize("name", ["gimp-menu", "gimp-menu-follow-up"])
+@pytest.mark.parametrize("name", ["gimp-menu", "gimp-menu-retest"])
 def test_saved_menu_choices_match_english_paths(name):
     import json
     from pathlib import Path
@@ -126,6 +126,9 @@ def test_subject_and_direction_must_match_even_if_only_one_path_exists():
     assert not MenuQuery("turn the whole picture right").matches((layer,))
     assert not MenuQuery("rotate only this layer right").matches((whole,))
     assert not MenuQuery("current layer").supported()
+    assert not MenuQuery("flip if horizontal").supported()
+    assert not MenuQuery("select the whole canvas").matches((command_path(("Edit", "Select All")),))
+    assert MenuQuery("rotate the whole picture right").matches((whole,)) == (whole,)
     assert not MenuQuery("don't rotate the photo").supported()
     assert command_path(("View", "All")) is None
     assert command_path(("Select", "Find", "All")) is None

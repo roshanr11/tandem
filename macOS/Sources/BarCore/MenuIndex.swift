@@ -54,7 +54,8 @@ public struct MenuIndex: Sendable {
   private func keywords(_ query: String) -> Set<String> {
     let tokens = query.lowercased().split { !$0.isASCII || (!$0.isLetter && !$0.isNumber) }
     var terms = [String]()
-    for token in tokens {
+    let opener = tokens.starts(with: ["what", "if"]) ? 2 : 0
+    for token in tokens.dropFirst(opener) {
       if token == "clockwise", terms.last == "counter" {
         terms[terms.count - 1] = "counterclockwise"
       } else {
@@ -135,7 +136,8 @@ public struct MenuIndex: Sendable {
         continue
       }
       if words.contains("image") && heading == "Layer" { continue }
-      if words.contains("whole") && heading != "Image" { continue }
+      if words.contains("canvas") && heading != "Select" { continue }
+      if words.isSuperset(of: ["whole", "image"]) && heading != "Image" { continue }
       let possible = (topic.titles + topic.terms).map(keywords).filter { words.isSubset(of: $0) }
       guard let excess = possible.map({ $0.subtracting(words).count }).min() else { continue }
       let score = label(query) == title ? -1 : excess

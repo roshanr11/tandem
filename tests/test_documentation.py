@@ -71,12 +71,16 @@ def test_public_feedback_links_lead_to_forms_with_privacy_guidance():
 
 
 def test_charts_and_measurements_match_saved_trials():
-    subprocess.run(
+    report = subprocess.run(
         [sys.executable, str(ROOT / "scripts/evidence.py"), "--check"],
         check=True,
         cwd=ROOT,
         timeout=12,
+        capture_output=True,
+        text=True,
     )
+    count = int(report.stdout.split()[0])
+    assert f"Recompute {count} measurements" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(
@@ -123,3 +127,29 @@ def test_evidence_checker_rejects_inconsistent_records(monkeypatch, file, functi
     monkeypatch.setattr(evidence, "read", lambda _: source)
     with pytest.raises(ValueError, match=message):
         verify(file.split("/")[-1].split("-")[0] if function == "decisions" else file)
+
+
+@pytest.mark.parametrize(
+    "change", ["mismatched expectations", "overstated result", "missing pixel"]
+)
+def test_menu_study_validates_each_pair_and_handoff(monkeypatch, change):
+    from scripts import evidence
+
+    actual = evidence.read
+
+    def replace_record(name):
+        data = actual(name)
+        if name == "control/gimp-menu":
+            if change == "mismatched expectations":
+                data["queries"][0]["expected"].pop()
+            elif change == "overstated result":
+                data["queries"][0]["found"].pop()
+            else:
+                data["rotation"]["matched"] -= 1
+        return data
+
+    monkeypatch.setattr(evidence, "read", replace_record)
+    with pytest.raises(
+        ValueError, match="Menu answers changed|Menu score mismatch|Incomplete GIMP"
+    ):
+        list(evidence.menu_results())

@@ -16,7 +16,7 @@ Here’s how that difference plays out. You have a picture open. You like the li
 
 | Decision | Tandem | Freefall | Opensky |
 | --- | --- | --- | --- |
-| How do I start? | Build a Mac app from source or open a private Linux practice desktop. Includes a local picture. | Mac app, command line and an MCP server for other agents. | Packaged Mac, Windows and Linux downloads. |
+| How do I start? | Build a Mac app from source or open a private Linux practice desktop. Includes a local picture. | Mac app, command line and an MCP server for other agents. Windows and Linux previews. | Packaged Mac, Windows and Linux downloads. |
 | Who steers? | Start with teaching. Ask open questions, advance a guide, make changes yourself or grant specific edits. | Its Mac app defaults to background actions. Guide can explain aloud, point, circle or draw an arrow. Drive and dry-run modes are also available. | A command bar supports typed or spoken tasks. Built-in commands cover common desktop shortcuts. |
 | What does the assistant see? | Specific selected windows. Local teaching can use control names without any screen images. Other modes can capture a selected window for verification even when a planner gets labels only. | Documents whole-display sharing by default and a private mode for one app. Live can stream screen and audio. | Depends on the connection. The local shortcut path can skip a model. An already active stream must be stopped separately. |
 | Which models? | Built-in commands with no weights, local models, compatible Chat Completions, named provider adapters and a Python interface. [Tested paths](models.md) | Real-time models, local servers, separate decision models and optional on-device transcription with Parakeet, Canary or Whisper. | Offers a ChatGPT connection, provider keys and local servers, among other options. |
@@ -25,7 +25,7 @@ Here’s how that difference plays out. You have a picture open. You like the li
 
 **If you don’t know the tool name**, try “Help me improve this picture.” On a supported layout Tandem offers a few plain-language choices such as “Light or dark.” Choose one for a local explanation and highlight. The choice takes no further model request and cannot approve an edit.
 
-**On Windows or Linux**, Freefall also has [experimental Rust clients](https://github.com/walidboulanouar/freefall/blob/2f7aa07bdc65e59bf2c5cd8bcf36132e975fa900/clients/README.md). Their documented default is dry-run. Read the [Windows testing limits](https://github.com/walidboulanouar/freefall/blob/2f7aa07bdc65e59bf2c5cd8bcf36132e975fa900/clients/windows/README.md) and Linux Wayland notes before relying on either backend.
+**On Windows or Linux**, [Freefall 0.2.0](https://github.com/walidboulanouar/freefall/blob/a6bd2ef7f8ec3f9546e16b10a73d0e1864678286/README.md) now offers previews via an unsigned Windows MSI and a Linux AppImage for X11 and Wayland. Its [Rust clients](https://github.com/walidboulanouar/freefall/blob/a6bd2ef7f8ec3f9546e16b10a73d0e1864678286/clients/README.md) document dry-run as the default. The project requests more testing on real machines. [Opensky](https://github.com/saadkamal/opensky/blob/a838a07d1c24d1f1a445f79e7a1f7fa44fb6ddb8/README.md) has installers for three platforms and a local Ollama and Whisper setup. Tandem’s Linux practice desktop requires X11 or Xwayland.
 
 Tandem’s main tradeoff is coverage. The Mac host supports a narrow set of verifiable edits. It can withhold a step even when a person could easily make the change. A name, pixel match or successful provider call does not prove that a document changed. **Stop blocks future task input. A posted event can still take effect.** Inspect the result before resuming.
 
@@ -33,9 +33,11 @@ Tandem’s main tradeoff is coverage. The Mac host supports a narrow set of veri
 
 **When something goes wrong**, [Freefall 0.2.0](https://github.com/walidboulanouar/freefall/commit/38935eb473e61f1976d1522080972f3a8f081107) describes releasing a mouse button where it went down and accounting for held keys. It also skips the risk model for some low-risk controls. Avoiding a second model call can save time. A control’s role alone can’t establish the result. In a Tandem [TextEdit test](testing.md#macos) a write reported failure although a character actually appeared. Tandem checks the text and caret between characters and disconnects after an uncertain native write. That limits what can follow an error and adds latency.
 
+**With a small model**, even a well-formed instruction can come from an unfinished response. [Opensky’s local adapter work](https://github.com/saadkamal/opensky/pull/66) highlighted this failure. [Tandem’s test](../tests/test_adapters.py) sends the same proposed edit in twelve replies. It allows the two marked complete and pauses on the other ten. These are local protocol tests.
+
 ## What the comparison establishes
 
-Reviewed on 15 December 2026 against [Freefall at 38935eb](https://github.com/walidboulanouar/freefall/tree/38935eb473e61f1976d1522080972f3a8f081107) and [Opensky at 681c344](https://github.com/saadkamal/opensky/tree/681c344058454774bbb8d00927e08e4a4d6b3d6c). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
+Reviewed on 15 December 2026 against [Freefall at a6bd2ef](https://github.com/walidboulanouar/freefall/tree/a6bd2ef7f8ec3f9546e16b10a73d0e1864678286) and [Opensky at a838a07](https://github.com/saadkamal/opensky/tree/a838a07d1c24d1f1a445f79e7a1f7fa44fb6ddb8). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
 
 We have no equivalent end-to-end speed, safety or user preference study across the three. A time to first token, a time to first visible hint and a time to verified completion measure different things. Tandem publishes its [own measurements and misses](testing.md) and a [contract for independent evaluations](peer.md).
 

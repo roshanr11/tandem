@@ -86,14 +86,17 @@
     "change",
     "set",
     "should",
-    "s"
+    "s",
+    "of",
+    "tool"
   ],
   "equivalents": {
     "photo": "image",
     "picture": "image",
     "entire": "whole",
     "just": "only",
-    "active": "current"
+    "active": "current",
+    "selects": "select"
   },
   "topics": [
     {
@@ -162,7 +165,8 @@
         "select everything",
         "highlight all the text",
         "select all text",
-        "highlight everything"
+        "highlight everything",
+        "select whole canvas"
       ],
       "hint": "Select all the items in the current area."
     },
@@ -604,7 +608,9 @@
         "image size",
         "shrink the whole image",
         "scale whole image",
-        "resize whole image"
+        "resize whole image",
+        "make the whole image smaller",
+        "make the whole image bigger"
       ],
       "hint": "Change the dimensions of the picture.",
       "submenus": [
@@ -627,7 +633,9 @@
         "rotate only current layer left",
         "rotate whole image left",
         "rotate only current layer counterclockwise",
-        "rotate whole image counterclockwise"
+        "rotate whole image counterclockwise",
+        "rotate whole image 90 degrees left",
+        "rotate only current layer 90 degrees left"
       ],
       "hint": "Rotate a quarter turn to the left.",
       "submenus": [
@@ -650,7 +658,9 @@
         "rotate only current layer right",
         "rotate whole image right",
         "rotate only current layer clockwise",
-        "rotate whole image clockwise"
+        "rotate whole image clockwise",
+        "rotate whole image 90 degrees right",
+        "rotate only current layer 90 degrees right"
       ],
       "hint": "Rotate a quarter turn to the right.",
       "submenus": [
@@ -796,7 +806,9 @@
       "terms": [
         "resize only current layer",
         "scale only current layer",
-        "shrink only current layer"
+        "shrink only current layer",
+        "make only the current layer smaller",
+        "make only the current layer bigger"
       ],
       "hint": "Change the dimensions of the selected layer.",
       "submenus": [
@@ -833,7 +845,9 @@
         "increase brightness",
         "adjust brightness",
         "adjust contrast",
-        "change brightness and contrast"
+        "change brightness and contrast",
+        "lighten image",
+        "darken image"
       ],
       "hint": "Adjust how light the picture looks or how far apart its light and dark tones are.",
       "submenus": [
@@ -846,7 +860,9 @@
       ],
       "terms": [
         "adjust exposure",
-        "change image exposure"
+        "change image exposure",
+        "lighten image",
+        "darken image"
       ],
       "hint": "Lighten or darken the picture.",
       "submenus": [

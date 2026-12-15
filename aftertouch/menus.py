@@ -25,8 +25,16 @@ _TITLES = {title.lower(): topic for topic in _TOPICS["topics"] for title in topi
 
 def _terms(text: str) -> frozenset[str]:
     # A hyphen in "counter-clockwise" must never expose "clockwise".
-    text = re.sub(r"\bcounter[ -]+clockwise\b", "counterclockwise", text.lower())
-    return frozenset(_SAME.get(w, w) for w in re.findall("[a-z0-9]+", text)) - _FILLERS
+    words = re.findall("[a-z0-9]+", text.lower())
+    if words[:2] == ["what", "if"]:
+        words = words[2:]
+    terms = []
+    for word in words:
+        if word == "clockwise" and terms and terms[-1] == "counter":
+            terms[-1] = "counterclockwise"
+        else:
+            terms.append(_SAME.get(word, word))
+    return frozenset(terms) - _FILLERS
 
 
 def _label(text: str) -> str:
@@ -101,7 +109,9 @@ class MenuQuery:
                 continue
             if "image" in self.query and heading == "Layer":
                 continue
-            if "whole" in self.query and heading != "Image":
+            if "canvas" in self.query and heading != "Select":
+                continue
+            if {"whole", "image"} <= self.query and heading != "Image":
                 continue
             topic = _TITLES[title]
             # Require every significant word. Do not combine fragments

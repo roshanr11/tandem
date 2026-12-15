@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Ask for a menu command on the whole image or just one layer. Compare [the GIMP experiment](docs/testing.md#the-same-command-in-two-menus) and [240 tests of changing intent](docs/experiments.md#what-if-i-change-my-mind).
+* Wait for a fresh editor view after typing in the Linux bar. For a slow Mac slider, keep the same deadline and reject a picture that changed during the final check.
 * Compare a nearby value after “there” in the Mac practice picture. See a local preview and keep the current value or choose the earlier look in a separate step.
 * Inspect [two hundred paired GUI trials and the interruption studies](docs/experiments.md). Recompute the charts and table with Python.
 * Describe a problem such as “the picture looks too dark” for a local suggestion. One unambiguous visible slider is required. There is no model call or edit for these hints.

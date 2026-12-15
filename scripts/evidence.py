@@ -226,6 +226,49 @@ def intervention_results():
         )
 
 
+def menu_results():
+    for tag, old, new, expected_size in (
+        ("First questions", "-before", "", 24),
+        ("New wording", "-follow-up", "-retest", 16),
+    ):
+        questions = None
+        for label, suffix in (("Before", old), ("After tuning", new)):
+            data = read(f"control/gimp-menu{suffix}")
+            require(data["ip_filter"] and data["original_unchanged"], "Unverified sample")
+            rows = data["queries"]
+            observed = {r["query"]: sorted(r["expected"]) for r in rows}
+            require(len(observed) == len(rows) == expected_size, "Repeated or missing query")
+            require(questions is None or questions == observed, "Menu answers changed between runs")
+            questions = observed
+            for row in rows:
+                require(
+                    row["exact"] is (sorted(row["found"]) == observed[row["query"]]),
+                    "Menu score mismatch",
+                )
+            right = sum(r["exact"] and bool(r["expected"]) for r in rows)
+            absent = sum(r["exact"] and not r["expected"] for r in rows)
+            extra = sum(not r["exact"] and bool(r["found"]) for r in rows)
+            yield (
+                f"GIMP · {tag} · {label}",
+                (
+                    f"{right + absent}/{len(rows)} exact · {right} path sets · {absent} correct refusals · "
+                    f"{extra} incorrect sets · {len(rows) - right - absent - extra} missed"
+                ),
+            )
+            if suffix == "":
+                rotation = data["rotation"]
+                require(
+                    rotation
+                    and rotation["matched"] == 960 * 600
+                    and len(rotation["rgb_sha256"]) == 64,
+                    "Incomplete GIMP comparison",
+                )
+                yield (
+                    "GIMP · After handoff",
+                    f"{rotation['matched']:,} pixels in the expected positions",
+                )
+
+
 def overview(arms, pair):
     before, after = pair
     rerun = read("control/fence-b650cad")["trials"]
@@ -289,6 +332,7 @@ def overview(arms, pair):
         f"{p95(r['source_to_hold_ms'] for r in voice):.2f} ms p95 to hold · {p95(r['source_to_detection_ms'] for r in voice):,.1f} ms p95 to recognition · {sum('correction' in r for r in voice)} corrections",
     )
     yield from intervention_results()
+    yield from menu_results()
     loopback = read("speech/loopback-brief")["rows"]
     yield "Virtual microphone", f"{sum(r['exact'] for r in loopback)}/{len(loopback)} exact"
     for profile, label in (

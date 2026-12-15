@@ -288,6 +288,22 @@ Model trials are separate. [See real local inference and hosted stubs](models.md
 
 One local full run timed out on the reading choice panel before a selection. Seven isolated repetitions and a second full run (1,596 tests) passed. The cause remains open. The [exercise](../lab/readings.py) now reports timing, view availability, supersession and settlement flags on timeout without recording the view or question.
 
+### The same command in two menus
+
+[See both menu paths and scores](experiments.md#did-it-save-the-right-thing). Use English GIMP 3 and a private X11 desktop. These runs used 3.0.4. The first run can take time while the app discovers plug-ins. Choose new output filenames.
+
+```sh
+mkdir -p runs
+./scripts/offline ./scripts/isolated python -m benchmarks.picture_menu --output runs/menus.json
+./scripts/offline ./scripts/isolated python -m benchmarks.picture_menu --follow-up --output runs/phrasing.json
+```
+
+The fixture opens a copy of the included [lighthouse](../macOS/Art/Point-Reyes.png), dismisses the GIMP greeting and focuses the document. Tandem can read approved menu labels. No picture or question goes to a model. A path needs two matching readings. The 256-item inspection limit initially blocked a lookup after we added a color submenu. The reader now skips unrelated submenus for supported command groups.
+
+In the first set, one correct answer under **Image** enables the handoff test. After the reader closes, a separate keyboard participant uses fixed English menu keys. It copies the visible composite **only to the disposable display’s clipboard**, checks each RGB triple at its new coordinates, undoes the change and verifies the source bytes. [The screenshots](experiments.md#did-it-save-the-right-thing) come from a separate keyboard pass at 50% zoom with the command highlighted. Both passes produced the same full-resolution RGB digest. There is no measure of a person’s ability to find the command unaided.
+
+The second set checks wording alone. On [67dbfc4](https://github.com/roshanr11/tandem/commit/67dbfc4bd74fe58009df51f52a7309de78c07a77) “Can I make this photo smaller?” had no match. Six more questions worked after adding common wording and distinguishing selection of a canvas from text. Supporting “What if…” at the start of a question added a seventh. Both suites are now regression cases in [Python](../tests/test_menus.py) and [Swift](../macOS/Tests/BarCoreTests/MenuIndexTests.swift). The Swift checks replay menu names. They do not run GIMP on a Mac.
+
 ## Investigate a failure
 
 The replay command above reads the first [peer timeline](../results/failures/peer-initial.jsonl). Seed 810 sampled 2 at the cue but saved 3. Compare the application change, the participant’s cue and the following paint. This is a trace inspection, without replaying input on your desktop. See [the participant contract](peer.md) to evaluate another harness. [Other failures](../results/failures) contain synthetic or redacted trial events. Old results describe earlier builds. Use current scripts to rerun the conditions, not to expect identical timings.

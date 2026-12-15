@@ -66,7 +66,7 @@ final class MenuIndexTests: XCTestCase {
     let base = (0..<4).reduce(URL(fileURLWithPath: #filePath)) { path, _ in
       path.deletingLastPathComponent()
     }
-    for name in ["gimp-menu", "gimp-menu-follow-up"] {
+    for name in ["gimp-menu", "gimp-menu-retest"] {
       let file = base.appendingPathComponent("results/control/\(name).json")
       let rows = try JSONDecoder().decode(Study.self, from: Data(contentsOf: file)).queries
       let paths = try Set(rows.flatMap { $0.found + $0.expected }).map {
@@ -91,6 +91,10 @@ final class MenuIndexTests: XCTestCase {
     XCTAssertTrue(menu.find("turn the whole picture right", in: [layer]).isEmpty)
     XCTAssertTrue(menu.find("rotate only this layer right", in: [image]).isEmpty)
     XCTAssertTrue(menu.matchingTitles("current layer").isEmpty)
+    XCTAssertTrue(menu.matchingTitles("flip if horizontal").isEmpty)
+    let selectText = try XCTUnwrap(menu.match(["Edit", "Select All"]))
+    XCTAssertTrue(menu.find("select the whole canvas", in: [selectText]).isEmpty)
+    XCTAssertEqual(menu.find("rotate the whole picture right", in: [image]), [image])
     XCTAssertTrue(menu.matchingTitles("don't rotate the photo").isEmpty)
     XCTAssertNil(menu.match(["View", "All"]))
     XCTAssertNil(menu.match(["Select", "Find", "All"]))

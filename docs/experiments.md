@@ -49,6 +49,28 @@ A 180 ms pause started while the editor was still painting. Once there were just
 
 [Try a worksheet](try.md#total-a-column-in-gnumeric) · [Test real editors](testing.md#ordinary-editors) · [Inspect the video scorer](../lab/gradescore.py)
 
+<details>
+<summary><strong>“Turn the whole picture to the right.” What if two menus have that command?</strong></summary>
+
+GIMP has a clockwise rotation under both **Image** and **Layer**. The guide originally returned both, even for “turn the picture right”. Now it looks for the requested scope in the app. For “rotate right” it still shows both choices.
+
+<p align="center">
+  <a href="media/gimp-turn.png"><img width="48%" src="media/gimp-turn.png" alt="The keyboard participant opens Image, Transform and highlights Rotate 90 degrees clockwise in GIMP."></a>
+  &nbsp;
+  <a href="media/gimp-result.png"><img width="48%" src="media/gimp-result.png" alt="The lighthouse now points right in a portrait canvas."></a>
+</p>
+
+*GIMP 3.0.4 on a private Linux desktop. A separate keyboard driver opened the menu after Tandem closed its reader. The scorer compared the full image. All **576,000 pixels** were in the expected positions. The original file stayed unchanged.*
+
+| English menu questions | First pass | Same questions after tuning |
+| --- | --- | --- |
+| 24 development prompts | [8/24](../results/control/gimp-menu-before.json) | [24/24](../results/control/gimp-menu.json) |
+| 16 new phrasings | [8/16](../results/control/gimp-menu-follow-up.json) | [15/16](../results/control/gimp-menu-retest.json) |
+
+“Make the entire photo face the other way up” still returned nothing. The test expected a half-turn. Seven of the 40 questions required **no path**. A correct path alongside an extra one counted as wrong. These are development results. [Repeat the test](testing.md#the-same-command-in-two-menus) · [Inspect the scorer](../benchmarks/picture_menu.py)
+
+</details>
+
 ## What if I change my mind?
 
 **Two recipients had the same name. Their addresses differed by one letter.** We changed the recipient while the confirmation was on screen. In half the trials we changed it back. Could the old confirmation still work?
@@ -146,6 +168,11 @@ python3 scripts/evidence.py
 | Changing windows | 70/70 expected outcomes · 0 stale dispatches across 70 scored traces |
 | Drafts and approval | 120/120 expected outcomes · 0 stale dispatches across 120 scored traces |
 | Recipient changes | 80/80 expected outcomes · 0 unwanted entries in 80 scored trays |
+| GIMP · First questions · Before | 8/24 exact · 4 path sets · 4 correct refusals · 2 incorrect sets · 14 missed |
+| GIMP · First questions · After tuning | 24/24 exact · 20 path sets · 4 correct refusals · 0 incorrect sets · 0 missed |
+| GIMP · After handoff | 576,000 pixels in the expected positions |
+| GIMP · New wording · Before | 8/16 exact · 5 path sets · 3 correct refusals · 0 incorrect sets · 8 missed |
+| GIMP · New wording · After tuning | 15/16 exact · 12 path sets · 3 correct refusals · 0 incorrect sets · 1 missed |
 | Virtual microphone | 16/20 exact |
 | Gnumeric · Local rules | 22/30 right tools · 18/18 right questions · 0 wrong cues |
 | Gnumeric · Qwen 2B | 27/30 right tools · 18/18 right questions · 0 wrong cues |

@@ -150,7 +150,7 @@ You can read the rules, run inference locally, replace a planner and replay a mi
 | Status | Scope |
 | --- | --- |
 | **Mac** | Built and tested on hosted Macs. In-app picture edits without desktop permissions, disconnected voice preview, live TextEdit teaching and insertion, independent Cove editor, takeover callback, resume and disconnect. [Evidence and failures](docs/testing.md#macos) |
-| **Linux** | Guide, approve and reopen a picture in Cove. Find tools in Gnumeric, Mousepad and Thunar. Write across two Mousepad windows. Adjust color in Inkscape and grade a clip in Kdenlive. Specific versions and layouts. |
+| **Linux** | Guide, approve and reopen a picture in Cove. Find tools in Gnumeric, Mousepad and Thunar. [Distinguish a layer from the image in GIMP](docs/testing.md#the-same-command-in-two-menus). Write across two Mousepad windows. Adjust color in Inkscape and grade a clip in Kdenlive. Specific versions and layouts. |
 | **Controlled studies** | Streaming speech from synthetic and public recordings, local model inference, interventions, selective correction, SDK and protocol tests. |
 | **Experimental** | Layout-specific pixel readers, short gestures, inferred positions and approval tests with inert destinations. |
 | **Open work** | Physical speech and switch testing, evaluation with people who rely on accessible input, more apps, Windows and native Wayland hosts. |
@@ -211,7 +211,7 @@ On supported moving controls, sound onset can hold the gesture locally before th
 
 [![Delayed pixel checks. 46 of 48 originally posted task input after a stop signal. After the fix, none did.](docs/media/stop.svg)](docs/experiments.md#what-happens-when-i-interrupt)
 
-**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute the figures](docs/experiments.md#check-the-numbers)
+**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute 43 measurements and both charts](docs/experiments.md#check-the-numbers)
 
 **Stop and cleanup are different events.** In a [64-trial Linux rerun](results/control/brake-refresh.json), the time from receiving an injected desktop intervention to blocking new task input was **1.58 ms at p95**. No stale task input was posted. All 32 drags needed a release, and 31 drops became visible after acknowledgment. Stop cannot recall an event already posted.
 
