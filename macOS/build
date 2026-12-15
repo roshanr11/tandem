@@ -17,7 +17,7 @@ mkdir -p "$app/Contents/"{MacOS,Resources/Profiles}
 install -m 755 "$bin/Tandem" "$app/Contents/MacOS/Tandem"
 install -m 644 macOS/Info.plist "$app/Contents/Info.plist"
 /usr/bin/plutil -insert TandemRuntime -string "$AFTERTOUCH_PYTHON" "$app/Contents/Info.plist"
-for name in offline llama-guide llama llama-labels ollama ollama-labels responses gemini; do
+for name in offline llama-guide llama llama-labels ollama ollama-labels responses gemini compatible chat-private anthropic openrouter; do
     if [[ -f "configs/$name.toml" ]]; then
         install -m 644 "configs/$name.toml" "$app/Contents/Resources/Profiles/$name.toml"
     fi

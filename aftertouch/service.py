@@ -107,6 +107,7 @@ class Service:
                 "version": 1,
                 "phase": "disconnected",
                 "provider": asdict(self.planner.capabilities),
+                "model": self.profile.planner.model,
                 "profiles": sorted(self.aliases),
                 "local_only": self.settings.local_only,
                 "limit": self.settings.request_budget,

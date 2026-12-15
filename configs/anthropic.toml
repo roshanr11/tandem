@@ -1,0 +1,14 @@
+[planner]
+adapter = "anthropic"
+model = "claude-sonnet-4-5"
+
+[planner.options]
+labels_only = true
+
+[session]
+local_only = false
+early = false
+lease_seconds = 45
+planner_seconds = 30
+request_budget = 12
+pace = 0.18

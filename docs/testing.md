@@ -57,6 +57,7 @@ The prepared arm captured 620 frames and sent 100 observations to the planner. I
 ## Stop is a separate measurement
 
 * [Loaded desktop](../results/control/brake-checked.json) used a second XTEST participant, X Record and an injected two-second late planner. All 64 trials blocked new task input. Receipt-to-block median was 0.322 ms and p95 4.477 ms. Injection-to-block p95 was 5.55 ms. All 32 held drags required release. In 25, the effect appeared after acknowledgment. No physical switch hardware was tested.
+* [A fresh run](../results/control/brake-refresh.json) repeated all 64 loaded-desktop cases. No obsolete task input was posted. Receipt-to-block p95 was 1.576 ms and injection-to-block p95 was 2.55 ms. All 32 held drags needed release and 31 had effects visible after acknowledgment. The gate cannot recall a posted event.
 * Injecting a 68–124 ms preflight delay exposed a lock problem. [Before](../results/control/stop-before-check.json), 46/48 issued a post after the signal. [After](../results/control/stop-reserved.json), 0/48 did. Staging slow checks outside the final serialized decision brought p95 cutoff before a press from 119.45 to 0.063 ms. Cleanup acknowledgment during a drag could still take 119.92 ms.
 * [Mock reviews](../results/review/guard-extended.json) verified 96/96 outcomes including 24 authorized inert commits. Median reviewer time was 0.109 ms. The [closed policy set](../results/review/watch-direct.json) allowed 130 intended direct actions and 0/920 risky actions. Neither result estimates attack resistance in open-ended real apps.
 

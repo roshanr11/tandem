@@ -72,6 +72,7 @@ struct RestMarker: NSViewRepresentable {
 struct Bar: View {
   @ObservedObject var studio: Studio
   @FocusState private var writing: Bool
+  @State private var page = "Model"
   @Environment(\.accessibilityReduceMotion) var systemQuiet
   @Environment(\.colorSchemeContrast) var systemContrast
   private var quiet: Bool { studio.reduceMotion || systemQuiet }
@@ -128,7 +129,9 @@ struct Bar: View {
         Button {
           studio.showingOptions.toggle()
         } label: {
-          Label("Settings", systemImage: "slider.horizontal.3")
+          Label(
+            studio.showingOptions ? "Done" : "Settings",
+            systemImage: studio.showingOptions ? "checkmark" : "slider.horizontal.3")
         }.buttonStyle(ActionButton(compact: true)).disabled(studio.connecting)
         Button {
           NSApp.terminate(nil)
@@ -166,6 +169,15 @@ struct Bar: View {
           .accessibilityHint("Use only the microphone and on-device speech for 90 seconds.")
         Text("Try stop and resume before sharing a window.")
           .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+      }
+      if let issue = studio.setupProblem {
+        Button {
+          page = "Model"
+          studio.showingOptions = true
+        } label: {
+          Label(issue, systemImage: "slider.horizontal.3")
+            .foregroundStyle(Color.honey).fixedSize(horizontal: false, vertical: true)
+        }.buttonStyle(.plain)
       }
       if !studio.readAccess {
         Text(
@@ -260,8 +272,17 @@ struct Bar: View {
             }
           }.frame(maxWidth: .infinity, alignment: .leading)
         }.frame(height: studio.sharingScope.count > 1 ? 108 : 64)
+        Label(
+          studio.sharesImages
+            ? "Window images and control details" : "Control details only · no images",
+          systemImage: studio.sharesImages ? "photo" : "text.alignleft"
+        )
+        .foregroundStyle(Color.honey)
+        if !studio.modelID.isEmpty {
+          Text(verbatim: studio.modelID).font(.system(size: font, design: .monospaced))
+        }
         Text(
-          "The provider can receive selected window images, control names, instructions and speech transcripts, including unfinished speech. Its own charges and data policies apply. Microphone audio stays on this Mac in this app."
+          "Instructions and speech transcripts can reach this provider. Microphone audio stays on this Mac. Provider charges and data policies apply."
         )
         .fixedSize(horizontal: false, vertical: true)
         HStack {
@@ -437,6 +458,7 @@ struct Bar: View {
       }
       Spacer(minLength: 0)
       Button {
+        if !studio.showingOptions { page = "Session" }
         studio.showingOptions.toggle()
       } label: {
         Image(systemName: "slider.horizontal.3")
@@ -449,24 +471,14 @@ struct Bar: View {
     }.buttonStyle(ActionButton(compact: true))
   }
 
-  private var settings: some View {
-    VStack(alignment: .leading, spacing: 10) {
+  private var sessionSettings: some View {
+    VStack(alignment: .leading, spacing: 12) {
       if !studio.ready {
-        HStack {
-          Picker("Planner", selection: $studio.profile) {
-            ForEach(studio.providers, id: \.self) { name in
-              Text(PlannerInfo(name).name).tag(name)
-            }
-          }
-          Picker("Stop switch", selection: $studio.keyCode) {
-            Text("F8").tag(100)
-            Text("F13").tag(105)
-            Text("F18").tag(79)
-          }
+        Picker("Stop switch", selection: $studio.keyCode) {
+          Text("F8").tag(100)
+          Text("F13").tag(105)
+          Text("F18").tag(79)
         }
-        Text(studio.plannerInfo.note)
-          .foregroundStyle(studio.plannerInfo.remote == false ? subdued : Color.honey)
-          .fixedSize(horizontal: false, vertical: true)
         if studio.choices.count > 1 && studio.target != nil {
           Picker("Second window", selection: $studio.secondary) {
             Text("None").tag("")
@@ -490,6 +502,13 @@ struct Bar: View {
         .accessibilityValue("\(Int(studio.pace*1000)) milliseconds per step")
         Text("\(Int(studio.pace*1000)) ms / step").monospacedDigit()
       }
+      Text("Escape twice to stop · Shift ⌘ M for mic · Shift ⌘ D to leave")
+        .foregroundStyle(subdued).font(.system(size: font - 1))
+    }
+  }
+
+  private var accessSettings: some View {
+    VStack(alignment: .leading, spacing: 12) {
       HStack {
         Toggle("More contrast", isOn: $studio.contrast)
         Toggle("Larger type", isOn: $studio.large)
@@ -518,8 +537,31 @@ struct Bar: View {
           : "Address me by name. Stop and disconnect are local commands while listening."
       )
       .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
-      Text("Escape twice to stop · Shift ⌘ M for mic · Shift ⌘ D to leave")
-        .foregroundStyle(subdued).font(.system(size: font - 1))
+    }
+  }
+
+  private var settings: some View {
+    VStack(alignment: .leading, spacing: 15) {
+      Picker("Settings", selection: $page) {
+        if !studio.ready { Text("Model").tag("Model") }
+        Text("Session").tag("Session")
+        Text("Accessibility").tag("Access")
+      }.pickerStyle(.segmented).labelsHidden()
+      if page == "Model" && !studio.ready {
+        ModelSettings(studio: studio)
+      } else if page == "Access" {
+        accessSettings
+      } else {
+        sessionSettings
+      }
+      if studio.ready {
+        HStack {
+          mic
+          Spacer()
+          Button("Back to session") { studio.showingOptions = false }
+            .buttonStyle(ActionButton(tint: .sea))
+        }
+      }
     }
   }
 
@@ -530,6 +572,8 @@ struct Bar: View {
         voiceCheck(check)
       } else if studio.connecting {
         confirm
+      } else if studio.showingOptions && studio.review == nil {
+        settings
       } else if studio.ready {
         input
         review
@@ -541,12 +585,8 @@ struct Bar: View {
         .font(.system(size: font, weight: .medium))
         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel("Status, \(studio.detail)")
-      if studio.showingOptions && !studio.connecting {
-        Divider()
-        settings
-      }
       if studio.ready { footer }
-      if studio.ready && studio.showRest {
+      if studio.ready && studio.showRest && !studio.showingOptions {
         Divider()
         HStack(spacing: 14) {
           RestMarker(studio: studio)

@@ -1,0 +1,16 @@
+[planner]
+adapter = "chat"
+model = "local-model"
+
+[planner.options]
+labels_only = true
+endpoint = "http://127.0.0.1:1234/v1/chat/completions"
+output = "json"
+
+[session]
+local_only = false
+early = false
+lease_seconds = 45
+planner_seconds = 30
+request_budget = 12
+pace = 0.18

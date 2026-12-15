@@ -55,15 +55,25 @@ public final class Link: @unchecked Sendable {
 
   public func run(
     python: URL, prefix: [String] = ["-I", "-m", "aftertouch", "serve"],
-    profile: URL? = nil
+    profile: URL? = nil, setup: ModelSetup? = nil, key: String = ""
   ) throws {
     process.executableURL = python
     var args = prefix + ["--native-pipe", mediaPath]
     if let profile { args += ["--config", profile.path] }
-    process.arguments = args
     let id = profile?.deletingPathExtension().lastPathComponent ?? "offline"
-    process.environment = PlannerInfo.environment(
-      for: id, source: ProcessInfo.processInfo.environment)
+    var env = PlannerInfo.environment(for: id, source: ProcessInfo.processInfo.environment)
+    if let setup {
+      args += try setup.arguments(for: id, key: key)
+      if !key.isEmpty {
+        guard let slot = id == "compatible" ? "TANDEM_CHAT_API_KEY" : PlannerInfo.keyName(id)
+        else { throw FlowError.refused }
+        env[slot] = key
+      }
+    } else if !key.isEmpty {
+      throw FlowError.refused
+    }
+    process.arguments = args
+    process.environment = env
     process.standardInput = input
     process.standardOutput = output
     process.standardError = FileHandle.nullDevice

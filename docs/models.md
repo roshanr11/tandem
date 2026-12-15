@@ -10,11 +10,36 @@ Start with **Local commands**. It needs no weights. For unfamiliar control names
 | `llama-sliders.toml` | Current instruction, slider names, relevant prior names to the same socket | One constrained slider action. The host checks literal amounts and intent |
 | `llama.toml` / `ollama.toml` | A scoped JPEG, visible controls, instruction and brief task context to a local server | A schema-constrained proposal with optional local image coordinates |
 | `llama-labels.toml` / `ollama-labels.toml` | Same general task without pixels or coordinates | Name-based proposals |
+| `chat-private.toml` | Labels and instructions over a private Unix socket, images opt-in | One proposal via Chat Completions |
+| `compatible.toml` | Labels and instructions to a server you specify, images opt-in. Requires consent even on loopback | One proposal via Chat Completions |
+| `openrouter.toml` / `anthropic.toml` | Labels and instructions to the named provider over HTTPS, images opt-in. Check downstream routing | One JSON proposal or one Messages tool call |
 | `responses.toml` | Selected images, instructions and control details to OpenAI over HTTPS | A complete strict function call |
 | `gemini.toml` | Selected JPEGs at most once a second and instructions to Google over TLS. The SDK can also explicitly stream synthetic test audio | One correlated native function call per turn, with cancellation |
 | `dexter.toml` | Selected pixels and a mouse subgoal to a local specialist process | Time-indexed pointer proposals, subject to separate limits |
 
 A proposal still needs a current scope, grant, target, intent and gate at dispatch. A switch invalidates old work and approvals. The new destination has to be authorized independently. Switching to another profile cannot remove a local-only ceiling. The native bar creates a new session for changes of provider. Its microphone uses on-device speech, including when a remote planner is chosen.
+
+## Bring your own model
+
+On a Mac, disconnect and open **Settings → Model**. Choose a preset or **Compatible server** and enter the server's model ID. Start with labels. They include control names and details which can contain private information. Images add a picture of the chosen window. Check both the address and the data being shared before connecting.
+
+For example, if you already run a Chat Completions server such as LM Studio or vLLM, check the configuration with its **full** URL and the exact ID shown by the server. This command makes no inference request.
+
+```sh
+python -m aftertouch doctor --config configs/compatible.toml \
+  --model my-loaded-model --endpoint http://127.0.0.1:1234/v1/chat/completions \
+  --output-format json --labels-only
+```
+
+The same startup options work with `serve` and `shell`. `--output-format schema` requests constrained output. Try `json` for a JSON-object server or `prompt` for a server without a structured-output option. All paths still parse and validate one proposal. Some models will fail this task. Use `--include-images` only with vision models and a window you are willing to share.
+
+| Connection | Credential and boundary |
+| --- | --- |
+| Private Unix socket | `configs/chat-private.toml` uses `AFTERTOUCH_LLAMA_SOCKET` when set. No token, no IP transport. |
+| Compatible URL | Use HTTPS or HTTP on `127.0.0.1` with an explicit port. No credentials, query string or fragment in the address. For an authenticated HTTPS server use `--use-chat-key` and supply `TANDEM_CHAT_API_KEY` through the environment. |
+| Fixed provider | OpenRouter uses `OPENROUTER_API_KEY`, Anthropic uses `ANTHROPIC_API_KEY`, OpenAI uses `OPENAI_API_KEY` and Gemini uses `GEMINI_API_KEY`. Check model availability and provider terms. |
+
+Keep keys out of commands, profiles and screenshots. No automatic fallback to another endpoint. See [security](../SECURITY.md) before authorizing any server, including a relay on your own machine.
 
 ## A private local server
 
@@ -43,6 +68,13 @@ On a Linux desktop with Xephyr, try a question about an unnamed slider.
 On macOS run `./scripts/llama` in its own terminal, then choose **Local guide** in the app. The default is `~/.local/share/aftertouch/local.sock`. Ctrl+C stops the server. Occupied paths, insecure containing directories and overlong socket paths are refused. Use `./scripts/provision vision --verify` without the Linux IP filter on macOS. A local server can read whatever context it receives. The wrapper strips inherited provider keys, disables server logs and the web UI, and starts in offline mode. It cannot police a replaced binary or guarantee secure erasure.
 
 ### What we measured
+
+The [private Chat Completions run](../results/models/chat-private.json) used the same 2B model on a CPU, with labels only. All five practice documents matched on reopening. Four needed a correction in the disposable editor. Median session time was 10.71 s. Median model time was 2.18 s across 20 calls. These five trials test the adapter in one workflow.
+
+```sh
+./scripts/offline ./scripts/llama -- ./scripts/isolated python -m benchmarks.models \
+  configs/chat-private.toml --start 1301 --count 5 --output runs/chat-private
+```
 
 In [96 runs](../results/models/unfamiliar-fresh.json) we randomized the visible labels, question, direction, magnitude, position, timing and profile order. The 24 seeds were fresh, drawn from the [same language family](../lab/variations.py) as the [development trials](../results/models/unfamiliar-direction.json). Each run used the real editor GUI, an unrelated intervention, stop and restore, then save and reopen. Speech and timing were scripted. The model was real. A wrong hint failed the task before control could follow. The test assumes the person recognizes that mistake.
 
@@ -101,7 +133,7 @@ Comparing selection before and after adding examples using unrelated controls, [
 
 ## Explicit remote tests
 
-Neither remote profile was verified against a live service. The [contract tests](../tests/test_adapters.py) and [live media tests](../benchmarks/media.py) used local protocol peers. Check current model availability, provider data terms and price before use. The SDK uses bounded messages, time limits and local request budgets. These cannot guarantee remote retention, immediate upstream cancellation or a monetary ceiling.
+Hosted providers have only been tested locally. The [Chat Completions and Messages checks](../tests/test_chat.py), [contract tests](../tests/test_adapters.py) and [live media tests](../benchmarks/media.py) used local protocol peers. Check current model availability, provider data terms and price before use. The SDK uses bounded messages, time limits and local request budgets. These cannot guarantee remote retention, immediate upstream cancellation or a monetary ceiling.
 
 A one-turn smoke test shares a synthetic editor view and asks for a cue with editing disabled. Each command below is a **separate opt-in** that can incur charges. Only run it in an environment already authorized for that provider. Keep credentials out of shell history and source files. The environment variables are `OPENAI_API_KEY` and `GEMINI_API_KEY` respectively.
 

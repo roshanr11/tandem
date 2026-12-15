@@ -17,6 +17,7 @@ import httpx
 from ..types import Frame, Proposal, Refused
 from . import dials
 from .base import Capabilities, ModelError, Request, decode, strict_json
+from .chat import PROTOCOLS, ChatProtocol
 from .format import DIRECTIONS, LOCAL_DIRECTIONS, SCHEMA, STRICT, View, pack
 from .selection import Menu, classification
 
@@ -52,12 +53,21 @@ class Vision:
         threads: int | None = None,
         labels_only: bool = False,
         sliders_only: bool = False,
+        endpoint: str = "",
+        output: str = "schema",
+        auth: bool = False,
     ):
-        if mode not in ("llama", "ollama", "responses"):
+        if mode not in ("llama", "ollama", "responses") and mode not in PROTOCOLS:
             raise ValueError("Unknown provider protocol")
-        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}", model):
+        if mode not in PROTOCOLS and (endpoint or auth or output != "schema"):
+            raise ValueError("Custom server options require a compatible profile")
+        pattern = r"[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}"
+        if mode in PROTOCOLS:
+            pattern = r"[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,179}"
+        if not re.fullmatch(pattern, model) or ".." in model or "//" in model:
             raise ValueError("Provide a simple model name")
-        if mode != "responses" and "cloud" in model.lower():
+        local = mode in ("llama", "ollama") or (mode == "chat" and bool(socket))
+        if local and "cloud" in model.lower():
             raise Refused("Cloud models require a hosted profile")
         if not 256 <= side <= 1600 or not 1 <= timeout <= 120 or not 1 <= port <= 65535:
             raise ValueError("Invalid vision settings")
@@ -65,7 +75,7 @@ class Vision:
             raise ValueError("Invalid thread count")
         if type(labels_only) is not bool:
             raise ValueError("labels_only must be boolean")
-        if type(sliders_only) is not bool or (sliders_only and mode == "responses"):
+        if type(sliders_only) is not bool or (sliders_only and not local):
             raise ValueError("Slider selection is available only in local profiles")
         self.labels_only = labels_only
         self.sliders_only = sliders_only
@@ -77,8 +87,19 @@ class Vision:
         self.ready = False
         self.closed = False
         self.lock = asyncio.Lock()
-        local = mode != "responses"
-        if mode == "llama":
+        self.protocol = None
+        if mode in PROTOCOLS:
+            self.protocol = ChatProtocol.select(
+                mode, endpoint, output, auth, str(self.socket) if self.socket else ""
+            )
+            destination = self.protocol.destination
+            if self.socket:
+                url = "http://localhost"
+                transport = transport or httpx.AsyncHTTPTransport(uds=destination, retries=0)
+            else:
+                url = httpx.URL(destination).copy_with(path="/")
+            tools = "Messages · tool" if mode == "anthropic" else "chat completions · " + output
+        elif mode == "llama":
             if not socket:
                 raise Refused("Configure a private llama.cpp Unix socket")
             destination = str(self.socket)
@@ -98,7 +119,9 @@ class Vision:
             tools + (" · slider selection" if sliders_only else ""),
             "names only" if labels_only or sliders_only else "local pixels, scaled back to source",
             "close request, drop late output",
-            "HTTP over Unix socket" if mode == "llama" else ("HTTP loopback" if local else "HTTPS"),
+            "HTTP over Unix socket"
+            if mode == "llama" or (mode == "chat" and self.socket)
+            else ("HTTP loopback" if str(url).startswith("http://") else "HTTPS"),
             4096,
             0,
             local,
@@ -114,7 +137,7 @@ class Vision:
         )
 
     def _check_socket(self):
-        if self.mock or not self.socket or self.mode != "llama":
+        if self.mock or not self.socket or self.mode not in ("llama", "chat"):
             return
         p = self.socket
         try:
@@ -135,6 +158,8 @@ class Vision:
             raise ModelError("Adapter closed")
         self._check_socket()
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if self.protocol:
+            headers.update(self.protocol.headers(self.mock))
         if self.mode == "responses":
             key = os.environ.get("OPENAI_API_KEY") if not self.mock else "stub"
             if not key:
@@ -200,6 +225,12 @@ class Vision:
         )
         schema = menu.schema if menu else SCHEMA
         system = {"role": "system", "content": menu.instruction if menu else prompt}
+        if self.protocol:
+            path = "/v1/chat/completions" if self.socket else self.protocol.destination
+            body = self.protocol.request(self.model, view, system["content"], schema)
+            if self.socket:
+                body.update(temperature=0, seed=1)
+            return path, body
         if self.mode == "ollama":
             return "/api/chat", {
                 "model": self.model,
@@ -282,7 +313,10 @@ class Vision:
 
     def _parse(self, obj, menu: Menu | None = None):
         usage = obj.get("usage", {})
-        if self.mode == "llama":
+        if self.protocol:
+            body, inp, out = self.protocol.parse(obj)
+            wall = None
+        elif self.mode == "llama":
             choices = obj["choices"]
             if len(choices) != 1 or choices[0]["finish_reason"] != "stop":
                 raise ModelError("Incomplete or multiple results")
@@ -326,7 +360,7 @@ class Vision:
             raise ModelError("Expected a single JSON proposal")
         if menu:
             return menu.select(body), _int(inp), _int(out), wall
-        if self.mode in ("llama", "ollama"):
+        if self.protocol or self.mode in ("llama", "ollama"):
             draft = strict_json(body)
             if (
                 not isinstance(draft, dict)
@@ -430,6 +464,6 @@ class Vision:
 
 def build(config):
     socket = config.socket
-    if config.adapter == "llama":
+    if config.adapter == "llama" or (config.adapter == "chat" and socket):
         socket = os.environ.get("AFTERTOUCH_LLAMA_SOCKET", socket)
     return Vision(config.adapter, config.model, socket=socket, **config.options)

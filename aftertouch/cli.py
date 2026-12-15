@@ -29,8 +29,32 @@ def _private():
     )
 
 
+def _model_flags(parser):
+    parser.add_argument("--model", help="Public model ID for the selected profile")
+    parser.add_argument("--endpoint", help="Full compatible Chat Completions URL, no credentials")
+    parser.add_argument("--output-format", choices=("schema", "json", "prompt"))
+    parser.add_argument(
+        "--use-chat-key",
+        action="store_true",
+        help="Use TANDEM_CHAT_API_KEY for this HTTPS endpoint",
+    )
+    media = parser.add_mutually_exclusive_group()
+    media.add_argument("--include-images", action="store_true", dest="images", default=None)
+    media.add_argument("--labels-only", action="store_false", dest="images", default=None)
+
+
+def _profile(args):
+    return load(args.config).configured(
+        model=args.model,
+        endpoint=args.endpoint,
+        output=args.output_format,
+        images=args.images,
+        use_chat_key=args.use_chat_key,
+    )
+
+
 def doctor(args):
-    profile = load(args.config)
+    profile = _profile(args)
     planner = profile.planner.create()
     report = {
         "host": sys.platform,
@@ -42,6 +66,7 @@ def doctor(args):
         "control": "off",
         "local_only": profile.settings().local_only,
         "planner": asdict(planner.capabilities),
+        "model": profile.planner.model or None,
         "optional_modules": {
             m: bool(importlib.util.find_spec(m))
             for m in ("Xlib", "jeepney", "PySide6", "vosk", "sounddevice")
@@ -78,7 +103,7 @@ def available():
 
 
 def _launch(args):
-    profile = load(args.config)
+    profile = _profile(args)
     aliases = {}
     for item in args.alias:
         key, sep, value = item.partition("=")
@@ -119,7 +144,14 @@ def _launch(args):
 
 async def shell(args):
     options = []
+    if args.images is not None:
+        options.append("--include-images" if args.images else "--labels-only")
+    if args.use_chat_key:
+        options.append("--use-chat-key")
     for opt, key in (
+        ("--model", [args.model] if args.model is not None else []),
+        ("--endpoint", [args.endpoint] if args.endpoint is not None else []),
+        ("--output-format", [args.output_format] if args.output_format else []),
         ("--config", [args.config] if args.config else []),
         ("--allow", args.allow),
         ("--window", args.window),
@@ -199,6 +231,7 @@ def main():
         "doctor", help="Check optional dependencies without requesting permissions"
     )
     diag.add_argument("--config", type=Path)
+    _model_flags(diag)
     commands.add_parser("schema", help="Print v1 control schemas")
     commands.add_parser("windows", help="List visible windows on the private lab display")
     for name in ("serve", "shell"):
@@ -206,6 +239,7 @@ def main():
             name, help="Local stdio protocol" if name == "serve" else "Keyboard client"
         )
         ap.add_argument("--config", type=Path)
+        _model_flags(ap)
         ap.add_argument("--alias", action="append", default=[], metavar="NAME=PROFILE")
         ap.add_argument(
             "--window", action="append", default=[], help="Selected window id from windows"

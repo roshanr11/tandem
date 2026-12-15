@@ -31,7 +31,20 @@ struct Destination {
   @Published var plainText = false
   @Published var handsFree = false
   @Published var headsetFeedback = false
-  @Published var profile = "offline"
+  @Published var profile = "offline" {
+    didSet {
+      if profile != oldValue {
+        setup = ModelSetup()
+        providerKey = ""
+      }
+    }
+  }
+  @Published var setup = ModelSetup() {
+    didSet { if setup.endpoint != oldValue.endpoint { providerKey = "" } }
+  }
+  @Published var providerKey = ""
+  @Published private(set) var modelID = ""
+  @Published private(set) var sharesImages = false
   @Published var budget = 40
   @Published var minutes = 15
   @Published var remaining = 40
@@ -109,11 +122,20 @@ struct Destination {
   var target: Choice? { choices.first { $0.id == selected } }
   var canStart: Bool {
     phase == .disconnected && !connecting && practice == nil && link == nil
-      && readAccess && screenAccess && target != nil
+      && readAccess && screenAccess && target != nil && setupProblem == nil
   }
   var timeLeft: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
   var plannerInfo: PlannerInfo { PlannerInfo(profile) }
   var sharingScope: [Choice] { accepted }
+  var setupProblem: String? {
+    if let message = setup.problem(for: profile, key: providerKey) { return message }
+    if let name = PlannerInfo.keyName(profile), providerKey.isEmpty,
+      ProcessInfo.processInfo.environment[name]?.isEmpty != false
+    {
+      return "Enter a one-session key in Model settings or choose Local commands."
+    }
+    return nil
+  }
   var providers: [String] {
     var names = ["offline"]
     if let dir = Bundle.main.resourceURL?.appendingPathComponent("Profiles"),
@@ -244,7 +266,7 @@ struct Destination {
     guard canStart, let primary = target,
       let executable = runtime
     else {
-      detail = "Choose a window and check both permissions."
+      detail = setupProblem ?? "Choose a window and check both permissions."
       return
     }
     choiceToken = UUID()
@@ -288,7 +310,9 @@ struct Destination {
       let config = Bundle.main.url(
         forResource: profile, withExtension: "toml", subdirectory: "Profiles")
       guard config != nil || profile == "offline" else { throw FlowError.unavailable }
-      try pipe.run(python: URL(fileURLWithPath: executable), profile: config)
+      try pipe.run(
+        python: URL(fileURLWithPath: executable), profile: config, setup: setup, key: providerKey)
+      providerKey = ""
       DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
         if let self, self.token == ticket && self.connecting && self.consent == nil {
           self.disconnect("No fresh window arrived. Check that the document is visible.")
@@ -368,6 +392,17 @@ struct Destination {
       if let expected = plannerInfo.remote, expected != !local {
         disconnect(
           "This profile’s data destination changed. Check the runtime before reconnecting.")
+        return
+      }
+      modelID = values["model"] as? String ?? ""
+      sharesImages =
+        (p["modalities"] as? [String])?.contains(where: { $0.hasPrefix("image") }) ?? true
+      if profile == "compatible" && (setup.endpoint != location || local) {
+        disconnect("The server address changed. Check Model settings.")
+        return
+      }
+      if ModelSetup.imageChoice(profile) && setup.images != sharesImages {
+        disconnect("The selected image setting changed. Check Model settings.")
         return
       }
       destination = Destination(name: name, location: location, remote: !local)
@@ -961,6 +996,9 @@ struct Destination {
     teaching = true
     connecting = false
     remoteActive = false
+    providerKey = ""
+    modelID = ""
+    sharesImages = false
     consent = nil
     review = nil
     choices = []

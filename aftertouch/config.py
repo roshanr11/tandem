@@ -32,7 +32,7 @@ class Provider(FrozenModel):
             from .adapters.guide import build
 
             return build(self)
-        if self.adapter in ("llama", "ollama", "responses"):
+        if self.adapter in ("llama", "ollama", "responses", "chat", "openrouter", "anthropic"):
             from .adapters.vision import build
 
             return build(self)
@@ -57,6 +57,61 @@ class Profile(FrozenModel):
     planner: Provider = Provider()
     session: dict[str, Any] = Field(default_factory=dict)
     pointer: dict[str, Any] = Field(default_factory=dict)
+
+    def configured(
+        self,
+        *,
+        model: str | None = None,
+        endpoint: str | None = None,
+        output: str | None = None,
+        images: bool | None = None,
+        use_chat_key: bool = False,
+    ) -> Profile:
+        """Startup choices supplied by a trusted operator, never through the session protocol."""
+        provider = self.planner
+        kind = provider.adapter
+        options = dict(provider.options)
+        if model is not None:
+            if kind not in (
+                "llama",
+                "ollama",
+                "chat",
+                "openrouter",
+                "anthropic",
+                "responses",
+                "gemini",
+            ):
+                raise Refused("Select a configurable model profile first")
+            if not model or model.lower().startswith(("sk-", "ghp-", "bearer ")):
+                raise Refused("Use the public model ID. Keep keys out of startup arguments.")
+        if endpoint is not None:
+            if kind != "chat" or provider.socket:
+                raise Refused("Only the compatible server profile accepts a custom endpoint")
+            if options.get("auth") and endpoint != options.get("endpoint"):
+                raise Refused("Do not reuse a configured key at a different address")
+            options["endpoint"] = endpoint
+        if output is not None:
+            if kind not in ("chat", "openrouter"):
+                raise Refused("Output format is fixed for this profile")
+            options["output"] = output
+        if images is not None:
+            if kind not in ("chat", "openrouter", "anthropic", "llama", "ollama", "responses"):
+                raise Refused("This planner has fixed observation settings")
+            options["labels_only"] = not images
+        if use_chat_key:
+            if kind != "chat" or not endpoint or not endpoint.startswith("https://"):
+                raise Refused("Specify an exact HTTPS address to use a compatible server key")
+            options["auth"] = True
+        return Profile.model_validate(
+            {
+                **self.model_dump(),
+                "planner": {
+                    **provider.model_dump(),
+                    "options": options,
+                    "model": model if model is not None else provider.model,
+                },
+            }
+        )
 
     def mouse(self):
         from .types import Route

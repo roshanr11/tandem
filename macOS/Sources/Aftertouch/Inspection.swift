@@ -89,9 +89,14 @@ struct Choice: Identifiable {
 
   func current() throws {
     guard CGPreflightScreenCaptureAccess(), AXIsProcessTrusted(),
-      let info = CGWindowListCopyWindowInfo(.optionIncludingWindow, window.windowID)
+      // .optionIncludingWindow modifies a relative window query. Enumerate
+      // visible windows and resolve only the exact captured window number.
+      let info = CGWindowListCopyWindowInfo(
+        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
         as? [[String: Any]],
-      info.count == 1, let row = info.first,
+      let row = info.first(where: {
+        ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value == window.windowID
+      }),
       (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
       row[kCGWindowName as String] as? String == title,
       row[kCGWindowIsOnscreen as String] as? Bool == true,

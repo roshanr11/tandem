@@ -40,6 +40,19 @@ final class FirstRunTests: XCTestCase {
       "Mac preflight | screen \(studio.screenAccess) | accessibility \(studio.readAccess) | mic \(audio) | speech \(speech)"
     )
 
+    // Cancel synchronously before the recognition task can request access.
+    studio.beginPractice()
+    XCTAssertNotNil(studio.practice)
+    XCTAssertTrue(studio.sharingScope.isEmpty)
+    XCTAssertFalse(studio.canStart)
+    studio.endPractice()
+    await Task.yield()
+    XCTAssertNil(studio.practice)
+    XCTAssertFalse(studio.enablingVoice)
+    XCTAssertFalse(studio.microphone)
+    XCTAssertEqual(studio.phase, .disconnected)
+    print("Mac check | entered and cancelled disconnected practice without recording")
+
     let workspace = NSWorkspace.shared
     let bundle = "com.apple.TextEdit"
     let app = try XCTUnwrap(workspace.urlForApplication(withBundleIdentifier: bundle))
@@ -91,7 +104,24 @@ final class FirstRunTests: XCTestCase {
     }
     guard candidates.count == 1, let target = candidates.first else { throw FlowError.lost }
     let inspection = Inspection(choice: target, allowText: true)
+    // Print only comparisons to the known test fixture, never screen data.
+    let rows =
+      CGWindowListCopyWindowInfo(
+        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+    let hit = rows?.first {
+      ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value == target.window.windowID
+    }
+    let owner = (hit?[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == target.pid
+    let title = hit?[kCGWindowName as String] as? String
+    let visible = hit?[kCGWindowIsOnscreen as String] as? Bool == true
+    let rect = (hit?[kCGWindowBounds as String] as? NSDictionary).flatMap {
+      CGRect(dictionaryRepresentation: $0 as CFDictionary)
+    }
+    print(
+      "Mac window | owner \(owner) | named \(title != nil) | title match \(title == target.title) | visible \(visible) | bounds \(rect?.integral == target.bounds)"
+    )
     let first = try inspection.inspect()
+    print("Mac check | inspected TextEdit | front \(first.focused) | fields \(first.fields.count)")
     guard let field = first.fields.first(where: { $0.role == "text" && $0.focused }),
       field.content == "Field notes", field.selection == nil
     else { throw FlowError.lost }
@@ -100,9 +130,11 @@ final class FirstRunTests: XCTestCase {
       studio.choices = [target]
       studio.selected = target.id
     }
+    print("Mac check | testing read-only connection")
     selectWindow()
     studio.connect()
     try await until { studio.ready && studio.teaching }
+    print("Mac check | teaching connected")
     var shown = false
     studio.onCue = { _ in shown = true }
     studio.editDraft("Show me " + field.name)
@@ -118,11 +150,13 @@ final class FirstRunTests: XCTestCase {
     studio.plainText = true
     studio.connect()
     try await until { studio.ready && !studio.teaching }
+    print("Mac check | plain text connected")
     if field.caret != "Field notes".count {
       studio.editDraft("Go to end")
       studio.typeCommand()
       try await until { studio.detail == "Caret at the end" }
     }
+    print("Mac check | caret at end")
     studio.editDraft("type \" — Jo, Inez, and Jules.\"")
     studio.typeCommand()
     try await until { studio.detail == "Inserted the exact text" }
@@ -142,5 +176,25 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(
       try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, expected)
     print("Mac check | one verified insertion, takeover callback, explicit resume, disconnect")
+  }
+}
+
+extension FirstRunTests {
+  @MainActor func testProfileAndAddressChangesForgetTheTypedKey() {
+    let studio = Studio()
+    studio.profile = "compatible"
+    studio.setup.model = "test"
+    studio.setup.endpoint = "https://first.example.invalid/v1/chat/completions"
+    studio.providerKey = "example-only"
+    XCTAssertNil(studio.setupProblem)
+    studio.setup.endpoint = "https://other.example.invalid/v1/chat/completions"
+    XCTAssertTrue(studio.providerKey.isEmpty)
+    studio.providerKey = "example-only"
+    studio.profile = "offline"
+    XCTAssertTrue(studio.providerKey.isEmpty)
+    XCTAssertTrue(studio.setup.model.isEmpty)
+    XCTAssertFalse(studio.setup.images)
+    XCTAssertFalse(studio.canStart)
+    XCTAssertEqual(studio.phase, .disconnected)
   }
 }
