@@ -34,7 +34,8 @@ public struct Submission: Codable, Equatable {
   public let expires_ns: UInt64
   public let ref: String
   public let stroke: Stroke
-  /// Optional receipt for a declined absolute set. Grants no additional time to act.
+  /// Opt-in proof of non-delivery for a slider or an absolute caret placement.
+  /// The request receives no additional time to act.
   public let report_expiry: Bool?
 
   public init(
@@ -271,6 +272,10 @@ public final class Interlock: @unchecked Sendable {
         let limit: UInt64
         switch request.stroke.kind {
         case "text": limit = 50_000_000
+        case "key" where request.report_expiry == true && request.stroke.keys == ["cmd", "down"]:
+          // Inspection assigns an absolute AXSelectedTextRange. It never
+          // posts a key event for this exact operation.
+          limit = 50_000_000
         case "set" where request.report_expiry == true: limit = 150_000_000
         default: throw FlowError.stale
         }

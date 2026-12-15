@@ -348,6 +348,8 @@ class NativeDesktop:
         lateness = -1
         if expected["op"] == Kind.TEXT.value and self._text:
             lateness = 50 * MS
+        elif expected["op"] == Kind.KEY.value and self._text and expected.get("report_expiry"):
+            lateness = 50 * MS
         elif expected["op"] == Kind.SET.value and expected.get("report_expiry"):
             lateness = 150 * MS
         if (
@@ -448,6 +450,21 @@ class NativeDesktop:
                 and control.ref
                 and not (control.number or control.stepper or control.linked)
             ):
+                metadata["report_expiry"] = True
+            elif (
+                self._text
+                and stroke == Stroke(Kind.KEY, keys=("cmd", "down"))
+                and control is not None
+                and control.role == Role.TEXT
+                and control.enabled
+                and control.focused
+                and control.ref
+                and control.content is not None
+                and control.caret is not None
+                and control.selection is None
+            ):
+                # This exact native operation sets an absolute, empty text
+                # range. No other shortcut may request a non-delivery report.
                 metadata["report_expiry"] = True
             # No character content, labels or pixels in the receipt book.
             self._pending = (

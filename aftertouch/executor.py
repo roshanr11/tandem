@@ -390,17 +390,26 @@ class Executor:
         """
         if not getattr(self.desktop, "native", False):
             return frame
+        # An unchanged observation may arrive after one slow capture.
+        # Share the three 460 ms waits. Never extend the ticket or accept
+        # an older sample just because the window server is busy.
+        cutoff = min(ticket.expires_ns, self.clock.now() + 3 * 460 * MS)
         candidate = frame
         for attempt in range(4):
             self._check(ticket)
             if self.gate.suspended:
                 raise SpeechHold("Held before native input")
-            if 0 <= self.clock.now() - candidate.oldest_ns <= 88 * MS:
+            now = self.clock.now()
+            if now >= cutoff:
+                break
+            if 0 <= now - candidate.oldest_ns <= 88 * MS:
                 if attempt:
                     self.trace.add("preflight_refresh", ticket.epoch, frame=candidate.seq)
                 return candidate
             if attempt < 3:
-                candidate = await self.obs.fresh(after_ns=candidate.ns, timeout=0.46)
+                candidate = await self.obs.fresh(
+                    after_ns=candidate.ns, timeout=(cutoff - now) / SECOND
+                )
                 self._unchanged(frame, candidate)
         raise Refused("The window is updating slowly. Check the result before continuing.")
 
@@ -1283,20 +1292,50 @@ class Executor:
             if saving and frame.modified is False:
                 return Outcome("verified", "No pending edits", frame.seq)
             frame = await self._before_input(ticket, frame)
-            self.gate.post(ticket, frame, c, Stroke(Kind.KEY, keys=p.keys, reviewed=reviewed))
-            if saving and frame.modified is True:
-                clean = await self._changed(ticket, frame, lambda f: f.modified is False)
-                return Outcome("verified", "The editor reports saved", clean.seq, 1)
+            stroke = Stroke(Kind.KEY, keys=p.keys, reviewed=reviewed)
             if p.keys in (("ctrl", "end"), ("cmd", "down")) and c and c.content is not None:
 
                 def at_end(f: Frame):
                     text = same(f, c)
                     return bool(
-                        text and c.content == text.content and text.caret == len(text.content)
+                        f.focused
+                        and text
+                        and text.focused
+                        and text.selection is None
+                        and c.content == text.content
+                        and text.caret == len(text.content)
                     )
 
-                end = await self._changed(ticket, frame, at_end)
+                if frame.mode == "mac" and at_end(frame):
+                    return Outcome("verified", "Caret at the end", frame.seq)
+                self.gate.post(ticket, frame, c, stroke)
+                try:
+                    end = await self._changed(ticket, frame, at_end)
+                except _NotEntered as missed:
+                    # Only an explicit locked refusal of the native absolute
+                    # selection write can enter here. No other chord qualifies.
+                    if not (
+                        frame.mode == "mac"
+                        and getattr(self.desktop, "native", False)
+                        and stroke == Stroke(Kind.KEY, keys=("cmd", "down"))
+                        and c.role == Role.TEXT
+                        and c.ref
+                        and c.enabled
+                        and c.focused
+                        and c.caret is not None
+                        and c.selection is None
+                    ):
+                        raise
+                    self._unchanged(frame, missed.observation)
+                    frame = await self._before_input(ticket, missed.observation)
+                    self.trace.add("caret_recheck", ticket.epoch, frame=frame.seq)
+                    self.gate.post(ticket, frame, c, stroke)
+                    end = await self._changed(ticket, frame, at_end)
                 return Outcome("verified", "Caret at the end", end.seq, 1)
+            self.gate.post(ticket, frame, c, stroke)
+            if saving and frame.modified is True:
+                clean = await self._changed(ticket, frame, lambda f: f.modified is False)
+                return Outcome("verified", "The editor reports saved", clean.seq, 1)
         elif p.op == Op.SCROLL:
             point = (
                 frame.surface.to_screen(p.point)

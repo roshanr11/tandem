@@ -350,3 +350,49 @@ extension BoundaryTests {
     XCTAssertEqual(posts, 1)
   }
 }
+
+extension BoundaryTests {
+  func testOnlyTheAbsoluteCaretRequestCanProveAnUnenteredTextRangeWrite() throws {
+    var now: UInt64 = 450_000_000
+    let gate = Interlock(now: { now })
+    try gate.connect(windows: ["a"], authority: .plainText)
+    gate.runtimeEpoch(2, blocked: false)
+    func placement(
+      _ serial: Int, _ expiry: UInt64, report: Bool? = true,
+      keys: [String] = ["cmd", "down"], ref: String = "field"
+    ) -> Submission {
+      Submission(
+        window: "a", frame: 100 + serial, serial: serial, epoch: 2,
+        fence: gate.fence, expires: expiry, ref: ref,
+        stroke: Stroke(kind: "key", keys: keys), reportExpiry: report)
+    }
+    var calls = 0
+    for wrong in [
+      placement(1, now, report: nil), placement(1, now, report: false),
+      placement(1, now, keys: ["cmd", "s"]), placement(1, now, ref: ""),
+      placement(1, now - 50_000_001),
+    ] {
+      XCTAssertThrowsError(try gate.commit(wrong) { calls += 1 })
+    }
+    let old = placement(1, now - 50_000_000)
+    let proof = try gate.commit(old) { calls += 1 }
+    XCTAssertEqual(proof.status, .expired)
+    XCTAssertEqual(proof.started_ns, now)
+    XCTAssertEqual(proof.finished_ns, now)
+    XCTAssertThrowsError(try gate.commit(old) { calls += 1 })
+    XCTAssertEqual(calls, 0)
+    let fresh = placement(2, now + 1)
+    let result = try gate.commit(fresh) {
+      calls += 1
+      now += 3_000_000
+    }
+    XCTAssertEqual(result.status, .posted)
+    XCTAssertGreaterThan(result.finished_ns, fresh.expires_ns)
+    XCTAssertThrowsError(try gate.commit(fresh) { calls += 1 })
+    XCTAssertEqual(calls, 1)
+    let interrupted = placement(3, now)
+    gate.invalidate()
+    XCTAssertThrowsError(try gate.commit(interrupted) { calls += 1 })
+    XCTAssertEqual(calls, 1)
+  }
+}

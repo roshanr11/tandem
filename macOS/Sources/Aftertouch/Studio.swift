@@ -1017,9 +1017,10 @@ struct Destination {
               Int64(req.expires_ns / 1_000_000)
               - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
             // Never wait for instrumentation before disarming the host.
+            let failedHost = desktop
             Task { [weak self] in
-              let failedAt = await self?.desktop?.failureStage(req.window)
-              if self?.serial == req.serial { self?.stage = failedAt }
+              let failedAt = await failedHost?.failureStage(req.window)
+              if self?.serial == req.serial && self?.desktop == nil { self?.stage = failedAt }
             }
           #endif
           switch error {
