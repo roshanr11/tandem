@@ -515,6 +515,16 @@ struct Bar: View {
         )
         .foregroundStyle(studio.remoteActive ? Color.honey : subdued)
         .lineLimit(1).help(studio.destination.location)
+        if studio.teaching && !studio.microphone && !studio.enablingVoice && studio.guide == nil {
+          Button(action: studio.askOnce) {
+            Label("Ask by voice", systemImage: "waveform")
+          }
+          .buttonStyle(ActionButton(tint: .sea, compact: true))
+          .disabled(!studio.canAskOnce)
+          .accessibilityIdentifier("question.start")
+          .accessibilityHint("Dictate one question on this Mac and review it before asking.")
+          .help("Speak once, then check the words. The microphone turns off after one question.")
+        }
       }.foregroundStyle(subdued).font(.system(size: font - 1))
       HStack(spacing: 8) {
         mic
@@ -627,7 +637,7 @@ struct Bar: View {
         Button(
           studio.lesson == nil ? "Enable edits" : "Enable picture edits", action: studio.enable
         )
-        .disabled(studio.phase == .paused)
+        .disabled(studio.phase == .paused || studio.spokenQuestion != nil)
         .accessibilityIdentifier("session.enable")
       } else if studio.availableControl {
         Button("My turn", action: studio.handoff).disabled(studio.phase == .paused)
@@ -775,7 +785,11 @@ struct Bar: View {
         if let lesson = studio.lesson {
           PictureCard(studio: studio, lesson: lesson)
         }
-        input
+        if let question = studio.spokenQuestion {
+          QuestionCard(studio: studio, question: question)
+        } else {
+          input
+        }
         if let step = studio.guide, studio.review == nil {
           GuidePanel(studio: studio, step: step) { writing = true }
         }

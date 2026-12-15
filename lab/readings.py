@@ -99,8 +99,35 @@ async def check(capture: Path | None = None):
                     raise AssertionError("Missing a close optical pair")
                 cue = sum(pair) // 2
                 desk.generation += 1
-                await desk.settle(session.brake_now("there", cue_ns=cue), desk.generation)
-                await wait_until(lambda: bar.sample_box.isVisible() and bar.sample_box.isEnabled())
+                receipt = session.brake_now("there", cue_ns=cue)
+                await desk.settle(receipt, desk.generation)
+                try:
+                    await wait_until(
+                        lambda: bar.sample_box.isVisible() and bar.sample_box.isEnabled()
+                    )
+                except TimeoutError as exc:
+                    settled = next(
+                        (
+                            event.data
+                            for event in reversed(session.trace.snapshot())
+                            if event.kind == "settled" and event.epoch == receipt.epoch
+                        ),
+                        {},
+                    )
+                    flags = dict(
+                        side=side,
+                        gap_ms=round((pair[1] - pair[0]) / 1e6, 1),
+                        brake_ms=round((receipt.brake_ns - cue) / 1e6, 1),
+                        visible=bar.sample_box.isVisible(),
+                        enabled=bar.sample_box.isEnabled(),
+                        paused=session.gate.paused,
+                        superseded=session.gate.epoch != receipt.epoch,
+                        settled=settled.get("known"),
+                        bracketed=settled.get("bracketed"),
+                        sample_ms=settled.get("sample_age_ms"),
+                        next_ms=settled.get("next_age_ms"),
+                    )
+                    raise AssertionError(f"Reading controls unavailable: {flags}") from exc
                 await asyncio.sleep(0.1)
                 assert center(bar.stop) == stop
                 before = posts()

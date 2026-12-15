@@ -31,6 +31,10 @@ These are automated checks on hosted Mac desktops. They cannot establish physica
 
 In the [following run on Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49614126961/job/152791228824) TextEdit did not reach agreement on the active window before the first inspection. The picture lesson separately timed out waiting for a second comparison. At teardown the guide had a current offer, six effects had been verified and the render had been scheduled. These signals cannot distinguish a scheduling delay from a slow render. The test now requires two consecutive matches between the window and Accessibility APIs **before** selecting a document, waits for the preceding editor to exit and reports where it waited. It never changes an existing selection to get a match. The preview test records offer and render times separately. It also delays one preview to check that the picture does not change while the person waits.
 
+In the [next check](https://github.com/roshanr11/tandem/actions/runs/49616795954), both picture comparisons passed. TextEdit hit an old caret observation on one Mac and a busy read on the other. A caret move can now be reconsidered only with proof that no input was issued, a new observation of the same document and caret, an unchanged stop gate and a fresh submission number. [The tests](../tests/test_caret.py) cover expiry, takeover and uncertain outcomes. No posted input can be recalled or automatically repeated.
+
+[The voice review test](../macOS/Tests/FirstRunTests/QuestionFlowTests.swift) cancels before the first system request and injects a failure before the second. It then supplies a recognition result, corrects “cooler” to “warmer,” asks twice with the same review ID and checks that the guide runs once. The highlighted control must be Warmth with no picture edit. A stopped draft must do nothing. This tests the guide and review UI with a supplied transcript. On hardware, also speak the example under [Ask by voice](../macOS/README.md#ask-by-voice-and-review-the-words), decline permission, try a long silence and stop while the draft is visible.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.
@@ -223,6 +227,8 @@ model="$PWD/.weights/vosk-model-small-en-us-0.15"
 * **Voice path.** The [virtual microphone](../results/speech/loopback-brief.json) used eSpeak, a paced PulseAudio source, ALSA, PortAudio, a real mic button and Vosk. It scored 16/20 with scripted responses to clarification. This was the legacy Linux wake grammar. Public recordings test recognition and unintended eligibility separately from execution. Voices, room noise and assistive input can change the result substantially.
 
 Model trials are separate. [See real local inference and hosted stubs](models.md). The [Dexter comparison](../results/pointer/wayfinder.json) used identical slider, drag and hover tasks. Direct pointer and accessibility each scored 24/24. All 24 CPU predictions were stale at the 100 ms cutoff. None was posted. A fresh explicit direct attempt recovered each task. Model time is not desktop response time.
+
+One local full run timed out on the reading choice panel before a selection. Seven isolated repetitions and a second full run (1,596 tests) passed. The cause remains open. The [exercise](../lab/readings.py) now reports timing, view availability, supersession and settlement flags on timeout without recording the view or question.
 
 ## Investigate a failure
 

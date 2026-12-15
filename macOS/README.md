@@ -62,6 +62,14 @@ Wait for each phrase to register. Say “Tandem, show me saturation”, “right
 
 In a session, toggle the mic separately with Shift Command M. Say “Tandem” before instructions. “Stop” and “disconnect” work without the name while listening. Hands-free mode removes the name requirement. Anyone audible could direct the session in that mode. If Tandem hears part of a sentence like “don’t …”, start over with **“Tandem”** and the full request. You can still say “stop” or “disconnect” without the name.
 
+### Ask by voice and review the words
+
+In **Try it here**, stay in teaching mode with the mic off. Choose **Ask by voice**. Once the bar says **Listening on this Mac**, try “How do I make the picture warmer?” You can leave out the name. Stop speaking after one question. The bar uses on-device US English recognition for up to 15 seconds and turns the mic off for review.
+
+If you see “cooler,” edit it to “warmer.” Check the window and destination. Choose **Ask** or press Command Return for a hint. **Warmth** should light up and stay at zero until you move it. **Discard** clears the question. Ordinary Return, silence and the end of speech never choose Ask.
+
+You can use this in other teaching sessions too. A remote model can receive your question when you ask. The live mic button is separate and stays on for successive commands. If you prefer typing, use **Guide**.
+
 ## Connect to a window
 
 | What you want | What to allow in macOS | What to choose in Tandem |

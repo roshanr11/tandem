@@ -91,6 +91,8 @@ struct Destination {
   @Published var level: Float = 0
   @Published var enablingVoice = false
   @Published var voiceNotice: String?
+  @Published private(set) var spokenQuestion: SpokenQuestion?
+  private var questionTimer: Task<Void, Never>?
   @Published private(set) var practice: VoiceCheck?
   @Published private(set) var lesson: PictureLesson?
   @Published private(set) var readiness: VoiceReadiness?
@@ -98,6 +100,7 @@ struct Destination {
   @Published var showingOptions = false {
     didSet {
       if !showingOptions { cancelModelCheck() }
+      if showingOptions { discardQuestion() }
       if showingOptions && loadingPicture { cancelPicture() }
       if showingOptions && lesson != nil && gate.active { stop() }
     }
@@ -107,6 +110,7 @@ struct Destination {
   @Published var review: ReviewCard?
   @Published var guide: GuideStep? {
     didSet {
+      if guide != nil { discardQuestion() }
       if oldValue?.picture != guide?.picture || oldValue?.token != guide?.token {
         lesson?.prepareComparison(guide?.picture, gate: gate)
       }
@@ -305,7 +309,7 @@ struct Destination {
     speech.onSignal = { [weak self] ns, volume, first in
       guard let self, self.microphone else { return }
       self.level = volume
-      if self.practice != nil { return }
+      if self.practice != nil || self.spokenQuestion != nil { return }
       if first {
         if self.guide?.token.isEmpty == false { self.guide = nil }
         self.link?.send(["type": "onset", "ns": ns])
@@ -318,12 +322,24 @@ struct Destination {
         self.detail = "Two phrases overlapped. Wait for quiet and try again."
         return
       }
+      let oneQuestion = self.spokenQuestion != nil
       self.intervene("pause", ns: ns)
-      self.detail = "Speech overlapped. Wait for quiet, then say “Tandem, resume now”."
+      self.detail =
+        oneQuestion
+        ? "Speech overlapped. Mic off. Choose Resume to try again."
+        : "Speech overlapped. Wait for quiet, then say “Tandem, resume now”."
       self.announce("Overlapping speech. Session paused.")
     }
     speech.onEmpty = { [weak self] decision in
       guard let self, self.microphone else { return }
+      if self.spokenQuestion != nil {
+        self.discardQuestion()
+        self.voiceNotice =
+          decision == .quiet
+          ? "No question heard. Mic off. Try again or type."
+          : "I couldn’t hear a full question. Mic off. Try again or type."
+        return
+      }
       if decision == .quiet {
         if self.practice != nil {
           self.detail =
@@ -898,7 +914,8 @@ struct Destination {
         teaching = mode
         if mode && gate.active { gate.arm(false) }
       }
-      if let isMuted = values["muted"] as? Bool, isMuted, microphone {
+      if spokenQuestion != nil && (next != .teaching || !teaching) { discardQuestion() }
+      if let isMuted = values["muted"] as? Bool, isMuted, microphone, spokenQuestion == nil {
         speech.stop()
         microphone = false
         level = 0
@@ -918,6 +935,7 @@ struct Destination {
       if let choice = accepted.first(where: { $0.id == req.window }) {
         if currentWindow != req.window {
           activeScope = choice.label
+          discardQuestion()
           currentWindow = req.window
         }
       }
@@ -1136,6 +1154,7 @@ struct Destination {
       return
     }
     seconds = Int((expiry - ns + 999_999_999) / 1_000_000_000)
+    if let question = spokenQuestion, !matchesQuestion(question) { discardQuestion() }
     let access: ViewAccess =
       lesson != nil ? .inApp : accepted.first?.labelsOnly == true ? .frontLabels : .window
     if !access.available(
@@ -1229,6 +1248,10 @@ struct Destination {
   }
 
   private func heard(_ words: Utterance) {
+    if spokenQuestion != nil {
+      receiveQuestion(words)
+      return
+    }
     if practice != nil {
       guard microphone, link == nil,
         let result = practice?.hear(
@@ -1405,11 +1428,13 @@ struct Destination {
 
   func editDraft(_ text: String) {
     guard ready else { return }
+    discardQuestion()
     if draft.edit(text) { beginComposition() }
     if !draft.active { voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds) }
   }
 
   func editLine() {
+    discardQuestion()
     if ready && draft.correct(transcript) { beginComposition() }
   }
 
@@ -1451,7 +1476,7 @@ struct Destination {
   }
 
   func tour() {
-    guard ready, !draft.active, !adjusting, !gate.paused,
+    guard spokenQuestion == nil, ready, !draft.active, !adjusting, !gate.paused,
       !microphone, !enablingVoice, review == nil, guide == nil,
       phase == .ready || phase == .teaching
     else { return }
@@ -1515,6 +1540,10 @@ struct Destination {
 
   func toggleMic() {
     guard ready else { return }
+    if spokenQuestion != nil {
+      discardQuestion()
+      return
+    }
     if microphone || enablingVoice {
       mute()
       return
@@ -1549,6 +1578,10 @@ struct Destination {
   }
 
   func mute() {
+    if spokenQuestion != nil {
+      discardQuestion()
+      return
+    }
     voiceToken = UUID()
     voiceWindow.forgetSequence()
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
@@ -1566,6 +1599,7 @@ struct Destination {
     let pause = !["there", "cancel"].contains(reason)
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     gate.invalidate(pause: pause)
+    discardQuestion()
     guide = nil
     guideDraft = false
     correction = nil
@@ -1677,7 +1711,7 @@ struct Destination {
     link?.send(["type": "handoff"])
   }
   func enable() {
-    guard availableControl, !gate.paused else { return }
+    guard availableControl, !gate.paused, spokenQuestion == nil else { return }
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     gate.arm(true)
     link?.send(["type": "control", "enabled": true])
@@ -1697,6 +1731,7 @@ struct Destination {
   }
   func disconnect(_ message: String = "Disconnected. No capture or control.") {
     gate.disconnect()
+    discardQuestion()
     cancelPicture()
     guide = nil
     guideDraft = false
@@ -1760,5 +1795,145 @@ struct Destination {
     headsetFeedback = false
     onAnnounce?("Session closed.")
     onResize?()
+  }
+}
+
+/// One on-device question. This route never enables the companion's
+/// microphone, forwards onset or partial speech, or submits on recognition.
+extension Studio {
+  private var questionScope: Bool {
+    ready && link != nil && teaching && phase == .teaching
+      && !currentWindow.isEmpty && !gate.active && !gate.paused && !gate.isHeld
+      && !adjusting && !held && !showingOptions && practice == nil
+      && guide == nil && review == nil && correction == nil && !draft.active
+  }
+
+  var canAskOnce: Bool {
+    questionScope && !microphone && !enablingVoice && spokenQuestion == nil
+  }
+
+  private func matchesQuestion(_ question: SpokenQuestion) -> Bool {
+    questionScope && spokenQuestion?.id == question.id && currentWindow == question.window
+      && gate.fence == question.fence
+  }
+
+  /// No recording, permission request or speech transmission at reservation.
+  func reserveQuestion() -> SpokenQuestion? {
+    guard canAskOnce else { return nil }
+    let question = SpokenQuestion(
+      window: currentWindow, fence: gate.fence, opened: DispatchTime.now().uptimeNanoseconds)
+    spokenQuestion = question
+    voiceNotice = nil
+    guideDraft = false
+    return question
+  }
+
+  func askOnce() {
+    guard let question = reserveQuestion() else { return }
+    voiceToken = question.id
+    enablingVoice = true
+    Task { [weak self] in
+      guard let self, voiceToken == question.id else { return }
+      guard matchesQuestion(question) else {
+        discardQuestion()
+        return
+      }
+      do {
+        #if DEBUG
+          try beforeMicrophoneRequest?()
+        #endif
+        try await speech.start(gate)
+        guard voiceToken == question.id else { return }
+        guard matchesQuestion(question) else {
+          discardQuestion()
+          return
+        }
+        microphone = true
+        enablingVoice = false
+        spokenQuestion?.listen(at: DispatchTime.now().uptimeNanoseconds)
+        questionTimer = Task { @MainActor [weak self] in
+          do { try await Task.sleep(nanoseconds: SpokenQuestion.duration) } catch { return }
+          guard !Task.isCancelled, let self, self.spokenQuestion?.id == question.id,
+            self.spokenQuestion?.stage == .listening
+          else { return }
+          self.discardQuestion()
+          self.voiceNotice = "Time’s up. Mic off. Try a shorter question or type."
+        }
+      } catch {
+        if voiceToken == question.id {
+          discardQuestion()
+          let message = (error as? VoiceProblem ?? .device).message
+          voiceNotice = message
+          onAnnounce?(message)
+        }
+      }
+    }
+  }
+
+  private func endQuestionAudio() {
+    questionTimer?.cancel()
+    questionTimer = nil
+    voiceToken = UUID()
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    if microphone || enablingVoice { speech.stop() }
+    microphone = false
+    enablingVoice = false
+    level = 0
+  }
+
+  func discardQuestion() {
+    guard spokenQuestion != nil else { return }
+    endQuestionAudio()
+    spokenQuestion = nil
+  }
+
+  private func receiveQuestion(_ words: Utterance) {
+    guard var question = spokenQuestion, question.stage != .review else { return }
+    let result = question.hear(
+      id: words.id, revision: words.revision, start: words.start, end: words.end,
+      final: words.final, text: words.text)
+    switch result {
+    case .stop: stop()
+    case .pause: intervene("pause", ns: words.start)
+    case .disconnect: disconnect()
+    case .discard:
+      discardQuestion()
+      detail = "Mic off. No question sent."
+    case .waiting:
+      if matchesQuestion(question) { spokenQuestion = question } else { discardQuestion() }
+    case .review: reviewQuestion(question)
+    }
+  }
+
+  func reviewQuestion(_ question: SpokenQuestion) {
+    guard spokenQuestion?.id == question.id else { return }
+    guard matchesQuestion(question), question.stage == .review else {
+      discardQuestion()
+      return
+    }
+    endQuestionAudio()
+    spokenQuestion = question
+    announce("Mic off. Check your question before asking.")
+  }
+
+  func editQuestion(_ text: String, id: UUID) {
+    guard let question = spokenQuestion, question.id == id, matchesQuestion(question) else {
+      return
+    }
+    spokenQuestion?.edit(text)
+  }
+
+  func submitQuestion(_ id: UUID) {
+    guard let question = spokenQuestion, question.id == id else { return }
+    guard matchesQuestion(question) else {
+      discardQuestion()
+      return
+    }
+    guard !microphone, !enablingVoice, let value = question.reviewedRequest(for: id) else { return }
+    spokenQuestion = nil
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    gate.invalidate(pause: false)
+    transcript = value
+    link?.send(["type": "command", "text": value])
   }
 }
