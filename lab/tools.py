@@ -78,7 +78,12 @@ async def run(app: str, interactive=False):
                         assert not session.step or not session.step.edit
                         outline = conn.create_resource_object("window", host.overlay.id)
                         assert outline.get_attributes().map_state == X.IsViewable
-                        print(f"{words} → {expected}")
+                        requests = session.usage["requests"]
+                        response = await session.command("What does this do?")
+                        assert response.status == "guided" and session.step
+                        assert session.step.edit is None and expected in session.step.advice
+                        assert host.overlay.mark == cue and session.usage["requests"] == requests
+                        print(f"{words} → {expected} · {session.step.advice}")
                         await session.command("Clear cue")
                         assert host.overlay.id is None
                 finally:

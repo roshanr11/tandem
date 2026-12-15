@@ -27,7 +27,7 @@ Learn a control, try a change and take over mid-edit. Bring your own model or st
 
 | You say | What happens |
 | --- | --- |
-| **“How do I make it warmer?”** | A cue points to Warmth. Move it yourself and the guide shows what changed. |
+| **“How do I make it warmer?”** | A cue points to Warmth. Ask “What does this do?” or move it yourself and see what changed. |
 | **“Help me bring out the colors.”** | With edits enabled, you get a specific suggestion. Check the value, apply it once or do it yourself. |
 | **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, review the earlier value. |
 | **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |

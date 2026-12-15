@@ -89,6 +89,11 @@ extension FirstRunTests {
     try await until { studio.guide != nil && lesson.highlighted == .warmth }
     XCTAssertEqual(studio.guide?.token, "")
     XCTAssertEqual(lesson.revision, 0)
+    ask("What does this do?")
+    try await until { studio.guide?.advice.contains("gold tones") == true }
+    XCTAssertEqual(studio.guide?.token, "")
+    XCTAssertEqual(lesson.highlighted, .warmth)
+    XCTAssertEqual(lesson.revision, 0)
     studio.touchPicture()
     lesson.move(.warmth, to: 12)
     try await until { studio.guide?.reading.contains("0 to 12") == true && lesson.complete }

@@ -27,8 +27,8 @@ Open the bar from the menu bar or press Control Shift Space. Keep **Local comman
   <img src="../docs/media/mac-picture.png" width="520" alt="Point Reyes inside Tandem. Warmth is at 12. A guide suggests changing Saturation from zero to one and waits for a decision.">
 </p>
 
-1. Type `How do I make it warmer?` and press Return. Move the highlighted **Warmth** slider yourself. Wait for the guide to show the change. It reads the new value without taking another step.
-2. Choose **End guide**, then **Enable picture edits**. Ask `Help me bring out the colors`. Check the control name and numbers. **Apply once** accepts this suggestion. **Next step** closes the completed guide.
+1. Type `How do I make it warmer?` and press Return. Ask `What does this do?` and check that the guide explains the highlighted control. Move the **Warmth** slider yourself. Wait for the guide to show the change. It reads the new value without taking another step.
+2. Choose **End guide**, then **Enable picture edits**. Ask `Help me bring out the colors`. Check the control name and numbers. **Apply once** accepts this suggestion. **Finish** closes the completed guide.
 3. Try `Raise exposure by one`. This is a direct command and can run immediately. Then `Undo just exposure`. The light returns to its earlier setting and the other two changes stay.
 4. Move a slider yourself while editing is enabled. The bar should pause. **Resume** makes the bar ready for a new request. **Disconnect** discards this picture.
 

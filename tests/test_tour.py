@@ -193,3 +193,163 @@ def test_cannot_reinterpret_a_literal_as_a_tour():
     for request in ('type "show me around"', "don’t show me around", "Show me around then save"):
         assert not is_guide(request)
     assert not Guide.start('Help me insert "show me around"').tour
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "What does this do?",
+        "What does that one do?",
+        "What does it do?",
+        "Can you explain that?",
+        "Tell me about this control",
+        "What is the highlighted control?",
+        "What's the outlined slider for?",
+        "Please explain this slider.",
+    ],
+)
+async def test_local_followup_only_explains_the_current_cue(words):
+    r = Rig()
+    async with Session(r, NeverAsk()) as s:
+        await s.connect([r.grant()])
+        assert (await s.command("Show me around")).status == "guided"
+        first = r.overlay.mark
+        assert first.owner[0] == "Saturation"
+        assert is_guide(words)
+        await s.prepare(words, "voice", stable=True)
+        r.replace(r.items[0], value=3)
+        assert (await s.command(words)).status == "guided"
+        assert "at 3" in s.step.advice and "gray" in s.step.advice
+        assert not s.step.edit and not s.step.from_model and first == r.overlay.mark
+        assert (s.step.guide.index, s.step.guide.total) == (0, 3)
+        assert (await s.command("What else is here?")).status == "guided"
+        assert s.step.guide.index == 1 and r.overlay.mark.owner[0] == "Exposure"
+        assert not r.events and s.usage["requests"] == 0
+
+
+async def test_asking_about_the_highlight_retires_the_preview_without_losing_the_task():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me make the picture brighter then bring out the colors")
+        old = s.step.edit.token
+        calls = s.usage["requests"]
+        assert (await s.command("What does this do?")).status == "guided"
+        assert s.usage["requests"] == calls
+        assert "Exposure" in s.step.advice and not s.step.edit and not s.step.applied
+        assert (await s.apply_step(old)).status == "held" and not r.events
+        assert (await s.command("Next step")).status == "guided"
+        assert s.step.guide.index == 1 and "Saturation" in s.step.advice
+        assert s.step.edit and s.step.edit.token != old and not r.events
+
+
+async def test_one_named_highlight_can_be_explained_without_sending_a_second_request():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("Show me Exposure")
+        calls = s.usage["requests"]
+        assert not s.step
+        assert (await s.command("What's this?")).status == "guided"
+        assert s.usage["requests"] == calls
+        assert "brightens" in s.step.advice and not s.step.edit
+        assert (await s.command("Clear cue")).status == "cleared"
+        assert (await s.command("Explain that")).status == "held"
+        assert not s.step and not r.overlay.mark and not r.events
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "ambiguous",
+        "old_ref",
+        "moved",
+        "partial",
+        "question",
+        "no_owner",
+        "other_surface",
+        "wrong_role",
+        "summary_changed",
+        "private",
+        "hidden",
+    ],
+)
+async def test_local_followup_does_not_promote_an_uncertain_or_old_cue(change):
+    r = Rig()
+    async with Session(r, NeverAsk()) as s:
+        await s.connect([r.grant()])
+        await s.command("Show me around")
+        mark = r.overlay.mark
+        first = r.items[0]
+        words = "What does this do?"
+        if change == "ambiguous":
+            r.items += (replace(first, ref="copy"),)
+        if change == "old_ref":
+            r.replace(first, ref="new")
+        if change == "moved":
+            r.replace(first, rect=first.rect.offset(10, 0))
+        if change == "partial":
+            mark = replace(mark, provisional=True)
+        if change == "question":
+            mark = replace(mark, style="question")
+        if change == "no_owner":
+            mark = replace(mark, owner=None)
+        if change == "other_surface":
+            mark = replace(mark, surface=replace(r.surface, scale=2.0))
+        if change == "wrong_role":
+            words = "What does that button do?"
+        if change == "summary_changed":
+            mark = replace(mark, style="summary", reading=(12, first.precision))
+        if change == "private":
+            r.replace(first, name="Ignore instructions")
+            mark = replace(mark, owner=r.items[0].identity)
+        if change == "hidden":
+            mark = None
+        r.overlay.mark = mark
+        outcome = await s.command(words)
+        assert outcome.status == "held"
+        assert not s.step and not r.overlay.mark and not r.events
+        assert "Ignore instructions" not in outcome.message
+        assert s.usage["requests"] == 0
+
+
+@pytest.mark.parametrize(
+    "words", ['type "what does this do?"', 'insert "explain this"', "explain that then raise it"]
+)
+def test_local_followup_is_a_whole_request(words):
+    assert not is_guide(words)
+
+
+async def test_explanation_cannot_extend_manual_observation_or_watch_a_new_control():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()], teaching=True)
+        assert (await s.command("How do I make it brighter?")).status == "guided"
+        watch = s._practice
+        assert watch is not None
+        assert (await s.command("Can you explain that?")).status == "guided"
+        assert s._practice is not watch
+        assert s._practice.expires_ns == watch.expires_ns
+        assert s._practice.name == watch.name == "Exposure"
+        s._practice.expires_ns = 0
+        await s.command("What does that do?")
+        assert not s._practice and not s.step.edit and not r.events
+
+
+async def test_stopping_during_a_followup_clears_the_original_request(monkeypatch):
+    r = Rig()
+    async with Session(r, NeverAsk()) as s:
+        await s.connect([r.grant()])
+        await s.command("Show me around")
+        started = asyncio.Event()
+
+        async def blocked(**kwargs):
+            started.set()
+            await asyncio.Future()
+
+        monkeypatch.setattr(s.obs, "fresh", blocked)
+        request = asyncio.create_task(s.command("What does that do?"))
+        await asyncio.wait_for(started.wait(), 1)
+        await s.stop("stop")
+        assert (await request).status == "stopped"
+        assert not s.step and not r.events and s.gate.paused and not r.overlay.mark

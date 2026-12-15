@@ -186,6 +186,20 @@ async def check(
                     mark = desk.session.desktop.overlay.mark
                     if not mark or mark.owner[0] != control or posts() or p.apply.isVisible():
                         raise AssertionError("Expected a manual step on the visible control.")
+                    d.key("F2")
+                    await wait_until(p.entry.hasFocus)
+                    for ch in "what does this do":
+                        d.key("space" if ch == " " else ch)
+                    d.key("Return")
+                    await wait_until(
+                        lambda control=control: (
+                            f"“{control}” is a slider" in p.advice.accessibleName()
+                            and p.active == phase
+                        )
+                    )
+                    await picture(f"explanation-{step + 1}")
+                    if desk.session.desktop.overlay.mark != mark or posts() or p.apply.isVisible():
+                        raise AssertionError("The explanation changed the task or offered input.")
                     if not trial.surface.bounds.encloses(mark.rect):
                         raise AssertionError("The cue is outside the practice editor.")
                     # Both controls start with a centered thumb. Use the mouse

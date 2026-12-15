@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from .meanings import meaning, normalize
 from .policy import CONSEQUENCE, PRIVATE
 from .steering import normal
-from .types import Control, Frame, Refused, Role
+from .types import Control, Frame, Mark, Refused, Role
 
 # This is an explanation of common labels, not an assertion that a particular
 # editor will implement the effect on any given object.
@@ -49,6 +49,18 @@ AROUND = re.compile(
     r"(?:show me around(?: (?:this window|here))?|give me a tour|"
     r"(?:give me a tour of|walk me through|explore|explain) (?:this window|the controls)|"
     r"what can i do (?:here|in this window)|what controls (?:are here|can you see))$"
+)
+MORE = frozenset({"what else is here", "what else can i do here", "show me another control"})
+# Only a visible, non-provisional cue is a referent. These phrases must never
+# send the highlighted label to a planner or turn a suggestion into action.
+_SUBJECT = (
+    r"(?:it|(?:this|that)(?: one| control| slider| button| menu)?|"
+    r"the (?:highlighted|outlined) (?:control|slider|button|menu))"
+)
+ABOUT = re.compile(
+    r"(?:(?:please|can you|could you|would you) ){0,2}"
+    rf"(?:what does {_SUBJECT} do|(?:what is|what's) {_SUBJECT}(?: for)?|"
+    rf"(?:explain|describe|tell me about) {_SUBJECT})"
 )
 NAMED = re.compile(
     r"(?:what does (?:the )?(.{1,48}) do|explain (?:the )?(.{1,48}) (?:slider|button))"
@@ -114,18 +126,45 @@ class Tour:
     wanted: str = field(default="", repr=False)
     window: tuple = field(default=(), repr=False)
     anchors: tuple[tuple, ...] = field(default=(), repr=False)
+    about_cue: bool = False
+    role: Role | None = None
 
     @classmethod
     def parse(cls, text: str) -> Tour | None:
         words = normal(text)
-        if AROUND.fullmatch(words):
+        if ABOUT.fullmatch(words):
+            role = next(
+                (r for r in (Role.SLIDER, Role.MENU, Role.BUTTON) if r.value in words.split()), None
+            )
+            return cls(about_cue=True, role=role)
+        if words in MORE or AROUND.fullmatch(words):
             return cls()
         if match := NAMED.fullmatch(words):
             name = match[1] or match[2]
             return cls(name.removesuffix(" slider").removesuffix(" button"))
         return None
 
-    def start(self, frame: Frame, limit: int) -> Tour:
+    def start(self, frame: Frame, limit: int, mark: Mark | None = None) -> Tour:
+        if self.about_cue:
+            if (
+                mark is None
+                or mark.provisional
+                or not mark.owner
+                or mark.style not in ("cue", "summary")
+                or mark.surface != frame.surface
+            ):
+                raise Refused("Highlight one control first, or ask “Show me around”.")
+            current = frame.find(mark.owner[0])
+            if (
+                not frame.focused
+                or not current
+                or not _visible(frame, current)
+                or (self.role is not None and self.role != current.role)
+                or current.anchor != (mark.owner, mark.rect)
+                or (mark.reading is not None and mark.reading != (current.value, current.precision))
+            ):
+                raise Refused("The highlight changed. Ask to see that control again.")
+            return Tour(window=frame.surface.identity, anchors=(current.identity,))
         controls = sorted(
             (c for c in frame.controls if _visible(frame, c)),
             key=lambda c: (PRIORITY[c.role], c.rect.y, c.rect.x, c.name),

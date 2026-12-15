@@ -1958,13 +1958,21 @@ class Session:
         if self.step and self.step.edit and self.step.edit.token == token:
             self._set_step(replace(self.step, edit=None))
 
-    async def _explore(self, guide: guidance.Guide, ticket: Ticket, observed: Frame) -> Outcome:
+    async def _explore(
+        self,
+        guide: guidance.Guide,
+        ticket: Ticket,
+        observed: Frame,
+        mark: Mark | None = None,
+        prior: guidance.Step | None = None,
+        watching: guidance.Practice | None = None,
+    ) -> Outcome:
         """The tour has no planner, edit token, dispatch or text extraction path."""
         tour = guide.tour
         if not tour or self.clock.now() >= self._budget_end_ns:
             raise Refused("The session has ended.")
         if not tour.anchors:
-            tour = tour.start(observed, guidance.LIMIT)
+            tour = tour.start(observed, guidance.LIMIT, mark)
             guide = replace(guide, parts=tour.names, tour=tour)
         before = tour.find(observed, guide.index)
         latest = await self.obs.fresh(after_ns=observed.ns)
@@ -1972,12 +1980,31 @@ class Session:
         current = tour.find(latest, guide.index)
         if confirm_target(observed, latest, before) != current:
             raise Refused("That control changed. Ask me to show you around again.")
+        if (
+            prior
+            and prior.guide.tour
+            and prior.guide.tour.find(latest, prior.guide.index) != current
+        ):
+            raise Refused("The highlighted control changed. Start a fresh tour.")
         advice = window_tour.explain(current)
         self.actions._check(ticket)
         self.actions.show(latest, current, current.name)
         self.actions.remember(current, taught=self.teaching)
-        self._set_step(guidance.Step(guide, advice, "Explored a control"))
         self.trace.add("suggested", ticket.epoch, frame=latest.seq, reviewable=False)
+        if prior:
+            # Keep the person's place, never a pending change or provider copy.
+            practice = None
+            if watching and self.teaching and not self.gate.enabled:
+                practice = watching.after_explanation(latest, current, ticket, self.clock.now())
+            self._set_step(replace(prior, advice=advice), practice=practice)
+            return Outcome(
+                "guided",
+                "Here’s the highlighted control. You’re still on the same step.",
+                latest.seq,
+            )
+        self._set_step(guidance.Step(guide, advice, "Explored a control"))
+        if mark is not None:
+            return Outcome("guided", "Here’s the highlighted control.", latest.seq)
         message = (
             "Choose Next control to look around."
             if guide.index + 1 < guide.total
@@ -1987,8 +2014,6 @@ class Session:
 
     async def _advise(self, guide: guidance.Guide, ticket: Ticket, observed: Frame) -> Outcome:
         """Suggestions have no dispatch path, even in a control session."""
-        if guide.tour:
-            return await self._explore(guide, ticket, observed)
         request = replace(
             self._request(guide.current, observed),
             guided=True,
@@ -2289,6 +2314,13 @@ class Session:
                 return Outcome("question", str(err))
         elif guidance.is_guide(text):
             words = s.normal(text)
+            if (
+                words in window_tour.MORE
+                and self.step
+                and self.step.guide.tour
+                and self.step.guide.total > 1
+            ):
+                words = "next control"
             if words in guidance.END:
                 if self._active:
                     return await self.stop("cancel")
@@ -2377,6 +2409,16 @@ class Session:
         # any older property ambiguous. Named undo keeps its own history.
         if self._active or s.content(text) is not None or not s.UNDO.search(s.clause(text)):
             self.actions.clear_referent()
+        # Bind the question before replacing the old cue. A retired name alone
+        # cannot revive it. Both observations still have to agree on identity.
+        cue = None
+        prior = None
+        watching = None
+        if guide and guide.tour and guide.tour.about_cue and not self._active:
+            cue = self.desktop.overlay.mark
+            if self.step and not self.step.question:
+                prior = replace(self.step, edit=None, reading="", from_model=False, advice="")
+                watching = self._practice
         self._cancel_tasks(keep_primed=_spoken)
         self._active = asyncio.current_task()
         actor = self._active
@@ -2420,7 +2462,9 @@ class Session:
             # must postdate the request, including a manual check again.
             frame = await self.obs.fresh(after_ns=self.clock.now() if guide and guide.tour else -1)
             self.actions._check(ticket)
-            if guide:
+            if guide and guide.tour:
+                result = await self._explore(guide, ticket, frame, cue, prior, watching)
+            elif guide:
                 result = await self._advise(guide, ticket, frame)
             else:
                 if narrowed:

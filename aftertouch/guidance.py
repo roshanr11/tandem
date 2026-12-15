@@ -515,6 +515,28 @@ class Practice:
             frame.oldest_ns,
         )
 
+    def after_explanation(
+        self, frame: Frame, target: Control, ticket: Ticket, now: int
+    ) -> Practice | None:
+        """Keep watching the same, still-unmoved slider for the original time only."""
+        if (
+            now >= self.expires_ns
+            or not 0 <= now - frame.oldest_ns <= 250 * MS
+            or target.name != self.name
+            or target.value != self.initial
+            or _practice_scope(frame, target) != self.binding
+        ):
+            return None
+        return replace(
+            self,
+            epoch=ticket.epoch,
+            fence=ticket.fence,
+            sequence=frame.seq,
+            captured=frame.oldest_ns,
+            pending=None,
+            since=0,
+        )
+
     def observe(self, frame: Frame, now: int) -> str | None:
         """Return None to retire, an empty string while waiting or a stable value."""
         c = frame.find(self.name)
