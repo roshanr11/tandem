@@ -311,3 +311,81 @@ async def test_review_packet_has_no_model_or_command_equivalent():
         assert len(r.events) == 1 and r.items[0].value == 2
     finally:
         await server.close()
+
+
+async def test_layout_does_not_change_a_local_name_decision():
+    from itertools import permutations
+
+    from aftertouch.adapters.dials import guided_change
+
+    r = Rig()
+    sliders = (*r.items[:2], replace(r.items[0], name="Warmth", ref="another"))
+    choices = []
+    for layout in permutations(sliders):
+        r.items = layout
+        menu = guided_change(Request("make it warmer", r.capture(None), guided=True))
+        assert menu is not None
+        choices.append((menu.view.prompt, menu.schema))
+        assert set(menu.choices) == {
+            "ask",
+            "raise Exposure",
+            "raise Saturation",
+            "raise Warmth",
+            "lower Exposure",
+            "lower Saturation",
+            "lower Warmth",
+        }
+        assert all(not proposal.continuous for proposal in menu.choices.values())
+    assert all(item == choices[0] for item in choices)
+    for text in [
+        "how do I export",
+        "show me the printer",
+        "type make it warmer",
+        "show me volume",
+        "don't raise it",
+    ]:
+        assert guided_change(Request(text, r.capture(None), guided=True)) is None
+
+
+@pytest.mark.parametrize("op", [Op.ANNOTATE, Op.ADJUST])
+async def test_reject_mismatched_lay_language_cues_as_well_as_edits(op):
+    r = Rig()
+    wrong = Proposal(op=op, target="Exposure", amount=1 if op == Op.ADJUST else 0)
+    async with Session(r, Fixed(wrong)) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me bring out the colors")
+        assert s.step and not s.step.edit and not s.step.from_model
+        assert "couldn't match" in s.step.advice
+        assert not r.overlay.mark and not r.events
+
+
+async def test_observed_change_permanently_retires_a_preview_even_when_undone():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me make the lighting brighter")
+        token = s.step.edit.token
+        original = r.items
+        r.replace(r.items[1], value=1)
+        await s.obs.fresh(after_ns=s.clock.now())
+        assert s.step and not s.step.edit
+        r.items = original
+        await s.obs.fresh(after_ns=s.clock.now())
+        assert (await s.apply_step(token)).status == "held"
+        assert not r.events
+        await s.command("refresh step")
+        assert s.step.edit and s.step.edit.token != token
+
+
+async def test_advanced_step_ignores_unrelated_previous_edit():
+    r = Rig()
+    planner = Fixed(Proposal(op=Op.ADJUST, target="Saturation", amount=1))
+    async with Session(r, planner) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me make the colors richer then make the light brighter")
+        assert (await s.apply_step(s.step.edit.token)).verified
+        planner.proposal = Proposal(op=Op.ADJUST, target="Exposure", amount=1)
+        await s.command("next step")
+        assert planner.seen[-1].instruction == "make the light brighter"
+        assert not planner.seen[-1].last_change and not planner.seen[-1].history
+        assert s.step.edit and s.step.edit.label == "Exposure  0 → 1"

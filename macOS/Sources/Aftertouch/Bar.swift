@@ -145,16 +145,27 @@ struct Bar: View {
 
   private var permissions: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Work in one window at a time").font(
+      Text("What would you like to try?").font(
         .system(size: font + 6, weight: .semibold, design: .rounded))
-      Text("Choose what I can see. I’ll only point things out until you allow edits.")
+      if studio.choices.isEmpty {
+        HStack(spacing: 12) {
+          Button(action: studio.openExample) {
+            Label(studio.openingExample ? "Opening…" : "Try a picture", systemImage: "photo")
+          }.buttonStyle(ActionButton(tint: .sea))
+            .disabled(studio.openingExample)
+            .accessibilityHint("Opens a fresh practice illustration. No window is shared.")
+          Text("Open a sample in Cove. Nothing is shared until you connect.")
+            .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      Text("Choose one window. I’ll point things out until you allow edits.")
         .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       HStack(spacing: 9) {
         Button(action: studio.choose) {
           Label(
             studio.screenAccess ? "Refresh windows" : "Allow Screen Recording",
             systemImage: "macwindow")
-        }.buttonStyle(ActionButton(tint: studio.choices.isEmpty ? .sea : .clear))
+        }.buttonStyle(ActionButton()).disabled(studio.openingExample)
         if !studio.readAccess {
           Button(action: studio.inspectPermission) {
             Label("Allow Accessibility", systemImage: "accessibility")
@@ -194,6 +205,7 @@ struct Bar: View {
         }
         .onChange(of: studio.selected) { _, new in
           studio.plainText = false
+          studio.sliders = false
           if studio.secondary == new { studio.secondary = "" }
         }
         if studio.target != nil {

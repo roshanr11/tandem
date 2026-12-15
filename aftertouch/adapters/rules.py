@@ -9,32 +9,10 @@ from collections import deque
 from dataclasses import dataclass, replace
 
 from .. import steering as s
+from ..guidance import slider_hints
 from ..timing import Clock, RealClock
 from ..types import Op, Proposal, Role
 from .base import Capabilities, ModelError, Request, decode
-
-# Only for explicit, non-executing guidance. A word like "warmer" in
-# narration, a control name or a document never becomes a direct command.
-_GUIDED = (
-    (r"warmer|warm (?:it )?up|more golden", ("warmth", "temperature"), 1),
-    (r"cooler|cool down", ("warmth", "temperature"), -1),
-    (r"brighter|lighter|brighten|less dark", ("brightness", "exposure", "lightness"), 1),
-    (r"dimmer|darker|darken", ("brightness", "exposure", "lightness"), -1),
-    (
-        r"richer|more (?:colourful|colorful|vivid|vibrant)|colou?rs? pop|bring out the colou?rs?",
-        ("saturation", "vibrance"),
-        1,
-    ),
-    (
-        r"less (?:colourful|colorful|vivid|vibrant)|mute the colou?rs?",
-        ("saturation", "vibrance"),
-        -1,
-    ),
-    (r"louder|turn up the sound", ("volume", "gain"), 1),
-    (r"quieter|turn down the sound", ("volume", "gain"), -1),
-    (r"bigger|larger", ("size", "font size", "zoom"), 1),
-    (r"smaller", ("size", "font size", "zoom"), -1),
-)
 
 
 def guided(request: Request) -> Proposal:
@@ -45,13 +23,7 @@ def guided(request: Request) -> Proposal:
     words = s.normal(source)
     if s.NEGATE.search(words):
         return Proposal(op=Op.ASK, text="What should change? I'll leave the controls alone.")
-    matches = [
-        (c, direction)
-        for pattern, labels, direction in _GUIDED
-        if re.search(r"\b(?:" + pattern + r")\b", words)
-        for c in request.frame.controls
-        if c.enabled and c.role == Role.SLIDER and c.name.casefold() in labels
-    ]
+    matches = slider_hints(words, request.frame)
     if len(matches) == 1:
         c, direction = matches[0]
         amount = s.amount_in(words) or c.step

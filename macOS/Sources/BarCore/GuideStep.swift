@@ -54,6 +54,6 @@ public struct GuideStep: Equatable {
     {
       return body
     }
-    return "Guide me through " + body
+    return "Help me " + body
   }
 }

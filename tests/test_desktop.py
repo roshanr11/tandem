@@ -259,6 +259,19 @@ async def test_mid_utterance_reflow_at_live_transport(image):
         assert r["exact"] and r["document"]["actions"] == 1
 
 
+async def test_guided_practice_verifies_the_reopened_image():
+    import asyncio
+    import sys
+
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "lab.guide")
+    try:
+        assert await asyncio.wait_for(child.wait(), 32) == 0
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+
+
 async def test_practice_controls():
     import asyncio
     import sys

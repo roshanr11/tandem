@@ -102,6 +102,18 @@ For the original task compare both full model adapters. The server stays warm ac
 
 JPEG trials were accessibility-assisted. The model had both modalities and could ignore an image. These runs do not measure pixel-only reasoning. The model sizes, protocols, caches and timeouts differ across systems. The [first 4B vision trials](../results/models/ollama-pairs.json) finished 0/5. The local wire schema now distinguishes a single step from a continuing movement. We also fixed stale readings and imposed a deadline on each accessibility operation. See the [intermediate results](../results/models/ollama-actions.json) and the [2B baseline](../results/models/llama-pairs.json).
 
+### Why a small model gets a shorter menu
+
+A [separate guided trial](../results/models/guide-review.json) asked “make it warmer then bring out the colors”. Real mouse and keyboard events operated the control bar. An external participant accepted a suggestion only if its name and exact value change matched the task. It saved, reopened and checked the pixels and settings. The first prompt produced two acceptable edits in 0/4 layouts. A short slider menu improved that to 3/4. On the miss it proposed Warmth again. Sorting names independently of screen position brought the same layouts to 4/4 plus two new passes. One sentence and one editor cannot establish general accuracy.
+
+For supported label-only local planners, a guided change can use this short menu. Other tasks receive the general proposal format. Known contradictory control names or directions can cause a handoff. Explicit clauses get independent context. Open-ended tasks carry up to four previous suggestions. No model can accept an edit.
+
+```sh
+./scripts/offline ./scripts/isolated python -m lab.guide
+./scripts/offline ./scripts/llama -- ./scripts/isolated python -m lab.guide \
+  --config configs/chat-private.toml --seed 1602
+```
+
 ### Ollama
 
 The Ollama adapter uses native `/api/show` and `/api/chat` with JSON format constraints. Only a local loopback port is supported. Use an **independent local server** with cloud features disabled and a previously downloaded model. Check the model digest when replicating experiments. A tag can move. The IP-blocked launcher and the private practice bar exclude even loopback TCP. The following lab command therefore uses a separate network setting.

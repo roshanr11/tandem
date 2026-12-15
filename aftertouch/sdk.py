@@ -103,6 +103,10 @@ class Client:
     async def halt(self, reason="stop", *, cue_ns: int | None = None):
         return await self.send(p.Halt(reason=reason, cue_ns=cue_ns))
 
+    async def apply_step(self, token: str) -> dict:
+        """Bind a distinct local click to the complete displayed guide edit."""
+        return await self.send(p.ApplyStep(token=token))
+
     async def answer(self, nonce: str, accept: bool):
         return await self.send(p.Answer(nonce=nonce, accept=accept))
 

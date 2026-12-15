@@ -18,7 +18,7 @@ from ..types import Frame, Proposal, Refused
 from . import dials
 from .base import Capabilities, ModelError, Request, decode, strict_json
 from .chat import PROTOCOLS, ChatProtocol
-from .format import DIRECTIONS, LOCAL_DIRECTIONS, SCHEMA, STRICT, View, pack
+from .format import DIRECTIONS, GUIDE_DIRECTIONS, LOCAL_DIRECTIONS, SCHEMA, STRICT, View, pack
 from .selection import Menu, classification
 
 MAX_RESPONSE = 1024 * 1024
@@ -215,6 +215,10 @@ class Vision:
 
     def _request(self, view: View, menu: Menu | None = None):
         directions = DIRECTIONS if self.mode == "responses" else LOCAL_DIRECTIONS
+        if view.guided:
+            directions = GUIDE_DIRECTIONS
+            if not self.labels_only:
+                directions += " For a clearly visible unlabeled control you can annotate a point in image pixels from top left."
         prompt = (
             directions
             if not self.labels_only
@@ -428,6 +432,13 @@ class Vision:
                     menu = await asyncio.to_thread(
                         dials.menu, request, self.side, self.labels_only, guidance=guidance
                     )
+                    view = menu.view
+                elif (
+                    self.capabilities.local
+                    and self.labels_only
+                    and (not self.protocol or self.protocol.output == "schema")
+                    and (menu := dials.guided_change(request)) is not None
+                ):
                     view = menu.view
                 else:
                     view = await asyncio.to_thread(pack, request, self.side, self.labels_only)

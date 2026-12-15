@@ -26,6 +26,7 @@ from .policy import (
     Reviews,
     Verdict,
     assess,
+    control_snapshot,
     movable_button,
     resolve,
 )
@@ -271,6 +272,23 @@ class Session:
 
     def _offer_frame(self, frame: Frame):
         self.actions.refresh(frame)
+        if self.step and self.step.edit:
+            edit = self.step.edit
+            if (
+                self.clock.now() >= edit.expires_ns
+                or self.desktop.fence != edit.fence
+                or self.gate.epoch != edit.epoch
+                or control_snapshot(frame) != edit.binding
+            ):
+                # A later return to the old values cannot resurrect consent.
+                self._set_step(
+                    replace(
+                        self.step,
+                        edit=None,
+                        advice="This preview changed or expired. Check the step again.",
+                    )
+                )
+                self.trace.add("suggestion_retired", self.gate.epoch, frame=frame.seq)
         if self._prepared and self._prepared.scene != self.timeline.scene:
             self._prepared = None
             self.trace.add("draft_changed", self.gate.epoch, frame=frame.seq)
@@ -1856,8 +1874,11 @@ class Session:
         request = replace(
             self._request(guide.current, observed),
             guided=True,
-            history=guide.history,
+            # Independent clauses get a clean observation. Carry suggestions
+            # only when continuing the same open-ended goal.
+            history=guide.history if len(guide.parts) == 1 else (),
             last_target="",
+            last_change="",
         )
         proposal = await self._plan(request, ticket.epoch)
         self.actions._check(ticket)
@@ -1879,7 +1900,13 @@ class Session:
                 raise Refused("I need one visible, available control.")
             if target is None and (not proposal.point or proposal.target):
                 raise Refused("I couldn't identify one matching control.")
-        advice, model = guidance.advice(proposal, target)
+        conflict = guidance.mismatch(guide.current, proposal, target, latest)
+        if conflict:
+            target = None
+            usable = False
+            advice, model = "I couldn't match that change. Which visible slider do you mean?", False
+        else:
+            advice, model = guidance.advice(proposal, target)
         if target:
             # Show a locally rendered cue only. The planner cannot supply
             # the approval label or the values bound to an edit.
@@ -2059,7 +2086,10 @@ class Session:
             if self._draft:
                 self._draft.cancel()
                 self._draft = None
-            if self._active and s.SHOW.search(s.clause(self.goal)) and s.content(self.goal) is None:
+            if self._active and (
+                guidance.is_guide(self.goal)
+                or (s.SHOW.search(s.clause(self.goal)) and s.content(self.goal) is None)
+            ):
                 await self.stop("cancel")
             self.desktop.overlay.clear()
             self._prepared = None

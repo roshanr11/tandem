@@ -14,6 +14,10 @@ Use the Linux practice editor. Press **F2**, type `Show me saturation`, then Ret
 
 On Mac, use an expendable window that exposes a named AX control. Select it, leave edit toggles off, then **Connect to teach**. Ask `Show me Document` in TextEdit if the area exposes that label. A question or refusal is appropriate when the app uses a different accessible name.
 
+### Make two decisions, one at a time
+
+In the Linux picture editor, choose **Connect**. Select **Allow edits** if you want to try approving a change. Choose **Guide** or press Alt G, type `make it warmer then bring out the colors`, and press Return. Check that Warmth is outlined. Nothing has changed. **Apply once** accepts exactly the displayed edit. **Next step** asks for the second suggestion. You can also work manually in teaching mode. If you take over an editing session, a fresh request is needed after Resume.
+
 ## 3. Write across two windows
 
 The Linux runner opens two new Mousepad processes in a fresh temporary directory. From your shell run

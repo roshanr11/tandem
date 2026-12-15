@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import protocol
 from .config import load
+from .guidance import plain
 from .ipc import serve
 from .policy import Grant
 from .sdk import Client
@@ -193,6 +194,14 @@ async def shell(args):
             async for m in client.events():
                 if m.event == "state" and m.data["phase"] in ("paused", "disconnected"):
                     print(m.data["message"], flush=True)
+                elif m.event == "guide" and m.data.get("active"):
+                    # CLI guidance is advisory. Never echo or accept a review token.
+                    source = "Model suggestion" if m.data["from_model"] else "Guide"
+                    print(
+                        f"{source} · step {m.data['number']} · " + plain(m.data["advice"]),
+                        flush=True,
+                    )
+                    print("Try “next step”, “check again” or “end guide”.", flush=True)
 
         reader = asyncio.StreamReader(limit=8192)
         transport, _ = await asyncio.get_running_loop().connect_read_pipe(

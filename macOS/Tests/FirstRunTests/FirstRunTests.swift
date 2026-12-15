@@ -12,7 +12,7 @@ import XCTest
 /// contributor's desktop. No grant prompts, simulated human input or captures
 /// of the display. Logs consist only of test milestones and permission flags.
 final class FirstRunTests: XCTestCase {
-  @MainActor private func until(_ predicate: () -> Bool) async throws {
+  @MainActor func until(_ predicate: () -> Bool) async throws {
     let end = ContinuousClock.now + .seconds(12)
     while !predicate() {
       guard ContinuousClock.now < end else { throw FlowError.unavailable }

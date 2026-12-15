@@ -375,7 +375,7 @@ def main():
     app.setStyleSheet(STYLE)
     win = Editor(args.document, args.seed, args.audit, args.render_delay, args.labels)
     if args.staged:
-        win.setGeometry(108, 24, 1224, 700)
+        win.setGeometry(108, 24, 1224, 646)
     win.show()
     win.activateWindow()
     app.exec()

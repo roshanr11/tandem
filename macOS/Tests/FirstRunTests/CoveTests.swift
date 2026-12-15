@@ -1,0 +1,130 @@
+import AppKit
+import BarCore
+import XCTest
+
+@testable import Aftertouch
+@testable import Cove
+
+extension FirstRunTests {
+  func testCoveExportIsANewImage() throws {
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Art/Point-Reyes.png")
+    let sample = try Photo(url: file)
+    XCTAssertEqual(sample.original.extent.size, CGSize(width: 960, height: 600))
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let output = folder.appendingPathComponent("Cove.png")
+    let grade = Grade(saturation: 10, exposure: -1, warmth: 5)
+    try sample.export(grade, to: output)
+    let bytes = try Data(contentsOf: output)
+    let reopened = try Photo(url: output)
+    XCTAssertEqual(reopened.original.extent, sample.original.extent)
+    XCTAssertThrowsError(try sample.export(Grade(), to: output))
+    XCTAssertTrue(try Data(contentsOf: output) == bytes)
+    let preview = try reopened.render(Grade())
+    let original = try sample.render(Grade())
+    let source = try XCTUnwrap(original.dataProvider?.data) as Data
+    let edited = try XCTUnwrap(preview.dataProvider?.data) as Data
+    XCTAssertFalse(source == edited)
+  }
+
+  @MainActor func testDisposableCove() async throws {
+    let env = ProcessInfo.processInfo.environment
+    guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
+      env["RUNNER_OS"] == "macOS", env["TANDEM_TEXTEDIT_CHECK"] == "1",
+      let app = env["TANDEM_COVE_APP"], let runtime = env["AFTERTOUCH_PYTHON"]
+    else { throw XCTSkip("Reserved for a disposable hosted Mac") }
+    _ = NSApplication.shared
+    let studio = Studio(runtime: runtime)
+    defer { studio.quit() }
+    guard studio.screenAccess && studio.readAccess else {
+      XCTAssertFalse(studio.canStart)
+      throw XCTSkip("No existing grants. Did not ask for access.")
+    }
+    let config = NSWorkspace.OpenConfiguration()
+    config.createsNewApplicationInstance = true
+    config.addsToRecentItems = false
+    config.promptsUserIfNeeded = false
+    let bundle = "org.tandem.computeruse.cove"
+    let before = NSRunningApplication.runningApplications(withBundleIdentifier: bundle)
+    let editor = try await NSWorkspace.shared.openApplication(
+      at: URL(fileURLWithPath: app), configuration: config)
+    guard editor.bundleIdentifier == bundle,
+      !before.contains(where: { $0.processIdentifier == editor.processIdentifier })
+    else { throw FlowError.refused }
+    defer { editor.terminate() }
+    try await until { editor.isFinishedLaunching && editor.isActive }
+    print("Mac check | opened bundled Cove with the disposable illustration")
+    var target: Choice?
+    for _ in 0..<24 {
+      let rows = try await Choice.list().filter {
+        $0.bundle == bundle && $0.pid == editor.processIdentifier
+          && $0.title == "Point Reyes — Cove"
+      }
+      if rows.count == 1, let row = rows.first, let previous = target,
+        previous.id == row.id, previous.bounds == row.bounds
+      {
+        target = row
+        break
+      }
+      target = rows.count == 1 ? rows.first : nil
+      try await Task.sleep(for: .milliseconds(250))
+    }
+    let choice = try XCTUnwrap(target)
+    let inspector = Inspection(choice: choice, allowText: false)
+    func sliders() throws -> [String: Double] {
+      let fields = try inspector.inspect().fields.filter { $0.role == "slider" }
+      var readings: [String: Double] = [:]
+      for item in fields {
+        guard readings[item.name] == nil, let value = item.value else { throw FlowError.invalid }
+        readings[item.name] = value
+      }
+      return readings
+    }
+    let initial = try sliders()
+    guard initial == ["Warmth": 0, "Exposure": 0, "Saturation": 0] else {
+      print("Mac check | unexpected slider set | count \(initial.count)")
+      throw FlowError.lost
+    }
+    print("Mac check | found three named sliders")
+    studio.choices = [choice]
+    studio.selected = choice.id
+    studio.sliders = true
+    studio.connect()
+    try await until { studio.ready && !studio.teaching }
+    print("Mac check | connected Cove with only slider permission")
+    func ask(_ command: String) {
+      studio.editDraft(command)
+      studio.typeCommand()
+    }
+    ask("Help me make it warmer then bring out the colors")
+    try await until { studio.guide != nil && studio.phase == .ready }
+    let first = try XCTUnwrap(studio.guide)
+    XCTAssertEqual(first.edit, "Warmth  0 → 1")
+    XCTAssertTrue(try sliders() == initial)
+    print("Mac check | guide displayed without changing the editor")
+    studio.applyStep(first)
+    try await until { studio.guide?.applied == true }
+    XCTAssertTrue(try sliders() == ["Warmth": 1, "Exposure": 0, "Saturation": 0])
+    studio.advanceGuide("next step")
+    try await until { studio.guide?.number == 2 && studio.phase == .ready }
+    let second = try XCTUnwrap(studio.guide)
+    XCTAssertEqual(second.edit, "Saturation  0 → 1")
+    studio.applyStep(second)
+    try await until { studio.guide?.applied == true }
+    let both = try sliders()
+    XCTAssertTrue(both == ["Warmth": 1, "Exposure": 0, "Saturation": 1])
+    print("Mac check | two independently approved slider edits verified")
+    ask("raise exposure by one")
+    try await until { studio.detail.contains("Exposure 0") }
+    XCTAssertEqual(try sliders()["Exposure"], 1)
+    ask("restore exposure")
+    try await until { studio.detail.contains("back to") }
+    XCTAssertTrue(try sliders() == both)
+    studio.disconnect()
+    XCTAssertTrue(studio.sharingScope.isEmpty)
+    print("Mac check | selective exposure restore preserved both edits")
+  }
+}

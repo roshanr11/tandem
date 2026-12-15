@@ -1,0 +1,179 @@
+"""Operate the real practice bar from outside Qt and verify the reopened image.
+
+This is an isolated test participant. Only app-visible buttons are pressed.
+It has no access to an approval token, the model or a dispatch API.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import time
+from pathlib import Path
+
+from aftertouch.config import Profile, load
+
+from .environment import Driver, editor, require_isolated, save_reopen, wait_until
+from .score import verify
+from .studio import Desk, application
+
+REQUEST = "make it warmer then bring out the colors"
+
+
+async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0):
+    require_isolated()
+    app = application()
+    desk = Desk(app)
+    d = Driver()
+    if capture:
+        await asyncio.to_thread(capture.mkdir, mode=0o700, parents=True, exist_ok=False)
+    calls = []
+    times = []
+    start = time.monotonic()
+
+    async def picture(name):
+        await asyncio.sleep(0.08 + pace)
+        if capture:
+            screen = app.primaryScreen().grabWindow(0)
+            if not screen.save(str(capture / f"{name}.png")):
+                raise OSError("The practice desktop could not be recorded.")
+
+    async def click(widget):
+        if not widget.isVisible() or not widget.isEnabled():
+            raise ValueError("The required user action is unavailable.")
+        pos = widget.mapToGlobal(widget.rect().center())
+        d.click(pos.x(), pos.y())
+        await asyncio.sleep(0.05)
+
+    async with editor(seed, staged=True) as trial:
+        task = asyncio.create_task(desk.practice(trial, profile))
+        try:
+            await wait_until(lambda: desk.pump or task.done(), 8)
+            if task.done():
+                await task
+            p = desk.panel
+            await wait_until(p.delegate.hasFocus)
+            await click(p.delegate)
+            await wait_until(lambda: desk.attached and p.active == "teaching")
+            await click(p.delegate)
+            await wait_until(lambda: p.active == "ready")
+            await click(p.guide)
+            await wait_until(lambda: p.guide.isChecked() and p.entry.hasFocus())
+            for ch in REQUEST:
+                d.key("space" if ch == " " else ch)
+                if pace:
+                    await asyncio.sleep(0.03)
+            await wait_until(lambda: p.entry.text() == REQUEST)
+            await picture("goal")
+            anchor = p.stop.mapToGlobal(p.stop.rect().center())
+            d.key("Return")
+
+            def posts():
+                return sum(e.kind == "dispatch" for e in desk.session.trace.snapshot())
+
+            for step, control in enumerate(("Warmth", "Saturation")):
+                before = time.monotonic()
+                await wait_until(
+                    lambda step=step: (
+                        (
+                            p.guide_box.isVisible()
+                            and p.active == "ready"
+                            and p.step_count.text() == f"Step {step + 1} of 2"
+                            and p.again.isVisible()
+                        )
+                        or p.active == "paused"
+                    ),
+                    profile.settings().planner_seconds + 5,
+                )
+                times.append(round((time.monotonic() - before) * 1000, 2))
+                await picture(f"step-{step + 1}")
+                if p.stop.mapToGlobal(p.stop.rect().center()) != anchor:
+                    raise AssertionError("Stop moved during review")
+                if posts() != step:
+                    raise AssertionError("Input preceded local review")
+                if not p.apply.isVisible() or p.change.text() != f"{control}  0 → 1":
+                    raise AssertionError(
+                        f"Expected a one-step {control} preview. Edit was withheld."
+                    )
+                await click(p.apply)
+                await wait_until(
+                    lambda: (
+                        p.guide_box.isVisible() and not p.again.isVisible() and p.active == "ready"
+                    )
+                )
+                if posts() != step + 1:
+                    raise AssertionError("Expected a single observed dispatch")
+                calls.append(control)
+                await picture(f"verified-{step + 1}")
+                await click(p.advance)
+            await wait_until(lambda: not p.guide_box.isVisible())
+            await click(p.delegate)
+            await wait_until(lambda: p.active == "teaching")
+            handed = time.monotonic_ns()
+            await picture("handoff")
+            await save_reopen(trial)
+            await picture("reopened")
+            expected = {"Warmth": 1, "Saturation": 1, "Exposure": 0}
+            evidence = verify(trial.document, trial.audit, expected, handed, handed)
+            checks = {
+                k: evidence["checks"][k]
+                for k in (
+                    "properties",
+                    "image",
+                    "saved",
+                    "reopened",
+                    "no_global_undo",
+                    "no_secondary",
+                )
+            }
+            edits = [
+                event
+                for row in trial.audit.read_text().splitlines()
+                if (event := json.loads(row))["kind"] == "change" and event["t"] < handed
+            ]
+            checks["only_reviewed_edits"] = [e["name"] for e in edits] == calls and posts() == 2
+            checks["painted"] = not evidence["unpainted_changes"]
+            requests = desk.session.usage["requests"]
+            await click(p.leave)
+            await asyncio.wait_for(task, 4)
+            checks["disconnected"] = desk.closed and not desk.session.grants
+            return {
+                "seed": seed,
+                "request": REQUEST,
+                "input": "private X11 keyboard and mouse",
+                "profile": profile.planner.adapter,
+                "model": profile.planner.model,
+                "requests": requests,
+                "approved": calls,
+                "checks": checks,
+                "settings": evidence["settings"],
+                "observed_wait_ms": times,
+                "elapsed_s": round(time.monotonic() - start, 3),
+                "passed": all(checks.values()),
+            }
+        finally:
+            desk.action("leave")
+            await task
+            d.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("configs/offline.toml"))
+    parser.add_argument("--seed", type=int, default=48)
+    parser.add_argument(
+        "--capture", type=Path, help="Write the fresh, isolated practice desktop only"
+    )
+    parser.add_argument(
+        "--pace", type=float, default=0, help="Pause after each user decision in seconds"
+    )
+    opts = parser.parse_args()
+    result = asyncio.run(check(load(opts.config), opts.seed, opts.capture, opts.pace))
+    print(json.dumps(result, indent=2))
+    if not result["passed"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

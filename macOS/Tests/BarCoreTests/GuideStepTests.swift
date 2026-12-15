@@ -13,7 +13,7 @@ final class GuideStepTests: XCTestCase {
     let step = try XCTUnwrap(GuideStep(valid))
     XCTAssertEqual(step.heading, "Step 1 of 2")
     XCTAssertFalse(step.last)
-    XCTAssertEqual(GuideStep.request("  Lift the shadows "), "Guide me through Lift the shadows")
+    XCTAssertEqual(GuideStep.request("  Lift the shadows "), "Help me Lift the shadows")
     XCTAssertEqual(GuideStep.request("How do I crop this?"), "How do I crop this?")
     XCTAssertEqual(GuideStep.request("please help me edit this"), "please help me edit this")
     XCTAssertEqual(GuideStep.request(" "), "")

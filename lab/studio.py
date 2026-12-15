@@ -205,6 +205,8 @@ class Desk:
                 self.generation += 1
                 p.hint.clear()
                 self.exit.set()
+        elif kind == "guide":
+            p.show_step(data)
         elif kind == "microphone":
             p.mic.set_mic(not data["muted"], self.synthetic)
         elif kind == "transcript":
@@ -250,6 +252,8 @@ class Desk:
             self.generation += 1
             self.composing = True
             if s.actions.continuous and s.actions.moving:
+                s.composing(time.monotonic_ns())
+            elif s.step and s.step.edit:
                 s.composing(time.monotonic_ns())
             elif s.phase == Phase.WORKING:
                 self.schedule(s.finish_brake(s.brake_now("correction")))
@@ -358,6 +362,14 @@ class Desk:
     async def settle(self, receipt, generation):
         answer = await self.session.finish_brake(receipt)
         if self.generation == generation and answer.message != "Superseded":
+            self.show_result(answer)
+
+    async def apply_step(self, token, generation):
+        s = self.session
+        if not s or self.exit.is_set() or generation != self.generation or not self.attached:
+            return
+        answer = await s.apply_step(token)
+        if generation == self.generation:
             self.show_result(answer)
 
     async def submit(self, text, generation, now):
@@ -477,6 +489,14 @@ class Desk:
             elif not self.loading and self.model:
                 self.loading = True
                 self.schedule(self.listen())
+            return
+        if name == "apply":
+            if not s.step or not s.step.edit or self.panel.dirty or self.composing or s.gate.paused:
+                self.panel.message("Check the current step again.")
+                return
+            self.generation += 1
+            self.focus(self.editor_id)
+            self.schedule(self.apply_step(value, self.generation))
             return
         if name == "brake":
             name, value = "command", "pause"

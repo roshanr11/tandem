@@ -51,6 +51,7 @@ struct Destination {
   @Published var seconds = 0
   @Published var pace: Double = 0.26
   @Published var connecting = false
+  @Published var openingExample = false
   @Published var consent: String?
   @Published var destination = Destination(
     name: "Local commands", location: "On this Mac", remote: false)
@@ -123,7 +124,7 @@ struct Destination {
   var ready: Bool { phase != .disconnected && !connecting }
   var target: Choice? { choices.first { $0.id == selected } }
   var canStart: Bool {
-    phase == .disconnected && !connecting && practice == nil && link == nil
+    phase == .disconnected && !connecting && !openingExample && practice == nil && link == nil
       && readAccess && screenAccess && target != nil && setupProblem == nil
   }
   var timeLeft: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
@@ -234,8 +235,67 @@ struct Destination {
     if !readAccess { detail = "Allow Accessibility for window checks. Then come back here." }
   }
 
+  /// Launch only the bundled, separate editor with its original illustration.
+  /// Never connect, enable input, request permission or read a previous image.
+  func openExample() {
+    guard !ready, !connecting, !openingExample, practice == nil else { return }
+    let url = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/Cove.app")
+    guard Bundle(url: url)?.bundleIdentifier == "org.tandem.computeruse.cove" else {
+      detail = "The practice editor is missing. Rebuild the app."
+      return
+    }
+    openingExample = true
+    let ticket = UUID()
+    choiceToken = ticket
+    choices = []
+    selected = ""
+    secondary = ""
+    sliders = false
+    plainText = false
+    detail = "Opening a fresh copy of Point Reyes…"
+    Task {
+      defer { openingExample = false }
+      do {
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        config.addsToRecentItems = false
+        let editor = try await NSWorkspace.shared.openApplication(at: url, configuration: config)
+        guard choiceToken == ticket, !ready, !connecting, practice == nil else { return }
+        checkAccess()
+        guard screenAccess else {
+          detail = "Point Reyes is open. Allow Screen Recording when you want to select the window."
+          return
+        }
+        var last: Choice?
+        for _ in 0..<18 {
+          let windows = try await Choice.list().filter {
+            $0.pid == editor.processIdentifier && $0.bundle == "org.tandem.computeruse.cove"
+              && $0.title == "Point Reyes — Cove"
+          }
+          guard choiceToken == ticket, !ready, !connecting, practice == nil else { return }
+          if windows.count == 1, let choice = windows.first, let candidate = last,
+            candidate.id == choice.id, candidate.bounds == choice.bounds
+          {
+            choices = windows
+            selected = choice.id
+            detail =
+              readAccess
+              ? "Connect to teach, then try “Show me saturation”."
+              : "Allow Accessibility to check the slider names before connecting."
+            return
+          }
+          last = windows.count == 1 ? windows.first : nil
+          try await Task.sleep(for: .milliseconds(240))
+        }
+        if choiceToken == ticket { detail = "Refresh windows, then choose Point Reyes." }
+      } catch {
+        if choiceToken == ticket { detail = "Check Cove and refresh the window list." }
+      }
+    }
+  }
+
   func choose() {
-    guard !ready, !connecting, practice == nil else { return }
+    guard !ready, !connecting, !openingExample, practice == nil else { return }
     let ticket = UUID()
     choiceToken = ticket
     if !CGPreflightScreenCaptureAccess() {

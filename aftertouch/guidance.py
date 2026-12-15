@@ -31,6 +31,56 @@ LIMIT = 8
 LIFETIME = 45 * SECOND
 
 
+# Only for explicit, non-executing guidance. A word like "warmer" in
+# narration, a control name or a document never becomes a direct command.
+_GUIDED = (
+    (r"warmer|warm (?:it )?up|more golden", ("warmth", "temperature"), 1),
+    (r"cooler|cool down", ("warmth", "temperature"), -1),
+    (r"brighter|lighter|brighten|less dark", ("brightness", "exposure", "lightness"), 1),
+    (r"dimmer|darker|darken", ("brightness", "exposure", "lightness"), -1),
+    (
+        r"richer|more (?:colourful|colorful|vivid|vibrant)|colou?rs? pop|bring out the colou?rs?",
+        ("saturation", "vibrance"),
+        1,
+    ),
+    (
+        r"less (?:colourful|colorful|vivid|vibrant)|mute the colou?rs?",
+        ("saturation", "vibrance"),
+        -1,
+    ),
+    (r"louder|turn up the sound", ("volume", "gain"), 1),
+    (r"quieter|turn down the sound", ("volume", "gain"), -1),
+    (r"bigger|larger", ("size", "font size", "zoom"), 1),
+    (r"smaller", ("size", "font size", "zoom"), -1),
+)
+
+
+def slider_hints(words: str, frame: Frame) -> list[tuple[Control, int]]:
+    return [
+        (c, direction)
+        for pattern, labels, direction in _GUIDED
+        if re.search(r"\b(?:" + pattern + r")\b", words)
+        for c in frame.controls
+        if c.enabled and c.role == Role.SLIDER and c.name.casefold() in labels
+    ]
+
+
+def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
+    """Local knowledge can veto a contradictory cue. Never auto-correct it."""
+    if not c or c.role != Role.SLIDER or s.content(text) is not None:
+        return False
+    words = s.clause(text)
+    named = s.slider_names(words, frame)
+    if named:
+        return named != [c.name]
+    matches = slider_hints(words, frame)
+    return bool(matches) and (
+        len(matches) != 1
+        or c != matches[0][0]
+        or (p.op == Op.ADJUST and p.amount * matches[0][1] <= 0)
+    )
+
+
 def is_guide(text: str) -> bool:
     return bool(START.match(text)) or s.normal(text) in NEXT | REFRESH | END
 
