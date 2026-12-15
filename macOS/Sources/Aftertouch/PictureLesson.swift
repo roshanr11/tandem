@@ -17,6 +17,18 @@ import SwiftUI
   var onError: (() -> Void)?
   @Published private(set) var grade = Grade()
   @Published private(set) var image: NSImage
+  struct Comparison {
+    let id: UUID
+    let proposal: PictureProposal
+    let image: NSImage
+    let revision: UInt64
+    let fence: Int
+  }
+  @Published private(set) var comparison: Comparison?
+  @Published private(set) var showingPreview = false
+  private var pending: Task<Void, Never>?
+  private var candidate = UUID()
+  var displayed: NSImage { showingPreview ? comparison?.image ?? image : image }
   @Published private(set) var highlighted: PictureControl?
   @Published private(set) var gold = false
   @Published private(set) var large = false
@@ -36,14 +48,19 @@ import SwiftUI
         height: PictureControl.row * PictureControl.allCases.count))
   }
 
-  init(url: URL) throws {
-    let photo = try Photo(url: url)
-    renderer = PhotoRenderer(photo)
-    let frame = try photo.render(Grade())
-    let digest = try PhotoRenderer.fingerprint(frame)
-    let source = NSImage(cgImage: frame, size: .zero)
-    controls = PictureSurface(original: digest)
-    originalHash = digest
+  init(url: URL) async throws {
+    // Reading and decoding, warming Core Image, the first render and the
+    // digest all stay off the button's actor. Only NSImage needs AppKit.
+    let worker = try await Task.detached(priority: .userInitiated) {
+      PhotoRenderer(try Photo(url: url))
+    }.value
+    try Task.checkCancellation()
+    guard let sample = await worker.checked(Grade()) else { throw ImageProblem.unreadable }
+    try Task.checkCancellation()
+    let source = NSImage(cgImage: sample.image, size: .zero)
+    renderer = worker
+    controls = PictureSurface(original: sample.fingerprint)
+    originalHash = sample.fingerprint
     original = source
     image = source
   }
@@ -69,7 +86,56 @@ import SwiftUI
     if revision != before { updatePreview() }
   }
 
+  /// A local illustration of a proposed change. No call to move, apply,
+  /// publish, or the session. The observed picture is always the real one.
+  func prepareComparison(_ proposal: PictureProposal?, gate: Interlock) {
+    discardComparison()
+    let fence = gate.fence
+    guard let proposal, !closed, gate.active, !gate.isHeld, !gate.adjusting,
+      controls.canPreview(proposal, fence: fence)
+    else { return }
+    var target = grade
+    switch proposal.control {
+    case .saturation: target.saturation = proposal.after
+    case .exposure: target.exposure = proposal.after
+    case .warmth: target.warmth = proposal.after
+    }
+    let version = revision
+    let id = candidate
+    let renderer = self.renderer
+    pending = Task { [weak self, target] in
+      guard !Task.isCancelled, let sample = await renderer.checked(target),
+        !Task.isCancelled, let self, !self.closed, self.candidate == id,
+        self.revision == version, self.complete, gate.fence == fence, gate.active
+      else { return }
+      self.comparison = Comparison(
+        id: id, proposal: proposal,
+        image: NSImage(cgImage: sample.image, size: .zero),
+        revision: version, fence: fence)
+    }
+  }
+
+  func discardComparison() {
+    pending?.cancel()
+    pending = nil
+    candidate = UUID()
+    if showingPreview { showingPreview = false }
+    if comparison != nil { comparison = nil }
+  }
+
+  func compare(_ sample: Comparison, gate: Interlock) {
+    guard comparison?.id == sample.id else { return }
+    guard !closed, gate.active, !gate.isHeld, !gate.adjusting, gate.fence == sample.fence,
+      revision == sample.revision, complete
+    else {
+      discardComparison()
+      return
+    }
+    showingPreview.toggle()
+  }
+
   private func updatePreview() {
+    discardComparison()
     grade = Grade(
       saturation: controls[.saturation], exposure: controls[.exposure],
       warmth: controls[.warmth])
@@ -158,6 +224,7 @@ import SwiftUI
   }
 
   func close() {
+    discardComparison()
     controls.close()
     closed = true
     onError = nil
@@ -214,19 +281,55 @@ struct PictureCard: View {
   var body: some View {
     VStack(spacing: 6) {
       HStack(spacing: 14) {
-        Image(nsImage: lesson.image).resizable().aspectRatio(contentMode: .fit)
+        Image(nsImage: lesson.displayed).resizable().aspectRatio(contentMode: .fit)
           .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-          .accessibilityLabel("Point Reyes at sunset, a practice copy.")
+          .overlay(alignment: .topLeading) {
+            if lesson.showingPreview, let sample = lesson.comparison {
+              Text("Preview · \(sample.proposal.control.rawValue) \(sample.proposal.after)")
+                .font(.callout.bold()).monospacedDigit()
+                .foregroundStyle(Color.honey)
+                .padding(.horizontal, 9).padding(.vertical, 5)
+                .background(.black.opacity(0.85), in: Capsule())
+                .padding(7).allowsHitTesting(false)
+            }
+          }
+          .accessibilityLabel(
+            lesson.showingPreview
+              ? "Preview of Point Reyes. The original is unchanged."
+              : "Point Reyes at sunset, a practice copy.")
         VStack(spacing: 0) {
           ForEach(PictureControl.allCases, id: \.self) { key in slider(key) }
         }.background(BarRegion { lesson.rows = $0 })
       }
       HStack(spacing: 8) {
         Image(systemName: "lock.shield").foregroundStyle(Color.sea)
-        Text("Only this picture. Resets on disconnect.")
-          .foregroundStyle(.white.opacity(studio.contrast ? 1 : 0.8))
-          .fixedSize(horizontal: false, vertical: true)
+        Text(
+          lesson.showingPreview
+            ? "Preview only. No edit applied." : "Only this picture. Resets on disconnect."
+        )
+        .foregroundStyle(.white.opacity(studio.contrast ? 1 : 0.8))
+        .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
+        if let sample = lesson.comparison {
+          Button {
+            studio.comparePicture(sample)
+          } label: {
+            Label(
+              lesson.showingPreview ? "Show current" : "Preview",
+              systemImage: lesson.showingPreview ? "eye.slash" : "eye")
+          }
+          .id(sample.id)
+          .buttonStyle(ActionButton(tint: lesson.showingPreview ? .honey : .clear, compact: true))
+          .fixedSize()
+          .accessibilityIdentifier("picture.compare")
+          .accessibilityLabel(
+            lesson.showingPreview
+              ? "Show current picture"
+              : "Preview \(sample.proposal.control.rawValue) at \(sample.proposal.after)"
+          )
+          .help("Switch views without applying the suggestion.")
+          .disabled(studio.draft.active || (studio.phase != .ready && studio.phase != .listening))
+        }
         Button("Reset") {
           studio.touchPicture()
           lesson.reset()

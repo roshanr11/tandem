@@ -110,9 +110,20 @@ extension FirstRunTests {
         ui.reportWaiting(for: action)
         throw error
       }
-      guard let node = match, ui.owned(node),
-        AXUIElementPerformAction(node, kAXPressAction as CFString) == .success
-      else { throw FlowError.refused }
+      guard let node = match, ui.owned(node) else {
+        print("Mac check | owner lost before \(action.rawValue)")
+        throw FlowError.refused
+      }
+      let result = AXUIElementPerformAction(node, kAXPressAction as CFString)
+      guard result == .success else {
+        // An AX timeout does not establish that the button was never pressed.
+        // Report it. Never press an action twice.
+        print(
+          "Mac check | press \(action.rawValue) returned \(result.rawValue) in \(start.duration(to: .now))"
+        )
+        ui.reportWaiting(for: action)
+        throw FlowError.refused
+      }
       print(
         "Mac check | release button \(action.rawValue) | wait and press \(start.duration(to: .now))"
       )

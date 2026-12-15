@@ -82,6 +82,8 @@ struct Destination {
   @Published var pace: Double = 0.26
   @Published var connecting = false
   @Published var openingExample = false
+  @Published private(set) var loadingPicture = false
+  private var preparation: Task<Void, Never>?
   @Published var consent: String?
   @Published var destination = Destination(
     name: "Local commands", location: "On this Mac", remote: false)
@@ -96,13 +98,20 @@ struct Destination {
   @Published var showingOptions = false {
     didSet {
       if !showingOptions { cancelModelCheck() }
+      if showingOptions && loadingPicture { cancelPicture() }
       if showingOptions && lesson != nil && gate.active { stop() }
     }
   }
   @Published var expanded = true
   @Published var dockTop = false
   @Published var review: ReviewCard?
-  @Published var guide: GuideStep?
+  @Published var guide: GuideStep? {
+    didSet {
+      if oldValue?.picture != guide?.picture || oldValue?.token != guide?.token {
+        lesson?.prepareComparison(guide?.picture, gate: gate)
+      }
+    }
+  }
   @Published var guideDraft = false
   private var replying = false
   var answerMode: Bool { guide?.question == true || (replying && draft.active) }
@@ -226,6 +235,15 @@ struct Destination {
   }
   var timeLeft: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
   var plannerInfo: PlannerInfo { PlannerInfo(profile) }
+  /// Keep the familiar name only when the child confirms the built-in adapter.
+  /// A remote session always displays the actual destination address.
+  var activePlannerName: String {
+    if remoteActive || destination.remote { return destination.location }
+    if profile == "offline", destination.name == "rules", destination.location == "in process" {
+      return plannerInfo.name
+    }
+    return destination.name
+  }
   var sharingScope: [Choice] { accepted }
   var setupProblem: String? {
     if let message = setup.problem(for: profile, key: providerKey) { return message }
@@ -410,19 +428,53 @@ struct Destination {
     if !readAccess { detail = "Allow Accessibility for window checks. Then come back here." }
   }
 
-  /// Launch only the bundled, separate editor with its original illustration.
-  /// Never connect, enable input, request permission or read a previous image.
   func startPicture() {
-    guard !ready, !connecting, practice == nil, !openingExample, !checkingModel,
-      !microphone, !enablingVoice, canTeachFromLabels, lesson == nil
-    else { return }
-    do {
-      let url = Bundle.main.bundleURL.appendingPathComponent(
-        "Contents/Helpers/Cove.app/Contents/Resources/Point-Reyes.png")
-      startPicture(try PictureLesson(url: url))
-    } catch {
-      detail = "Couldn't open the included picture. Rebuild the app."
+    let url = Bundle.main.bundleURL.appendingPathComponent(
+      "Contents/Helpers/Cove.app/Contents/Resources/Point-Reyes.png")
+    preparePicture { try await PictureLesson(url: url) }
+  }
+
+  func preparePicture(_ load: @escaping @MainActor () async throws -> PictureLesson) {
+    guard phase == .disconnected, !connecting, practice == nil, !openingExample,
+      !checkingModel, !showingOptions, !microphone, !enablingVoice, canTeachFromLabels,
+      lesson == nil, link == nil, setupProblem == nil, runtime != nil
+    else {
+      if phase == .disconnected, !openingExample {
+        detail = setupProblem ?? "Check the local setup and try again."
+      }
+      return
     }
+    let id = UUID()
+    choiceToken = id
+    loadingPicture = true
+    openingExample = true
+    detail = "Opening the practice picture on this Mac."
+    preparation = Task { [weak self] in
+      guard !Task.isCancelled else { return }
+      let picture = try? await load()
+      guard let self, self.choiceToken == id, self.loadingPicture, !Task.isCancelled else {
+        picture?.close()
+        return
+      }
+      self.loadingPicture = false
+      self.openingExample = false
+      self.preparation = nil
+      guard let picture else {
+        self.detail = "Couldn't open the included picture. Rebuild the app."
+        return
+      }
+      self.startPicture(picture)
+    }
+  }
+
+  func cancelPicture() {
+    guard loadingPicture else { return }
+    choiceToken = UUID()
+    preparation?.cancel()
+    preparation = nil
+    loadingPicture = false
+    openingExample = false
+    detail = "Cancelled. No picture connected."
   }
 
   func startPicture(_ picture: PictureLesson) {
@@ -449,6 +501,8 @@ struct Destination {
     intervene("takeover", ns: DispatchTime.now().uptimeNanoseconds)
   }
 
+  /// Launch only the bundled, separate editor with its original illustration.
+  /// Never connect, enable input, request permission or read a previous image.
   func openExample() {
     guard !ready, !connecting, !openingExample, practice == nil else { return }
     let url = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/Cove.app")
@@ -1278,6 +1332,7 @@ struct Destination {
   }
 
   private func beginComposition() {
+    lesson?.discardComparison()
     replying = guide?.question == true
     let ns = DispatchTime.now().uptimeNanoseconds
     voiceWindow.invalidate(at: ns)
@@ -1307,6 +1362,15 @@ struct Destination {
     draft.clear()
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     if gate.isHeld { detail = "Holding here. Say “there” or “keep going”." }
+  }
+
+  func comparePicture(_ sample: PictureLesson.Comparison) {
+    guard let lesson, ready, !teaching, !draft.active, review == nil,
+      phase == .ready || phase == .listening,
+      guide?.picture == sample.proposal, let current = lesson.comparison, current.id == sample.id
+    else { return }
+    lesson.compare(current, gate: gate)
+    announce(lesson.showingPreview ? "Preview only. No edit applied." : "Current picture.")
   }
 
   func applyStep(_ step: GuideStep) {
@@ -1466,7 +1530,9 @@ struct Destination {
   }
 
   func stop() {
-    if practice != nil {
+    if loadingPicture {
+      cancelPicture()
+    } else if practice != nil {
       endPractice()
     } else {
       intervene("stop", ns: DispatchTime.now().uptimeNanoseconds)
@@ -1564,6 +1630,7 @@ struct Destination {
   }
   func disconnect(_ message: String = "Disconnected. No capture or control.") {
     gate.disconnect()
+    cancelPicture()
     guide = nil
     guideDraft = false
     choiceToken = UUID()

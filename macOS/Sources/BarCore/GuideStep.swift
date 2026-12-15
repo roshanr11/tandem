@@ -14,6 +14,7 @@ public struct GuideStep: Equatable {
   public let reading: String
   public let edit: String
   public let token: String
+  public let picture: PictureProposal?
 
   public init?(_ data: [String: Any]) {
     guard data["active"] as? Bool == true,
@@ -47,6 +48,15 @@ public struct GuideStep: Equatable {
       else {
         return nil
       }
+    }
+    if let raw = data["picture"] {
+      guard !token.isEmpty,
+        let fields = raw as? [String: Any],
+        let picture = PictureProposal(fields, edit: edit)
+      else { return nil }
+      self.picture = picture
+    } else {
+      picture = nil
     }
     self.number = number
     self.total = total

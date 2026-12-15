@@ -69,6 +69,14 @@ public final class PictureControls {
     return receipt
   }
 
+  /// A proposed image must start from a rendered observation. Even a
+  /// round trip to the same slider values retires the original snapshot.
+  func canPreview(_ proposed: PictureProposal, fence: Int) -> Bool {
+    guard let observed = snapshots[proposed.frame] else { return false }
+    return observed.revision == revision && observed.fence == fence
+      && self[proposed.control] == proposed.before
+  }
+
   @discardableResult public func apply(_ request: Submission, gate: Interlock, visible: Bool) throws
     -> Bool
   {

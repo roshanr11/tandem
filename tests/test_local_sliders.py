@@ -210,7 +210,7 @@ async def test_real_fifo_guide_permission_and_selective_correction(tmp_path, mon
         assert connected["teaching"] and connected["muted"]
         s = service.session
         await send(p.Command(text="Help me make it warmer"))
-        assert not s.step.edit
+        assert not s.step.edit and "picture" not in s.step.event()
         assert s.desktop.overlay.mark.owner[0] == "Warmth"
         panel.settings["Warmth"] = 2
         await s.obs.until(lambda _: bool(s.step.reading), s.clock.now(), 2)
@@ -220,8 +220,13 @@ async def test_real_fifo_guide_permission_and_selective_correction(tmp_path, mon
         assert not s.teaching and not s.step
         await send(p.Command(text="Help me bring out the colors"))
         assert not panel.posts and s.step.edit
+        picture = s.step.event()["picture"]
+        assert isinstance(picture["frame"], int) and picture["frame"] > 0
+        assert picture == dict(frame=picture["frame"], name="Saturation", before=0, after=1)
+        assert s.step.edit.token not in repr(picture)
         apply = p.ApplyStep(token=s.step.edit.token)
         assert (await send(apply))["status"] == "verified"
+        assert "picture" not in s.step.event()
         assert (await send(apply))["status"] == "held"
         assert (await send(p.Command(text="raise exposure by one")))["status"] == "verified"
         assert (await send(p.Command(text="undo just exposure")))["status"] == "verified"

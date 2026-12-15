@@ -3,6 +3,40 @@ import XCTest
 @testable import BarCore
 
 final class PictureTests: XCTestCase {
+  func testPreviewNeedsALiveObservationAndMakesNoChange() throws {
+    let surface = PictureSurface(original: "original")
+    let preview = try XCTUnwrap(
+      PictureProposal(
+        ["frame": 1, "name": "Saturation", "before": 0, "after": 3],
+        edit: "Saturation  0 → 3"))
+    XCTAssertFalse(surface.canPreview(preview, fence: 2))
+    try surface.open()
+    XCTAssertFalse(surface.canPreview(preview, fence: 2))
+    func sample(_ seq: Int) throws -> PictureSurface.Reading {
+      try XCTUnwrap(surface.read(window: "0", sequence: seq, after: 0, fence: 2, immediate: false))
+    }
+    _ = try sample(1)
+    XCTAssertTrue(surface.canPreview(preview, fence: 2))
+    XCTAssertFalse(surface.canPreview(preview, fence: 3))
+    let wrong = try XCTUnwrap(
+      PictureProposal(
+        ["frame": 1, "name": "Saturation", "before": 2, "after": 3],
+        edit: "Saturation  2 → 3"))
+    XCTAssertFalse(surface.canPreview(wrong, fence: 2))
+    let checked = try sample(2)
+    XCTAssertNil(checked.receipt)
+    XCTAssertEqual(checked.values[.saturation], 0)
+    XCTAssertEqual(checked.digest, "original")
+    XCTAssertEqual(surface.revision, 0)
+    XCTAssertTrue(surface.move(.warmth, to: 1))
+    XCTAssertTrue(surface.move(.warmth, to: 0))
+    XCTAssertTrue(surface.publish("original", revision: surface.revision))
+    _ = try sample(3)
+    XCTAssertFalse(surface.canPreview(preview, fence: 2))
+    surface.close()
+    XCTAssertFalse(surface.canPreview(preview, fence: 2))
+  }
+
   func testAccessIsSpecificToSelectedSource() {
     var checks = [String]()
     func test(_ kind: String, _ result: Bool) -> Bool {

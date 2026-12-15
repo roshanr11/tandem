@@ -9,6 +9,43 @@ final class GuideStepTests: XCTestCase {
     "edit": "Warmth  6 → 7", "token": String(repeating: "a", count: 32),
   ]
 
+  func testLocalPictureMatchesTheExactDisplayedEdit() throws {
+    let fields: [String: Any] = ["frame": 4, "name": "Warmth", "before": 6, "after": 7]
+    func step(_ data: [String: Any]) -> GuideStep? {
+      var packet = valid
+      packet["picture"] = data
+      return GuideStep(packet)
+    }
+    let display = try XCTUnwrap(step(fields)?.picture)
+    XCTAssertEqual(display.control, .warmth)
+    XCTAssertEqual(display.before, 6)
+    XCTAssertEqual(display.after, 7)
+    XCTAssertEqual(display.frame, 4)
+    XCTAssertNil(GuideStep(valid)?.picture)
+    let invalid: [[String: Any]] = [
+      ["name": "Exposure"], ["name": "Warmth\n"], ["frame": 0], ["frame": true],
+      ["before": "6"], ["before": 6.1], ["after": 6], ["after": 8],
+      ["after": Double.infinity], ["image": "ignored"],
+    ]
+    for problem in invalid { XCTAssertNil(step(fields.merging(problem) { _, v in v })) }
+    for change in [
+      ["edit": "Warmth  6 → 8"], ["edit": "", "token": ""], ["edit": "Warmth  7 → 6"],
+    ] {
+      var altered = valid
+      altered["picture"] = fields
+      XCTAssertNil(GuideStep(altered.merging(change) { _, v in v }))
+    }
+    XCTAssertNil(
+      PictureProposal(
+        ["frame": 1, "name": "Exposure", "before": 0, "after": 4], edit: "Exposure  0 → 4"))
+    XCTAssertNil(
+      PictureProposal(
+        ["frame": 1, "name": "Warmth", "before": 0, "after": 6], edit: "Warmth  0 → 6"))
+    XCTAssertNil(
+      PictureProposal(
+        ["frame": 1, "name": "Exposure", "before": 0, "after": true], edit: "Exposure  0 → 1"))
+  }
+
   func testDisplaysProgressAndLiteralGoal() throws {
     let step = try XCTUnwrap(GuideStep(valid))
     XCTAssertEqual(step.heading, "Step 1 of 2")

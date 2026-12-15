@@ -42,6 +42,17 @@ final class FirstRunTests: XCTestCase {
     #endif
   }
 
+  @MainActor func testDisplayNameRequiresTheExpectedLocalAdapter() {
+    let studio = Studio(runtime: "/unused")
+    studio.destination = Destination(name: "rules", location: "in process", remote: false)
+    XCTAssertEqual(studio.activePlannerName, "Local commands")
+    studio.destination = Destination(name: "demo", location: "in process", remote: false)
+    XCTAssertEqual(studio.activePlannerName, "demo")
+    studio.destination = Destination(
+      name: "rules", location: "https://fixture.invalid", remote: true)
+    XCTAssertEqual(studio.activePlannerName, "https://fixture.invalid")
+  }
+
   func testCredentialLabelsStayOutOfWindowSelection() {
     for title in [
       "Saved passwords", "Credentials", "api_key", "Security tokens", "One-time code",

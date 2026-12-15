@@ -7,6 +7,41 @@ import XCTest
 @testable import Aftertouch
 
 extension FirstRunTests {
+  @MainActor func testDelayedPreparationAfterCancelIsInert() async throws {
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+        "Art/Point-Reyes.png")
+    for disconnect in [false, true] {
+      let late = try await PictureLesson(url: file)
+      let studio = Studio(runtime: "/unused")
+      defer { studio.quit() }
+      var proceed: CheckedContinuation<Void, Never>?
+      var finished = false
+      studio.preparePicture {
+        await withCheckedContinuation { proceed = $0 }
+        finished = true
+        return late
+      }
+      try await until { proceed != nil }
+      XCTAssertTrue(studio.openingExample && studio.loadingPicture)
+      XCTAssertNil(studio.lesson)
+      XCTAssertFalse(studio.ready || studio.connecting || studio.microphone)
+      studio.preparePicture {
+        XCTFail("Duplicate preparation")
+        return late
+      }
+      if disconnect { studio.disconnect() } else { studio.stop() }
+      proceed?.resume()
+      try await until { finished }
+      XCTAssertNil(studio.lesson)
+      XCTAssertTrue(studio.sharingScope.isEmpty)
+      XCTAssertFalse(studio.ready || studio.connecting || studio.microphone)
+      XCTAssertFalse(studio.openingExample || studio.loadingPicture)
+      late.move(.warmth, to: 1)
+      XCTAssertEqual(late.revision, 0)
+    }
+  }
+
   @MainActor func testInsideTandem() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -18,7 +53,7 @@ extension FirstRunTests {
       .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
         "Art/Point-Reyes.png")
     let sample = try Photo(url: file)
-    let lesson = try PictureLesson(url: file)
+    let lesson = try await PictureLesson(url: file)
     let studio = Studio(runtime: runtime)
     let panels = Panels(studio)
     let before = (AXIsProcessTrusted(), CGPreflightScreenCaptureAccess())
@@ -57,6 +92,7 @@ extension FirstRunTests {
     studio.startPicture(lesson)
     try await until { studio.ready && studio.teaching && lesson.rows?.window != nil }
     XCTAssertEqual(studio.sharingScope.count, 1)
+    XCTAssertEqual(studio.activePlannerName, "Local commands")
     XCTAssertTrue(try XCTUnwrap(studio.sharingScope.first).builtIn)
     XCTAssertFalse(studio.microphone || studio.canPark || studio.remoteActive)
     XCTAssertFalse(studio.readAccess || studio.screenAccess)
@@ -117,9 +153,30 @@ extension FirstRunTests {
     let preview = try XCTUnwrap(studio.guide)
     try await Task.sleep(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, 1)
+    try await until { lesson.comparison != nil }
+    let proof = try XCTUnwrap(lesson.comparison)
+    XCTAssertEqual(proof.proposal.control, .saturation)
     let illustration = try example()
+    studio.comparePicture(proof)
+    XCTAssertTrue(lesson.showingPreview)
+    try checkImage(Grade(warmth: 12))
+    XCTAssertEqual(lesson.revision, 1)
+    XCTAssertEqual(studio.guide, preview)
+    let expectedProof = NSImage(
+      cgImage: try sample.render(Grade(saturation: 1, warmth: 12)), size: .zero)
+    let seen = try XCTUnwrap(lesson.displayed.tiffRepresentation)
+    XCTAssertTrue(try seen == XCTUnwrap(expectedProof.tiffRepresentation))
+    studio.comparePicture(proof)
+    XCTAssertFalse(lesson.showingPreview)
+    XCTAssertTrue(lesson.displayed === lesson.image)
+    studio.comparePicture(proof)
     studio.applyStep(preview)
+    XCTAssertNil(lesson.comparison)
+    XCTAssertFalse(lesson.showingPreview)
     try await until { studio.guide?.applied == true && lesson.complete }
+    XCTAssertTrue(try seen == XCTUnwrap(lesson.displayed.tiffRepresentation))
+    studio.comparePicture(proof)
+    XCTAssertFalse(lesson.showingPreview)
     try checkImage(Grade(saturation: 1, warmth: 12))
     XCTAssertEqual(lesson.revision, 2)
     studio.applyStep(preview)
@@ -162,8 +219,24 @@ extension FirstRunTests {
     XCTAssertEqual(lesson.revision, settled + 1)
     print("Mac check | delayed cue, one fresh correction, stale choice ignored")
     studio.changePace(initialPace)
+    ask("Help me raise exposure by one")
+    try await until { lesson.comparison != nil && studio.phase == .ready }
+    let light = try XCTUnwrap(lesson.comparison)
+    XCTAssertEqual(light.proposal.control, .exposure)
+    let skipped = try XCTUnwrap(studio.guide)
+    studio.comparePicture(light)
+    try await Task.sleep(for: .milliseconds(250))
+    XCTAssertTrue(lesson.showingPreview)
+    let proposedLight = try example()
+    try checkImage(Grade(saturation: 2, warmth: 12))
+    XCTAssertEqual(lesson.revision, settled + 1)
     studio.touchPicture()
     lesson.move(.saturation, to: 5)
+    studio.comparePicture(light)
+    studio.applyStep(skipped)
+    XCTAssertNil(lesson.comparison)
+    XCTAssertFalse(lesson.showingPreview)
+    print("Mac check | preview matched approval, manual takeover retired the next preview")
     try await until { studio.phase == .paused && lesson.complete }
     try checkImage(Grade(saturation: 5, warmth: 12))
     XCTAssertEqual(lesson.revision, settled + 2)
@@ -187,6 +260,7 @@ extension FirstRunTests {
     // PNG compression and disk IO stay out of the live session.
     try save(illustration, name: "inside-tandem")
     try save(readings, name: "inside-readings")
+    try save(proposedLight, name: "inside-preview")
     XCTAssertGreaterThan(lesson.independentReads, 0)
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertNil(studio.lesson)

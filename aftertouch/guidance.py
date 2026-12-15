@@ -289,6 +289,9 @@ class Edit:
     proposal: Proposal = field(repr=False)
     instruction: str = field(repr=False)
     label: str = field(repr=False)
+    # Only the local practice host can render a preview from its immutable
+    # source. This descriptor cannot be used as an input or an approval.
+    picture: tuple[int, str, int, int] | None = field(default=None, repr=False)
 
     def check(self, frame: Frame, ticket: Ticket, now: int) -> Control:
         target = resolve(frame, self.proposal)
@@ -319,7 +322,7 @@ class Step:
     reading: str = field(default="", repr=False)
 
     def event(self) -> dict:
-        return {
+        fields = {
             "active": True,
             "number": self.guide.index + 1,
             "tour": self.guide.tour is not None,
@@ -333,6 +336,10 @@ class Step:
             "edit": self.edit.label if self.edit else "",
             "token": self.edit.token if self.edit else "",
         }
+        if self.edit and self.edit.picture:
+            frame, name, before, after = self.edit.picture
+            fields["picture"] = dict(frame=frame, name=name, before=before, after=after)
+        return fields
 
 
 def _eligible(guide: Guide, frame: Frame, c: Control) -> bool:
@@ -392,6 +399,7 @@ def make_edit(
     Policy, scope and fresh evidence are checked separately at preview and
     acceptance. No free-form model advice, keystrokes or pointer clicks here.
     """
+    picture = None
     if guide.learn or not _eligible(guide, frame, c):
         return None
     if p.op == Op.ADJUST:
@@ -400,6 +408,14 @@ def make_edit(
         before, after = values
         instruction = f"{'raise' if p.amount > 0 else 'lower'} {c.name} by {abs(p.amount):g}"
         label = f"{c.name}  {before} → {after}"
+        if (
+            frame.mode == "panel"
+            and frame.capture_fence == ticket.fence
+            and c.name in {"Warmth", "Exposure", "Saturation"}
+            and float(before).is_integer()
+            and float(after).is_integer()
+        ):
+            picture = frame.seq, c.name, int(float(before)), int(float(after))
     elif p.op == Op.INSERT:
         if (
             c.role != Role.TEXT
@@ -426,6 +442,7 @@ def make_edit(
         p,
         instruction,
         label,
+        picture,
     )
 
 

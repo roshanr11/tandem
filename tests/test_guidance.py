@@ -71,6 +71,7 @@ async def test_guidance_is_opt_in_conversational_and_one_step_at_a_time():
         assert not s.step and r.overlay.mark is None
         assert s.usage["requests"] == 2 and len(r.events) == 2
         assert [entry for k, entry in notices if k == "guide"][-1] == {"active": False}
+        assert all("picture" not in data for kind, data in notices if kind == "guide")
         assert prompt.token not in repr(s.trace.snapshot())
         assert "richer" not in repr(s.trace.snapshot())
 

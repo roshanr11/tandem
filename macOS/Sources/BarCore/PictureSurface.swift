@@ -58,6 +58,13 @@ public final class PictureSurface: @unchecked Sendable {
     }
   }
 
+  public func canPreview(_ proposed: PictureProposal, fence: Int) -> Bool {
+    locked {
+      opened && !closed && rendered == controls.revision
+        && controls.canPreview(proposed, fence: fence)
+    }
+  }
+
   public func apply(_ request: Submission, gate: Interlock, visible: Bool) throws -> Bool {
     try locked {
       guard opened && !closed else { throw FlowError.lost }

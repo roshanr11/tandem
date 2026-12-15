@@ -510,7 +510,7 @@ struct Bar: View {
         }
         Spacer(minLength: 8)
         Label(
-          studio.remoteActive ? studio.destination.location : studio.destination.name,
+          studio.activePlannerName,
           systemImage: studio.remoteActive ? "arrow.up.right.circle.fill" : "lock.fill"
         )
         .foregroundStyle(studio.remoteActive ? Color.honey : subdued)
@@ -757,6 +757,15 @@ struct Bar: View {
             studio: studio, check: check, access: previewAccess ?? access, strong: strong)
         } else {
           voiceCheck(check)
+        }
+      } else if studio.loadingPicture {
+        HStack(spacing: 10) {
+          ProgressView().controlSize(.small)
+          Text("Preparing Point Reyes").fontWeight(.medium)
+          Spacer()
+          Button("Cancel", action: studio.cancelPicture)
+            .buttonStyle(ActionButton(compact: true))
+            .accessibilityIdentifier("picture.cancel")
         }
       } else if studio.connecting {
         confirm
