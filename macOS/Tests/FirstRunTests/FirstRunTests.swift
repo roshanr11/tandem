@@ -53,7 +53,7 @@ final class FirstRunTests: XCTestCase {
   }
 
   // Classify obstructions without recording any window name, ID or geometry.
-  @MainActor @nonobjc func visibility(_ target: Choice, _ field: Field) {
+  @MainActor @nonobjc func visibility(_ target: Choice, _ field: Field, window: AXUIElement) {
     guard
       let rows = CGWindowListCopyWindowInfo(
         [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
@@ -61,6 +61,9 @@ final class FirstRunTests: XCTestCase {
     else { return }
     let r = field.rect
     let area = CGRect(x: r[0], y: r[1], width: r[2], height: r[3])
+    print(
+      "Mac check | verified Dock \(target.dockSurface != nil) | work contains field \(target.dockSurface?.work.contains(area) == true) | AX hits selected window \(target.hitsWindow(area, bound: window))"
+    )
     var partial = 0
     var silent = 0
     for row in rows {
@@ -90,7 +93,9 @@ final class FirstRunTests: XCTestCase {
       ]
       let category =
         system.first { $0 == (row[kCGWindowOwnerName as String] as? String) } ?? "other"
-      print("Mac check | layer type \(category)")
+      print(
+        "Mac check | layer type \(category) | matches Dock \(target.dockSurface?.pid == owner) | level match \(target.dockSurface?.level == min) | exact screen \(rect == CGDisplayBounds(target.display))"
+      )
       print(
         "Mac check | occluder | same app \(owner == target.pid) | own \(owner == getpid()) | level \(min) | opaque \((alpha ?? 0) >= 0.99) | covers entire control \(rect.contains(area)) | spans screen \(rect.contains(CGDisplayBounds(target.display)))"
       )
@@ -264,10 +269,10 @@ final class FirstRunTests: XCTestCase {
       }
     }
     do {
-      try target.requireVisible(field.rect, ink: nil)
+      try target.requireVisible(field.rect, ink: nil, dock: target.dockSurface, bound: first.window)
       print("Mac check | text area fully visible")
     } catch {
-      visibility(target, field)
+      visibility(target, field, window: first.window)
     }
     if field.caret != "Field notes".count {
       studio.editDraft("Go to end")

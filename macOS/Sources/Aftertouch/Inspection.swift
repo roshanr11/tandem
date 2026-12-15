@@ -59,8 +59,27 @@ struct Choice: Identifiable {
     return choices
   }
 
-  func requireVisible(_ rect: [Int], ink: UInt32?) throws {
-    guard rect.count == 4,
+  @MainActor var dockSurface: DockSurface? {
+    let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock")
+    guard dock.count == 1, let process = dock.first, !process.isTerminated,
+      process.bundleURL?.standardizedFileURL.path == "/System/Library/CoreServices/Dock.app",
+      let primary = NSScreen.screens.first,
+      let screen = NSScreen.screens.first(where: {
+        ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+          == display
+      })
+    else { return nil }
+    let frame = screen.visibleFrame
+    return DockSurface(
+      pid: process.processIdentifier, level: Int(CGWindowLevelForKey(.dockWindow)),
+      screen: CGDisplayBounds(display),
+      work: CGRect(
+        x: frame.minX, y: primary.frame.maxY - frame.maxY,
+        width: frame.width, height: frame.height))
+  }
+
+  private func overlapping(_ region: CGRect) throws -> [VisibleLayer] {
+    guard
       let rows = CGWindowListCopyWindowInfo(
         [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
       ) as? [[String: Any]]
@@ -73,17 +92,52 @@ struct Choice: Identifiable {
         let dict = row[kCGWindowBounds as String] as? NSDictionary,
         let frame = CGRect(dictionaryRepresentation: dict as CFDictionary)
       else { throw FlowError.covered }
-      layers.append(
-        VisibleLayer(
-          window: id.uint32Value, pid: owner.int32Value,
-          bounds: frame.integral, alpha: alpha.doubleValue))
+      if id.uint32Value == window.windowID || !frame.intersection(region).isEmpty {
+        layers.append(
+          VisibleLayer(
+            window: id.uint32Value, pid: owner.int32Value,
+            bounds: frame, alpha: alpha.doubleValue,
+            level: (row[kCGWindowLayer as String] as? NSNumber)?.intValue))
+      }
       if id.uint32Value == window.windowID { break }
     }
+    return layers
+  }
+
+  /// Some systems expose the Dock backing surface as a full-display window
+  /// even when the Dock is idle. Confirm the bound window independently at
+  /// nine points in the control. Never read another owner's AX attributes.
+  func hitsWindow(_ region: CGRect, bound: AXUIElement) -> Bool {
+    let desktop = AXUIElementCreateSystemWide()
+    let xInset = min(4, region.width / 4)
+    let yInset = min(4, region.height / 4)
+    for x in [region.midX, region.minX + xInset, region.maxX - xInset] {
+      for y in [region.midY, region.minY + yInset, region.maxY - yInset] {
+        var hit: AXUIElement?
+        var owner: pid_t = 0
+        guard AXUIElementCopyElementAtPosition(desktop, Float(x), Float(y), &hit) == .success,
+          let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid
+        else { return false }
+        if CFEqual(hit, bound) { continue }
+        guard AXUIElementSetMessagingTimeout(hit, 0.032) == .success,
+          let root = try? Inspection.object(hit, "AXWindow"), CFEqual(root, bound)
+        else { return false }
+      }
+    }
+    return true
+  }
+
+  func requireVisible(_ rect: [Int], ink: UInt32?, dock: DockSurface?, bound: AXUIElement) throws {
+    guard rect.count == 4 else { throw FlowError.covered }
     let region = CGRect(x: rect[0], y: rect[1], width: rect[2], height: rect[3])
+    let layers = try overlapping(region)
     guard
       VisibleLayer.visible(
         region, in: window.windowID, pid: pid, layers: layers,
-        ink: ink, host: getpid())
+        ink: ink, host: getpid(), dock: dock,
+        confirmWindow: {
+          hitsWindow(region, bound: bound) && (try? overlapping(region)) == layers
+        })
     else { throw FlowError.covered }
   }
 
@@ -367,7 +421,9 @@ final class Inspection {
       identity: identifier)
   }
 
-  func post(_ request: Submission, seen: Tree, gate: Interlock) throws -> InputReceipt {
+  func post(_ request: Submission, seen: Tree, gate: Interlock, dock: DockSurface?) throws
+    -> InputReceipt
+  {
     let fresh = try inspect()
     guard CFEqual(seen.window, fresh.window), seen.document == fresh.document,
       seen.identity == fresh.identity
@@ -417,7 +473,7 @@ final class Inspection {
     guard Self.settable(node, key), AXUIElementSetMessagingTimeout(node, 0.032) == .success else {
       throw FlowError.refused
     }
-    try target.requireVisible(field.rect, ink: gate.inkWindow)
+    try target.requireVisible(field.rect, ink: gate.inkWindow, dock: dock, bound: fresh.window)
     return try gate.commit(request) {
       guard AXUIElementSetAttributeValue(node, key as CFString, value) == .success else {
         throw FlowError.unavailable

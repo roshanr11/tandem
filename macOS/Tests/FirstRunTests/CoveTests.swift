@@ -89,10 +89,34 @@ extension FirstRunTests {
       throw FlowError.lost
     }
     print("Mac check | found three named sliders, before any window image")
-    let startup = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
-    visibility(choice, startup)
+    let beforeCapture = try inspector.inspect()
+    let startup = try XCTUnwrap(beforeCapture.fields.first { $0.name == "Warmth" })
+    visibility(choice, startup, window: beforeCapture.window)
+    let primary = try XCTUnwrap(NSScreen.screens.first)
+    let r = startup.rect
+    let cover = NSPanel(
+      contentRect: NSRect(
+        x: CGFloat(r[0] + r[2] / 2), y: primary.frame.maxY - CGFloat(r[1] + r[3]), width: 24,
+        height: 24),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    cover.level = .floating
+    cover.isOpaque = true
+    cover.backgroundColor = .black
+    cover.orderFrontRegardless()
+    defer { cover.orderOut(nil) }
+    try await Task.sleep(for: .milliseconds(200))
+    XCTAssertThrowsError(
+      try choice.requireVisible(
+        startup.rect, ink: nil, dock: choice.dockSurface, bound: beforeCapture.window)
+    ) {
+      guard case FlowError.covered = $0 else { return XCTFail("Expected a visibility refusal.") }
+    }
+    cover.orderOut(nil)
+    try await Task.sleep(for: .milliseconds(200))
+    print("Mac check | refused control under a real overlapping panel")
     do {
-      try choice.requireVisible(startup.rect, ink: nil)
+      try choice.requireVisible(
+        startup.rect, ink: nil, dock: choice.dockSurface, bound: beforeCapture.window)
       print("Mac check | uncovered before capture")
     } catch {
       print("Mac check | obscured before capture")
@@ -113,10 +137,11 @@ extension FirstRunTests {
     }
     let one = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
     do {
-      try choice.requireVisible(one.rect, ink: nil)
+      try choice.requireVisible(
+        one.rect, ink: nil, dock: choice.dockSurface, bound: beforeCapture.window)
       print("Mac check | first slider fully visible")
     } catch {
-      visibility(choice, one)
+      visibility(choice, one, window: beforeCapture.window)
     }
     func ask(_ command: String) {
       studio.editDraft(command)

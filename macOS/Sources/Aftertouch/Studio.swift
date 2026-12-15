@@ -576,7 +576,8 @@ struct Destination {
         await barrier?.value
         guard current == token else { return }
         do {
-          try await desktop.perform(req)
+          let dock = accepted.first(where: { $0.id == req.window })?.dockSurface
+          try await desktop.perform(req, dock: dock)
           #if DEBUG
             if current == token { boundary = .completed }
           #endif

@@ -112,7 +112,7 @@ actor Desktop {
     link.frame(header: try JSONEncoder().encode(header), jpeg: encoded as Data)
   }
 
-  func perform(_ request: Submission) throws {
+  func perform(_ request: Submission, dock: DockSurface?) throws {
     guard !closed, request.serial == lastInput + 1,
       let inspector = inspect[request.window],
       let (id, tree) = views[request.frame], request.window == id
@@ -122,7 +122,7 @@ actor Desktop {
       receipt = veto
     } else {
       do {
-        receipt = try inspector.post(request, seen: tree, gate: gate)
+        receipt = try inspector.post(request, seen: tree, gate: gate, dock: dock)
       } catch FlowError.stale {
         guard let veto = gate.retireIfRevoked(request) else { throw FlowError.stale }
         receipt = veto
