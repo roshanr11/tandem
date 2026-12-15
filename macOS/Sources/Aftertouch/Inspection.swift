@@ -301,6 +301,32 @@ final class Inspection {
 
   static let textApps: Set<String> = ["com.apple.TextEdit", "com.coteditor.CotEditor"]
 
+  /// A write was attempted. Never turn a failed reply into a retry or
+  /// emit an app name, field value, document path or requested text.
+  struct WriteFailure: Error {
+    enum Operation: String, Sendable {
+      case insertion, caret, slider, focus
+
+      var notice: String {
+        switch self {
+        case .insertion:
+          return "Some text may have appeared. Check the document and caret before typing more."
+        case .caret: return "The caret may have moved. Check its position before typing."
+        case .slider: return "The slider may have moved. Check its value before another change."
+        case .focus: return "The active window may have changed. Check which window is in front."
+        }
+      }
+    }
+    let operation: Operation
+    let status: Int32
+
+    static func check(_ result: AXError, _ operation: Operation) throws {
+      guard result == .success else {
+        throw WriteFailure(operation: operation, status: result.rawValue)
+      }
+    }
+  }
+
   /// Only public AX attribute constants and error numbers, never values.
   struct ReadFailure: Error {
     let attribute: String
@@ -596,9 +622,7 @@ final class Inspection {
       let window = fresh.window
       AXUIElementSetMessagingTimeout(window, 0.032)
       return try gate.commit(request) {
-        guard AXUIElementPerformAction(window, "AXRaise" as CFString) == .success else {
-          throw FlowError.unavailable
-        }
+        try WriteFailure.check(AXUIElementPerformAction(window, "AXRaise" as CFString), .focus)
       }
     }
     #if DEBUG
@@ -615,18 +639,21 @@ final class Inspection {
     else { throw FlowError.stale }
     let key: String
     let value: CFTypeRef
+    let operation: WriteFailure.Operation
     switch stroke.kind {
     case "set":
       guard field.role == "slider", let lo = field.low, let hi = field.high,
         lo <= stroke.value, stroke.value <= hi, let current = field.value,
         abs(current - stroke.value) <= 20
       else { throw FlowError.refused }
+      operation = .slider
       key = "AXValue"
       value = NSNumber(value: stroke.value)
     case "text":
       guard text, field.role == "text", field.focused, field.content != nil,
         field.caret != nil, field.selection == nil
       else { throw FlowError.refused }
+      operation = .insertion
       key = "AXSelectedText"
       value = stroke.text as CFString
     case "key":
@@ -635,6 +662,7 @@ final class Inspection {
       else { throw FlowError.refused }
       var range = CFRange(location: source.utf16.count, length: 0)
       guard let position = AXValueCreate(.cfRange, &range) else { throw FlowError.invalid }
+      operation = .caret
       key = "AXSelectedTextRange"
       value = position
     default: throw FlowError.refused
@@ -650,9 +678,7 @@ final class Inspection {
       stage = .commit
     #endif
     return try gate.commit(request) {
-      guard AXUIElementSetAttributeValue(node, key as CFString, value) == .success else {
-        throw FlowError.unavailable
-      }
+      try WriteFailure.check(AXUIElementSetAttributeValue(node, key as CFString, value), operation)
     }
   }
 }

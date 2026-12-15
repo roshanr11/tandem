@@ -267,6 +267,35 @@ extension BoundaryTests {
     XCTAssertEqual(entered, 1)
   }
 
+  func testPartialWriteClosesTheInterlockEvenBeforeUIDisconnect() throws {
+    let gate = Interlock(now: { 100 })
+    try gate.connect(windows: ["a"], authority: .plainText)
+    gate.runtimeEpoch(2, blocked: false)
+    let first = request(gate, stroke: Stroke(kind: "text", text: " "))
+    var received = "Field notes"
+    XCTAssertThrowsError(
+      try gate.commit(first) {
+        received += first.stroke.text
+        throw FlowError.unavailable
+      })
+    XCTAssertTrue(gate.paused)
+    XCTAssertFalse(gate.active)
+    // Even if a fresh resume and a higher epoch arrive before AppKit
+    // handles the error, neither a replay nor a suffix can be dispatched.
+    gate.resume()
+    gate.arm(true)
+    gate.runtimeEpoch(3, blocked: false)
+    let suffix = request(gate, serial: 2, epoch: 3, stroke: Stroke(kind: "text", text: "J"))
+    for op in [first, suffix] {
+      XCTAssertNil(gate.retireIfRevoked(op))
+      XCTAssertThrowsError(try gate.commit(op) { received += op.stroke.text })
+    }
+    XCTAssertTrue(gate.paused)
+    XCTAssertFalse(gate.active)
+    XCTAssertEqual(received, "Field notes ")
+    XCTAssertThrowsError(try gate.connect(windows: ["a"], authority: .plainText))
+  }
+
   func testThrowAfterEnteringTextCallCannotBecomeAnExpiry() throws {
     var now: UInt64 = 2_000
     let gate = Interlock(now: { now })

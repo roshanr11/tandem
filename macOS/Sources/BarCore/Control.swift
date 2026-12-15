@@ -229,15 +229,20 @@ public final class Interlock: @unchecked Sendable {
   }
 
   public func disconnect() {
-    withLock {
-      counter += 1
-      closed = true
-      windows.removeAll()
-      authority = []
-      armed = false
-      blocked = true
-      motion = nil
-    }
+    withLock { closeLocked() }
+  }
+
+  private func closeLocked() {
+    guard !closed else { return }
+    counter += 1
+    closed = true
+    windows.removeAll()
+    authority = []
+    armed = false
+    blocked = true
+    held = false
+    revoked = true
+    motion = nil
   }
 
   /// Retire a queued command only after a known local cancellation. A
@@ -288,8 +293,9 @@ public final class Interlock: @unchecked Sendable {
       guard request.expires_ns - time <= 200_000_000 else { throw FlowError.stale }
       serial = request.serial
       do { try post() } catch {
-        blocked = true
-        counter += 1
+        // An app can apply a write even if its reply never reaches us.
+        // Resume must never reopen this gate, even before the UI catches up.
+        closeLocked()
         throw error
       }
       return InputReceipt(request, .posted, start: time, finish: now())

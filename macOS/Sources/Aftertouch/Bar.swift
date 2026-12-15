@@ -798,6 +798,18 @@ struct Bar: View {
         }
         review
       } else {
+        if let interrupted = studio.unconfirmed {
+          VStack(alignment: .leading, spacing: 5) {
+            Label("Check the result", systemImage: "exclamationmark.triangle")
+              .foregroundStyle(Color.honey).fontWeight(.semibold)
+            Text(interrupted.notice).fixedSize(horizontal: false, vertical: true)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(12)
+          .background(Color.honey.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+          .accessibilityElement(children: .combine)
+          .accessibilityIdentifier("session.unconfirmed")
+        }
         permissions
       }
       let status =

@@ -116,6 +116,7 @@ struct Destination {
   }
   @Published var expanded = true
   @Published var dockTop = false
+  @Published private(set) var unconfirmed: Inspection.WriteFailure.Operation?
   @Published var review: ReviewCard?
   @Published var guide: GuideStep? {
     didSet {
@@ -174,6 +175,7 @@ struct Destination {
       case capture(FlowError?)
       case input(FlowError?)
       case readFailure(String, Int32)
+      case writeFailure(String, Int32)
     }
     private(set) var boundary: Boundary = .idle
     private(set) var stage: Inspection.Preflight?
@@ -737,6 +739,7 @@ struct Destination {
     }
     if scope.count > 1 && !selectedGrant.isEmpty { selectedGrant.insert(.focus) }
     gate = Interlock()
+    unconfirmed = nil
     connecting = true
     showingOptions = false
     remaining = budget
@@ -1099,6 +1102,8 @@ struct Destination {
           #if DEBUG
             if let failure = error as? Inspection.ReadFailure {
               boundary = .readFailure(failure.attribute, failure.status)
+            } else if let failure = error as? Inspection.WriteFailure {
+              boundary = .writeFailure(failure.operation.rawValue, failure.status)
             } else {
               boundary = .input(error as? FlowError)
             }
@@ -1113,6 +1118,8 @@ struct Destination {
             }
           #endif
           switch error {
+          case let failure as Inspection.WriteFailure:
+            disconnect(after: failure.operation)
           case FlowError.covered:
             disconnect("The control was covered. Uncover it and choose the window again.")
           case FlowError.stale:
@@ -1803,7 +1810,10 @@ struct Destination {
     review = nil
     link?.send(["type": "answer", "nonce": card.nonce, "accept": accept])
   }
-  func disconnect(_ message: String = "Disconnected. No capture or control.") {
+  func disconnect(
+    _ message: String = "Disconnected. No capture or control.",
+    after attempted: Inspection.WriteFailure.Operation? = nil
+  ) {
     gate.disconnect()
     discardQuestion()
     cancelPicture()
@@ -1865,9 +1875,10 @@ struct Destination {
     pendingCue = nil
     correction = nil
     phase = .disconnected
+    unconfirmed = attempted
     detail = message
     headsetFeedback = false
-    onAnnounce?("Session closed.")
+    onAnnounce?(attempted.map { "Session closed. " + $0.notice } ?? "Session closed.")
     onResize?()
   }
 }

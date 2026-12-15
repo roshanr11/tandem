@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import BarCore
 import SwiftUI
 import XCTest
@@ -70,6 +71,21 @@ final class PresentationTests: XCTestCase {
     #endif
   }
 
+  func testFailedAccessibilityWritesKeepOnlyAnOperationAndStatus() throws {
+    typealias Failure = Inspection.WriteFailure
+    for operation in [Failure.Operation.insertion, .caret, .slider, .focus] {
+      XCTAssertNoThrow(try Failure.check(.success, operation))
+      for result in [AXError.cannotComplete, .invalidUIElement, .failure] {
+        XCTAssertThrowsError(try Failure.check(result, operation)) { error in
+          let failure = error as? Failure
+          XCTAssertEqual(failure?.operation, operation)
+          XCTAssertEqual(failure?.status, result.rawValue)
+          XCTAssertFalse(operation.notice.isEmpty)
+        }
+      }
+    }
+  }
+
   @MainActor func testExampleStates() throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -101,6 +117,19 @@ final class PresentationTests: XCTestCase {
       access: VoiceReadiness(speech: .allowed, microphone: .denied))
     studio.large = false
     studio.endPractice()
+
+    var announced = ""
+    studio.onAnnounce = { announced = $0 }
+    studio.transcript = "Placeholder"
+    studio.disconnect(after: .insertion)
+    XCTAssertTrue(studio.transcript.isEmpty && studio.sharingScope.isEmpty)
+    XCTAssertEqual(studio.unconfirmed, .insertion)
+    XCTAssertTrue(announced.contains("Some text may have appeared."))
+    XCTAssertFalse(announced.contains("Placeholder"))
+    try render(studio, as: "interrupted-text", to: folder)
+    studio.disconnect()
+    XCTAssertNil(studio.unconfirmed)
+    studio.onAnnounce = nil
 
     studio.phase = .teaching
     studio.seconds = 846
