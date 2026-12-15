@@ -10,7 +10,7 @@ from typing import Protocol
 
 from .gate import Host
 from .timing import MS, SECOND, Clock, Timeline, Trace
-from .types import Frame, Mark, Refused, SupersededFrame, Surface
+from .types import CaptureDeadline, Frame, Mark, Refused, SupersededFrame, Surface
 
 
 class Renderer(Protocol):
@@ -125,7 +125,9 @@ class Observer:
                     self._signal()
                     self.trace.add(
                         "scope_lost",
-                        failure="timeout" if isinstance(err, TimeoutError) else "unverified",
+                        failure="timeout"
+                        if isinstance(err, (TimeoutError, CaptureDeadline))
+                        else "unverified",
                     )
                     self.on_failure()
                 raise Refused("Window unavailable or its identity changed") from err

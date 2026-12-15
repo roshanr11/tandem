@@ -28,7 +28,7 @@ final class FirstRunTests: XCTestCase {
   @MainActor @nonobjc func report(_ studio: Studio) {
     #if DEBUG
       print(
-        "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS) | transport \(studio.transport?.rawValue ?? "ok")"
+        "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS) | transport \(studio.transport?.rawValue ?? "ok") | scope \(studio.scopeDiagnostic.rawValue)"
       )
       print(
         "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"
@@ -175,6 +175,20 @@ final class FirstRunTests: XCTestCase {
       try await Task.sleep(for: .milliseconds(350))
     }
     guard candidates.count == 1, let target = candidates.first else { throw FlowError.lost }
+    // ScreenCaptureKit can see a stable window before TextEdit is ready to
+    // answer even its first AXWindows request. Wait for the two APIs to
+    // agree on this new test document before running the real inspector.
+    let application = AXUIElementCreateApplication(target.pid)
+    guard AXUIElementSetMessagingTimeout(application, 0.16) == .success
+    else { throw FlowError.unavailable }
+    try await until {
+      guard editor.isActive,
+        let window = try? Inspection.object(application, "AXFocusedWindow"),
+        let title = try? Inspection.attribute(window, "AXTitle", String.self),
+        let shape = try? Inspection.shape(window)
+      else { return false }
+      return title == target.title && shape == target.bounds
+    }
     let inspection = Inspection(choice: target, allowText: true)
     try target.current()
     let first = try inspection.inspect()
@@ -209,7 +223,16 @@ final class FirstRunTests: XCTestCase {
     let catalogue = URL(fileURLWithPath: installed).appendingPathComponent(
       "Contents/Resources/menu_topics.json")
     let start = ContinuousClock.now
-    let commands = try await MenuLookup.find("select everything", in: quick, catalogue: catalogue)
+    let commands: [MenuIndex.Match]
+    do {
+      commands = try await MenuLookup.find("select everything", in: quick, catalogue: catalogue)
+    } catch let failure as Inspection.ReadFailure {
+      print("Mac check | menu read \(failure.attribute) | status \(failure.status)")
+      throw failure
+    } catch let error as FlowError {
+      print("Mac check | menu lookup \(error) | elapsed \(start.duration(to: .now))")
+      throw error
+    }
     let lookup = start.duration(to: .now)
     XCTAssertTrue(commands.contains { $0.parts == ["Edit", "Select All"] })
     let unsafe = try await MenuLookup.find("show recent files", in: quick, catalogue: catalogue)

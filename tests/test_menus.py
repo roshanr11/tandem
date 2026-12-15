@@ -23,6 +23,7 @@ from aftertouch.types import Refused
 )
 def test_only_matching_path_is_shown(path, phrase):
     q = MenuQuery(phrase)
+    assert q.supported()
     one = command_path(path)
     other = command_path(("Edit", "Select All"))
     assert one and other
@@ -58,6 +59,15 @@ def test_only_matching_path_is_shown(path, phrase):
 )
 def test_no_unknown_or_dynamic_path(path):
     assert command_path(path) is None
+
+
+@pytest.mark.parametrize("words", ["show recent files", "rotate and send", "change my password"])
+def test_unsupported_questions_never_read_the_window(words):
+    from aftertouch.desktop.tools import ToolDesktop
+
+    assert not MenuQuery(words).supported()
+    # Any attempt at a window or AX call on this sentinel would fail.
+    assert ToolDesktop.find_menu(object(), object(), words) == ()
 
 
 def test_direction_and_missing_words_cannot_be_guessed():

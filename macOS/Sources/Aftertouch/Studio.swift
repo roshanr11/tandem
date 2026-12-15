@@ -165,6 +165,8 @@ struct Destination {
     private(set) var progress = Handshake.setup
     private(set) var frameCount = 0
     private(set) var slowestMS = 0
+    enum ScopeDiagnostic: String { case none, timeout, unverified }
+    private(set) var scopeDiagnostic: ScopeDiagnostic = .none
     private(set) var observations = 0
     private(set) var lateObservations = 0
     private(set) var slowestAgeMS = 0
@@ -999,7 +1001,11 @@ struct Destination {
     #if DEBUG
       case "trace":
         switch values["kind"] as? String {
-        case "scope_lost": progress = .scopeLost
+        case "scope_lost":
+          progress = .scopeLost
+          let fields = values["data"] as? [String: Any]
+          scopeDiagnostic =
+            ScopeDiagnostic(rawValue: fields?["failure"] as? String ?? "") ?? .unverified
         case "effect": verifiedPosts += 1
         case "host_expired": expiredBeforeCall += 1
         case "brake":

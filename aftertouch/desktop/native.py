@@ -26,7 +26,18 @@ from ..adapters.base import strict_json
 from ..gate import Kind, Stroke, Ticket
 from ..policy import PRIVATE
 from ..timing import MS
-from ..types import Control, Frame, FrozenModel, Mark, Rect, Refused, Role, SupersededFrame, Surface
+from ..types import (
+    CaptureDeadline,
+    Control,
+    Frame,
+    FrozenModel,
+    Mark,
+    Rect,
+    Refused,
+    Role,
+    SupersededFrame,
+    Surface,
+)
 
 MAX_META = 256 * 1024
 MAX_JPEG = 12 * 1024 * 1024
@@ -178,8 +189,10 @@ class NativeDesktop:
     def _exactly(self, n: int, deadline: float) -> bytes:
         data = bytearray()
         while len(data) < n:
-            if self._closed.is_set() or time.monotonic() > deadline:
+            if self._closed.is_set():
                 raise Refused("Media interrupted")
+            if time.monotonic() > deadline:
+                raise CaptureDeadline("Media response timed out")
             if select.select([self._fd], [], [], 0.1)[0]:
                 part = os.read(self._fd, n - len(data))
                 if not part:

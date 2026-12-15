@@ -30,16 +30,20 @@ extension FirstRunTests {
     }
     // Save only the pixels drawn by our own view in this disposable test.
     // The source, planner, headings and all commands here are fixed examples.
-    func example() throws {
-      guard let root = env["RUNNER_TEMP"], let view = panels.window.contentView,
+    func example() throws -> NSBitmapImageRep? {
+      guard env["RUNNER_TEMP"] != nil, let view = panels.window.contentView,
         studio.profile == "offline", studio.lesson === lesson,
         studio.activeScope == "Point Reyes · In Tandem", !studio.microphone, !studio.remoteActive
-      else { return }
-      view.layoutSubtreeIfNeeded()
-      view.display()
+      else { return nil }
+      let start = ContinuousClock.now
       let area = view.bounds
       let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: area))
       view.cacheDisplay(in: area, to: bitmap)
+      print("Mac check | view read \(start.duration(to: .now))")
+      return bitmap
+    }
+    func save(_ bitmap: NSBitmapImageRep?) throws {
+      guard let bitmap, let root = env["RUNNER_TEMP"] else { return }
       let bytes = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
       let folder = URL(fileURLWithPath: root).appendingPathComponent("tandem-ui")
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -108,7 +112,7 @@ extension FirstRunTests {
     let preview = try XCTUnwrap(studio.guide)
     try await Task.sleep(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, 1)
-    try example()
+    let illustration = try example()
     studio.applyStep(preview)
     try await until { studio.guide?.applied == true && lesson.complete }
     try checkImage(Grade(saturation: 1, warmth: 12))
@@ -146,6 +150,8 @@ extension FirstRunTests {
       studio.beforeMicrophoneRequest = nil
       print("Mac check | microphone requests abandoned before start on mute and disconnect")
     #endif
+    // PNG compression and disk IO stay out of the live session.
+    try save(illustration)
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertNil(studio.lesson)
     lesson.move(.exposure, to: 1)

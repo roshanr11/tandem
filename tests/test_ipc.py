@@ -16,7 +16,7 @@ from aftertouch.config import Profile
 from aftertouch.desktop.native import Element, NativeDesktop
 from aftertouch.gate import Kind, Stroke, Ticket
 from aftertouch.service import Service
-from aftertouch.types import Rect, Refused, Surface
+from aftertouch.types import CaptureDeadline, Rect, Refused, Surface
 
 
 @pytest.mark.parametrize(
@@ -136,6 +136,8 @@ def test_media_fifo_integrity(tmp_path, monkeypatch):
             ).encode()
             os.write(parent, struct.pack(">II", len(meta), len(jpeg)) + meta + jpeg)
 
+        with pytest.raises(CaptureDeadline):
+            desktop._exactly(8, time.monotonic() - 1)
         deadlines = []
         exact = desktop._exactly
 

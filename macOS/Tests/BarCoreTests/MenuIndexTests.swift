@@ -23,6 +23,7 @@ final class MenuIndexTests: XCTestCase {
       ("How do I make the colors pop?", ["Tools", "Adjust Color…"]),
       ("Where are line numbers?", ["View", "Line Numbers"]),
     ] {
+      XCTAssertTrue(menu.supports(query))
       let expected = try XCTUnwrap(menu.match(observed))
       let other = try XCTUnwrap(menu.match(["Edit", "Select All"]))
       XCTAssertTrue(menu.find(query, in: [other]).isEmpty)
@@ -42,6 +43,13 @@ final class MenuIndexTests: XCTestCase {
     ] { XCTAssertNil(menu.match(parts)) }
     for words in ["", "\n", "what do I?", String(repeating: "a", count: 161)] {
       XCTAssertFalse(menu.valid(words))
+    }
+  }
+
+  func testNoLookupForUnknownTasks() throws {
+    let menu = try index()
+    for query in ["show recent files", "rotate and send", "change my password", "", "find\n"] {
+      XCTAssertFalse(menu.supports(query))
     }
   }
 

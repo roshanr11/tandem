@@ -55,6 +55,16 @@ public struct MenuIndex: Sendable {
       && !keywords(query).isEmpty
   }
 
+  /// Avoid even reading the menu bar when none of the approved names can
+  /// answer this question. A positive result still needs two live readings.
+  public func supports(_ query: String) -> Bool {
+    guard valid(query) else { return false }
+    let words = keywords(query)
+    return topics.values.contains { topic in
+      (topic.titles + topic.terms).contains { words.isSubset(of: keywords($0)) }
+    }
+  }
+
   private func label(_ text: String) -> String {
     guard text.utf8.count <= 120,
       text.allSatisfy({ $0.isASCII || $0 == "…" || $0 == "°" }),

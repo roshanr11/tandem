@@ -198,6 +198,8 @@ class ToolDesktop:
 
     def find_menu(self, surface: Surface, text: str) -> tuple[CommandPath, ...]:
         query = MenuQuery(text)
+        if not query.supported():
+            return ()
         deadline = time.monotonic() + 2.5
         if not self._front(surface):
             raise Refused("Bring the selected window to the front.")

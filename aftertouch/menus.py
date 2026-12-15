@@ -64,6 +64,13 @@ class MenuQuery:
             raise Refused("Try a few words in English, like “word wrap” or “check spelling”.")
         self.text = _label(text).lower()
 
+    def supported(self) -> bool:
+        return any(
+            self.query <= _terms(phrase)
+            for topic in _TOPICS["topics"]
+            for phrase in topic["titles"] + topic["terms"]
+        )
+
     def matches(self, paths: tuple[CommandPath, ...]) -> tuple[CommandPath, ...]:
         scores = {}
         for path in paths:

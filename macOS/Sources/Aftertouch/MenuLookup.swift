@@ -16,6 +16,7 @@ enum MenuLookup {
     guard target.labelsOnly else { throw FlowError.refused }
     let index = try MenuIndex(data: Data(contentsOf: catalogue))
     guard index.valid(words) else { throw FlowError.invalid }
+    guard index.supports(words) else { return [] }
     let search = Reader(target: target, index: index)
     let first = try search.lookFor(words)
     if !first.isEmpty {
@@ -44,7 +45,7 @@ enum MenuLookup {
       try check()
       var pid: pid_t = 0
       return AXUIElementGetPid(node, &pid) == .success && pid == target.pid
-        && AXUIElementSetMessagingTimeout(node, 0.055) == .success
+        && AXUIElementSetMessagingTimeout(node, 0.16) == .success
     }
 
     private func verify(_ app: AXUIElement) throws {
@@ -76,9 +77,11 @@ enum MenuLookup {
       let result = AXUIElementCopyAttributeValues(
         node, "AXChildren" as CFString, 0, limit + 1, &entries)
       if result == .attributeUnsupported || result == .noValue { return [] }
-      guard result == .success, let items = entries as? [AXUIElement], items.count <= limit else {
-        throw FlowError.unavailable
+      guard result == .success else {
+        throw Inspection.ReadFailure(attribute: "AXChildren", status: result.rawValue)
       }
+      guard let items = entries as? [AXUIElement] else { throw FlowError.invalid }
+      guard items.count <= limit else { throw FlowError.oversize }
       return items
     }
 
@@ -133,7 +136,9 @@ enum MenuLookup {
         }
       }
       try verify(app)
-      return index.find(query, in: matches)
+      let results = index.find(query, in: matches)
+      try check()
+      return results
     }
   }
 }

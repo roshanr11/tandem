@@ -367,6 +367,10 @@ class UnavailableStep(Refused):
     """Preflight only. The next numeric level cannot be reliably represented."""
 
 
+class CaptureDeadline(Refused):
+    """The observation did not arrive before its hard transport deadline."""
+
+
 class SupersededFrame(Refused):
     """A valid capture belongs to an earlier host generation. Drop it entirely."""
 
