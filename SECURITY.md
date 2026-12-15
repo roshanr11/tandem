@@ -24,6 +24,8 @@ Teaching keeps the input gate disarmed. A manual change may be reported without 
 
 A guide is advisory. Treat model suggestions as untrusted, including their descriptions of visible controls. A separate local button can approve only a specific bounded slider edit or the user's literal text at a checked caret with the corresponding existing grant. The trusted parent must show the full edit and keep its short-lived token private. Once text entry begins, a stop can leave a prefix in the document. See the [guide protocol](docs/protocol.md#guided-tasks).
 
+A choice after “there” is local and bound to the gesture. The parent can select a displayed reading or dismiss with **Keep**. A model never receives this token. A selection requests a new edit and must pass the current scope, control and stop checks. The host can detect only changes it observes. Two documents in a reused window may be indistinguishable to a host without document identity.
+
 ## Reporting
 
 Use the repository’s private vulnerability reporting channel if enabled or contact the maintainer privately through a verified channel. If neither is available, ask for a private contact without disclosing details. Send only a minimal synthetic reproducer, OS/app versions and redacted event order. Never attach tokens, private instructions, account data or personal desktop content. There is no supported production release yet.

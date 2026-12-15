@@ -107,6 +107,10 @@ class Client:
         """Bind a distinct local click to the complete displayed guide edit."""
         return await self.send(p.ApplyStep(token=token))
 
+    async def choose_sample(self, token: str, choice: str) -> dict:
+        """Select an earlier or later reading, or keep the value as it is."""
+        return await self.send(p.ChooseSample(token=token, choice=choice))
+
     async def answer(self, nonce: str, accept: bool):
         return await self.send(p.Answer(nonce=nonce, accept=accept))
 

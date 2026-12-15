@@ -84,6 +84,8 @@ Only eligible TextEdit and CotEditor text areas with a readable value and caret 
 
 Choose **List windows** and select **Point Reyes — Cove**. Try teaching first. To try an edit, disconnect, select it again, allow slider changes and reconnect. Ask `Help me make it warmer then bring out the colors` and review each change separately. Or try `Raise saturation slowly`, then **There**. Choose **My turn** to work manually and **Disconnect** to end the grant.
 
+If the slider passed a value near “there”, look for **Which value looked right?** Choose **Earlier** or **Later** for a fresh, checked change to a value Tandem saw. **Keep** leaves the slider alone. The readings are estimates. There may be just one alternative, or no reliable reading. A manual change can dismiss the choice.
+
 Cove’s **File → Open Image** opens a JPEG or PNG in a new window. Changes stay in memory until you choose **Export PNG** to save a new sRGB PNG. Closing discards unsaved edits. Cove accepts up to 24 megapixels and 8192 pixels per side. Exports omit source metadata. Keep personal files out of testing.
 
 The illustrations are original. The screenshots on this page show Tandem’s own SwiftUI views rendered on hosted Macs using test content.

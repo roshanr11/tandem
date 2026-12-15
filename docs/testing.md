@@ -122,6 +122,10 @@ All 144 tasks completed with zero obsolete dispatches in these traces. In three 
 ./scripts/offline ./scripts/isolated python -m benchmarks.pace --first 165
 ```
 
+### Choose a reading
+
+Run `./scripts/offline ./scripts/isolated python -m lab.readings`. The driver sends keyboard and pointer input to the bar, runs three continuous movements and supplies a delayed cue timed between two real optical samples. This isolates the choice from speech recognition. It chooses Earlier with a click, Later with the keyboard and Keep with a click. The first two each posted one new edit. Keep posted none. The driver checks Stop’s position at the bottom, top and a manually dragged location, reopens the saved file and [compares its pixels](../results/control/readings.json). In a separate [client test](../tests/test_desktop.py), a child process receives a valid choice, an invalid token and a replay. See the [races and document changes](../tests/test_samples.py) tested independently of the UI.
+
 ## Stop is a separate measurement
 
 * [Loaded desktop](../results/control/brake-checked.json) used a second XTEST participant, X Record and an injected two-second late planner. All 64 trials blocked new task input. Receipt-to-block median was 0.322 ms and p95 4.477 ms. Injection-to-block p95 was 5.55 ms. All 32 held drags required release. In 25, the effect appeared after acknowledgment. No physical switch hardware was tested.

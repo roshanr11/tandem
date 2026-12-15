@@ -43,12 +43,12 @@ extension FirstRunTests {
       print("Mac check | view read \(start.duration(to: .now))")
       return bitmap
     }
-    func save(_ bitmap: NSBitmapImageRep?) throws {
+    func save(_ bitmap: NSBitmapImageRep?, name: String) throws {
       guard let bitmap, let root = env["RUNNER_TEMP"] else { return }
       let bytes = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
       let folder = URL(fileURLWithPath: root).appendingPathComponent("tandem-ui")
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      try bytes.write(to: folder.appendingPathComponent("inside-tandem.png"))
+      try bytes.write(to: folder.appendingPathComponent(name + ".png"))
     }
     panels.show(focus: false)
     // These are presentation flags. No system grant is changed.
@@ -133,11 +133,40 @@ extension FirstRunTests {
     try checkImage(Grade(saturation: 1, warmth: 12))
     print(
       "Mac check | local picture approval, direct edit and selective undo match rendered pixels")
+    // Reproduce a delayed "there". The cue is the local monotonic time at
+    // the first painted change, the command arrives after another step.
+    // No microphone, extra permission or fabricated observation is involved.
+    studio.changePace(0.48)
+    ask("raise saturation slowly")
+    try await until { lesson.value(.saturation) == 2 && lesson.complete }
+    try await Task.sleep(for: .milliseconds(120))
+    let cue = DispatchTime.now().uptimeNanoseconds
+    try await until { lesson.value(.saturation) >= 3 && lesson.complete }
+    studio.intervene("there", ns: cue)
+    try await until { studio.correction != nil && studio.phase == .ready }
+    let offer = try XCTUnwrap(studio.correction)
+    let choice = try XCTUnwrap(offer.options.first { $0.side == .earlier })
+    XCTAssertEqual(choice.value, "2")
+    let settled = lesson.revision
+    try await Task.sleep(for: .milliseconds(250))
+    XCTAssertEqual(lesson.revision, settled)
+    let readings = try example()
+    studio.choose(choice, in: offer)
+    try await until {
+      studio.correction == nil && studio.phase == .ready
+        && lesson.value(.saturation) == 2 && lesson.complete
+    }
+    try checkImage(Grade(saturation: 2, warmth: 12))
+    studio.choose(choice, in: offer)
+    try await Task.sleep(for: .milliseconds(150))
+    XCTAssertEqual(lesson.revision, settled + 1)
+    print("Mac check | delayed cue, one fresh correction, stale choice ignored")
+    studio.changePace(initialPace)
     studio.touchPicture()
     lesson.move(.saturation, to: 5)
     try await until { studio.phase == .paused && lesson.complete }
     try checkImage(Grade(saturation: 5, warmth: 12))
-    XCTAssertEqual(lesson.revision, 5)
+    XCTAssertEqual(lesson.revision, settled + 2)
     try await Task.sleep(for: .milliseconds(240))
     studio.resume()
     try await until { studio.phase == .ready }
@@ -156,12 +185,13 @@ extension FirstRunTests {
       print("Mac check | microphone requests abandoned before start on mute and disconnect")
     #endif
     // PNG compression and disk IO stay out of the live session.
-    try save(illustration)
+    try save(illustration, name: "inside-tandem")
+    try save(readings, name: "inside-readings")
     XCTAssertGreaterThan(lesson.independentReads, 0)
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertNil(studio.lesson)
     lesson.move(.exposure, to: 1)
-    XCTAssertEqual(lesson.revision, 5)
+    XCTAssertEqual(lesson.revision, settled + 2)
     XCTAssertEqual(before.0, AXIsProcessTrusted())
     XCTAssertEqual(before.1, CGPreflightScreenCaptureAccess())
     print("Mac check | local picture takeover, resume, stop and disconnect with grants unchanged")

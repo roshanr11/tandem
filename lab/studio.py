@@ -227,11 +227,12 @@ class Desk:
                 if not self.session.muted
                 else "Press F2 to hold the slider and type"
             )
-        elif kind == "brake" and data["available"]:
+        elif kind == "sample_offer":
+            p.show_samples(data)
             p.hint.setText(
-                "Alt + R  Restore cue"
-                if data["bracketed"]
-                else "Type “earlier sample” or “later sample”"
+                "Alt + R  Choose a reading"
+                if data["active"]
+                else "F2  Type     ·     Esc twice  Stop"
             )
 
     def schedule(self, coroutine):
@@ -421,6 +422,14 @@ class Desk:
         if generation == self.generation:
             self.show_result(answer)
 
+    async def choose_sample(self, token, choice, generation):
+        s = self.session
+        if not s or self.exit.is_set() or generation != self.generation or not self.attached:
+            return
+        answer = await s.choose_sample(token, choice)
+        if generation == self.generation:
+            self.show_result(answer)
+
     async def submit(self, text, generation, now):
         s = self.session
         if not s or not self.attached or generation != self.generation or self.exit.is_set():
@@ -556,8 +565,21 @@ class Desk:
             name, value = "command", "resume"
         if name == "stop" or name == "cancel":
             name, value = "command", name
-        if name == "correct":
-            name, value = "command", "back to cue"
+        if name == "sample":
+            token, side = value
+            if (
+                not token
+                or token != self.panel.sample_token
+                or self.panel.dirty
+                or s.gate.paused
+                or s.phase not in {Phase.READY, Phase.LISTENING}
+            ):
+                return
+            self.generation += 1
+            self.composing = False
+            self.focus(self.editor_id)
+            self.schedule(self.choose_sample(token, side, self.generation))
+            return
         if name == "control":
             if s.teaching:
                 self.generation += 1

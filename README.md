@@ -28,8 +28,9 @@ Learn a control, try a change and take over mid-edit. Bring your own model or st
 | You say | What happens |
 | --- | --- |
 | **“How do I make it warmer?”** | A cue points to Warmth. Ask “What does this do?” or move it yourself and see what changed. |
+| **“Where can I select everything?”** | In TextEdit, [search by what you want to do](macOS/README.md#search-the-front-apps-menus). Tandem can show **Edit → Select All** without opening a menu or starting a session. |
 | **“Help me bring out the colors.”** | With edits enabled, you get a specific suggestion. Check the value, apply it once or do it yourself. |
-| **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, review the earlier value. |
+| **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, [pick a reading](docs/try.md#which-value-looked-right) or keep the result. |
 | **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |
 
 ## Try it on your Mac
@@ -81,6 +82,15 @@ This runs the real editor, control bar and file check in a private X11 desktop. 
 [**Watch the uncut Inkscape edit**](https://github.com/roshanr11/tandem/raw/refs/heads/main/docs/media/Tandem-Inkscape.mp4) · [Captions](docs/media/Tandem-Inkscape.vtt) · [Independent checks](results/control/tandem-take.json)
 
 The voice is synthetic. Local Vosk recognition drives an unmodified Inkscape on Linux. Listen for “there” at 11 seconds. The slider settles one step late. “Back to cue” requests a new change to the earlier value. Later the speaker restores just the lightness. The still above is from a separate keyboard run.
+
+<details>
+<summary><strong>What if “there” lands between two values?</strong></summary>
+
+![Tandem stopped at Saturation 3. The bar offers Earlier 1, Later 2 and Keep 3.](docs/media/readings.png)
+
+In this [Linux test](results/control/readings.json), the cue fell between two readings and the slider reached a third. **Earlier** and **Later** each request a fresh, checked edit. **Keep** leaves the slider alone. [Try the controls](docs/try.md#which-value-looked-right)
+
+</details>
 
 ### From a drawing to a film
 

@@ -210,6 +210,8 @@ class Panel(QWidget):
         self.with_voice = synthetic or with_voice
         self.steering = steering
         self.drag = None
+        self.docked: bool | None = False
+        self.grow_down = False
         self.setWindowTitle("Tandem")
         self.setAccessibleName("Tandem controls")
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
@@ -367,6 +369,29 @@ class Panel(QWidget):
         # position when a suggestion opens or an approval is consumed.
         self.body.insertWidget(self.body.count() - 2, self.guide_box)
         self.guide_box.hide()
+
+        self.sample_box = QFrame()
+        self.sample_box.setObjectName("samples")
+        samples = strip(9)
+        samples.setContentsMargins(12, 5, 8, 5)
+        self.sample_box.setLayout(samples)
+        self.sample_title = label("sampleTitle")
+        self.sample_title.setMinimumWidth(1)
+        samples.addWidget(self.sample_title, 1)
+        self.sample_token = ""
+        self.sample_buttons = {}
+        self.sample_pressed = None
+        for side in ("earlier", "later", "keep"):
+            b = QPushButton()
+            b.setProperty("small", True)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.setObjectName("sample-" + side)
+            b.pressed.connect(lambda side=side: self._press_sample(side))
+            b.clicked.connect(lambda checked=False, side=side: self._choose_sample(side))
+            samples.addWidget(b)
+            self.sample_buttons[side] = b
+        self.body.insertWidget(self.body.count() - 2, self.sample_box)
+        self.sample_box.hide()
         self.shortcuts = []
         for key, action in [
             ("Alt+S", "settings"),
@@ -478,6 +503,8 @@ class Panel(QWidget):
             self.submit_button.setText("Run")
             self.guide.setChecked(False)
             self.show_step({"active": False})
+            self.show_samples({"active": False})
+        self.sample_box.setEnabled(phase in {"ready", "listening"} and not self.dirty)
         self.apply.setEnabled(phase in {"ready", "listening"} and not self.dirty)
         self.advance.setEnabled(phase != "working")
         self.again.setEnabled(phase != "working")
@@ -502,6 +529,61 @@ class Panel(QWidget):
             self.entry.clear()
             self.transcript = ""
             self.usage.clear()
+
+    def show_samples(self, data):
+        self.sample_pressed = None
+        self.sample_token = ""
+        if not data["active"]:
+            if not self.sample_box.isHidden():
+                self.sample_title.clear()
+                self.sample_box.hide()
+                for button in self.sample_buttons.values():
+                    button.setText("")
+                    button.setAccessibleName("")
+                    button.setToolTip("")
+                self.appearance()
+            return
+        name = data["name"]
+        self.sample_title.setText(f"{name}  ·  Which value looked right?")
+        self.sample_token = data["token"]
+        for side, button in self.sample_buttons.items():
+            number = data.get("current" if side == "keep" else side)
+            button.setVisible(number is not None)
+            if number is None:
+                continue
+            shown = str(number).removesuffix(".0")
+            button.setText(f"{side.capitalize()}  {shown}")
+            label = (
+                f"Keep {name} at {shown}"
+                if side == "keep"
+                else f"Use the {side} reading, {shown}, for {name}"
+            )
+            button.setAccessibleName(label)
+            button.setToolTip(
+                "Leave the slider alone."
+                if side == "keep"
+                else "Check this slider and request a new edit."
+            )
+        self.sample_box.setEnabled(self.active in {"ready", "listening"} and not self.dirty)
+        self.sample_box.show()
+        self.appearance()
+        self._announce("Choose a reading or keep the current value.")
+
+    def _press_sample(self, side):
+        self.sample_pressed = (self.sample_token, side)
+
+    def _choose_sample(self, side):
+        # A new offer can replace a button during a physical press.
+        pressed, self.sample_pressed = self.sample_pressed, None
+        if (
+            not self.sample_token
+            or self.dirty
+            or pressed != (self.sample_token, side)
+            or not self.sample_buttons[side].isVisible()
+            or not self.sample_box.isEnabled()
+        ):
+            return
+        self.callback("sample", pressed)
 
     def show_step(self, data):
         self.review_token = ""
@@ -582,6 +664,7 @@ class Panel(QWidget):
         )
 
     def appearance(self):
+        previous = self.geometry()
         strong = self.strong.isChecked()
         scale = int(self.large.isChecked())
         self.mic.quiet = self.still.isChecked()
@@ -591,6 +674,8 @@ class Panel(QWidget):
             QLabel#muted{{color:{PAPER if strong else MUTED};font-size:{13 + scale * 2}px;}}
             #scope{{color:{PAPER};}}
             #guideBox{{background:#203538; border:1px solid {SEA if strong else "#375356"}; border-radius:12px;}}
+            #samples{{background:#312D29; border:1px solid {HONEY if strong else "#544A3F"}; border-radius:12px;}}
+            #sampleTitle{{color:{HONEY};font-weight:600;}}
             #count, #change{{color:{SEA};font-weight:700;}}
             #reply{{color:{SEA if not strong else PAPER};font-size:{15 + scale * 2}px;font-weight:600;}}
             QPushButton{{border-radius:10px;border:1px solid {"#ECECEC" if strong else "#4C535E"};
@@ -624,7 +709,17 @@ class Panel(QWidget):
         path.addRoundedRect(QRectF(self.rect()), 20, 20)
         self.setMask(QRegion(path.toFillPolygon().toPolygon()))
         if self.isVisible():
-            self.dock(False)
+            if self.docked is not None:
+                self.dock(self.docked)
+            else:
+                # Respect a manually chosen location when guidance, readings
+                # and settings appear. Grow away from the nearest screen edge.
+                area = QApplication.primaryScreen().availableGeometry()
+                y = previous.y() if self.grow_down else previous.bottom() + 1 - self.height()
+                self.move(
+                    min(max(area.left(), previous.x()), area.right() + 1 - self.width()),
+                    min(max(area.top(), y), area.bottom() + 1 - self.height()),
+                )
 
     def paintEvent(self, event):
         with QPainter(self) as p:
@@ -633,7 +728,19 @@ class Panel(QWidget):
             p.setPen(QPen(QColor("#E4E9E9" if self.strong.isChecked() else "#53616D"), 1))
             p.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 20, 20)
 
+    def _expand_from(self, top):
+        if top == self.grow_down:
+            return
+        self.grow_down = top
+        for card in (self.guide_box, self.sample_box):
+            self.body.removeWidget(card)
+        for card in (self.guide_box, self.sample_box):
+            self.body.insertWidget(self.body.count() if top else self.body.count() - 2, card)
+        self.body.activate()
+
     def dock(self, top):
+        self.docked = top
+        self._expand_from(top)
         area = QApplication.primaryScreen().availableGeometry()
         self.move(
             (area.width() - self.width()) // 2, 16 if top else area.height() - self.height() - 18
@@ -648,6 +755,7 @@ class Panel(QWidget):
             if event.type() == QEvent.Type.MouseButtonPress:
                 self.drag = event.globalPosition().toPoint() - self.pos()
             elif event.type() == QEvent.Type.MouseMove and self.drag:
+                self.docked = None
                 pos = event.globalPosition().toPoint() - self.drag
                 area = QApplication.primaryScreen().availableGeometry()
                 self.move(
@@ -658,6 +766,9 @@ class Panel(QWidget):
                 )
             elif event.type() == QEvent.Type.MouseButtonRelease:
                 self.drag = None
+                if self.docked is None:
+                    area = QApplication.primaryScreen().availableGeometry()
+                    self._expand_from(self.geometry().center().y() < area.center().y())
         return False
 
     def action(self, name):
@@ -673,6 +784,15 @@ class Panel(QWidget):
                 self.submit_button.setText("Run")
                 self.show_words("Show me around")
                 self.callback("command", "Show me around")
+        elif name == "correct":
+            if self.sample_token and self.sample_box.isEnabled():
+                # Focus without posting. Tab selects another reading.
+                for button in self.sample_buttons.values():
+                    if button.isVisible():
+                        button.setFocus(Qt.FocusReason.ShortcutFocusReason)
+                        break
+            else:
+                self.message("No current reading to choose.")
         elif name == "guide-key":
             self.guide.click()
         elif name == "guide":
@@ -704,6 +824,7 @@ class Panel(QWidget):
         if not self.dirty:
             self.reply_draft = self.question
         self.dirty = True
+        self.sample_box.setEnabled(False)
         self.tour.setEnabled(False)
         self.apply.setEnabled(False)
         self.submit_button.setEnabled(bool(text.strip()))
@@ -715,6 +836,7 @@ class Panel(QWidget):
         if not text or not self.entry.isEnabled() or not self.dirty:
             return
         self.dirty = False
+        self.sample_box.setEnabled(self.active in {"ready", "listening"})
         self.submit_button.setEnabled(False)
         self.entry.clear()
         self.transcript = ""

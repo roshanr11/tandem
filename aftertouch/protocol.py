@@ -138,6 +138,14 @@ class ApplyStep(FrozenModel):
     token: str = Field(pattern=r"^[a-f0-9]{32}$")
 
 
+class ChooseSample(FrozenModel):
+    """Local UI only. Bind to the readings from the displayed gesture."""
+
+    type: Literal["choose_sample"] = "choose_sample"
+    token: str = Field(pattern=r"^[a-f0-9]{32}$")
+    choice: Literal["earlier", "later", "keep"]
+
+
 class Switch(FrozenModel):
     type: Literal["switch"] = "switch"
     provider: Alias
@@ -177,6 +185,7 @@ Action = Annotated[
     | Pace
     | Answer
     | ApplyStep
+    | ChooseSample
     | Switch
     | Physical
     | Onset
@@ -212,6 +221,7 @@ EventName = Literal[
     "motion",
     "pace",
     "brake",
+    "sample_offer",
     "trace",
     "observation",
     "label",

@@ -1,0 +1,46 @@
+{
+  "seed": 48,
+  "cue": "scripted midpoint between two real optical readings",
+  "driver": "X11 keyboard and mouse on a private desktop",
+  "choices": [
+    {
+      "chosen": "earlier",
+      "options": {
+        "earlier": 1.0,
+        "later": 2.0,
+        "keep": 3.0
+      },
+      "new_posts": 1
+    },
+    {
+      "chosen": "later",
+      "options": {
+        "earlier": 2.0,
+        "later": 3.0,
+        "keep": 4.0
+      },
+      "new_posts": 1
+    },
+    {
+      "chosen": "keep",
+      "options": {
+        "earlier": 4.0,
+        "later": 5.0,
+        "keep": 6.0
+      },
+      "new_posts": 0
+    }
+  ],
+  "stable_stop": [
+    "bottom",
+    "top",
+    "manually placed"
+  ],
+  "reopened": {
+    "Saturation": 6,
+    "Exposure": 0,
+    "Warmth": 0
+  },
+  "max_channel_error": 0,
+  "disconnected": true
+}

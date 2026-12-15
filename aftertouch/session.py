@@ -108,6 +108,46 @@ class StopReceipt:
     moving: Change | None
     veto_only: bool = False
     insertion: Insertion | None = None
+    fence: int = 0
+
+
+@dataclass(frozen=True)
+class _SampleOffer:
+    change: Change
+    report: Brake
+    epoch: int
+    token: str
+    fence: int
+    expires_ns: int
+
+    def current(self, epoch: int, fence: int, now: int) -> bool:
+        return self.epoch == epoch and self.fence == fence and now < self.expires_ns
+
+    def matches(self, frame: Frame) -> bool:
+        c = same(frame, self.change.control)
+        return bool(
+            self.change.belongs(frame)
+            and c
+            and c.value == self.report.settled
+            and c.precision == self.change.after_precision
+        )
+
+    def choices(self) -> dict[str, float]:
+        # Keep is always a dismissal, never a request to post the current
+        # number again. Offer a stepper only if we can restore its exact state.
+        values = {}
+        for side, value in (("earlier", self.report.cue), ("later", self.report.after_cue)):
+            if (
+                value is not None
+                and value != self.report.settled
+                and value not in values.values()
+                and min(self.change.before, self.change.after)
+                <= value
+                <= max(self.change.before, self.change.after)
+                and (not self.change.control.stepper or value in self.change.samples)
+            ):
+                values[side] = value
+        return values
 
 
 @dataclass
@@ -201,7 +241,7 @@ class Session:
         self._closed = False
         self._disconnected = asyncio.Event()
         self._loop: asyncio.AbstractEventLoop | None = None
-        self._pending_restore: tuple[Change, Brake, int] | None = None
+        self._pending_restore: _SampleOffer | None = None
         self._provisional: tuple[str, str] | None = None
         self._prepared: Prepared | None = None
         self._narrow: tuple[str, str, int, int] | None = None
@@ -285,6 +325,14 @@ class Session:
 
     def _offer_frame(self, frame: Frame):
         self.actions.refresh(frame)
+        offer = self._pending_restore
+        if offer and (
+            not offer.current(self.gate.epoch, self.desktop.fence, self.clock.now())
+            or not offer.matches(frame)
+        ):
+            self._dismiss_samples()
+            if self.phase in (Phase.READY, Phase.LISTENING):
+                self._rest("That reading changed or expired. Check the current value.")
         if self._practice:
             self._read_slider(frame)
         if self.step and self.step.edit:
@@ -555,7 +603,7 @@ class Session:
         self._active = None
         self._draft = None
         self._prepared = None
-        self._pending_restore = None
+        self._dismiss_samples()
         self._provisional = None
         self._narrow = None
         self.reviews.invalidate()
@@ -687,6 +735,7 @@ class Session:
             moving,
             veto_only,
             self.actions.insertion or insertion,
+            self.desktop.fence,
         )
 
     def interrupt(self, reason: str = "takeover", received_ns: int | None = None):
@@ -774,33 +823,88 @@ class Session:
                 and report.cue != report.settled
                 and reason == "there"
                 and not self.gate.paused
+                and self.desktop.fence == receipt.fence
             ):
-                self._pending_restore = moving, report, receipt.epoch
+                automatic = self.settings.autocorrect and report.bracketed and not receipt.veto_only
+                offer = _SampleOffer(
+                    moving,
+                    report,
+                    receipt.epoch,
+                    "" if automatic else secrets.token_hex(16),
+                    receipt.fence,
+                    self.clock.now() + guidance.LIFETIME,
+                )
+                self._pending_restore = offer
                 if report.bracketed:
-                    text += f". At cue ≈ {report.cue:g}. Say “back to cue” to restore."
+                    text += f". At cue ≈ {report.cue:g}. Request “back to cue” to restore."
                 elif report.after_cue is not None:
                     text += (
                         f". I saw {report.cue:g} then {report.after_cue:g}. "
-                        "Say “earlier sample” or “later sample”."
+                        "Choose “earlier sample” or “later sample”."
                     )
                     if report.sample_source in ("thumb", "patch"):
                         text += f" Nearest to your cue ≈ {report.estimate:g}."
                 else:
-                    text += f". Last sample {report.cue:g}. Say “back to cue” to use that estimate."
-                if self.settings.autocorrect and report.bracketed and not receipt.veto_only:
+                    text += (
+                        f". Last sample {report.cue:g}. Request “back to cue” to use that estimate."
+                    )
+                if automatic:
                     return await self.correct(automatic=True)
+                choices = offer.choices()
+                if choices:
+                    self._emit(
+                        "sample_offer",
+                        active=True,
+                        token=offer.token,
+                        name=report.name,
+                        current=report.settled,
+                        **choices,
+                    )
+                else:
+                    self._pending_restore = None
+                    text = (
+                        f"{report.name} held at {report.settled:g}. I couldn't verify a correction."
+                    )
             result = Outcome(result.status, text, brake=report)
         if self.gate.paused:
             self.obs.pause()
         self._rest(result.message)
         return result
 
+    def _dismiss_samples(self):
+        offer = self._pending_restore
+        self._pending_restore = None
+        if offer and offer.token:
+            self._emit("sample_offer", active=False)
+
+    async def choose_sample(self, token: str, choice: str) -> Outcome:
+        """A button names a side of one exact gesture. It cannot supply a value."""
+        offer = self._pending_restore
+        if not offer or not token or offer.token != token:
+            return Outcome("held", "That choice has expired.")
+        if self.gate.paused or not offer.current(
+            self.gate.epoch, self.desktop.fence, self.clock.now()
+        ):
+            self._dismiss_samples()
+            return Outcome("held", "That choice has expired.")
+        if choice == "keep":
+            self._dismiss_samples()
+            self._rest("Left the slider alone.")
+            return Outcome("cleared", self.notice)
+        if choice not in offer.choices():
+            return Outcome("held", "That reading isn't available.")
+        return await self.correct(later=choice == "later")
+
     async def correct(self, *, automatic: bool = False, later: bool | None = None) -> Outcome:
         pending = self._pending_restore
-        self._pending_restore = None
-        if not pending or pending[2] != self.gate.epoch or self.gate.paused:
+        self._dismiss_samples()
+        if (
+            not pending
+            or self.gate.paused
+            or not pending.current(self.gate.epoch, self.desktop.fence, self.clock.now())
+        ):
             return Outcome("held", "No current correction is available")
-        change, report, epoch = pending
+        change, report, epoch = pending.change, pending.report, pending.epoch
         if report.cue is None or report.settled is None:
             return Outcome("held", "I couldn't reconstruct that value")
         if automatic and not (
@@ -814,15 +918,14 @@ class Session:
             return Outcome("held", "I couldn't verify that sample against the gesture")
         try:
             ticket = self.gate.begin(self.grant.surface, 1600, expected_epoch=epoch)
+            # An out-of-band host veto may arrive before its event is serviced.
+            # A fresh ticket cannot silently inherit that newer native fence.
+            if ticket.fence != pending.fence:
+                raise Refused("That choice has expired.")
+            ticket = replace(ticket, expires_ns=min(ticket.expires_ns, pending.expires_ns))
             frame = await self.obs.fresh(after_ns=self.clock.now())
             c = same(frame, change.control)
-            if (
-                not change.belongs(frame)
-                or not c
-                or c.value != report.settled
-                or c.precision != change.after_precision
-                or self.clock.now() - ticket.expires_ns > 0
-            ):
+            if not pending.matches(frame) or not c or self.clock.now() - ticket.expires_ns > 0:
                 raise Refused("The control changed. I didn't correct it.")
             p = Proposal(op=Op.RESTORE, target=c.name)
             decision = assess(

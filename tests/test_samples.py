@@ -159,3 +159,138 @@ def test_inert_draft_keeps_exact_payload_review_when_heading_size_changes():
     assert scope != _state((replace(a, ref="other"), b, text), slider_scope=True)
     assert scope != _state((a, b, replace(text, selection=(1, 2))), slider_scope=True)
     assert scope != _state((a, b, replace(text, caret=1)), slider_scope=True)
+
+
+def collect_samples(session):
+    offers = []
+    session.on_update = lambda kind, data: offers.append(data) if kind == "sample_offer" else None
+    return offers
+
+
+@pytest.mark.parametrize(("choice", "value"), [("earlier", 2), ("later", 3), ("keep", 4)])
+async def test_a_button_chooses_only_one_of_the_displayed_readings(choice, value):
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        offers = collect_samples(session)
+        await offer(session, rig)
+        (shown,) = offers
+        assert shown["active"] and shown["name"] == "Saturation"
+        assert (shown["earlier"], shown["later"], shown["current"]) == (2, 3, 4)
+        token = shown["token"]
+        assert len(token) == 32 and token not in repr(session.trace.snapshot())
+        assert (await session.choose_sample("f" * 32, choice)).status == "held"
+        assert (await session.choose_sample(token, "7")).status == "held"
+        assert not rig.events and len(offers) == 1
+        result = await session.choose_sample(token, choice)
+        assert result.status == ("cleared" if choice == "keep" else "verified")
+        assert offers[-1] == {"active": False}
+        assert rig.items[0].value == value
+        assert (await session.choose_sample(token, choice)).status == "held"
+        assert (await session.command("earlier sample")).status == "held"
+        assert len(rig.events) == (choice != "keep")
+
+
+@pytest.mark.parametrize(
+    "interruption", ["new", "stop", "cancel", "changed", "handoff", "disconnect"]
+)
+async def test_offer_cannot_apply_after_an_intervening_action(interruption):
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        offers = collect_samples(session)
+        await offer(session, rig)
+        token = offers[-1]["token"]
+        if interruption == "new":
+            await offer(session, rig, base=4, settled=8)
+        elif interruption == "changed":
+            rig.replace(rig.items[0], value=5)
+            await session.obs.fresh(after_ns=time.monotonic_ns())
+            rig.replace(rig.items[0], value=4)
+            await session.obs.fresh(after_ns=time.monotonic_ns())
+        elif interruption == "disconnect":
+            await session.disconnect()
+        elif interruption == "handoff":
+            await session.handoff()
+        else:
+            await session.stop(interruption)
+        assert {"active": False} in offers
+        assert (await session.choose_sample(token, "earlier")).status == "held"
+        assert not rig.events
+        if interruption == "new":
+            assert offers[-1]["active"] and offers[-1]["token"] != token
+            assert (await session.choose_sample(offers[-1]["token"], "earlier")).verified
+            assert rig.items[0].value == 6
+
+
+async def test_never_offer_the_current_position_as_an_edit():
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        offers = collect_samples(session)
+        await offer(session, rig, settled=3)
+        (shown,) = offers
+        assert shown["current"] == 3 and shown["earlier"] == 2 and "later" not in shown
+        assert (await session.choose_sample(shown["token"], "later")).status == "held"
+        assert (await session.choose_sample(shown["token"], "keep")).status == "cleared"
+        assert not rig.events
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {"token": "0" * 32, "choice": "later", "value": 9},
+        {"token": "", "choice": "earlier"},
+        {"token": "0" * 32, "choice": "next"},
+        {"token": "0" * 31, "choice": "keep"},
+    ],
+)
+def test_sample_packet_requires_an_opaque_token_and_a_side(value):
+    from aftertouch.protocol import Packet
+
+    with pytest.raises(ValueError):
+        Packet(id=10, action={"type": "choose_sample", **value})
+
+
+@pytest.mark.parametrize("arrival", ["before", "during"])
+async def test_changed_native_fence_blocks_a_displayed_correction(monkeypatch, arrival):
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        offers = collect_samples(session)
+        await offer(session, rig)
+        token = offers[-1]["token"]
+        begin = session.gate.begin
+
+        def during(*args, **kwargs):
+            rig.fence += 1
+            return begin(*args, **kwargs)
+
+        if arrival == "before":
+            rig.fence += 1
+        else:
+            monkeypatch.setattr(session.gate, "begin", during)
+        result = await session.choose_sample(token, "earlier")
+        assert result.status == "held" and not rig.events
+        assert offers[-1] == {"active": False}
+
+
+@pytest.mark.parametrize("action", ["voice", "button", "update"])
+async def test_a_reading_expires_even_when_nothing_appears_to_change(action):
+    from dataclasses import replace
+
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        offers = collect_samples(session)
+        await offer(session, rig)
+        token = offers[-1]["token"]
+        session._pending_restore = replace(session._pending_restore, expires_ns=session.clock.now())
+        if action == "voice":
+            assert (await session.command("earlier sample")).status == "held"
+        elif action == "button":
+            assert (await session.choose_sample(token, "earlier")).status == "held"
+        else:
+            await session.obs.fresh(after_ns=time.monotonic_ns())
+        assert offers[-1] == {"active": False}
+        assert not rig.events

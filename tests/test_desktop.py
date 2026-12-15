@@ -27,6 +27,50 @@ async def test_full_editor():
             assert e["epoch"] >= invalid
 
 
+async def test_sample_buttons_on_child_protocol():
+    import asyncio
+    import time
+
+    from aftertouch import protocol as p
+    from aftertouch.sdk import Client
+    from lab.environment import editor, wait_until
+
+    async with editor(48) as trial:
+        client = await Client.launch("--window", trial.surface.window, "--allow", "sliders")
+        offers = []
+        steps = []
+
+        async def consume():
+            async for msg in client.events():
+                if msg.event == "sample_offer":
+                    offers.append(msg.data)
+                if msg.event == "trace" and msg.data["kind"] == "step":
+                    steps.append(msg.data["ns"])
+
+        watch = asyncio.create_task(consume())
+        async with client:
+            await client.connect(control=True, sliders=True)
+            await client.send(p.Pace(seconds=0.36))
+            pending = asyncio.create_task(client.command("raise saturation slowly"))
+            await wait_until(lambda: len(steps) == 1)
+            cue = time.monotonic_ns()
+            await wait_until(lambda: len(steps) >= 2)
+            result = await client.halt("there", cue_ns=cue)
+            assert (await pending)["status"] == "stopped"
+            await wait_until(lambda: offers)
+            (shown,) = offers
+            assert shown["active"] and shown["earlier"] == 1 and shown["current"] >= 2
+            assert result["brake"]["cue"] == 1
+            token = shown["token"]
+            assert (await client.choose_sample("f" * 32, "earlier"))["status"] == "held"
+            correction = await client.choose_sample(token, "earlier")
+            assert correction["status"] == "verified" and correction["brake"]["corrected"]
+            assert (await client.choose_sample(token, "earlier"))["status"] == "held"
+            assert offers[1:] == [{"active": False}]
+        await watch
+        assert client.process.returncode == 0
+
+
 async def test_child_session():
     import asyncio
     import time
@@ -273,12 +317,14 @@ async def test_guided_practice_verifies_the_reopened_image(options):
             await child.wait()
 
 
-@pytest.mark.parametrize("script", ["studio_child", "voice_start_child"])
+@pytest.mark.parametrize(
+    "script", ["tests.studio_child", "tests.voice_start_child", "lab.readings"]
+)
 async def test_practice_controls(script):
     import asyncio
     import sys
 
-    child = await asyncio.create_subprocess_exec(sys.executable, "-m", f"tests.{script}")
+    child = await asyncio.create_subprocess_exec(sys.executable, "-m", script)
     try:
         assert await asyncio.wait_for(child.wait(), 30) == 0
     finally:

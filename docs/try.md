@@ -60,6 +60,16 @@ On Mac, try the [TextEdit steps](../macOS/README.md#first-live-document) instead
 
 In Cove, use **Allow edits** or **Alt+H** after connecting. Try `turn saturation up slowly`. Hit **F2** while it is moving. The value should hold at the beginning of composition. Type `there`. If offered a correction, choose `earlier sample` or `later sample`. `Back to cue` requests the estimate. Then `raise exposure by one` and `undo just that`. Saturation should remain. Try a manual edit during the next gesture. Require an explicit resume. End with `hand it back`.
 
+### Which value looked right?
+
+![Cove with a choice between an earlier reading of 1, a later reading of 2 and a settled value of 3](media/readings.png)
+
+A cue can land between changes. Tandem can show two readings around that cue. **Earlier** and **Later** refer to time, even when the numbers are going down. **Keep** dismisses the choice without touching the slider. When two readings are identical or already match the current value, expect fewer buttons.
+
+In the Linux practice bar, press **F2**, then **Alt+R** to focus the first choice. Press **Tab** to move between them and **Space** to choose. Focusing a button makes no edit. The choice lasts up to 45 seconds. Stopping, starting another edit, taking over or changing the slider can clear it sooner. On Mac, use the buttons in the bar. You can also ask for the `earlier sample`, `later sample` or `back to cue` while the readings are current.
+
+This is a [real editor check with a timed cue](testing.md#choose-a-reading). People can take longer to decide or speak. No sensor knows precisely when a picture looked right to you.
+
 ## 5. Record a 30 to 60 second take
 
 Use **Inkscape 1.4** with a new SVG. Check that `"$HOME/TandemSun.svg"` does not exist. For the optional Linux mic, install PortAudio, make a local input device available, and provision the recognition weights once. These commands use the repository root.

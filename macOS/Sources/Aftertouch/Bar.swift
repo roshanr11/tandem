@@ -554,8 +554,6 @@ struct Bar: View {
         } else if studio.adjusting {
           Button("There", action: studio.settle).buttonStyle(ActionButton(tint: .honey))
             .keyboardShortcut(.return, modifiers: .command)
-        } else if let correction = studio.correction {
-          Button(correction, action: studio.correct).buttonStyle(ActionButton(tint: .honey))
         }
       }
       invitations
@@ -771,6 +769,9 @@ struct Bar: View {
         input
         if let step = studio.guide, studio.review == nil {
           GuidePanel(studio: studio, step: step) { writing = true }
+        }
+        if let offer = studio.correction, studio.guide == nil, studio.review == nil {
+          SamplePanel(studio: studio, offer: offer)
         }
         review
       } else {

@@ -112,7 +112,7 @@ struct Destination {
   @Published private(set) var draft = Composition()
   @Published var transcript = ""
   @Published var currentWindow = ""
-  @Published var correction: String?
+  @Published private(set) var correction: SampleOffer?
   @Published var adjusting = false
   @Published var availableControl = false
   @Published var held = false
@@ -972,11 +972,9 @@ struct Destination {
       if adjusting { detail = "Moving slowly. Say “there” to settle." } else { held = false }
     case "brake":
       correction = nil
-      if values["available"] as? Bool == true,
-        let x = values["estimate"] as? NSNumber, let y = values["settled"] as? NSNumber, x != y
-      {
-        correction = "Back to \(x.stringValue)"
-      }
+    case "sample_offer":
+      correction = gate.paused || !gate.active ? nil : SampleOffer(values)
+      if correction != nil { announce("Choose a reading or keep the current value.") }
     case "transcript":
       if let id = values["interval"] as? String, let r = values["revision"] as? Int,
         let t = values["text"] as? String, let f = values["final"] as? Bool,
@@ -1483,9 +1481,14 @@ struct Destination {
     correction = nil
     link?.send(["type": "resume"])
   }
-  func correct() {
+  func choose(_ option: SampleOffer.Option, in offer: SampleOffer) {
+    guard ready, !teaching, correction == offer, review == nil, guide == nil,
+      phase == .ready || phase == .listening, !draft.active,
+      gate.active, !gate.paused, !gate.isHeld, !gate.adjusting, let packet = offer.packet(option)
+    else { return }
     correction = nil
-    link?.send(["type": "correct"])
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    link?.send(packet)
   }
   func changePace(_ value: Double) {
     pace = min(0.70, max(0.08, value))

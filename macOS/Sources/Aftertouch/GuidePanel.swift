@@ -103,3 +103,46 @@ struct GuidePanel: View {
     .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.sea.opacity(0.26)))
   }
 }
+
+struct SamplePanel: View {
+  @ObservedObject var studio: Studio
+  let offer: SampleOffer
+
+  private var choices: some View {
+    ForEach(offer.options) { option in
+      Button {
+        studio.choose(option, in: offer)
+      } label: {
+        Text(verbatim: option.title).monospacedDigit()
+      }
+      .buttonStyle(ActionButton(compact: true))
+      .fixedSize()
+      .accessibilityIdentifier("sample." + option.id)
+      .accessibilityLabel(
+        option.side == .keep
+          ? "Keep \(offer.name) at \(option.value)"
+          : "Use the \(option.id) reading, \(option.value), for \(offer.name)"
+      )
+      .help(
+        option.side == .keep
+          ? "Leave the slider alone." : "Check this slider and request a new edit.")
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      Text(verbatim: offer.name + " · Which value looked right?")
+        .fontWeight(.semibold).foregroundStyle(Color.honey)
+        .fixedSize(horizontal: false, vertical: true)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) { choices }
+        VStack(alignment: .leading, spacing: 6) { choices }
+      }
+    }
+    .id(offer.token)
+    .disabled(studio.draft.active || (studio.phase != .ready && studio.phase != .listening))
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(12)
+    .background(Color.honey.opacity(0.075), in: RoundedRectangle(cornerRadius: 12))
+  }
+}

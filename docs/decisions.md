@@ -174,14 +174,23 @@ Extending the English command vocabulary changed results on a public speech repl
 [Freefall issue 193](https://github.com/walidboulanouar/freefall/issues/193) prompted an independent check of our English label rules. In a synthetic grant that explicitly included each test button, 19 of 24 concerning names and 12 of 13 private names were allowed. Examples included “Deleting file” and “Credentials”. In an ordinary session the Mac host does not offer an unrestricted button grant. No test invoked an external action.
 
 The [local checks](../tests/test_review.py) now also cover inflections, plurals, common credential labels and ordinary names like “Poster”. With the change, none of those 37 names authorized a click in that exercise and all 25 ordinary names remained eligible. Independently reported consequences also take precedence over literal text entry. These English rules miss unfamiliar languages and ambiguous wording. They only withhold authority. A concrete action still needs the grant, intent, control, timing and effect checks.
+
 ## When does a pause start?
 
 People need time to see an edit before asking for the next one. Starting the timer at dispatch made it possible for a slow app to spend nearly the entire interval drawing and answering. The local controller now waits after verifying the previous step, with time for changes in pace. Renewals, elapsed-time bounds, the observation freshness requirement and the stop gate are independent of that wait. On one task the median cost was about 93 ms end to end. [The timing study](testing.md#how-long-do-i-get-to-look) also found misses in both directions near a repaint. A control value is a sample. It cannot tell us exactly when a person decided to speak.
+
 ## What survives switching windows?
 
 In a forced race, Cancel could arrive after choosing the second window and just before requesting a new ticket. A typing hold or changed native fence could also be lost. The gate now carries the original request across the switch with its original revision, fence and remaining lifetime, capped at two seconds. A correction checks its original epoch inside the same lock that issues its ticket. An already posted event can still arrive.
 
 A second document can reuse the same window, slider label, geometry and value. The host’s opaque state now binds the continuous edit, verification, handoff, correction and property history. An observed change retires the old binding even if the previous state returns. This only covers changes the host can observe. A host without a document or selection identifier cannot rule out an invisible substitution. See the [controlled interleavings](../tests/test_samples.py).
+
 The private draft host also binds every character, selection and slider value into a review digest. A first attempt to require that entire digest to stay constant through a slider edit failed two heading changes and the SDK example. An intended font size change necessarily changes the digest. This host supplies a second slider context excluding numeric slider values, preserving control identity, draft, recipients, focus and selection. Approval and preflight still use the full state. Other hosts use their opaque state for both checks by default.
 
 On a slow hosted Mac the in-app picture stopped responding to capture requests during UI work. The picture’s three values now have a synchronized read path independent of SwiftUI. An input awaiting its receipt still requires the ordered UI path. No value becomes eligible for a new step until a render of its exact revision completes. The application still checks visibility on the main thread at the point of change.
+
+## Let the person resolve an ambiguous stop
+
+A [timing study](testing.md#how-long-do-i-get-to-look) found that taking the nearest reading missed in both directions. Making a silent choice would let measurement noise decide the edit. A short-lived local choice offers the distinct readings around the cue and a way to keep the result. It carries only an opaque handle and a side back to the runtime. The control bar treats a new choice as a different button even when the words on it look the same. Moving focus to a button is inert. Earlier and Later refer to time so they also work on a descending slider. A selected correction goes through the edit gate again.
+
+This adds a decision when evidence is ambiguous. A direct “back to cue” can still request an estimate. The disposable automatic mode still requires agreeing samples. No mode can recall input already posted.
