@@ -1,10 +1,10 @@
 # Five ways to try Tandem
 
-Use synthetic content. Start in teaching mode. For now the most reliable creative demo is on **Linux**, in a private 1440 × 900 desktop. The [macOS bar](../macOS/README.md) has a different, narrower host. Its hardware behavior is unverified.
+Start in teaching mode with the included pictures. On a Mac, try [a picture inside Tandem](../macOS/README.md#start-inside-tandem) without any desktop permissions. On Linux, [install the lab](testing.md#install-on-linux) for an isolated 1440 × 900 desktop.
 
 ## 1. Rehearse before granting control
 
-On Mac, choose **Check voice** while disconnected. Grant Microphone and Speech Recognition separately. Use the five on-screen prompts, starting with “Tandem, show me saturation.” Changing a partial transcript should replace the line. “Disconnect” ends the check. There should be no desktop capture, planner or OS input in the rehearsal. This is a proposed hardware check.
+On Mac, choose **Check voice** while disconnected. Check the phrases with the mic off. Only **Start listening** should ask for missing Microphone and Speech Recognition permissions. Use the five on-screen prompts, starting with “Tandem, show me saturation.” Changing a partial transcript should replace the line. “Disconnect” ends the check. There should be no desktop capture, planner or OS input in the rehearsal. The preview and cancel path has an [automated app test](testing.md#macos). Live recognition needs a hardware test.
 
 On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offline ./demo` for an unattended regression test. To direct a real session yourself, launch `./scripts/studio` in a graphical X11 or Xwayland desktop with Xephyr. Use **Connect** for teaching. Control and microphone start off. The IP filter also blocks loopback TCP.
 
@@ -12,11 +12,24 @@ On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offli
 
 Use the Linux practice editor. Press **F2**, type `Show me saturation`, then Return. Repeat with `Make the cue gold`, `Make the cue larger` and `Clear cue`. Look for one outline that changes in place. At this point no slider should have moved. Try `increase exposure` before allowing edits. Check the refusal.
 
-On Mac, use an expendable window that exposes a named AX control. Select it, leave edit toggles off, then **Connect to teach**. Ask `Show me Document` in TextEdit if the area exposes that label. A question or refusal is appropriate when the app uses a different accessible name.
+On Mac, choose **Try it here**. Ask `How do I make it warmer?` Move the highlighted Warmth slider and pause. The guide can report a stable value without running another model request. **End guide** clears the step. Ask `Show me around` for a tour. Advance one control at a time. You can also [use a separate window](../macOS/README.md#connect-to-a-window).
+
+### Find a tool in another program
+
+Linux can read visible top-level menus and toolbar controls in tested versions of Mousepad and Thunar. Add the `mousepad` and `thunar` packages and run
+
+```sh
+./scripts/offline ./scripts/isolated python -m lab.tools
+./scripts/offline ./scripts/isolated python -m lab.tools --app thunar
+```
+
+Use `--interactive` to type requests in the terminal. The isolated display is headless. The runner checks the selected control and leaves the synthetic file unchanged. These lessons do not open menus, change files or select arbitrary destinations.
 
 ### Make two decisions, one at a time
 
 In the Linux picture editor, choose **Connect**. Select **Allow edits** if you want to try approving a change. Choose **Guide** or press Alt G, type `make it warmer then bring out the colors`, and press Return. Check that Warmth is outlined. Nothing has changed. **Apply once** accepts exactly the displayed edit. **Next step** asks for the second suggestion. You can also work manually in teaching mode. If you take over an editing session, a fresh request is needed after Resume.
+
+A question may need a reply. Try `Help me improve this picture`. If the guide asks, type `I mean raise exposure by one`. A reply can refine the proposed step. Only **Apply once** accepts it. For a [tested example](../results/models/clarification.json) that declines the first edit and chooses two others, run `./scripts/offline ./scripts/isolated python -m lab.guide --tour --clarify`.
 
 ## 3. Write across two windows
 

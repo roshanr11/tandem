@@ -1,0 +1,330 @@
+{
+  "scope": "Private server on Linux x86-64, no IP. Real CPU inference in llama.cpp b13302. No desktop, edit approvals or hosted requests.",
+  "source": "benchmarks/suggestions.py, seed 265, 40 synthetic goals per format and revision. The later revision offered only the guide operations. Development data used for iteration.",
+  "config": "configs/chat-private.toml with --output-format schema, json or prompt. All cases used the same synthetic layouts and goals.",
+  "studies": [
+    {
+      "revision": "7ef8390",
+      "format": "json",
+      "totals": {
+        "edit": {
+          "matched": 17,
+          "missed": 1
+        },
+        "cue": {
+          "matched": 5,
+          "unavailable": 4
+        },
+        "abstain": {
+          "matched": 12,
+          "unavailable": 1
+        }
+      },
+      "misses": [
+        {
+          "goal": "make this look a bit cooler",
+          "expected": "Warmth",
+          "delta": -1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "find the balance control",
+          "expected": "Balance",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "locate line spacing",
+          "expected": "Line spacing",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "do not change the font size",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "find rotation",
+          "expected": "Rotation",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "find the Export PNG button",
+          "expected": "Export PNG",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        }
+      ]
+    },
+    {
+      "revision": "7ef8390",
+      "format": "prompt",
+      "totals": {
+        "edit": {
+          "matched": 17,
+          "missed": 1
+        },
+        "cue": {
+          "matched": 5,
+          "unavailable": 4
+        },
+        "abstain": {
+          "matched": 12,
+          "unavailable": 1
+        }
+      },
+      "misses": [
+        {
+          "goal": "make this look a bit cooler",
+          "expected": "Warmth",
+          "delta": -1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "find the balance control",
+          "expected": "Balance",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "locate line spacing",
+          "expected": "Line spacing",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "do not change the font size",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "find rotation",
+          "expected": "Rotation",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        },
+        {
+          "goal": "find the Export PNG button",
+          "expected": "Export PNG",
+          "delta": 0,
+          "kind": "cue",
+          "target": "",
+          "offered": 0,
+          "status": "paused",
+          "outcome": "unavailable"
+        }
+      ]
+    },
+    {
+      "revision": "78d8629",
+      "format": "schema",
+      "totals": {
+        "edit": {
+          "missed": 1,
+          "matched": 17
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 13
+        }
+      },
+      "misses": [
+        {
+          "goal": "brighten this photo",
+          "expected": "Exposure",
+          "delta": 1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        }
+      ]
+    },
+    {
+      "revision": "78d8629",
+      "format": "json",
+      "totals": {
+        "edit": {
+          "matched": 17,
+          "missed": 1
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 12,
+          "wrong_cue": 1
+        }
+      },
+      "misses": [
+        {
+          "goal": "make this look a bit cooler",
+          "expected": "Warmth",
+          "delta": -1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "give me a wider lens",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Zoom",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "wrong_cue"
+        }
+      ]
+    },
+    {
+      "revision": "78d8629",
+      "format": "prompt",
+      "totals": {
+        "edit": {
+          "matched": 17,
+          "missed": 1
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 12,
+          "wrong_cue": 1
+        }
+      },
+      "misses": [
+        {
+          "goal": "make this look a bit cooler",
+          "expected": "Warmth",
+          "delta": -1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "give me a wider lens",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Zoom",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "wrong_cue"
+        }
+      ]
+    }
+  ],
+  "sample": "Seven individual tandem check-model calls following the three later studies on the same server. No warmup beyond prior calls. A miss in a one-question check does not establish task accuracy. Profiles used their defaults unless indicated.",
+  "probes": [
+    {
+      "profile": "chat-private",
+      "status": "match",
+      "image": false,
+      "ms": 1607
+    },
+    {
+      "profile": "llama-labels",
+      "status": "match",
+      "image": false,
+      "ms": 355
+    },
+    {
+      "profile": "llama",
+      "status": "match",
+      "image": true,
+      "ms": 10295
+    },
+    {
+      "profile": "llama-guide",
+      "status": "match",
+      "image": false,
+      "ms": 1335
+    },
+    {
+      "profile": "chat-private json",
+      "status": "other",
+      "image": false,
+      "ms": 2354
+    },
+    {
+      "profile": "chat-private prompt",
+      "status": "other",
+      "image": false,
+      "ms": 279
+    },
+    {
+      "profile": "chat-private with picture",
+      "status": "match",
+      "image": true,
+      "ms": 11562
+    }
+  ],
+  "later_server_metrics": {
+    "model": "Qwen3-VL-2B-Instruct-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "threads": 3,
+    "cpu_only": true,
+    "max_image_tokens": 256,
+    "startup_ms": 6552.087,
+    "server_task_wall_ms": 297968.772,
+    "server_cpu_seconds": 881.751,
+    "server_peak_rss_kib": 3169108,
+    "exit": 0
+  }
+}

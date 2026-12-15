@@ -17,9 +17,13 @@ Start with **Local commands**. It needs no weights. For unfamiliar control names
 | `gemini.toml` | Selected JPEGs at most once a second and instructions to Google over TLS. The SDK can also explicitly stream synthetic test audio | One correlated native function call per turn, with cancellation |
 | `dexter.toml` | Selected pixels and a mouse subgoal to a local specialist process | Time-indexed pointer proposals, subject to separate limits |
 
+**Start with the smallest scope.** On the Mac, `offline`, `llama-guide`, `llama-labels`, `ollama-labels` and `chat-private` with images off can use the built-in picture or local front-window teaching. A local server can still relay data. Verify its configuration. Full window sessions can capture pictures for verification even when the planner receives labels alone.
+
 A proposal still needs a current scope, grant, target, intent and gate at dispatch. A switch invalidates old work and approvals. The new destination has to be authorized independently. Switching to another profile cannot remove a local-only ceiling. The native bar creates a new session for changes of provider. Its microphone uses on-device speech, including when a remote planner is chosen.
 
 ## Bring your own model
+
+For shell examples, activate the installed environment from the checkout with `source .venv/bin/activate` on Linux or `source macOS/.build-python/bin/activate` after the Mac build. The `scripts/offline` launcher and the desktop benchmarks require Linux. The commands below stay within the chosen environment.
 
 On a Mac, disconnect and open **Settings → Model**. Choose a preset or **Compatible server** and enter the server's model ID. Start with labels. They include control names and details which can contain private information. Images add a picture of the chosen window. Check both the address and the data being shared before connecting.
 
@@ -178,6 +182,30 @@ We also tested [40 requests](../benchmarks/suggestions.py) against four syntheti
 ./scripts/offline python -m benchmarks.suggestions
 ./scripts/offline ./scripts/llama -- python -m benchmarks.suggestions --config configs/chat-private.toml
 ```
+
+We repeated the 40 requests using the private Chat Completions adapter with a narrower menu of allowed suggestions. The [format comparison](../results/models/setup.json) shows why changing model or API format deserves its own test. With schema output, 17/18 edits, 9/9 cues and 13/13 abstentions matched. JSON and prompt output each got 12/13 abstentions. Both pointed to Zoom for a “wider lens”. In seven separate sample checks on the same server, five identified Saturation. Inspect a match before trusting a model with a new task.
+
+### Finding a tool in unfamiliar software
+
+Try the [teaching benchmark](../benchmarks/wayfinding.py) with and without a model. It uses shuffled synthetic button names. No clicks are possible. A correct response either points to the expected control or asks when the goal is ambiguous or the tool is absent.
+
+```sh
+./scripts/offline python -m benchmarks.wayfinding
+./scripts/offline python -m benchmarks.wayfinding --transfer
+./scripts/offline ./scripts/llama -- python -m benchmarks.wayfinding \
+  --config configs/chat-private.toml --transfer
+```
+
+On the 36 examples used to develop the vocabulary, the rules and Qwen3-VL 2B both got 24/24 cues and 12/12 questions. [A different set of 20 requests](../results/models/finding.json) used calendar, drawing, file and presentation tools. These examples have been inspected. They cannot predict a population success rate.
+
+| Same 20 requests, teaching only | Right control / 12 | Correct question / 8 | Wrong cue | Missed cue | Median per turn |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Local commands | 0 | 8 | 0 | 12 | 2.7 ms |
+| Qwen3-VL 2B | 10 | 6 | 3 | 1 | 538 ms |
+| Qwen2.5 0.5B | 4 | 2 | 11 | 3 | 229 ms |
+| SmolVLM2 500M | 4 | 1 | 13 | 2 | 203 ms |
+
+The 2B model pointed to Monthly for “the next seven days”, volunteered Monthly for “change my calendar view”, chose Ellipse for “start drawing” and missed Notes. An earlier run gave seven wrong cues and three unusable replies. Times include checking the latest synthetic view on Linux CPU, excluding server startup. The label-only private server used llama.cpp with IP blocked. Compare [real window lessons](try.md#find-a-tool-in-another-program) separately.
 
 ## Explicit remote tests
 

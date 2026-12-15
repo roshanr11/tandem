@@ -1,0 +1,42 @@
+{
+  "command": "./scripts/offline ./scripts/isolated python -m lab.guide --tour --clarify",
+  "scope": "Real X11 keyboard and mouse on an isolated Linux desktop with the local rules planner. External driver chose the next control, answered “improve this picture” with “raise exposure by one”, declined that preview, then approved Warmth and Saturation independently. Save and reopen checked settings and pixels.",
+  "seed": 48,
+  "request": "make it warmer then bring out the colors",
+  "input": "private X11 keyboard and mouse",
+  "profile": "rules",
+  "model": "",
+  "requests": 4,
+  "tour_controls": [
+    "Exposure",
+    "Saturation",
+    "Warmth"
+  ],
+  "answered_and_declined": true,
+  "approved": [
+    "Warmth",
+    "Saturation"
+  ],
+  "checks": {
+    "properties": true,
+    "image": true,
+    "saved": true,
+    "reopened": true,
+    "no_global_undo": true,
+    "no_secondary": true,
+    "only_reviewed_edits": true,
+    "painted": true,
+    "disconnected": true
+  },
+  "settings": {
+    "Saturation": 1,
+    "Exposure": 0,
+    "Warmth": 1
+  },
+  "observed_wait_ms": [
+    65.42,
+    1.02
+  ],
+  "elapsed_s": 5.91,
+  "passed": true
+}

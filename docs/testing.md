@@ -2,6 +2,23 @@
 
 The committed [result sets](../results) are development measurements. They include unsuccessful trials, earlier implementations and injected faults. They are not one pooled benchmark. Use unique output directories for new runs. Account credentials, raw screens, model weights and microphone recordings are unnecessary.
 
+## macOS
+
+Use [the Mac instructions](../macOS/README.md). Run `UV_PYTHON=3.12 ./macOS/build` in a checkout. The command builds the development apps in place, verifies the ad-hoc signatures and runs the local tests. Interactive editor checks run separately on disposable hosted desktops. Do not enable those CI-only switches on a personal desktop.
+
+**What failed first.** The [alpha build](https://github.com/roshanr11/tandem/actions/runs/49518342427/job/152450851548) failed on Swift geometry types. Fixing the import exposed a name collision and a SwiftUI type-checking failure. Later runs reached TextEdit. Some failed on an unsettled window, missing optional Accessibility fields or an overlapping bar. A [later Intel run](https://github.com/roshanr11/tandem/actions/runs/49564496857/job/152612859668) stopped after four characters with the correct prefix. Timing varies even on nominally identical runners. Keep the bar clear of the whole text area. Check any partial insertion manually.
+
+**What passed.** In [one complete run on macOS 15](https://github.com/roshanr11/tandem/actions/runs/49563572071), both Apple silicon and Intel passed 78 Swift tests with no skips at `43375b3`, alongside Ubuntu. Each native session below uses synthetic content.
+
+* A test driver interacted with the actual bundled app while it lacked both desktop grants. It entered and cancelled the voice preview with the mic off, checked the local planner on a sample, tried the picture, stepped through a tour, stopped, resumed, disconnected and opened Cove.
+* [The picture test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) worked without a desktop surface. It checked the rendered pixels after a manual slider change, one approved edit, an exposure change and selective reversal.
+* [TextEdit](../macOS/Tests/FirstRunTests/FirstRunTests.swift) ran as a new process. The test host had pre-existing Accessibility and screen permission. It rehearsed disconnection, checked reduced permissions, found the text area with and without images, checked unchanged live and saved text, moved the caret as needed and inserted one suffix. It invoked the takeover callback, resumed and disconnected. It checked the final live text. This test does not save the modified document. Both runs verified 24 effects including the caret.
+* [Cove](../macOS/Tests/FirstRunTests/CoveTests.swift) ran as an independent editor. The test used real controls, a clarification, a declined suggestion, a covered slider, manual intervention, two independent approvals and selective reversal.
+
+In the [Intel rerun](https://github.com/roshanr11/tandem/actions/runs/49568488625/job/152627189004) at `ada7101`, all 85 tests passed. This included injected pre-call expiries and a separate real TextEdit run with 24 verified effects. The real run did not need a pre-call retry. See [the timing decision](decisions.md#what-if-the-next-character-is-late).
+
+These are automated checks on hosted Mac desktops. They cannot establish physical switch or mouse behavior, permission dialog choices, actual microphone quality, screen reader usability or a reliability rate. Captured UI artifacts contain only isolated test views with fixture content. The test host and bundled app have different permission identities. Inspect skip counts and job logs before drawing conclusions about a new build.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.
@@ -19,7 +36,7 @@ uv sync --locked --python 3.12 --extra lab --extra x11
 For the interactive desktop, editor tests and voice paths add the following packages. Distribution versions matter. The grading lens targets Kdenlive 24.12.3, English Breeze Dark at 96 dpi. The print tests used Inkscape 1.4. For the optional public speech evaluation add `--extra corpus --extra recognition` to the sync command. Extra recognition dependencies are platform specific.
 
 ```sh
-sudo apt-get install -y xserver-xephyr mousepad inkscape kdenlive melt ffmpeg tesseract-ocr-eng \
+sudo apt-get install -y xserver-xephyr mousepad thunar inkscape kdenlive melt ffmpeg tesseract-ocr-eng \
   espeak-ng libportaudio2 libsndfile1
 uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
 .venv/bin/ruff check
@@ -29,7 +46,27 @@ uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
 ./scripts/offline ./scripts/isolated python -m examples.session
 ```
 
-The release preparation run on Linux passed **702 Python tests** with the optional extras installed and **34 portable Swift tests** with Swift 6.2. A different host can skip unavailable desktop tests. Check the skip reasons. Native UI source parsed on Linux. See the [Mac checklist](../macOS/README.md) before drawing conclusions about macOS.
+To run the model examples, activate this environment in your terminal with `source .venv/bin/activate`.
+
+At `v0.1.0-alpha.1` the release preparation run passed **702 Python tests** and **34 portable Swift tests**. A later Linux run at `d67c359` passed **1,164 Python tests** with optional extras and **72 portable Swift tests** with Swift 6.2. Other hosts can skip unavailable desktop tests. Check the reasons. The Swift run on Linux tests the interlock and protocol with a live Python child and synthetic observations. It cannot test Apple’s frameworks.
+
+## A guide you can interrupt
+
+```sh
+./scripts/offline ./scripts/isolated python -m lab.guide
+./scripts/offline ./scripts/isolated python -m lab.guide --tour --clarify
+./scripts/offline ./scripts/isolated python -m lab.guide --follow
+./scripts/offline ./scripts/isolated python -m lab.tools
+./scripts/offline ./scripts/isolated python -m lab.tools --app thunar
+```
+
+An independent keyboard and pointer driver operates the same practice bar a person uses. The first run approves [two separate edits](../results/models/guide-take.json). The second [answers a question and declines a suggestion](../results/models/clarification.json) before those edits. The third moves the controls itself and checks that teaching reports the stable values without issuing edits. All three compare settings and rendered pixels after saving and reopening. The last two runs check six top-level tools in real applications with the synthetic file unchanged. The [wayfinding study](models.md#finding-a-tool-in-unfamiliar-software) evaluates new language separately.
+
+### Voice checks
+
+* [42 isolated synthetic phrases](../results/speech/tour-phrases.json) exercised three voice mixes and 14 instructions with the Linux Vosk grammar. Each final transcript matched and passed the address check. A continuous session can still mishear the very same phrase. The study did not dispatch any input.
+* On [4,890 Speech Commands clips](../results/speech/tour-ambient.json) Vosk recognized 393 of 411 examples of “stop”. With addressed commands and uncertainty filtering, zero single-word clips were eligible to enable movement. Removing both checks made 1,286 eligible. An onset can still hold a moving control. These are isolated public recordings scored against a policy. They cannot estimate false activations per hour or prove who is speaking.
+* The [Mac rehearsal](../macOS/README.md#check-voice) uses another recognizer. Local tests check failure callbacks and cancellation during startup without opening a device. Treat any recognition error or failed hardware stop as a reason to disable voice and inspect the document.
 
 ## Compare interaction strategies
 
@@ -74,6 +111,7 @@ model="$PWD/.weights/vosk-model-small-en-us-0.15"
 
 * **Inkscape.** A rounded number could hide a one-channel mismatch. Checking linked RGBA brought [14/20](../results/control/inkscape-displayed.json) to [20/20](../results/control/inkscape-linked.json), then [30/30](../results/control/inkscape-final.json) on fresh trials. The continuous speech series scored [11/20 strict](../results/speech/inkscape-strict.json) and [20/20](../results/speech/inkscape-lightness.json) when an explicit option allowed five two-point steps across unrepresentable colors. Five prompted corrections. Session p50/p95 was 17.04/19.91 s. Source-to-hold p50/p95 was 20.17/20.61 ms. Source-to-recognition was 759/1088 ms. Detection-to-block was 0.008/0.009 ms. [One uncut release take](../results/control/tandem-take.json) used continuous eSpeak audio through Vosk without skipping any color. It restored saturation 71 to 70 on request, then undid only lightness. The reopened sun was `#df7549`.
 * **Kdenlive.** [Typed](../results/control/grade-typed.json) and [mixed](../results/speech/grade-switch.json) each scored 5/5 on the same wide layout seeds, 1,500 matching rendered frames per series. [Speech alone](../results/speech/grade-repaint.json) scored 3/5 exact, four matching files. A caret repaint halted one attempt and one optical bracket was ambiguous. A later constrained preflight check can reobserve a single blinking column before posting. Its repeat was interrupted by the release freeze, so there is no completed replacement speech series. The [compact run](../results/control/grade-compact.json) failed the reopen reading despite 300/300 matching frames. This remains unresolved. The independent participant uses GUI input to prepare a neutral effect stack before connection, saves only after disconnect and checks both XML and an independent MLT render.
+* **Current Kdenlive screenshot.** `./scripts/offline ./scripts/isolated python -m tests.video_studio_child` on `d67c359` reopened with Saturation 1.15, Exposure 0 and Contrast 1. All 300 frames matched. This checks the rendered output. The earlier compact optical discrepancy still needs a general fix.
 * **Voice path.** The [virtual microphone](../results/speech/loopback-brief.json) used eSpeak, a paced PulseAudio source, ALSA, PortAudio, a real mic button and Vosk. It scored 16/20 with scripted responses to clarification. This was the legacy Linux wake grammar. Public recordings test recognition and unintended eligibility separately from execution. Voices, room noise and assistive input can change the result substantially.
 
 Model trials are separate. [See real local inference and hosted stubs](models.md). The [Dexter comparison](../results/pointer/wayfinder.json) used identical slider, drag and hover tasks. Direct pointer and accessibility each scored 24/24. All 24 CPU predictions were stale at the 100 ms cutoff. None was posted. A fresh explicit direct attempt recovered each task. Model time is not desktop response time.

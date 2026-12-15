@@ -8,6 +8,14 @@
 6. The [Linux host](../aftertouch/desktop/x11.py) uses window captures, AT-SPI or pixel readers and bounded OS input. The [Mac parent](../macOS/Sources/Aftertouch) checks its own fence and performs a narrow set of Accessibility actions. A receipt is useful for causal ordering. An independent observed change is needed to claim success. A potentially delivered action must not be replayed on timeout.
 7. Selective restore remembers the property and verified previous value. Identity, current value and precision must agree. Simple history cannot recover arbitrary document state. [The scorer](../lab) operates separately from the providers. It can save and inspect synthetic files after the session ends. Those checks and paths are unavailable to the task agent.
 
+### Three ways to help
+
+* A [tour](../aftertouch/tour.py) enumerates visible controls locally. Teaching can [track a manual change](../aftertouch/guidance.py) without enabling input or advancing the task.
+* A [guide](../aftertouch/guidance.py) accepts a goal in the user’s own words. A question can narrow it. A step can show a cue, advice or one literal edit. Only the trusted client sees an approval token. It expires, belongs to a checked state and is consumed once.
+* Direct instructions can act within a grant. A [native interlock](../macOS/Sources/BarCore/Control.swift) checks the host’s own authority at the last moment. A successful receipt still needs a separate readback. [Protocol details](protocol.md#native-route) distinguish pre-call expiry from a possibly delivered event.
+
+The [Mac picture lesson](../macOS/Sources/Aftertouch/PictureLesson.swift) and [Cove](../macOS/Sources/Cove) share an image renderer. The first exposes only the bar’s three sliders and a digest of its preview. The second is an ordinary separate app, reached through the same inspection and intervention code as other windows.
+
 ### Where to extend
 
 Use [provider profiles](models.md) for planner selection, [the contributor example](../CONTRIBUTING.md) for a new planner, [pointer constraints](../aftertouch/pointer.py) for a specialist and [the peer runner](peer.md) for a completely different harness. OS hosts and plugins are trusted code. Schema validation alone cannot sandbox a plugin.

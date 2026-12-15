@@ -5,10 +5,14 @@
   "profile": "rules",
   "model": "",
   "requests": 2,
+  "tour_controls": [],
+  "answered_and_declined": false,
   "approved": [
     "Warmth",
     "Saturation"
   ],
+  "followed": [],
+  "readback_ms": [],
   "checks": {
     "properties": true,
     "image": true,
@@ -26,9 +30,9 @@
     "Warmth": 1
   },
   "observed_wait_ms": [
-    109.37,
-    18.66
+    113.15,
+    52.76
   ],
-  "elapsed_s": 19.265,
+  "elapsed_s": 20.127,
   "passed": true
 }

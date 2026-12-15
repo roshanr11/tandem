@@ -1,0 +1,34 @@
+# Which desktop assistant fits?
+
+**Try Tandem for an edit you want to steer by eye.** For broader task delegation on Mac, look at [Freefall](https://github.com/walidboulanouar/freefall). For a packaged command bar on several operating systems, see [Opensky](https://github.com/saadkamal/opensky).
+
+Both Tandem and Freefall can point things out without acting. Freefall also offers background actions, a command line and an MCP server. Tandem puts particular emphasis on the moment you change your mind and on independently checking what actually changed.
+
+Here’s how that difference plays out. You have a picture open. You like the light on the water but the colors feel washed out. You have no idea what the slider is called.
+
+1. Ask Tandem **“How do I make the colors pop?”** A cue points to Saturation in the practice editor. Move it yourself or leave the file untouched.
+2. With slider control enabled, **“Help me bring out the colors”** shows a proposed value. **Apply once** accepts that one change. You can also give a supported direct command.
+3. Try a little more light. If you prefer the original light, ask **“Undo just exposure.”** Tandem checks the earlier setting and the current control before it attempts a new change. The color stays.
+
+[Try it inside the Mac bar](../macOS/README.md#start-inside-tandem) · [Try it in Cove](try.md#make-two-decisions-one-at-a-time) · [Watch an Inkscape correction](../README.md#keep-the-color-undo-the-light)
+
+## Three different starting points
+
+| Decision | Tandem | Freefall | Opensky |
+| --- | --- | --- | --- |
+| How do I start? | Build a Mac app from source or open a private Linux practice desktop. Includes a local picture. | Mac app, command line and an MCP server for other agents. | Packaged Mac, Windows and Linux downloads. |
+| Who steers? | Start with teaching. Ask open questions, advance a guide, make changes yourself or grant specific edits. | Its Mac app defaults to background actions. Guide explains and points. Drive and dry-run modes are also available. | A command bar supports typed or spoken tasks. Built-in commands cover common desktop shortcuts. |
+| What does the assistant see? | Specific selected windows. Local teaching can use control names without any screen images. Other modes can capture a selected window for verification even when a planner gets labels only. | Documents whole-display sharing by default and a private mode for one app. Live can stream screen and audio. | Depends on the connection. The local shortcut path can skip a model. An already active stream must be stopped separately. |
+| Which models? | Built-in commands with no weights, local models, compatible Chat Completions, named provider adapters and a Python interface. [Tested paths](models.md) | Broad provider support, including real-time models, local servers and separate decision models. | Offers a ChatGPT connection, provider keys and local servers, among other options. |
+| When does it ask? | A guidance suggestion never grants control. Direct commands can act within an active grant. Consequential actions such as payments have no general-purpose execution path. | Documents confirmation for specific high-risk actions, with configurable safety settings. | Check the selected mode and connection before sharing a window or granting control. |
+| Best fit | Learning, incremental creative work and independently checking the effect of a model’s proposals. | General task delegation and integration into an agent toolchain. | People who want an installer, a command bar and cross-platform access. |
+
+Tandem’s main tradeoff is coverage. The Mac host supports a narrow set of verifiable edits. It can withhold a step even when a person could easily make the change. A name, pixel match or successful provider call does not prove that a document changed. **Stop blocks future task input. A posted event can still take effect.** Inspect the result before resuming.
+
+## What the comparison establishes
+
+Reviewed on 15 December 2026 against [Freefall at 98e1c32](https://github.com/walidboulanouar/freefall/tree/98e1c3279f3461b33b78219e845ab64a439cf6e6) and [Opensky at 28cee97](https://github.com/saadkamal/opensky/tree/28cee975379879e8421ed578437e22cc75d2977f). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
+
+We have no equivalent end-to-end speed, safety or user preference study across the three. A time to first token, a time to first visible hint and a time to verified completion measure different things. Tandem publishes its [own measurements and misses](testing.md) and a [contract for independent evaluations](peer.md).
+
+[Design decisions and source review](decisions.md) · [Tandem security model](../SECURITY.md) · [Back to Tandem](../README.md)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+* Try the included picture inside the Mac bar without granting desktop access. Open Cove separately to edit and export an image. Rehearse voice commands with the mic off before requesting access.
+* Explore control names, ask a question in your own words, see a manual slider change or approve a specific edit once. The guide waits for you. Direct commands can act under an existing grant.
+* Use a private Chat Completions socket, a compatible URL, OpenRouter or Anthropic Messages. Check a model on a disconnected sample. Compare schema, JSON and prompt formats. Local commands remain the default.
+* Fix the native build, verify the bundled app, monitor fresh Accessibility state on Mac and exercise disposable TextEdit and Cove sessions in CI. Show partial progress after an interruption. Preserve stop and do not replay uncertain input.
+* Add [model and speech measurements](docs/testing.md), [app walkthroughs](docs/try.md) and a [comparison](docs/compare.md).
+
 ## v0.1.0-alpha.1 · 2026-12-15
 
 First source alpha of Tandem. The goal is to keep the person editing in control of timing, model choice and permission to act.

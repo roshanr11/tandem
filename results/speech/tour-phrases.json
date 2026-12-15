@@ -1,0 +1,69 @@
+{
+  "scope": "Clean synthetic US English, isolated utterances. No hardware microphone, Apple Speech, dialog loop or desktop. No action accuracy claim.",
+  "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1",
+  "generator": "Kokoro v1.0, three stock voice mixes by weighted style. CPU. ffmpeg mono s16le, 16000 Hz.",
+  "styles": [
+    {
+      "af_heart": 0.58,
+      "af_bella": 0.22,
+      "af_nicole": 0.2
+    },
+    {
+      "am_michael": 0.55,
+      "am_echo": 0.3,
+      "am_fenrir": 0.15
+    },
+    {
+      "af_sarah": 0.48,
+      "af_heart": 0.37,
+      "af_nova": 0.15
+    }
+  ],
+  "cyclic_speed": [
+    0.97,
+    1.02,
+    1.01,
+    0.98,
+    1.0,
+    0.99,
+    1.0
+  ],
+  "decoder": "Vosk small US en 0.15, command grammar plus VOICE and PRACTICE_WORDS at db1bcf5. One VoskStream per voice, reset per phrase. 440 ms silent prefix, benchmarks.ambient.decode with 20 ms chunks and 1.2 s silent suffix. IP blocked.",
+  "scoring": "Exactly one matching final string after lowercasing and stripping punctuation. Then Channel(armed=True, hands_free=False) must accept that final transcript, including unconditional exits. Moving assumed for brake phrases. No user input dispatched.",
+  "phrases": [
+    "Tandem, show me around.",
+    "Tandem, what can I do here?",
+    "Tandem, next control.",
+    "Tandem, end tour.",
+    "Tandem, what does saturation do?",
+    "Tandem, show me saturation.",
+    "Right there.",
+    "Stop.",
+    "Tandem, resume now.",
+    "Disconnect.",
+    "Tandem, help me make this brighter.",
+    "Tandem, make the colors pop.",
+    "Tandem, undo exposure.",
+    "Tandem, how do I make it warmer?"
+  ],
+  "counts": [
+    {
+      "style": 1,
+      "trials": 14,
+      "exact": 14,
+      "addressed_or_exit": 14
+    },
+    {
+      "style": 2,
+      "trials": 14,
+      "exact": 14,
+      "addressed_or_exit": 14
+    },
+    {
+      "style": 3,
+      "trials": 14,
+      "exact": 14,
+      "addressed_or_exit": 14
+    }
+  ]
+}

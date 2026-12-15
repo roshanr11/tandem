@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tandem">
-  <rect x="2" y="2" width="92" height="92" rx="23" fill="#16232c" stroke="#44616c" stroke-width="2"/>
-  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="9">
-    <path d="M19 65 32 31c2-5 6-7 11-7h12" stroke="#ff987e"/>
-    <path d="M41 72h12q8 0 11-7l13-34" stroke="#91ebd6"/>
-    <path d="m43 60 10-24" stroke="#fff6df"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">Tandem</title>
+  <rect width="100" height="100" rx="25" fill="#142334"/>
+  <g transform="translate(2 -2)">
+    <g fill="none" stroke-linecap="round" stroke-width="14.5">
+      <path d="M18 85 30 50" stroke="#ffd27d"/>
+      <path d="M41.5 55 53.5 20" stroke="#ff8775"/>
+      <path d="M65 69 77 34" stroke="#8ae3cf"/>
+    </g>
   </g>
 </svg>

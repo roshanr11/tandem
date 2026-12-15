@@ -1,43 +1,52 @@
-<p align="center"><img alt="" width="72" src="docs/media/tandem.svg"></p>
-<h1 align="center">Tandem</h1>
-<p align="center"><strong>Any model. Your computer. You steer.</strong></p>
-<p align="center">An open-source, model-agnostic harness for real-time computer use.</p>
-<p align="center"><a href="#quickstart">Quickstart</a> · <a href="macOS/README.md">Mac</a> · <a href="docs/try.md">Five demos</a> · <a href="docs/models.md">Models</a> · <a href="docs/testing.md">Results</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+<h1 align="center">
+  <img src="docs/media/cover.svg" alt="Tandem — Your desktop, in your words." width="100%">
+</h1>
 
-> **Experimental alpha · v0.1.0-alpha.1**
-> The Linux lab has driven real applications on private displays. The native Mac client needs its first build and permission tests on a Mac. Start with disposable work. Keep another way to stop available.
+<p align="center"><strong>You know how it should look. You shouldn’t have to know what the slider is called.</strong><br>
+Tandem is an open-source desktop assistant you steer by voice or text.<br>
+Learn a control, try a change and take over mid-edit. Bring your own model or start offline.</p>
 
-“Show me saturation.” A cue appears over the control. “Turn it up slowly.” Watch the picture change. “There.” Try a little more light, then undo just the light. The color stays.
+<p align="center">
+  <a href="#quickstart"><strong>Get started</strong></a> &nbsp; · &nbsp;
+  <a href="#keep-the-color-undo-the-light">Watch 33 seconds</a> &nbsp; · &nbsp;
+  <a href="#model-support">Choose a model</a> &nbsp; · &nbsp;
+  <a href="docs/compare.md">Compare projects</a> &nbsp; · &nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-**[Watch the uncut 33-second demo](https://github.com/roshanr11/tandem/raw/refs/heads/main/docs/media/Tandem-Inkscape.mp4)** · [Captions](docs/media/Tandem-Inkscape.vtt) · [What the scorer saw](results/control/tandem-take.json)
+> **Experimental alpha** · [macOS 14+ from source](macOS/README.md) and [Linux practice desktop](docs/try.md). Try the picture on your Mac with no account, model download, microphone or desktop permissions.
 
-The clip uses synthetic speech with real local Vosk recognition and an unmodified Inkscape. The slider settles one step late. Listen for “back to cue.”
+## “Help me make it warmer, then bring out the colors.”
 
-![Tandem teaching in an unmodified Inkscape window. A mint outline points to the selected sun’s saturation field. The control bar below the art offers Allow edits and Stop.](docs/media/inkscape.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/guide.png">
+  <img src="docs/media/guide.gif" width="100%" alt="Tandem highlights Warmth in a lighthouse illustration. The user approves a one-step change, requests the next suggestion and separately approves Saturation. Stop stays in reach.">
+</picture>
 
-*An actual keyboard-driven run in Inkscape 1.4 on Linux. The artwork is generated locally. The cue lives outside the document. [Try this edit](docs/try.md#record-a-30-to-60-second-take).*
+*Cove on Linux, driven by a keyboard and mouse test. Two separate approvals. The test [reopened the picture and checked the pixels](results/models/guide-take.json). [Still image](docs/media/guide.png) · [Try it yourself](docs/try.md#make-two-decisions-one-at-a-time)*
 
-## Why Tandem?
-
-Trying something and changing your mind is how a lot of creative work gets done. A person who cannot reach a slider should still get to decide when the light looks right.
-
-OpenAI’s Skydive demonstration inspired the interaction. The open Codex harness inspired the architecture. In a tandem jump, two people take the same journey. Here the person at the computer chooses the destination, the model and how much help to accept.
-
-The layer that sees a window, interprets a request and can move a pointer deserves scrutiny. You can read the rules, keep inference local, replace one component, or replay a failure. Accessibility and agency are design goals. Tests with synthetic speech cannot tell us how well this works for people who rely on assistive input.
-
-## What works today?
-
-| Status | Scope |
+| You say | What happens |
 | --- | --- |
-| **Verified on Linux** | Private X11 sessions, teaching cues, typed input, a local stop path, bounded changes, selective restore, user takeover, handoff, save and reopen checks. Two Mousepad windows, Inkscape color edits and Kdenlive clip grading were exercised in ordinary applications. |
-| **Verified under test conditions** | Vosk streaming recognition with synthetic and public recordings, keyboard/voice transitions, local model inference, a Python SDK, a child-process protocol and independent scoring. No human microphone or accessibility validation. |
-| **Experimental** | Numeric and pixel readers for specific layouts, short gestures, speech timing, local pointer predictions and inert review fixtures. A wrong or ambiguous reading can stop the session. |
-| **Implemented, awaiting hardware or service tests** | macOS 14+ bar, ScreenCaptureKit, Apple Speech, Accessibility and global shortcuts. OpenAI Responses and Gemini Live passed local transport tests only. |
-| **Future** | Broader application coverage, an evaluated accessible workflow on physical devices, Windows and native Wayland hosts. |
+| **“How do I make it warmer?”** | A cue points to Warmth. Move it yourself and the guide shows what changed. |
+| **“Help me bring out the colors.”** | With edits enabled, you get a specific suggestion. Check the value, apply it once or do it yourself. |
+| **“Raise saturation slowly.”** | A direct command moves the slider while you watch. Say “There” when it looks right. If it goes too far, review the earlier value. |
+| **“Undo just exposure.”** | Restore a previous change to the light. Keep the color. Say “My turn” to take it from here. |
+
+## Try it on your Mac
+
+<p align="center">
+  <img width="48%" src="docs/media/mac-start.png" alt="Tandem starts disconnected with an option to try a local picture before granting permissions.">
+  &nbsp;
+  <img width="48%" src="docs/media/mac-voice.png" alt="The voice check lets you review five phrases before turning on the microphone.">
+</p>
+
+**Try it here** opens an editable Point Reyes scene inside the bar. **Check voice** rehearses Stop and Resume with no document connected. Both start with the mic off. The views above are rendered by the Mac app’s SwiftUI tests.
 
 ## Quickstart
 
-**Mac users** need macOS 14 or newer, Xcode 16+ selected with its command line tools, and [uv](https://docs.astral.sh/uv/). Start with **Local commands**. No API key, model download or subscription is needed. The build runs tests and creates an ad-hoc signed development app. Keep the checkout in place.
+### Mac
+
+Use macOS 14+, Xcode 16 or newer with command line tools, Git and [uv](https://docs.astral.sh/uv/). This builds and tests a development app in the checkout. Keep the folder in place.
 
 ```sh
 git clone https://github.com/roshanr11/tandem.git
@@ -46,87 +55,147 @@ UV_PYTHON=3.12 ./macOS/build
 open macOS/.build/Tandem.app
 ```
 
-If using a source archive, start in its extracted directory and run the last two commands. Try **Check voice** before sharing a window. [Mac setup, permissions, recovery and removal](macOS/README.md).
+1. Choose **Try it here** with **Local commands**. Type `How do I make it warmer?` Move the highlighted slider yourself.
+2. Choose **End guide** and **Enable picture edits**. Type `Help me bring out the colors`. Check the [exact change](docs/media/mac-picture.png) before you choose **Apply once**.
+3. **Disconnect** resets the picture. Ready for a separate window? Open the included **Cove** editor or follow the [TextEdit walkthrough](macOS/README.md#first-live-document).
 
-**Linux users** can run the most tested path headlessly. With Python 3.12, uv and [these system packages](docs/testing.md#install-on-linux), run in the checkout root
+[Mac setup and recovery](macOS/README.md) · [Which permissions do I need?](macOS/README.md#connect-to-a-window) · [Build and test results](docs/testing.md#macos)
+
+### Linux
+
+With Python 3.12, uv and [the system packages](docs/testing.md#install-on-linux), run the short guided check from a fresh checkout.
 
 ```sh
+git clone https://github.com/roshanr11/tandem.git
+cd tandem
 uv sync --locked --python 3.12 --extra x11 --extra lab
-./scripts/offline ./demo
+./scripts/offline ./scripts/isolated python -m lab.guide
 ```
 
-The editor, OS events and file checks are real. The demo simulates the planner and speech timing. The IP filter denies new IPv4/IPv6 sockets. On a graphical desktop with Xephyr, run `./scripts/studio`. Connect to teach, press F2 to type, use Alt+H to allow edits, and press Escape twice to stop. [Practice with real editors and optional local speech](docs/try.md).
+This runs the real editor, control bar and file check in a private X11 desktop. On a graphical desktop with Xephyr, run `./scripts/studio` to take the controls yourself. **Connect** starts in teaching mode. Use **F2** to type, **Alt G** for guidance, **Alt H** to allow edits and **Escape twice** to stop. [Five ways to try Tandem](docs/try.md)
+
+## Keep the color. Undo the light.
+
+[![Inkscape on Linux with the selected sun’s Saturation control highlighted by Tandem. Open the 33-second video.](docs/media/inkscape.png)](https://github.com/roshanr11/tandem/raw/refs/heads/main/docs/media/Tandem-Inkscape.mp4)
+
+[**Watch the uncut Inkscape edit**](https://github.com/roshanr11/tandem/raw/refs/heads/main/docs/media/Tandem-Inkscape.mp4) · [Captions](docs/media/Tandem-Inkscape.vtt) · [Independent checks](results/control/tandem-take.json)
+
+The voice is synthetic. Local Vosk recognition drives an unmodified Inkscape on Linux. Listen for “there” at 11 seconds. The slider settles one step late. “Back to cue” requests a new change to the earlier value. Later the speaker restores just the lightness. The still above is from a separate keyboard run.
+
+### From a drawing to a film
+
+![A sunset scene in Kdenlive. Tandem outlines Saturation at 1.15 and reports that Exposure was restored. The bar says Your turn.](docs/media/kdenlive.png)
+
+In Kdenlive, the figure above is where Tandem hands the clip back. A test participant saved the project. A separate check [rendered and compared 300 frames](docs/testing.md#ordinary-editors). The reader depends on this layout and version.
+
+<details>
+<summary><strong>Try a different task · navigate a reef with the arrow keys</strong></summary>
+
+![A sailboat in Night Passage with one square highlighted. The cue reads Down to A5.](docs/media/passage.png)
+
+Run `./scripts/studio --passage` on Linux. Ask for the next move, follow the cue yourself or grant arrow keys for a course to the beacon. This original practice game uses a dedicated local planner. It tests interruptions when the app exposes its state through pixels.
+
+</details>
+
+## Why Tandem?
+
+Someone editing a clip knows when the light looks right. Someone who can’t reach a slider still deserves to make that call.
+
+**Any model. Your computer. You steer.** That’s the goal. [Skydive](https://openai.com/index/meet-skydive/) inspired the interaction. The [open Codex harness](https://github.com/openai/codex) inspired a way to build it. In a tandem jump, two people make the descent together. Here, the person at the computer chooses what to share, which model to involve and how much help to accept.
+
+You can read the rules, run inference locally, replace a planner and replay a mistake. That makes it possible to study a question we care about. **When someone changes their mind, how much work does it take to get back to what they meant?**
+
+## What is verified?
+
+| Status | Scope |
+| --- | --- |
+| **Mac** | Built and tested on hosted Macs. In-app picture edits without desktop permissions, disconnected voice preview, live TextEdit teaching and insertion, independent Cove editor, takeover callback, resume and disconnect. [Evidence and failures](docs/testing.md#macos) |
+| **Linux** | Guide, approve and reopen a picture in Cove. Find tools in Mousepad and Thunar. Write across two Mousepad windows. Adjust color in Inkscape and grade a clip in Kdenlive. Specific versions and layouts. |
+| **Controlled studies** | Streaming speech from synthetic and public recordings, local model inference, interventions, selective correction, SDK and protocol tests. |
+| **Experimental** | Layout-specific pixel readers, short gestures, inferred positions and approval tests with inert destinations. |
+| **Open work** | Physical speech and switch testing, evaluation with people who rely on accessible input, more apps, Windows and native Wayland hosts. |
+
+**Can I ask about any task?** Describe your goal in the selected window. A model can suggest a next step for unfamiliar software. A cue may be wrong. Automatic changes need a supported action, permission and a target Tandem can verify. The assistant can ask a question or hand the task back. [Current boundaries](SECURITY.md) · [Tandem, Freefall and Opensky](docs/compare.md)
+
+## Model support
+
+Start with the built-in commands, point Tandem at a compatible server, or write an adapter. A model proposes one step at a time. It gets no keyboard, pointer or approval token.
+
+| Planner or component | What it uses | Evidence |
+| --- | --- | --- |
+| **Local commands** · default | English instructions and visible names. No weights | Real desktop tests |
+| **llama.cpp** · Qwen3-VL 2B Q4 | Private Unix socket. Labels, JPEGs, or a small selector for teaching | CPU inference with IP disabled |
+| **Ollama** · Qwen3-VL 4B Q4 | Loopback server. Labels or images | CPU inference |
+| **Chat Completions** | Your model ID and full endpoint. Schema, JSON or prompt output. Images opt-in | Real local inference over a Unix socket and local protocol tests |
+| **Anthropic Messages · OpenRouter** | Key, model ID, instructions and labels. Images opt-in | Local protocol tests |
+| **OpenAI Responses · Gemini Live** | Key, selected images and instructions. Optional SDK audio with Gemini | Local protocol tests |
+| **Speech** | On-device US English on Mac. Vosk 16 kHz mono on Linux | Vosk with synthetic and recorded audio. Live human speech unverified |
+| **Dexter-1 0.8B** | Optional pointer worker with pixels and pointer history | CPU predictions missed the deadline in 24/24 trials. Off by default |
+
+[Configure your model](docs/models.md#bring-your-own-model) · [Adapter interface](CONTRIBUTING.md#add-a-planner) · [All profiles](configs)
+
+Hosted providers have not been tested with paid requests. A provider may charge for usage and retain submitted data. No subscription entitlement is assumed.
 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   U[Voice or text] --> S[Session and timeline]
-  W[Selected window] --> O[Frames and accessibility]
+  W[Selected window] --> O[Frames or control names]
   O --> S
-  S --> P[Planner adapter]
+  S --> P[Local or remote model adapter]
   P -->|One proposal| G[Grounding and local policy]
-  G -->|Teach| C[Click-through cue]
-  G -->|Needs review| R[Local decision]
-  R -->|Bound to this effect| D
-  G -->|Allowed| D[Dispatch gate]
+  G -->|Teach| C[On-screen cue]
+  G -->|Preview| R[Your decision]
+  R -->|Apply once| D[Dispatch gate]
+  G -->|Authorized command| D
   U -->|Stop or hold| D
   W -->|User takeover| D
-  D --> H[Trusted OS host]
+  D --> H[Native host]
   H --> W
   O --> V[Verify effect]
   V --> S
 ```
 
-A local session keeps observing while the model is busy. A stable partial phrase can produce a hint. Committed edits require a complete proposal, a matching grant and a fresh target. Movement has limits on rate, range, steps and duration. Every input is checked against the current control epoch. A late reply cannot renew an old epoch.
+**The model-agnostic harness** lives in the `aftertouch` Python package. Implement the [planner interface](CONTRIBUTING.md#add-a-planner) to try another model while keeping the same policy, stop gate and evaluator. A new desktop host can connect through the [native protocol](docs/protocol.md).
 
-For “there”, the runtime holds on local sound before transcription finishes. It compares samples near the cue with the settled value. If the two sides disagree, you can choose an earlier or later sample. A user-requested correction is a fresh action. Automatic correction is reserved for explicitly enabled disposable tasks with agreeing samples.
+Observation continues while the planner is busy. The host checks the grant, target, value, timing and current session before posting input. An interruption invalidates old work. An **Apply once** decision belongs to one observed state and expires. The next step needs a new decision.
 
-[Architecture and trust boundaries](docs/architecture.md) · [Protocol v1](docs/protocol.md) · [Headless SDK example](examples/session.py) · [Add a planner](CONTRIBUTING.md#add-a-planner)
+On supported moving controls, sound onset can hold the gesture locally before the recognizer has a complete word. Tandem compares the samples near “there” with the settled value. Asking for an earlier value starts a new, verified edit. Automatic correction is limited to explicitly configured disposable tasks with agreeing samples.
 
-## Model support
-
-The model proposes one action. It receives no input handle. The same session can use a local rule, a specialist or a multimodal provider. Each adapter declares its data destination, inputs, timing and cancellation behavior. “Any model” describes the goal of an open interface. Each new backend still needs a compatible adapter.
-
-| Path | Input and setup | Evidence |
-| --- | --- | --- |
-| Local commands · default | English commands and observed control names. No weights | Real desktop tests |
-| Vosk small en-US 0.15 | Local 16 kHz mono audio. Optional Linux voice extra | Continuous synthetic speech through real recognition and GUI input |
-| llama.cpp · Qwen3-VL 2B Q4 | Private Unix socket. Labels, JPEG, or guide for questions only | Real CPU inference, IP disabled |
-| Ollama · Qwen3-VL 4B Q4 | Loopback server. JPEG and/or labels | Real local CPU inference |
-| OpenAI Responses | HTTPS, optional API key, image and tool schema | Local stub only |
-| Gemini Live | TLS WebSocket, optional API key, images, text and opt-in SDK audio | Local stub only. No verified hosted audio/video session |
-| Steelman Labs Dexter-1 0.8B | Separate local pointer worker. Pixels, pointer history and a bounded subgoal | Real CPU predictions. All 24 trials missed the deadline. Disabled by default |
-
-[Profiles, commands, model revisions and limitations](docs/models.md). Remote inference may incur charges. Local runs had no provider bill. Hardware and electricity still cost money.
+[Architecture](docs/architecture.md) · [Wire protocol](docs/protocol.md) · [Python example](examples/session.py) · [Write an independent evaluator](docs/peer.md)
 
 ## What we measured
 
-On a Linux x86-64 CPU host with an AMD EPYC 9V74 and a four-core quota, [100 paired GUI runs](results/slider/paired4.json) used a delayed simulated planner. The serial version finished exactly **17/20** times. Concurrent observation finished **20/20**. Adding early cues alone gave **19/20**. Reusing a validated draft gave **20/20**. These are small samples in one controlled task.
+**Stop and cleanup are different events.** In a [64-trial Linux rerun](results/control/brake-refresh.json), the time from receiving an injected desktop intervention to blocking new task input was **1.58 ms at p95**. No stale task input was posted. All 32 drags needed a release, and 31 drops became visible after acknowledgment. Stop cannot recall an event already posted.
 
-| Prepared variant | Median | p95 |
+| Measurement | Median | p95 |
 | --- | ---: | ---: |
 | Actionable words to first cue | 113 ms | 146 ms |
-| Capture | 25.1 ms | 51.4 ms |
+| Window capture | 25.1 ms | 51.4 ms |
 | OS post | 1.95 ms | 8.50 ms |
-| Verified task completion | 2.55 s | 2.83 s |
+| Verified completion | 2.55 s | 2.83 s |
 
-In [64 loaded stop trials](results/control/brake-checked.json), injected pointer or keyboard input blocked dispatch in **4.48 ms at p95** from receipt. Zero obsolete task posts were recorded. Cleanup committed 32 drops, 25 visible after acknowledgment. Blocking new input cannot recall a delivered event.
+These timings are for the prepared variant in [100 paired GUI trials](results/slider/paired4.json) with a delayed **simulated planner** on a Linux AMD EPYC 9V74 host with a four-core quota. The serial version finished exactly 17/20 times. Concurrent observation and draft reuse each reached 20/20 in this task.
 
-In [20 Inkscape runs](results/speech/inkscape-lightness.json) with optional two-point gaps, synthetic speech onset to local hold was **20.6 ms at p95**. Recognizing the stop took **1.09 s at p95**. Five edits needed an explicit correction. A separate [virtual microphone test](results/speech/loopback-brief.json) finished exactly **16/20** times. Real model inference was much slower than the simulated planner. Even the selective local guide took a median **1.39 s per model request**.
-
-[Methods, denominators, failures and replay](docs/testing.md) · [Compare another harness](docs/peer.md)
+* **Real inference.** The [local label guide](docs/models.md) took a median 1.39 s per model request. In a separate [40-request development set](results/models/suggestions.json), a 2B model matched 17/18 edit suggestions, 9/9 cues and 13/13 cases where it should hold back. Those are synthetic control lists. On [20 different requests](docs/models.md#finding-a-tool-in-unfamiliar-software) the model misdirected three cues and missed one. [Real editor trials](results/models/guide-review.json) also check saved pixels.
+* **Speech.** In [20 synthetic speech runs](results/speech/inkscape-lightness.json), sound onset to hold was 20.6 ms at p95. Recognizing the word took 1.09 s at p95. Five edits needed correction. A [virtual microphone follow-up](results/speech/loopback-brief.json) finished exactly 16/20 times.
+* **Cost.** Local runs incurred no provider charges. Hardware and electricity still cost money. [Methods, hardware and failures](docs/testing.md)
 
 ## Safety and privacy
 
-Start disconnected. Select disposable windows. Teaching can draw a cue without permission to edit. The microphone is separate. Remote profiles require explicit sharing decisions. The SDK can deliver transcripts and review payloads to its trusted caller. Avoid saving those events. The default runtime does not keep an archive of your screen, microphone or transcripts.
+Start disconnected. Select disposable windows and keep a second way to stop within reach. Screen access, Accessibility, editing and the microphone are separate choices. Some system permissions cover more than the selected window. Remote profiles require a sharing decision. Labels and transcripts can also contain private information.
 
-**Stop** pauses locally. Escape twice, the configured Mac switch key and spoken “stop” while listening are alternatives. Physical intervention requires explicit recovery. **Disconnect** ends the grant. A dropped object or half-entered number can still change the document. Check the result before retrying. Keep sensitive applications, permission dialogs and real accounts out of scope. Consequential approvals are tested only in inert examples. [Read the security boundaries](SECURITY.md).
+**Stop** pauses locally. Press Escape twice or use the configured Mac switch. While listening, say “stop”. **Disconnect** ends the grant. Check for a partial edit before you resume. Keep sensitive apps, permission dialogs and real accounts out of scope.
 
-## Research and contributions
+The runtime does not save a default archive of screens, transcripts or audio. A trusted SDK caller can receive sensitive events. Avoid logging them. [Security and disclosure](SECURITY.md)
 
-How early can a cue help without misleading someone? How often does a brake prevent an unwanted action, and how often does it interrupt an intended one? Does guidance help someone learn the application? The test runner separates requests, real inputs and persistent effects. This makes it possible to study intervention, multimodal grounding, monitorability and model-independent safeguards. Open-weight activation probes remain a research direction.
+## Build with us
 
-[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Source review](docs/decisions.md)
+A useful contribution can be as small as a reproducible phrase that points to the wrong control. Use synthetic content. We’re especially interested in accessible input, new adapters, faster local inference, independent effect checks and desktop hosts that preserve interruption.
 
-Tandem is independent of OpenAI and Steelman Labs. We thank the teams behind Skydive, Codex, Dexter and the [open projects that informed this work](docs/credits.md). Original work is [Apache-2.0](LICENSE).
+Does a teaching cue help someone complete the next edit alone? How often does the system interrupt a wanted action? The harness records requests, dispatches and verified outcomes separately to support work on human intervention, multimodal grounding and model-independent safety. Open-weight activation monitoring is a research direction.
+
+[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Design decisions](docs/decisions.md)
+
+Original work is [Apache-2.0](LICENSE). Thanks to the teams behind Skydive, Codex, Steelman Labs Dexter and the [open projects that informed Tandem](docs/credits.md). Tandem is independent of OpenAI and Steelman Labs.
