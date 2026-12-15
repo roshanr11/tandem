@@ -144,12 +144,12 @@ extension FirstRunTests {
     try await until {
       studio.guide?.tour == true && studio.phase == .teaching && lesson.highlighted == .saturation
     }
-    let cue = try XCTUnwrap(studio.guide)
-    XCTAssertEqual(cue.total, 1)
-    XCTAssertTrue(cue.advice.contains("Saturation") && cue.token.isEmpty)
+    let explanation = try XCTUnwrap(studio.guide)
+    XCTAssertEqual(explanation.total, 1)
+    XCTAssertTrue(explanation.advice.contains("Saturation") && explanation.token.isEmpty)
     XCTAssertNil(lesson.comparison)
     studio.showOption(index, in: question)
-    XCTAssertEqual(studio.guide, cue)
+    XCTAssertEqual(studio.guide, explanation)
     XCTAssertEqual(lesson.revision, 0)
     XCTAssertEqual(studio.remaining, budget)
     studio.advanceGuide("end guide")

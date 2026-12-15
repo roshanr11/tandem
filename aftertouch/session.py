@@ -2321,6 +2321,10 @@ class Session:
                 raise Refused("Please handle this step yourself.")
             stage = "execution"
             result = await self.actions.execute(ticket, frame, target, edit.proposal)
+            if result.status == "stopped":
+                # finish_brake owns the UI. Keep the verified prefix for
+                # the original caller even if the receipt is still queued.
+                return result
             self.actions._check(ticket)
             if result.verified:
                 self._set_step(

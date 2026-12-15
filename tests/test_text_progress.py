@@ -117,3 +117,39 @@ async def test_initial_refusal_and_success_never_leave_a_partial_notice():
         assert not session.actions.insertion
         assert "typing steps" not in (await session.stop()).message
         assert rig.items[-1].content == text + "one"
+
+
+@pytest.mark.parametrize("guide", [False, True])
+@pytest.mark.parametrize("reason", ["stop", "takeover", "cancel"])
+async def test_brake_on_input_thread_wins_even_if_edit_wakes_before_ui(reason, guide):
+    # The dispatcher can see the invalidated ticket before the control
+    # loop receives the brake receipt. Delay only the UI acknowledgement.
+    rig = Rig()
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        loop = asyncio.get_running_loop()
+        stopped = loop.create_future()
+
+        def brake():
+            stopped.set_result(session.brake_now(reason))
+
+        def posted(stroke):
+            if len(rig.events) == 3:
+                loop.call_soon(brake)
+
+        rig.after = posted
+        token, work = await begin(session, guide)
+        receipt = await asyncio.wait_for(stopped, 1)
+        result = await asyncio.wait_for(work, 2)
+        assert result.status == "stopped"
+        assert session.gate.epoch == receipt.epoch
+        assert result.steps == 2 and "Verified 2 of 6 typing steps" in result.message
+        assert "Check the document" in result.message
+        status = await session.finish_brake(receipt)
+        assert status.status == ("stopped" if reason == "cancel" else "paused")
+        assert status.steps == 2 and session.notice == status.message
+        assert len(rig.events) == 3 and rig.items[-1].content == DRAFT[:3]
+        assert session.gate.paused == (reason != "cancel")
+        assert not session.actions.insertion
+        if token:
+            assert not (await session.apply_step(token)).verified

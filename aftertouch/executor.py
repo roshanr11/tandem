@@ -1151,9 +1151,14 @@ class Executor:
         except Refused as err:
             # A late refusal cannot erase an already verified prefix. A
             # concurrent stop owns its own report and must win the race.
-            if isinstance(err, Uncertain) or (
-                progress.verified and ticket.epoch == self.gate.epoch
-            ):
+            if isinstance(err, Uncertain):
+                raise InterruptedText(progress) from err
+            if ticket.epoch != self.gate.epoch and self.insertion is progress:
+                # The input thread has already closed the gate. This task
+                # can wake before the UI handles the stop receipt. Do not
+                # report a refusal, override that stop or count a late post.
+                return progress.report("stopped", "More text may have arrived.")
+            if progress.verified and ticket.epoch == self.gate.epoch:
                 raise InterruptedText(progress) from err
             raise
         finally:
