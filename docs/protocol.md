@@ -41,9 +41,15 @@ An ordinary how-to question can also start a guide. `show me around` starts a lo
 
 Offer a separate **Apply once** button only for a nonempty `edit` with a nonempty `token`. Display the **entire** edit verbatim. Submit `{"type":"apply_step","token":"…"}` once, with that exact token, only on a distinct user activation. Never expose this packet as a model tool, keyboard default or speech shortcut. The approval expires in 45 seconds. It is bound to one local control snapshot, grant, epoch, native fence and literal edit. If a check fails, show the refusal. Do not retry. Reset the UI on typing, speech onset, takeover, permission changes and disconnect. A posted event cannot be recalled. Text insertion may have partially completed when interrupted.
 
+### In-app picture comparison
+
+A guide for the built-in practice picture can also contain `"picture":{"frame":12,"name":"Warmth","before":0,"after":1}`. Only the local host creates this field, after validating a small integer adjustment. It identifies an observation in that host. Match the numbers to the displayed edit and check the frame, fence and current revision before rendering a separate comparison. Neither a preview nor a toggle sends a packet, changes the baseline or certifies the render as the current edit. Drop it when the guide or picture changes. Approval still requires the same **Apply once** decision.
+
 ## Native route
 
 The parent opens a 0600 FIFO inside a fresh 0700 directory. In response to a single outstanding `host.capture` it sends two big-endian UInt32 byte lengths, a UTF-8 Snapshot header and JPEG bytes. See [native.py](../aftertouch/desktop/native.py) for exact constraints. No media in control messages. The image is for one selected window, including neither other windows nor the bar. Bounds are top-left-origin logical desktop points. Model coordinates are local image pixels. Stamps are monotonic nanoseconds shared on one machine, never wall-clock timestamps.
+
+Before the first input on a screen-based connection, one image response can take up to 2.25 seconds to drain. A response past the normal 1.1-second limit is consumed and discarded. The next image must be fresh. A native tour may wait up to 2.7 seconds per reading. The separate connection startup allowance still applies to the very first header. Receipt checks, input deadlines, frame ages and stop processing are unchanged.
 
 Two opt-in, mutually exclusive connections carry **zero JPEG bytes** and still require a header. Set the same flag on `connect` and every `Snapshot`. Each requires one surface, a local planner that works without images, no remote consent, no focus or text grant, pointer `[-1, -1]` and no field content, selection or caret.
 

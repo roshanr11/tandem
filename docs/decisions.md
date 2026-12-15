@@ -194,3 +194,19 @@ On a slow hosted Mac the in-app picture stopped responding to capture requests d
 A [timing study](testing.md#how-long-do-i-get-to-look) found that taking the nearest reading missed in both directions. Making a silent choice would let measurement noise decide the edit. A short-lived local choice offers the distinct readings around the cue and a way to keep the result. It carries only an opaque handle and a side back to the runtime. The control bar treats a new choice as a different button even when the words on it look the same. Moving focus to a button is inert. Earlier and Later refer to time so they also work on a descending slider. A selected correction goes through the edit gate again. A test changed the native authorization just as a fresh ticket was being created. Originally the ticket picked up the new authorization, letting a stale correction through. The offer now keeps the authorization from the stop receipt and the returned ticket must match it. An offer also expires after 45 seconds.
 
 This adds a decision when evidence is ambiguous. A direct “back to cue” can still request an estimate. The disposable automatic mode still requires agreeing samples. No mode can recall input already posted.
+
+## When the editor resizes a panel
+
+The [original compact check](../results/control/grade-compact.json) read 1.10 on reopening a project saved at 1.15. Two diagnostic runs with the disposable clip showed a five-pixel shift of the rail’s left edge, enough to change the inferred notch by one. A printed 1.10 became 1.05 to the evaluator and 1.15 became 1.10. The independent test now measures the solid color and gray runs and rejects split or off-grid readings. It does not ask the agent for a value.
+
+[The next five projects](../results/control/grade-dial.json) all had the expected numbers, but two preview comparisons still failed. With the same project, effect and grade, the monitor began at either pixel 908 or 914. The inner preview difference averaged about 6.34 levels out of 255 between those layouts and about 0.007 within a layout. The setup driver now holds its final drag position for 120 ms before release so Qt can finish moving the divider. Setup occurs before connection and again after disconnect. No edits or thresholds changed. The [follow-up](../results/control/grade-settled.json) passed every check in these five projects. This does not establish reliability on an arbitrary layout.
+
+## Keep preparation and comparison separate from an edit
+
+A hosted Intel Mac failed while the test was trying to open the practice image after leaving Settings. The test could not tell whether a press had arrived. It records the failing operation and status without repeating a press. Moving file access, the first render and its digest to a worker also lets the user cancel preparation while the renderer warms up. The cause of the original failed press remains uncertain.
+
+A suggested change to the built-in image can be rendered from the immutable original without granting new access. The host checks the proposed numbers against the approval text and an observed local revision, then renders the comparison separately. The real observation stream, values, digest, history and serial stay unchanged. A late rendering cannot revive a retired suggestion.
+
+## Let a late picture drain without accepting it
+
+On macOS 26 the independent Cove tour lost the session during a capture timeout. The slowest capture took 1,398 ms and no input had been requested. Before the first task input, the native transport may now consume and discard one late image on the same pipe within a 2.25 second limit. Even a recent timestamp cannot make that late response usable. An invalid window still fails closed. The next request needs a fresh response. A tour can wait for another reading while Stop remains live. After any input the original media deadline applies. [FIFO tests](../tests/test_ipc.py) exercise the difference.

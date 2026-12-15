@@ -28,7 +28,7 @@ Open the bar from the menu bar or press Control Shift Space. Keep **Local comman
 </p>
 
 1. Type `How do I make it warmer?` and press Return. Ask `What does this do?` and check that the guide explains the highlighted control. Move the **Warmth** slider yourself. Wait for the guide to show the change. It reads the new value without taking another step.
-2. Choose **End guide**, then **Enable picture edits**. Ask `Help me bring out the colors`. Check the control name and numbers. **Apply once** accepts this suggestion. **Finish** closes the completed guide.
+2. Choose **End guide**, then **Enable picture edits**. Ask `Help me bring out the colors`. Check the control name and numbers. Choose **Preview** to see a copy, then **Show current** to compare. Only **Apply once** accepts this suggestion. **Finish** closes the completed guide. Moving a slider, ending the guide, Stop or Disconnect clears the comparison. This preview is available only in **Try it here**.
 3. Try `Raise exposure by one`. This is a direct command and can run immediately. Then `Undo just exposure`. The light returns to its earlier setting and the other two changes stay.
 4. Move a slider yourself while editing is enabled. The bar should pause. **Resume** makes the bar ready for a new request. **Disconnect** discards this picture.
 
