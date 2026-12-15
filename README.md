@@ -235,6 +235,6 @@ A useful contribution can be as small as a reproducible phrase that points to th
 
 Does a teaching cue help someone complete the next edit alone? How often does the system interrupt a wanted action? The harness records requests, dispatches and verified outcomes separately to support work on human intervention, multimodal grounding and model-independent safety. Open-weight activation monitoring is a research direction.
 
-[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Design decisions](docs/decisions.md)
+[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Design decisions](docs/decisions.md) · [Screenshots and artwork](docs/media-kit.md)
 
 Original work is [Apache-2.0](LICENSE). Thanks to the teams behind Skydive, Codex, Steelman Labs Dexter and the [open projects that informed Tandem](docs/credits.md). Tandem is independent of OpenAI and Steelman Labs.
