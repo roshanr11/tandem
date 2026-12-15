@@ -12,7 +12,17 @@ from . import guidance
 from . import steering as s
 from . import tour as window_tour
 from .adapters.base import Cue, LivePlanner, ModelError, Planner, Request, bounded, model_issue
-from .executor import Brake, Change, Executor, Expectation, Outcome, confirm_target, same
+from .executor import (
+    Brake,
+    Change,
+    Executor,
+    Expectation,
+    Insertion,
+    InterruptedText,
+    Outcome,
+    confirm_target,
+    same,
+)
 from .gate import Gate, Kind, Stroke, Ticket
 from .history import recap
 from .labels import Series
@@ -97,6 +107,7 @@ class StopReceipt:
     brake_ns: int
     moving: Change | None
     veto_only: bool = False
+    insertion: Insertion | None = None
 
 
 @dataclass
@@ -584,11 +595,15 @@ class Session:
     def _scope_lost(self):
         if self._closed or self.gate.paused:
             return
+        insertion = self.actions.insertion
         self.gate.brake("scope")
         self._cancel_tasks()
         self.obs.pause()
         self.desktop.overlay.clear()
-        self._phase(Phase.PAUSED, "Window changed. Select it again to continue.")
+        message = "Window changed. Select it again to continue."
+        if insertion and insertion.epoch + 1 == self.gate.epoch:
+            message = insertion.report("paused", message).message
+        self._phase(Phase.PAUSED, message)
 
     def voice_onset(self, ns: int) -> bool:
         """Local veto before ASR, including a pending one-shot decision."""
@@ -651,6 +666,7 @@ class Session:
             reason = "stop"
         when = self.clock.now() if received_ns is None else received_ns
         moving = self.actions.moving
+        insertion = self.actions.insertion
         if reason == "there" and moving:
             # Typing may take seconds. The effective cue was the initial
             # hold in the trusted bar, before the user spelled out “there”.
@@ -664,7 +680,13 @@ class Session:
             reason, pause=reason not in {"there", "cancel", "correction"}, received_ns=when
         )
         return StopReceipt(
-            reason, epoch, when if cue_ns is None else min(cue_ns, when), blocked, moving, veto_only
+            reason,
+            epoch,
+            when if cue_ns is None else min(cue_ns, when),
+            blocked,
+            moving,
+            veto_only,
+            self.actions.insertion or insertion,
         )
 
     def interrupt(self, reason: str = "takeover", received_ns: int | None = None):
@@ -688,6 +710,14 @@ class Session:
         self._cancel_tasks()
         self.desktop.overlay.clear()
         reason = receipt.reason
+        insertion = receipt.insertion
+        if insertion and insertion.epoch + 1 == receipt.epoch and not receipt.moving:
+            if self.gate.paused:
+                result = insertion.report("paused", "Resume explicitly.")
+            else:
+                result = insertion.report("stopped", "More text may have arrived.")
+            self._rest(result.message)
+            return result
         if self.gate.paused:
             self._phase(
                 Phase.PAUSED,
@@ -2144,7 +2174,9 @@ class Session:
             return Outcome("stopped", "Superseded")
         except Uncertain as err:
             self.gate.brake("uncertain")
-            result = Outcome("uncertain", str(err))
+            result = (
+                err.outcome if isinstance(err, InterruptedText) else Outcome("uncertain", str(err))
+            )
         except Refused as err:
             result = Outcome("held", str(err))
         except Exception:
@@ -2448,7 +2480,9 @@ class Session:
             return progress.include(Outcome("stopped", "Superseded"))
         except Uncertain as err:
             self.gate.brake("uncertain")
-            result = Outcome("uncertain", str(err))
+            result = (
+                err.outcome if isinstance(err, InterruptedText) else Outcome("uncertain", str(err))
+            )
         except Refused as err:
             result = Outcome("held", str(err))
         except ModelError as error:

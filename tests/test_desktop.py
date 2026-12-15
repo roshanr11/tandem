@@ -657,3 +657,62 @@ async def test_public_tool_client_cannot_arm_or_expose_the_document():
             response = await client.command("type changed")
             assert not response.get("verified")
         assert document.read_text() == original
+
+
+async def test_mousepad_interrupted_insertion_reports_a_verified_prefix(tmp_path):
+    """A second X client takes over. Verify the file with a separate save."""
+    import asyncio
+    import re
+    import shutil
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.desktop.x11 import XDesktop
+    from aftertouch.policy import Grant
+    from aftertouch.session import Session
+    from aftertouch.types import Phase
+    from lab.environment import Driver, process, wait_until
+
+    if not shutil.which("mousepad"):
+        pytest.skip("Mousepad is needed for the independent file check")
+    text = "Keep the sunset and leave the lighthouse alone."
+    file = tmp_path / "Sunset.txt"
+    file.write_text("")
+    async with process("mousepad", "--disable-server", str(file)) as surface:
+        driver = Driver()
+        try:
+            driver.focus(surface)
+            driver.move(1360, 810)
+            host = XDesktop([surface], text_windows=(surface,))
+            grant = Grant(surface, control=True, editable=True, disposable=True)
+            async with Session(host, Rules()) as session:
+                await session.connect([grant])
+                work = asyncio.create_task(session.command(f'type "{text}"'))
+                await wait_until(
+                    lambda: session.actions.insertion and session.actions.insertion.verified >= 2
+                )
+                driver.move(*surface.bounds.center)
+                await wait_until(lambda: session.phase == Phase.PAUSED)
+                assert not (await work).verified
+                match = re.search(r"Verified (\d+) of (\d+) typing steps", session.notice)
+                assert match and int(match.group(2)) == len(text)
+                count = int(match.group(1))
+                assert 2 <= count < len(text) and text not in session.notice
+                assert session.gate.paused
+                ledger = session.trace.snapshot()
+                brake = next(
+                    e for e in ledger if e.kind == "brake" and e.data["reason"] == "takeover"
+                )
+                sent = [e for e in ledger if e.kind == "dispatch"]
+                assert count <= len(sent) <= count + 1
+                assert all(e.n < brake.n for e in sent)
+                await session.resume()
+                await session.obs.fresh(after_ns=session.clock.now())
+                assert not any(
+                    e.kind == "dispatch" and e.n > brake.n for e in session.trace.snapshot()
+                )
+            # The OS may complete a key that was already posted. Saving
+            # outside the session measures that separately from readback.
+            driver.key("Control_L", "s")
+            await wait_until(lambda: file.read_text() == text[: len(sent)])
+        finally:
+            driver.close()

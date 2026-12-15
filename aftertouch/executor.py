@@ -129,6 +129,30 @@ class Outcome:
         return self.status == "verified"
 
 
+@dataclass(frozen=True)
+class Insertion:
+    """An immutable observation count. No document text or replay authority."""
+
+    epoch: int
+    total: int
+    verified: int = 0
+    frame: int | None = None
+
+    def report(self, status: str, message: str) -> Outcome:
+        return Outcome(
+            status,
+            f"Verified {self.verified} of {self.total} typing steps. Check the document. {message}",
+            self.frame,
+            self.verified,
+        )
+
+
+class InterruptedText(Uncertain):
+    def __init__(self, progress: Insertion):
+        self.outcome = progress.report("uncertain", "More text may have arrived.")
+        super().__init__(self.outcome.message)
+
+
 def same(frame: Frame, control: Control) -> Control | None:
     return next((c for c in frame.controls if c.anchor == control.anchor), None)
 
@@ -182,6 +206,7 @@ class Executor:
         self.history: deque[Change] = deque(maxlen=64)
         self._referent: Change | None = None
         self.moving: Change | None = None
+        self.insertion: Insertion | None = None
         self.pace = pace
         self.deadline = 0
         self.max_deadline = 0
@@ -1007,6 +1032,60 @@ class Executor:
             next_age_ms=(after[1] - cue_ns) / MS if after else None,
         )
 
+    async def _insert(self, ticket: Ticket, frame: Frame, c: Control, text: str) -> Outcome:
+        progress = Insertion(ticket.epoch, len(text))
+        try:
+            source = c.content
+            start = c.caret
+            self.desktop.overlay.clear()
+            current = frame
+            # The next post depends on independently read text and caret.
+            # A selection, an autocorrection, or a second writer ends the edit.
+            for index, ch in enumerate(text):
+                self._check(ticket)
+                editable = same(current, c)
+                if (
+                    not current.focused
+                    or not editable
+                    or not editable.focused
+                    or editable.selection is not None
+                    or editable.content != source[:start] + text[:index] + source[start:]
+                    or editable.caret != start + index
+                ):
+                    raise Refused("The selection changed")
+                current = await self._before_input(ticket, current)
+                self.insertion = progress
+                self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
+                expected = source[:start] + text[: index + 1] + source[start:]
+                end = start + index + 1
+
+                def exact(f: Frame, expected=expected, end=end):
+                    actual = same(f, c)
+                    return bool(
+                        f.focused
+                        and actual
+                        and actual.content == expected
+                        and actual.caret == end
+                        and actual.focused
+                        and actual.selection is None
+                    )
+
+                current = await self._changed(ticket, current, exact)
+                progress = replace(progress, verified=index + 1, frame=current.seq)
+                self.insertion = progress
+            return Outcome("verified", "Inserted the exact text", current.seq, len(text))
+        except Refused as err:
+            # A late refusal cannot erase an already verified prefix. A
+            # concurrent stop owns its own report and must win the race.
+            if isinstance(err, Uncertain) or (
+                progress.verified and ticket.epoch == self.gate.epoch
+            ):
+                raise InterruptedText(progress) from err
+            raise
+        finally:
+            if self.insertion is progress:
+                self.insertion = None
+
     async def execute(
         self,
         ticket: Ticket,
@@ -1032,40 +1111,7 @@ class Executor:
                 self.desktop, "unicode", False
             ):
                 raise Refused("This host needs printable US keyboard text")
-            source = c.content
-            start = c.caret
-            self.desktop.overlay.clear()
-            current = frame
-            # The next post depends on independently read text and caret.
-            # A selection, an autocorrection, or a second writer ends the edit.
-            for index, ch in enumerate(p.text):
-                self._check(ticket)
-                editable = same(current, c)
-                if (
-                    not editable
-                    or not editable.focused
-                    or editable.selection is not None
-                    or editable.content != source[:start] + p.text[:index] + source[start:]
-                    or editable.caret != start + index
-                ):
-                    raise Refused("The selection changed")
-                current = await self._before_input(ticket, current)
-                self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
-                expected = source[:start] + p.text[: index + 1] + source[start:]
-                end = start + index + 1
-
-                def exact(f: Frame, expected=expected, end=end):
-                    actual = same(f, c)
-                    return bool(
-                        actual
-                        and actual.content == expected
-                        and actual.caret == end
-                        and actual.focused
-                        and actual.selection is None
-                    )
-
-                current = await self._changed(ticket, current, exact)
-            return Outcome("verified", "Inserted the exact text", current.seq, len(p.text))
+            return await self._insert(ticket, frame, c, p.text)
         expected_effect = self.expectation(frame, p, c) if self.expectation else None
         if require_effect and expected_effect is None:
             raise Refused("This step has no independent check")
