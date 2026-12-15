@@ -273,3 +273,34 @@ async def test_named_endpoint_and_image_changes_are_explicit_and_one_session_onl
     assert source.planner.options.get("auth") is None
     assert source.planner.options["labels_only"] and source.planner.options["endpoint"] == LOOPBACK
     assert source.planner.model == "local-model"
+
+
+@pytest.mark.parametrize(
+    "signal",
+    [
+        None,
+        {"error": {"code": "failed"}},
+        {"status": "incomplete"},
+        {"finish_reason": None},
+        {"finish_reason": "length"},
+    ],
+)
+async def test_an_editable_session_rejects_a_conflicting_choice_before_dispatch(signal):
+    rig = Rig()
+    packet = reply({"op": Op.ADJUST, "target": "Saturation", "amount": 1})
+    packet.update({"error": None, "incomplete_details": None})
+    packet["choices"][0].update(signal or {})
+    planner = Vision(
+        "chat",
+        "model",
+        endpoint=ENDPOINT,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=packet)),
+    )
+    async with Session(rig, planner, Settings(local_only=False)) as session:
+        await session.connect([rig.grant()], consent=ENDPOINT)
+        result = await session.command("raise saturation by one")
+        if signal is None:
+            assert result.verified and rig.events and rig.items[0].value == 1
+        else:
+            assert result.status == "paused" and session.gate.paused
+            assert not rig.events and rig.items[0].value == 0

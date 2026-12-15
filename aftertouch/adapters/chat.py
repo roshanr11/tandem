@@ -18,6 +18,44 @@ ROUTER = "https://openrouter.ai/api/v1/chat/completions"
 MESSAGES = "https://api.anthropic.com/v1/messages"
 
 
+def check_completion(part: dict) -> None:
+    """A parseable proposal cannot outweigh a failed or refused response."""
+    if (
+        not isinstance(part, dict)
+        or part.get("error") is not None
+        or part.get("refusal") not in (None, "")
+        or part.get("incomplete_details") is not None
+        or part.get("status") not in (None, "completed", "success", "ok")
+        or part.get("type") in ("error", "refusal")
+    ):
+        raise ModelError("The provider did not return a complete proposal")
+
+
+def assistant_text(message: dict) -> str:
+    check_completion(message)
+    body = message.get("content")
+    if (
+        message.get("role", "assistant") != "assistant"
+        or message.get("tool_calls") not in (None, [])
+        or message.get("function_call") is not None
+        or not isinstance(body, str)
+        or len(body) > 16384
+    ):
+        raise ModelError("Expected only a JSON proposal")
+    return body
+
+
+def choice_text(obj: dict) -> str:
+    choices = obj.get("choices")
+    if not isinstance(choices, list) or len(choices) != 1:
+        raise ModelError("Expected one complete choice")
+    choice = choices[0]
+    check_completion(choice)
+    if choice.get("finish_reason") != "stop":
+        raise ModelError("Expected one complete choice")
+    return assistant_text(choice.get("message"))
+
+
 def _destination(endpoint: str) -> str:
     """One operator-supplied URL, also shown verbatim for consent.
 
@@ -169,24 +207,8 @@ class ChatProtocol:
                 or not isinstance(items[0].get("input"), dict)
             ):
                 raise ModelError("Expected one complete proposal tool call")
+            check_completion(items[0])
             body = json.dumps(items[0]["input"], allow_nan=False)
             return body, usage.get("input_tokens"), usage.get("output_tokens")
-        choices = obj["choices"]
-        if (
-            not isinstance(choices, list)
-            or len(choices) != 1
-            or choices[0].get("finish_reason") != "stop"
-        ):
-            raise ModelError("Expected one complete choice")
-        message = choices[0]["message"]
-        body = message.get("content")
-        if (
-            message.get("role", "assistant") != "assistant"
-            or message.get("tool_calls")
-            or message.get("function_call")
-            or message.get("refusal")
-            or not isinstance(body, str)
-            or len(body) > 16384
-        ):
-            raise ModelError("Expected only a JSON proposal")
+        body = choice_text(obj)
         return body, usage.get("prompt_tokens"), usage.get("completion_tokens")

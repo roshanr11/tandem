@@ -80,6 +80,8 @@ tandem check-model --config configs/compatible.toml \
 * `match` returns exit code 0. A miss, unusable reply, server error or timeout returns 1. A refused or invalid setup returns 2. The report contains a local explanation, duration and image flag. Provider replies stay out of the report.
 * `check-model` supports the built-in request/response planners. A live media stream and a third-party plugin need separate checks. A single match says little about quality on your tasks. [Look at the broader trials](#when-the-model-should-ask).
 
+**If a response looks valid but Tandem pauses**, the connection may have returned a proposal alongside an error, refusal, incomplete status or second command. The [adapter checks](decisions.md#can-a-complete-proposal-come-from-a-failed-generation) run before any proposal reaches the desktop. Use the sample to investigate. Changing the output format does not relax the checks.
+
 ## A private local server
 
 After [installing the project](../README.md), use a trusted [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13302) build. Our CPU tests used `b13302` at `e80a04cbb` on Linux x86-64. Put `llama-server` on PATH or set `LLAMA_SERVER` to the full executable path. Select a supported build with Unix-socket serving. Each optional download uses a [pinned manifest](../scripts/weights.json). The default directory is `.weights`. Set `MODELS` to choose another location.

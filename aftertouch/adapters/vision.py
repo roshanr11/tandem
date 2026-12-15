@@ -16,7 +16,7 @@ import httpx
 from ..types import Frame, Proposal, Refused
 from . import dials, wayfinding
 from .base import Capabilities, ModelError, ModelIssue, Request, decode, strict_json
-from .chat import PROTOCOLS, ChatProtocol
+from .chat import PROTOCOLS, ChatProtocol, assistant_text, check_completion, choice_text
 from .format import (
     DIRECTIONS,
     GUIDE_DIRECTIONS,
@@ -345,32 +345,26 @@ class Vision:
 
     def _parse(self, obj, menu: Menu | None = None, *, guided: bool = False):
         schema = self._schema(guided)
+        check_completion(obj)
         usage = obj.get("usage", {})
         if self.protocol:
             body, inp, out = self.protocol.parse(obj)
             wall = None
         elif self.mode == "llama":
-            choices = obj["choices"]
-            if len(choices) != 1 or choices[0]["finish_reason"] != "stop":
-                raise ModelError("Incomplete or multiple results")
-            message = choices[0]["message"]
-            if message.get("tool_calls") or message.get("refusal"):
-                raise ModelError("Unexpected secondary channel")
-            body = message["content"]
+            body = choice_text(obj)
             inp, out = usage.get("prompt_tokens"), usage.get("completion_tokens")
             perf = obj.get("timings", {})
             wall = perf.get("prompt_ms", 0) + perf.get("predicted_ms", 0) if perf else None
         elif self.mode == "ollama":
             if obj["done"] is not True or obj.get("done_reason", "stop") != "stop":
                 raise ModelError("No complete response")
-            message = obj["message"]
-            if message.get("tool_calls"):
-                raise ModelError("Unexpected tool calls")
-            body = message["content"]
+            body = assistant_text(obj["message"])
             inp, out = obj.get("prompt_eval_count"), obj.get("eval_count")
             duration = _int(obj.get("total_duration"))
             wall = duration / 1e6 if duration else None
         else:
+            for item in obj["output"]:
+                check_completion(item)
             items = [x for x in obj["output"] if x.get("type") != "reasoning"]
             if (
                 obj["status"] != "completed"

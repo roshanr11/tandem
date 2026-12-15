@@ -764,3 +764,132 @@ async def test_explicit_partial_planning_does_not_start_a_live_session():
         await s.connect([r.grant()], consent=p.capabilities.destination)
         await s.prepare("show me saturation", "one", stable=True)
         assert s.usage["requests"] == 0 and not p.frames
+
+
+@pytest.mark.parametrize(
+    "mode", ["llama", "ollama", "responses", "chat", "openrouter", "anthropic"]
+)
+@pytest.mark.parametrize("problem", ["error", "incomplete", "refusal", "inner_failure"])
+async def test_complete_json_with_a_contradictory_reply_is_not_a_proposal(mode, problem):
+    """The inner object is valid in each case. Only its envelope changes."""
+    channel = {"role": "assistant", "content": json.dumps(show())}
+    if mode == "responses":
+        args = dict.fromkeys(STRICT["required"])
+        args.update(show())
+        inner = {"type": "function_call", "name": "propose", "arguments": json.dumps(args)}
+        packet = {"status": "completed", "output": [inner]}
+    elif mode == "anthropic":
+        inner = {"type": "tool_use", "name": "propose", "input": show()}
+        packet = {
+            "type": "message",
+            "role": "assistant",
+            "stop_reason": "tool_use",
+            "content": [inner],
+        }
+    elif mode == "ollama":
+        inner = channel
+        packet = {"done": True, "done_reason": "stop", "message": inner}
+    else:
+        inner = {"finish_reason": "stop", "message": channel}
+        packet = {"choices": [inner]}
+    if problem == "error":
+        packet["error"] = {}
+    elif problem == "incomplete":
+        packet["incomplete_details"] = {"reason": "max_output_tokens"}
+    elif problem == "refusal":
+        packet["refusal"] = "declined"
+    else:
+        inner["error"] = {"code": "failed"}
+
+    if mode in {"chat", "openrouter", "anthropic"}:
+        options = (
+            {"endpoint": "https://model.invalid/v1/chat/completions"} if mode == "chat" else {}
+        )
+        p = Vision(
+            mode,
+            "test",
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=packet)),
+            **options,
+        )
+    else:
+        p = HTTPStub(mode, result=packet).planner()
+    r = Rig()
+    try:
+        with pytest.raises(ModelError):
+            await p.propose(Request("Show me saturation", r.capture(r.surface)))
+        assert not p.history
+    finally:
+        await p.close()
+
+
+@pytest.mark.parametrize("mode", ["llama", "ollama", "chat"])
+@pytest.mark.parametrize(
+    "field",
+    [
+        {"role": "user"},
+        {"function_call": {"name": "other"}},
+        {"refusal": "declined"},
+        {"error": {"code": "failed"}},
+    ],
+)
+async def test_only_the_assistant_content_channel_can_propose(mode, field):
+    channel = {"content": json.dumps(show()), **field}
+    packet = (
+        {"done": True, "message": channel}
+        if mode == "ollama"
+        else {"choices": [{"finish_reason": "stop", "message": channel}]}
+    )
+    if mode == "chat":
+        p = Vision(
+            mode,
+            "test",
+            endpoint="https://model.invalid/v1/chat/completions",
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=packet)),
+        )
+    else:
+        p = HTTPStub(mode, result=packet).planner()
+    r = Rig()
+    try:
+        with pytest.raises(ModelError):
+            await p.propose(Request("Show me saturation", r.capture(r.surface)))
+    finally:
+        await p.close()
+
+
+@pytest.mark.parametrize("replace_turn", [False, True])
+async def test_interrupted_typed_turn_discloses_nothing_after_late_connect(tmp_path, replace_turn):
+    async with LiveStub(str(tmp_path / "live.sock")) as stub:
+        connecting = asyncio.Event()
+        release = asyncio.Event()
+
+        async def delayed():
+            if not connecting.is_set():
+                connecting.set()
+                await release.wait()
+            return await stub.open()
+
+        p = Gemini(connector=delayed)
+        r = Rig()
+        frame = r.capture(r.surface)
+        try:
+            first = asyncio.create_task(p.propose(Request("OLD_TASK", frame)))
+            await asyncio.wait_for(connecting.wait(), 1)
+            p.video(frame)
+            p.end_turn("cancelled")
+            if replace_turn:
+                latest = await asyncio.wait_for(p.propose(Request("NEW_TASK", frame)), 3)
+                assert latest.op == Op.ANNOTATE
+            release.set()
+            with pytest.raises(ModelError):
+                await asyncio.wait_for(first, 2)
+        finally:
+            release.set()
+            await p.close()
+    packets = [data for _, data in stub.seen]
+    assert "OLD_TASK" not in str(packets)
+    if replace_turn:
+        assert "NEW_TASK" in str(packets)
+        assert sum("setup" in packet for packet in packets) == 1
+        assert sum("video" in packet.get("realtimeInput", {}) for packet in packets) == 1
+    else:
+        assert not packets
