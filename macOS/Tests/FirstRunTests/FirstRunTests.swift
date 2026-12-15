@@ -189,7 +189,13 @@ final class FirstRunTests: XCTestCase {
     XCTAssertNil(quick.window)
     XCTAssertNotNil(quick.front)
     let labels = try Inspection(choice: quick, allowText: true).inspect()
-    XCTAssertFalse(labels.fields.isEmpty)
+    let teachable = try XCTUnwrap(
+      labels.fields.first { $0.role == "text" && $0.focused })
+    XCTAssertEqual(teachable.name, field.name)
+    XCTAssertTrue(teachable.enabled)
+    print(
+      "Mac check | document capability present \(teachable.enabled) | name unique \(labels.fields.filter { $0.name == teachable.name }.count == 1)"
+    )
     XCTAssertTrue(
       labels.fields.allSatisfy {
         $0.content == nil && $0.caret == nil && $0.selection == nil
@@ -231,6 +237,12 @@ final class FirstRunTests: XCTestCase {
     print("Mac check | front-window teaching used only control details and no image payload")
 
     print("Mac check | testing read-only connection")
+    let readOnly = try Inspection(choice: target, allowText: false).inspect()
+    let shownField = try XCTUnwrap(readOnly.fields.first { $0.role == "text" && $0.focused })
+    XCTAssertTrue(shownField.enabled)
+    XCTAssertNil(shownField.content)
+    XCTAssertNil(shownField.caret)
+    XCTAssertNil(shownField.selection)
     selectWindow()
     studio.screenAccess = false
     XCTAssertFalse(studio.canStart)

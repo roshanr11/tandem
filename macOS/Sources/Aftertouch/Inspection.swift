@@ -446,10 +446,12 @@ final class Inspection {
     let focus = flags["AXFocused"] as? Bool ?? false
     // Some NSTextViews omit AXEnabled. Require positive support for *both*
     // editing operations on a focused local document in that case. An
-    // explicit disabled value is final. A failed read still propagates.
+    // explicit disabled value is final. Capability metadata is the same
+    // in teaching and control. Checking it reads no selection or text.
+    // Reading and writing the document both independently require text.
     let enabled =
       declared
-      ?? (role == "AXTextArea" && text && focus
+      ?? (role == "AXTextArea" && Self.textApps.contains(target.bundle) && focus
         && Self.settable(element, "AXSelectedText")
         && Self.settable(element, "AXSelectedTextRange"))
     var result = Field(
