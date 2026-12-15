@@ -1,10 +1,10 @@
 import AppKit
 import ApplicationServices
-import BarCore
 import PictureKit
 import XCTest
 
 @testable import Aftertouch
+@testable import BarCore
 
 extension FirstRunTests {
   @MainActor func testDelayedPreparationAfterCancelIsInert() async throws {
@@ -42,6 +42,56 @@ extension FirstRunTests {
     }
   }
 
+  #if DEBUG
+    /// Hold the renderer, without also holding a live, expiring consent token.
+    /// The end-to-end test below uses the unmodified renderer and real approvals.
+    @MainActor func testDelayedComparisonNeverChangesPictureOrSurvivesStop() async throws {
+      let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+          "Art/Point-Reyes.png")
+      for stop in [false, true] {
+        let lesson = try await PictureLesson(url: file)
+        let gate = Interlock()
+        try lesson.open()
+        defer { lesson.close() }
+        try gate.connect(windows: ["0"], authority: .slider)
+        gate.runtimeEpoch(1, blocked: false)
+        gate.arm(true)
+        gate.runtimeEpoch(2, blocked: false)
+        XCTAssertTrue(gate.active)
+        let capture = try Capture(["fence": gate.fence, "seq": 1, "window": "0", "after": 0])
+        _ = try lesson.snapshot(capture, gate: gate)
+        let proposal = try XCTUnwrap(
+          PictureProposal(
+            ["frame": 1, "name": "Saturation", "before": 0, "after": 1],
+            edit: "Saturation  0 → 1"))
+        let initial = lesson.image
+        var proceed: CheckedContinuation<Void, Never>?
+        var returned = false
+        defer { proceed?.resume() }
+        lesson.beforeComparison = {
+          await withCheckedContinuation { proceed = $0 }
+          returned = true
+        }
+        lesson.prepareComparison(proposal, gate: gate)
+        try await until { proceed != nil && lesson.previewMessage == "Preparing preview…" }
+        XCTAssertNil(lesson.comparison)
+        XCTAssertFalse(lesson.showingPreview)
+        XCTAssertTrue(lesson.displayed === initial)
+        XCTAssertEqual(lesson.revision, 0)
+        if stop { gate.invalidate(pause: true) }
+        proceed?.resume()
+        proceed = nil
+        try await until { returned && lesson.previewMessage == nil }
+        XCTAssertEqual(lesson.comparison?.proposal, stop ? nil : proposal)
+        XCTAssertTrue(lesson.displayed === initial)
+        XCTAssertEqual(lesson.grade, Grade())
+        XCTAssertEqual(lesson.revision, 0)
+      }
+      print("Mac check | delayed preview left original intact, stop rejected a late render")
+    }
+  #endif
+
   @MainActor func testInsideTandem() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -52,16 +102,18 @@ extension FirstRunTests {
     let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
         "Art/Point-Reyes.png")
+    let began = ContinuousClock.now
     let sample = try Photo(url: file)
     let lesson = try await PictureLesson(url: file)
     let studio = Studio(runtime: runtime)
     let panels = Panels(studio)
     let before = (AXIsProcessTrusted(), CGPreflightScreenCaptureAccess())
     defer {
+      print("Mac check | lesson elapsed \(began.duration(to: .now))")
       report(studio)
       #if DEBUG
         print(
-          "Mac check | preview \(lesson.previewCheck.rawValue) | offer \(studio.guide?.picture != nil) | draft \(studio.draft.active) | revision \(lesson.revision)"
+          "Mac check | preview \(lesson.previewCheck.rawValue) | offer \(studio.guide?.picture != nil) | retirement \(studio.retirement.rawValue) | draft \(studio.draft.active) | revision \(lesson.revision)"
         )
       #endif
       print("Mac check | picture reads off UI thread \(lesson.independentReads)")
@@ -199,29 +251,16 @@ extension FirstRunTests {
     try await until { studio.detail == "Guide closed." }
     studio.enable()
     try await until { studio.phase == .ready && !studio.teaching }
-    #if DEBUG
-      var releasePreview: CheckedContinuation<Void, Never>?
-      defer { releasePreview?.resume() }
-      lesson.beforeComparison = {
-        await withCheckedContinuation { releasePreview = $0 }
-      }
-    #endif
+    let proposedAt = ContinuousClock.now
     ask("Help me bring out the colors")
     try await until { studio.guide?.edit == "Saturation  0 → 1" && studio.phase == .ready }
+    print("Mac check | saturation offer after \(proposedAt.duration(to: .now))")
     let preview = try XCTUnwrap(studio.guide)
     try await Task.sleep(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, manualRevisions)
-    #if DEBUG
-      try await until { releasePreview != nil && lesson.previewMessage != nil }
-      XCTAssertNil(lesson.comparison)
-      XCTAssertFalse(lesson.showingPreview)
-      XCTAssertEqual(lesson.revision, manualRevisions)
-      lesson.beforeComparison = nil
-      releasePreview?.resume()
-      releasePreview = nil
-    #endif
     try await until { lesson.comparison != nil }
     XCTAssertNil(lesson.previewMessage)
+    print("Mac check | saturation comparison ready after \(proposedAt.duration(to: .now))")
     let proof = try XCTUnwrap(lesson.comparison)
     XCTAssertEqual(proof.proposal.control, .saturation)
     let illustration = try example()

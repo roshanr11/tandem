@@ -47,6 +47,7 @@ TRACES = frozenset(
         "step",
         "scope_lost",
         "suggestion_held",
+        "suggestion_retired",
         "topic_retired",
         "pointer_row",
         "pointer_abort",

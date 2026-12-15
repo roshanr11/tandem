@@ -21,6 +21,9 @@ jobs:
       - run: uv sync --locked --python 3.12 --extra lab --extra x11 --extra voice
       - run: .venv/bin/ruff check && .venv/bin/ruff format --check
       - run: ./scripts/offline ./scripts/isolated pytest -q --tb=short
+      - run: ./start --check --test && ./start --test
+        env:
+          UV_OFFLINE: "1"
       - run: ./scripts/offline ./demo
       - run: ./scripts/offline ./scripts/isolated python -m lab.ordinary
   macos:
@@ -38,7 +41,7 @@ jobs:
         with:
           version: "0.13.9"
       - run: uv python install 3.12
-      - run: ./macOS/build
+      - run: ./start --test
         env:
           UV_PYTHON: "3.12"
           TANDEM_TEXTEDIT_CHECK: "1"

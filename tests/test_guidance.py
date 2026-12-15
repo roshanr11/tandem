@@ -389,6 +389,9 @@ async def test_observed_change_permanently_retires_a_preview_even_when_undone():
         r.replace(r.items[1], value=1)
         await s.obs.fresh(after_ns=s.clock.now())
         assert s.step and not s.step.edit
+        records = [e.data for e in s.trace.snapshot() if e.kind == "suggestion_retired"]
+        (record,) = records
+        assert set(record) == {"stage", "frame"} and record["stage"] == "scene"
         r.items = original
         await s.obs.fresh(after_ns=s.clock.now())
         assert (await s.apply_step(token)).status == "held"

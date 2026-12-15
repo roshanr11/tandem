@@ -351,12 +351,16 @@ class Session:
                 self._set_step(replace(self.step, explore=None))
         if self.step and self.step.edit:
             edit = self.step.edit
-            if (
-                self.clock.now() >= edit.expires_ns
-                or self.desktop.fence != edit.fence
-                or self.gate.epoch != edit.epoch
-                or control_snapshot(frame) != edit.binding
-            ):
+            reason = None
+            if self.clock.now() >= edit.expires_ns:
+                reason = "timeout"
+            elif self.desktop.fence != edit.fence:
+                reason = "intervention"
+            elif self.gate.epoch != edit.epoch:
+                reason = "revision"
+            elif control_snapshot(frame) != edit.binding:
+                reason = "scene"
+            if reason:
                 # A later return to the old values cannot resurrect consent.
                 self._set_step(
                     replace(
@@ -365,7 +369,7 @@ class Session:
                         advice="This preview changed or expired. Check the step again.",
                     )
                 )
-                self.trace.add("suggestion_retired", self.gate.epoch, frame=frame.seq)
+                self.trace.add("suggestion_retired", self.gate.epoch, frame=frame.seq, stage=reason)
         if self._prepared and self._prepared.scene != self.timeline.scene:
             self._prepared = None
             self.trace.add("draft_changed", self.gate.epoch, frame=frame.seq)

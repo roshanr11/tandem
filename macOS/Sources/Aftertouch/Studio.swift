@@ -208,6 +208,7 @@ struct Destination {
       case none, choice, intervention, revision, timeout, scene, selection, other
     }
     private(set) var topicCheck: TopicCheck = .none
+    private(set) var retirement: TopicCheck = .none
     private(set) var transport: BarCore.Link.Failure?
     var armed: Bool { gate.active }
     var cueWindow: UInt32? { gate.inkWindow }
@@ -1189,6 +1190,9 @@ struct Destination {
         case "topic_retired":
           let fields = values["data"] as? [String: Any]
           topicCheck = TopicCheck(rawValue: fields?["stage"] as? String ?? "") ?? .other
+        case "suggestion_retired":
+          let fields = values["data"] as? [String: Any]
+          retirement = TopicCheck(rawValue: fields?["stage"] as? String ?? "") ?? .other
         case "suggestion_held":
           let fields = values["data"] as? [String: Any]
           stoppedAt = Checkpoint(rawValue: fields?["stage"] as? String ?? "") ?? .other

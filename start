@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# From a trusted checkout. No package manager for system dependencies,
+# permission changes, automatic server selection, or automatic connection to a real document.
+set -euo pipefail
+
+usage() {
+    cat <<'USAGE'
+Tandem · Start with one picture
+
+  ./start             Build and open Tandem on Mac or the Linux practice bar
+  ./start --sheet     Open the Gnumeric lesson on a private Linux desktop
+  ./start --test      Test the build on Mac or run the Linux picture check
+  ./start --check     Check prerequisites only. Combine with --test or --sheet.
+
+The first run can download the locked dependencies and Python through uv.
+No account, model download, microphone or desktop control is needed.
+USAGE
+}
+
+mode=picture
+check=false
+for option in "$@"; do
+    case "$option" in
+        --check) check=true ;;
+        --test|--sheet)
+            if [[ "$mode" != picture ]]; then usage >&2; exit 2; fi
+            mode="${option#--}" ;;
+        --help|-h) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+
+cd "$(dirname "$0")"
+platform="$(uname -s)"
+missing=0
+need() {
+    if ! command -v "$1" >/dev/null 2>&1; then
+        printf 'Missing %s. %s\n' "$1" "$2" >&2
+        missing=1
+    fi
+}
+
+printf 'Tandem · %s\n' "$platform"
+need uv 'Install uv from https://docs.astral.sh/uv/getting-started/installation/'
+case "$platform" in
+    Darwin)
+        if [[ "$mode" == sheet ]]; then
+            echo 'This lesson uses Linux. Run ./start for the picture on Mac.' >&2
+            exit 2
+        fi
+        mac="$(sw_vers -productVersion)"
+        if (( ${mac%%.*} < 14 )); then
+            echo 'This build needs macOS 14 or newer.' >&2
+            missing=1
+        fi
+        if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swift >/dev/null 2>&1; then
+            echo 'Install Xcode 16 or newer with command line tools and select its developer directory.' >&2
+            missing=1
+        elif sdk="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null)" && [[ "$sdk" =~ ^[0-9]+[.] ]]; then
+            if (( ${sdk%%.*} < 15 )); then
+                echo 'Select the macOS 15 SDK or newer in Xcode 16 or later.' >&2
+                missing=1
+            fi
+        else
+            echo 'Open Xcode to finish setting up its macOS SDK.' >&2
+            missing=1
+        fi
+        ;;
+    Linux)
+        need python3 'Install Python 3.'
+        need xauth 'Install xauth.'
+        need dbus-run-session 'Install dbus-daemon and dbus-x11.'
+        if [[ "$mode" == test ]]; then
+            need Xvfb 'Install xvfb.'
+            need xvfb-run 'Install xvfb.'
+        else
+            need Xephyr 'Install xserver-xephyr. For a headless test use ./start --test.'
+            if [[ -z "${DISPLAY:-}" ]]; then
+                echo 'Open a terminal on an X11 or Xwayland desktop, or run ./start --test without a display.' >&2
+                missing=1
+            fi
+        fi
+        if [[ "$mode" == sheet ]]; then need gnumeric 'Install gnumeric.'; fi
+        if command -v python3 >/dev/null 2>&1; then
+            if ! python3 -I - <<'PY'
+import ctypes
+import sys
+
+missing = []
+for package, soname in (
+    ("libseccomp2", "libseccomp.so.2"),
+    ("libxcb-cursor0", "libxcb-cursor.so.0"),
+    ("libxkbcommon-x11-0", "libxkbcommon-x11.so.0"),
+    ("libxcb-icccm4", "libxcb-icccm.so.4"),
+    ("libxcb-keysyms1",
+     "libxcb-keysyms.so.1"),
+    ("libxcb-render-util0", "libxcb-render-util.so.0"),
+    ("libgl1", "libGL.so.1"),
+    ("libegl1", "libEGL.so.1"),
+):
+    try:
+        ctypes.CDLL(soname)
+    except OSError:
+        missing.append(package)
+if missing:
+    print("Missing libraries. Debian packages include " + ", ".join(missing) + ".", file=sys.stderr)
+    sys.exit(1)
+PY
+            then missing=1; fi
+        fi
+        if (( missing )); then echo 'See docs/testing.md under Install on Linux.' >&2; fi
+        ;;
+    *)
+        echo 'A macOS or Linux host is required. See README.md for supported systems.' >&2
+        exit 2 ;;
+esac
+
+if (( missing )); then exit 2; fi
+if [[ "$check" == true ]]; then
+    printf 'Found the tools for %s. No install, build or launch requested.\n' "$mode"
+    exit 0
+fi
+
+export UV_PYTHON="${UV_PYTHON:-3.12}"
+if [[ "$platform" == Darwin ]]; then
+    echo 'Building and testing your local copy. Keep this folder in place.'
+    ./macOS/build
+    if [[ "$mode" == picture ]]; then
+        echo 'Choose “Try it here” and ask “How do I make it warmer?”'
+        exec /usr/bin/open "$PWD/macOS/.build/Tandem.app"
+    fi
+    exit 0
+fi
+
+echo 'Preparing the Python environment in this checkout. The first run can download dependencies.'
+export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
+uv sync --locked --inexact --no-dev --extra lab --extra x11
+export PATH="$UV_PROJECT_ENVIRONMENT/bin:$PATH"
+case "$mode" in
+    test)
+        echo 'Running the picture lesson and file check on a private display.'
+        exec ./scripts/offline ./scripts/isolated python -m lab.guide ;;
+    sheet)
+        echo 'Choose Connect and ask “How do I add these up?”'
+        exec ./scripts/studio --sheet ;;
+    picture)
+        echo 'Choose Connect and ask “How do I make it warmer?” Press F2 for another question.'
+        exec ./scripts/studio ;;
+esac
