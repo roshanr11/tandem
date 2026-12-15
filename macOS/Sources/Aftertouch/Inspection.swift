@@ -88,19 +88,23 @@ struct Choice: Identifiable {
   }
 
   func current() throws {
-    guard CGPreflightScreenCaptureAccess(), AXIsProcessTrusted(),
-      // .optionIncludingWindow modifies a relative window query. Enumerate
-      // visible windows and resolve only the exact captured window number.
+    guard CGPreflightScreenCaptureAccess(), AXIsProcessTrusted() else {
+      throw FlowError.unavailable
+    }
+    // Resolve only the exact captured window number among visible windows.
+    guard
       let info = CGWindowListCopyWindowInfo(
         [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
         as? [[String: Any]],
       let row = info.first(where: {
         ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value == window.windowID
-      }),
-      (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
-      row[kCGWindowName as String] as? String == title,
-      row[kCGWindowIsOnscreen as String] as? Bool == true,
-      let dict = row[kCGWindowBounds as String] as? NSDictionary,
+      })
+    else { throw FlowError.stale }
+    guard (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
+      row[kCGWindowName as String] as? String == title
+    else { throw FlowError.stale }
+    guard row[kCGWindowIsOnscreen as String] as? Bool == true else { throw FlowError.stale }
+    guard let dict = row[kCGWindowBounds as String] as? NSDictionary,
       let frame = CGRect(dictionaryRepresentation: dict as CFDictionary),
       frame.integral == bounds
     else { throw FlowError.stale }

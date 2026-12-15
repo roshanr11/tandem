@@ -94,13 +94,22 @@ final class FirstRunTests: XCTestCase {
 
     // Require a unique match to our exact editor process and synthetic name.
     var candidates: [Choice] = []
-    for _ in 0..<20 {
-      candidates = try await Choice.list().filter {
+    // Initial animation can still change size after isFinishedLaunching.
+    // Require two consecutive stable observations before selecting a window.
+    var previous: Choice?
+    for _ in 0..<24 {
+      let poll = try await Choice.list().filter {
         $0.pid == editor.processIdentifier && $0.bundle == bundle
           && [$0.title, $0.title + ".txt"].contains(file.lastPathComponent)
       }
-      if !candidates.isEmpty { break }
-      try await Task.sleep(for: .milliseconds(100))
+      if poll.count == 1, let found = poll.first, let last = previous,
+        last.id == found.id, last.bounds == found.bounds, last.title == found.title
+      {
+        candidates = poll
+        break
+      }
+      previous = poll.count == 1 ? poll.first : nil
+      try await Task.sleep(for: .milliseconds(350))
     }
     guard candidates.count == 1, let target = candidates.first else { throw FlowError.lost }
     let inspection = Inspection(choice: target, allowText: true)
@@ -120,6 +129,14 @@ final class FirstRunTests: XCTestCase {
     print(
       "Mac window | owner \(owner) | named \(title != nil) | title match \(title == target.title) | visible \(visible) | bounds \(rect?.integral == target.bounds)"
     )
+    try target.current()
+    let ax = AXUIElementCreateApplication(target.pid)
+    let roots = try Inspection.attribute(ax, "AXWindows", [AXUIElement].self) ?? []
+    for w in roots.prefix(3) {
+      let axTitle = try Inspection.attribute(w, "AXTitle", String.self) == target.title
+      let axBounds = try Inspection.shape(w) == target.bounds
+      print("Mac check | AX title match \(axTitle) | bounds match \(axBounds)")
+    }
     let first = try inspection.inspect()
     print("Mac check | inspected TextEdit | front \(first.focused) | fields \(first.fields.count)")
     guard let field = first.fields.first(where: { $0.role == "text" && $0.focused }),
