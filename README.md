@@ -9,6 +9,10 @@
 
 “Show me saturation.” A cue appears over the control. “Turn it up slowly.” Watch the picture change. “There.” Try a little more light, then undo just the light. The color stays.
 
+**[Watch the uncut 33-second demo](https://github.com/roshanr11/tandem/raw/refs/heads/main/docs/media/Tandem-Inkscape.mp4)** · [Captions](docs/media/Tandem-Inkscape.vtt) · [What the scorer saw](results/control/tandem-take.json)
+
+The clip uses synthetic speech with real local Vosk recognition and an unmodified Inkscape. The slider settles one step late. Listen for “back to cue.”
+
 ![Tandem teaching in an unmodified Inkscape window. A mint outline points to the selected sun’s saturation field. The control bar below the art offers Allow edits and Stop.](docs/media/inkscape.png)
 
 *An actual keyboard-driven run in Inkscape 1.4 on Linux. The artwork is generated locally. The cue lives outside the document. [Try this edit](docs/try.md#record-a-30-to-60-second-take).*

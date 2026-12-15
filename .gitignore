@@ -60,3 +60,5 @@ private/
 secrets/
 .idea/
 .vscode/
+!docs/media/Tandem-Inkscape.mp4
+!docs/media/Tandem-Inkscape.vtt
