@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .launch import launch_environment
+
 
 def authorize(path: Path, number: int, cookie: str):
     path.touch(mode=0o600)
@@ -73,14 +75,7 @@ def nested():
                 authorize(authority, int(number), cookie)
                 runtime = base / "run"
                 runtime.mkdir(mode=0o700)
-                env = os.environ.copy()
-                for name in (
-                    "SESSION_MANAGER",
-                    "WAYLAND_DISPLAY",
-                    "DBUS_SESSION_BUS_ADDRESS",
-                    "AT_SPI_BUS_ADDRESS",
-                ):
-                    env.pop(name, None)
+                env = launch_environment(interactive=True)
                 env.update(
                     HOME=str(base),
                     XAUTHORITY=str(authority),
@@ -110,6 +105,17 @@ def nested():
 if __name__ == "__main__":
     with nested() as env:
         result = subprocess.run(
-            ["dbus-run-session", "--", sys.executable, "-m", "lab.studio", *sys.argv[1:]], env=env
+            [
+                sys.executable,
+                "-I",
+                "scripts/reap",
+                "dbus-run-session",
+                "--",
+                sys.executable,
+                "-m",
+                "lab.studio",
+                *sys.argv[1:],
+            ],
+            env=env,
         )
     sys.exit(result.returncode)

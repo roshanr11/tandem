@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PWD/.venv/bin:$PATH"
-exec ./scripts/offline python -m lab.nested "$@"
+exec python -I lab/launch.py --studio "$@"

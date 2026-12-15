@@ -139,7 +139,7 @@ export PATH="$UV_PROJECT_ENVIRONMENT/bin:$PATH"
 case "$mode" in
     test)
         echo 'Running the picture lesson and file check on a private display.'
-        exec ./scripts/offline ./scripts/isolated python -m lab.guide ;;
+        exec python -I lab/launch.py --test ;;
     sheet)
         echo 'Choose Connect and ask “How do I add these up?” Press F6 to return to the bar.'
         exec ./scripts/studio --sheet ;;

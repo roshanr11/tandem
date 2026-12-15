@@ -18,43 +18,14 @@ from Xlib.ext import xtest
 from aftertouch.desktop.x11 import windows
 from aftertouch.types import Surface
 
+from .launch import app_environment as app_environment
+
 
 def require_isolated():
     if os.environ.get("AFTERTOUCH_LAB") != "private" or not os.getenv("XAUTHORITY"):
         raise SystemExit(
             "Run through ./scripts/isolated. The runner never drives a personal X display."
         )
-
-
-def app_environment():
-    """Never give a graphical fixture the test runner's provider credentials."""
-    allow = {
-        "PATH",
-        "HOME",
-        "LANG",
-        "TZ",
-        "LD_LIBRARY_PATH",
-        "DISPLAY",
-        "XAUTHORITY",
-        "DBUS_SESSION_BUS_ADDRESS",
-        "AT_SPI_BUS_ADDRESS",
-        "NO_AT_BRIDGE",
-        "GDK_BACKEND",
-        "QT_QPA_PLATFORM",
-        "QT_LINUX_ACCESSIBILITY_ALWAYS_ON",
-        "QT_SCALE_FACTOR",
-        "XDG_RUNTIME_DIR",
-        "XDG_DATA_DIRS",
-        "XDG_CONFIG_HOME",
-        "XDG_CACHE_HOME",
-        "AFTERTOUCH_LAB",
-        "OPENBLAS_NUM_THREADS",
-        "OMP_NUM_THREADS",
-        "AFTERTOUCH_IP_BLOCKED",
-        "FONTCONFIG_PATH",
-        "FONTCONFIG_FILE",
-    }
-    return {key: v for key, v in os.environ.items() if key in allow or key.startswith("LC_")}
 
 
 @asynccontextmanager

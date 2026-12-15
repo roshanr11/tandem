@@ -65,3 +65,30 @@ def test_preflight_without_a_desktop_points_to_a_headless_check(check_start):
 def test_headless_preflight_works_before_creating_a_virtual_environment(check_start):
     result = check_start("--check", "--test")
     assert result.returncode == 0 and "No install" in result.stdout
+
+
+@pytest.mark.parametrize("interactive", [False, True])
+def test_studio_services_receive_only_their_own_display_settings(monkeypatch, interactive):
+    from lab.launch import app_environment, launch_environment
+
+    extra = {
+        "HOSTED_MODEL_KEY",
+        "TANDEM_CHAT_API_KEY",
+        "OPENAI_API_KEY",
+        "PYTHONPATH",
+        "DBUS_SESSION_BUS_ADDRESS",
+        "AT_SPI_BUS_ADDRESS",
+        "XDG_CONFIG_HOME",
+        "XDG_RUNTIME_DIR",
+        "SESSION_MANAGER",
+        "WAYLAND_DISPLAY",
+        "LC_UNRELATED",
+    }
+    outer = {"HOME", "XAUTHORITY", "DISPLAY", "AFTERTOUCH_LLAMA_SOCKET"}
+    for item in extra | outer | {"LANG", "LC_NUMERIC"}:
+        monkeypatch.setenv(item, "example")
+    env = launch_environment(interactive=interactive)
+    assert not extra.intersection(env)
+    assert outer.intersection(env) == (outer if interactive else set())
+    assert env["LANG"] == env["LC_NUMERIC"] == "example"
+    assert "AFTERTOUCH_LLAMA_SOCKET" not in app_environment()
