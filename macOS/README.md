@@ -86,6 +86,15 @@ Choose **List windows** and select **Point Reyes — Cove**. Try teaching first.
 
 If the slider passed a value near “there”, look for **Which value looked right?** Choose **Earlier** or **Later** for a fresh, checked change to a value Tandem saw. **Keep** leaves the slider alone. The readings are estimates. There may be just one alternative, or no reliable reading. A manual change can dismiss the choice.
 
+<details>
+<summary>See a choice after a delayed stop in the built-in picture</summary>
+
+![Saturation is at 3 after a delayed cue. Tandem offers Earlier 2 or Keep 3. Stop and Disconnect remain visible.](../docs/media/mac-readings.png)
+
+[How the test works](../docs/testing.md#macos)
+
+</details>
+
 Cove’s **File → Open Image** opens a JPEG or PNG in a new window. Changes stay in memory until you choose **Export PNG** to save a new sRGB PNG. Closing discards unsaved edits. Cove accepts up to 24 megapixels and 8192 pixels per side. Exports omit source metadata. Keep personal files out of testing.
 
 The illustrations are original. The screenshots on this page show Tandem’s own SwiftUI views rendered on hosted Macs using test content.

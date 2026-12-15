@@ -41,7 +41,7 @@ Learn a control, try a change and take over mid-edit. Bring your own model or st
   <img width="48%" src="docs/media/mac-voice.png" alt="The voice check lets you review five phrases before turning on the microphone.">
 </p>
 
-**Try it here** opens an editable Point Reyes scene inside the bar. **Check voice** rehearses Stop and Resume with no document connected. Both start with the mic off. The views above are rendered by the Mac app’s SwiftUI tests.
+**Try it here** opens an editable Point Reyes scene inside the bar. [Try an edit](docs/media/mac-picture.png) or [choose a reading after “there”](docs/media/mac-readings.png). **Check voice** rehearses Stop and Resume with no document connected. Both start with the mic off. The views above are rendered by the Mac app’s SwiftUI tests.
 
 ## Quickstart
 

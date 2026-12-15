@@ -17,6 +17,8 @@ Use [the Mac instructions](../macOS/README.md). Run `UV_PYTHON=3.12 ./macOS/buil
 
 In the [Intel rerun](https://github.com/roshanr11/tandem/actions/runs/49568488625/job/152627189004) at `ada7101`, all 85 tests passed. This included injected pre-call expiries and a separate real TextEdit run with 24 verified effects. The real run did not need a pre-call retry. See [the timing decision](decisions.md#what-if-the-next-character-is-late).
 
+The [Intel run at a5ae8d4](https://github.com/roshanr11/tandem/actions/runs/49587093664/job/152693918843) passed 94 tests with no skips. The disconnected app check and live TextEdit insertion ran again. A lookup for “select everything” found **Edit → Select All** in 0.59 s. In the built-in picture, a [delayed cue](media/mac-readings.png) offered an earlier reading. An explicit choice produced one new edit and the test checked the resulting pixels. Reusing the choice produced no more edits. Both release apps also compiled for arm64 on Intel. The native Apple silicon runner is a separate check. [Runner queues](https://github.com/actions/runner-images/issues/15291) can cancel jobs before the first test.
+
 These are automated checks on hosted Mac desktops. They cannot establish physical switch or mouse behavior, permission dialog choices, actual microphone quality, screen reader usability or a reliability rate. Captured UI artifacts contain only isolated test views with fixture content. The test host and bundled app have different permission identities. Inspect skip counts and job logs before drawing conclusions about a new build.
 
 ## Install on Linux

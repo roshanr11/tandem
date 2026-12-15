@@ -17,16 +17,16 @@ Events have `{"v":1,"event":"state","data":{...}}`. `welcome` lists the planner'
 
 ## Choosing a reading
 
-`brake` is evidence. Wait for a separate `sample_offer` notice to show any buttons. A live example follows.
+`brake` is evidence. Wait for a separate `sample_offer` notice to show any buttons. The examples use a dummy all-zero token. A real offer carries a fresh, unpredictable value.
 
 ```json
-{"v":1,"event":"sample_offer","data":{"active":true,"name":"Saturation","current":3,"earlier":1,"later":2,"token":"0123456789abcdef0123456789abcdef"}}
+{"v":1,"event":"sample_offer","data":{"active":true,"name":"Saturation","current":3,"earlier":1,"later":2,"token":"00000000000000000000000000000000"}}
 ```
 
 Display the name literally, the present value and just the alternative readings supplied. Either `earlier` or `later` can be absent. They refer to time, independent of the direction of movement. No default selection. Only a distinct user decision should send this request.
 
 ```json
-{"v":1,"id":12,"action":{"type":"choose_sample","choice":"earlier","token":"0123456789abcdef0123456789abcdef"}}
+{"v":1,"id":12,"action":{"type":"choose_sample","choice":"earlier","token":"00000000000000000000000000000000"}}
 ```
 
 `Client.choose_sample(token, choice)` accepts `earlier`, `later` or `keep`. The client supplies no value. Keep dismisses without posting task input. Other choices request a new verification and edit under the same grant. Clear the UI on a decision, replacement, local interruption, loss of session or `{"active":false}`. Never substitute a new token for one pressed earlier. Never log or share these notices with a planner. Readings expire after 45 seconds or when the stop state, host authorization or observed control changes. An offer can disappear earlier. A fresh authorization cannot revive it.
