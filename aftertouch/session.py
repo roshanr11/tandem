@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import secrets
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 
 from . import cues as ink
+from . import guidance
 from . import steering as s
 from .adapters.base import Cue, LivePlanner, ModelError, Planner, Request, bounded
 from .executor import Brake, Change, Executor, Expectation, Outcome, confirm_target, same
@@ -35,6 +37,7 @@ from .types import (
     Op,
     Phase,
     Proposal,
+    Rect,
     Refused,
     Role,
     Route,
@@ -199,6 +202,8 @@ class Session:
         self._budget_end_ns = 0
         self._applied_stops: set[int] = set()
         self._generation = 0
+        self.step: guidance.Step | None = None
+        self._revoked_step = ""
         self.goal = ""
         self.notice = "Disconnected"
         self.on_update: Callable[[str, dict], None] | None = None
@@ -483,6 +488,7 @@ class Session:
             await self.disconnect()
 
     def _cancel_tasks(self, *, keep_primed: bool = False):
+        self._set_step(None)
         if not (keep_primed and self._audio_shared and not self._active):
             self._end_turn("cancelled")
         actor = asyncio.current_task()
@@ -550,6 +556,13 @@ class Session:
         if self._closed or (self.muted and not typing) or self.gate.paused:
             return False
         epoch = self.gate.epoch
+        step = self.step
+        if step and step.edit:
+            # Called on an input thread. Revoke synchronously, update the UI
+            # on its own loop. Starting an utterance cannot approve a step.
+            self._revoked_step = step.edit.token
+            if self._loop:
+                self._loop.call_soon_threadsafe(self._revoke_edit, step.edit.token)
         if not self.actions.moving and not self._active:
             return False
         if self._answer is not None:
@@ -1092,7 +1105,13 @@ class Session:
 
     async def prepare(self, text: str, interval: str, *, stable: bool = False):
         """Only annotations may become visible. A draft has no ticket for dispatch."""
-        if self._live or self._closed or self.gate.paused or not self.grants:
+        if (
+            self._live
+            or self._closed
+            or self.gate.paused
+            or not self.grants
+            or guidance.is_guide(text)
+        ):
             return
         generation = self._generation
         epoch = self.gate.epoch
@@ -1401,6 +1420,7 @@ class Session:
         reference: Reference | None = None,
         *,
         navigating=False,
+        instruction: str | None = None,
     ):
         then = self.clock.now()
         effect = self.consequence(f, p, c) if self.consequence and self.grant.inert else None
@@ -1409,7 +1429,7 @@ class Session:
             f,
             p,
             c,
-            instruction=self.goal,
+            instruction=self.goal if instruction is None else instruction,
             teaching=self.teaching,
             last_target=reference.name if reference else self.actions.last_target,
             reference=reference,
@@ -1708,8 +1728,6 @@ class Session:
                 )
                 self.actions.show(latest, target, caption)
             elif p.point and not p.target:
-                from .types import Rect
-
                 x, y = latest.surface.to_screen(p.point)
                 rect = Rect(x - 10, y - 10, 20, 20)
                 if not latest.surface.bounds.encloses(rect):
@@ -1823,6 +1841,162 @@ class Session:
             )
         return Outcome("handoff", text, frame.seq)
 
+    def _set_step(self, step: guidance.Step | None):
+        before = self.step
+        self.step = step
+        if before is not None or step:
+            self._emit("guide", **(step.event() if step else {"active": False}))
+
+    def _revoke_edit(self, token: str):
+        if self.step and self.step.edit and self.step.edit.token == token:
+            self._set_step(replace(self.step, edit=None))
+
+    async def _advise(self, guide: guidance.Guide, ticket: Ticket, observed: Frame) -> Outcome:
+        """Suggestions have no dispatch path, even in a control session."""
+        request = replace(
+            self._request(guide.current, observed),
+            guided=True,
+            history=guide.history,
+            last_target="",
+        )
+        proposal = await self._plan(request, ticket.epoch)
+        self.actions._check(ticket)
+        latest = await self.obs.fresh(after_ns=observed.ns)
+        self.actions._check(ticket)
+        if not latest.focused:
+            raise Refused("Focus your selected window and ask again.")
+        usable = proposal.op in (Op.POINT, Op.ANNOTATE, Op.CLICK, Op.INSERT, Op.ADJUST)
+        target = None
+        edit = None
+        if usable:
+            target = confirm_target(observed, latest, resolve(observed, proposal))
+            if target is not None and (
+                not target.enabled
+                or not latest.surface.bounds.encloses(target.rect)
+                or not target.name
+                or resolve(latest, proposal) != target
+            ):
+                raise Refused("I need one visible, available control.")
+            if target is None and (not proposal.point or proposal.target):
+                raise Refused("I couldn't identify one matching control.")
+        advice, model = guidance.advice(proposal, target)
+        if target:
+            # Show a locally rendered cue only. The planner cannot supply
+            # the approval label or the values bound to an edit.
+            if not self.teaching and self.gate.enabled and self.settings.route == Route.AX:
+                candidate = guidance.make_edit(
+                    guide, latest, ticket, self.clock.now(), proposal, target
+                )
+                if candidate:
+                    decision = self._policy(
+                        latest, proposal, target, instruction=candidate.instruction
+                    )
+                    if decision.verdict == Verdict.ALLOW:
+                        edit = candidate
+            self.actions._check(ticket)
+            self.actions.show(latest, target, target.name)
+            self.actions.remember(target, taught=self.teaching)
+        elif usable and proposal.point:
+            # A visual hint can never be promoted to an input action.
+            if not latest.digest or observed.digest != latest.digest:
+                raise Refused("The picture changed. Ask for a fresh hint.")
+            x, y = latest.surface.to_screen(proposal.point)
+            rect = Rect(x - 10, y - 10, 20, 20)
+            if not latest.surface.bounds.encloses(rect):
+                raise Refused("The hint would be outside this window.")
+            self.desktop.overlay.draw(
+                Mark(latest.surface, rect, "Suggested location", digest=latest.digest)
+            )
+        self.actions._check(ticket)
+        record = "Suggested " + (guidance.plain(target.name) if target else "a manual step")
+        self._set_step(guidance.Step(guide, advice, record, edit, from_model=model))
+        self.trace.add("suggested", ticket.epoch, frame=latest.seq, reviewable=bool(edit))
+        return Outcome("guided", "Suggestion ready. You decide what happens next.", latest.seq)
+
+    async def apply_step(self, token: str) -> Outcome:
+        """The trusted host must present the exact local preview for one click.
+
+        Consuming a token starts a new, short ticket. No planner calls, retry,
+        approval reuse, typed or spoken acceptance, or automatic next step.
+        """
+        step = self.step
+        if (
+            not step
+            or not (edit := step.edit)
+            or not isinstance(token, str)
+            or not token.isascii()
+            or not secrets.compare_digest(token, edit.token)
+            or self._active
+            or self._closed
+            or self.gate.paused
+            or self.teaching
+            or not self.gate.enabled
+            or self._revoked_step == token
+            or self.clock.now() >= edit.expires_ns
+            or edit.epoch != self.gate.epoch
+            or self.desktop.fence != edit.fence
+        ):
+            if isinstance(token, str):
+                self._revoke_edit(token)
+            return Outcome("held", "That suggestion is no longer active. Check the step again.")
+        self._cancel_tasks()
+        self._speech_after_ns = self.clock.now()
+        self.desktop.overlay.clear()
+        self._active = actor = asyncio.current_task()
+        self.goal = edit.instruction
+        self.obs.busy = True
+        self.obs.wake()
+        try:
+            ticket = self.gate.begin(self.grant.surface, 5_000, expected_epoch=edit.epoch)
+            ticket = replace(ticket, expires_ns=min(ticket.expires_ns, edit.expires_ns))
+            self._phase(Phase.WORKING, "Checking the control again…")
+            frame = await self.obs.fresh(after_ns=self.clock.now())
+            self.actions._check(ticket)
+            target = edit.check(frame, ticket, self.clock.now())
+            if self._revoked_step == token:
+                raise Refused("The suggestion was interrupted.")
+            decision = self._policy(frame, edit.proposal, target)
+            if decision.verdict != Verdict.ALLOW:
+                raise Refused("Please handle this step yourself.")
+            result = await self.actions.execute(ticket, frame, target, edit.proposal)
+            self.actions._check(ticket)
+            if result.verified:
+                self._set_step(
+                    replace(
+                        step,
+                        advice=result.message,
+                        applied=True,
+                        edit=None,
+                        record="Verified " + guidance.plain(target.name),
+                    )
+                )
+        except asyncio.CancelledError:
+            if self._active is actor:
+                self.gate.brake("cancelled")
+                self._rest("Stopped")
+                raise
+            return Outcome("stopped", "Superseded")
+        except Uncertain as err:
+            self.gate.brake("uncertain")
+            result = Outcome("uncertain", str(err))
+        except Refused as err:
+            result = Outcome("held", str(err))
+        except Exception:
+            self.gate.brake("host")
+            self._rest("Stopped after an unexpected host failure")
+            raise
+        finally:
+            if self._active is actor:
+                self._active = None
+                self.goal = ""
+        if self.gate.epoch != edit.epoch + 1 and not self.gate.paused:
+            return Outcome("stopped", "Superseded")
+        if not result.verified:
+            self.actions.clear_referent()
+        self._rest(result.message)
+        self.trace.add("outcome", self.gate.epoch, status=result.status, steps=result.steps)
+        return result
+
     async def command(
         self,
         text: str,
@@ -1879,6 +2053,7 @@ class Session:
             self.mic(signal == "unmute")
             return Outcome("microphone", self.notice)
         if signal in ("clear", "clear cue", "clear overlay"):
+            self._set_step(None)
             # A late highlight or handoff hint must not undo a deliberate clear.
             self._generation += 1
             if self._draft:
@@ -1890,11 +2065,43 @@ class Session:
             self._prepared = None
             self._provisional = None
             return Outcome("cleared", "Cue cleared")
-        if s.asks_for_control_back(text):
+        if s.asks_for_control_back(text) and not guidance.is_guide(text):
             return await self.handoff()
         if self.gate.paused:
             return Outcome("paused", "Resume explicitly before giving another instruction")
-        if appearance:
+        guide = None
+        if guidance.is_guide(text):
+            words = s.normal(text)
+            if words in guidance.END:
+                if self._active:
+                    return await self.stop("cancel")
+                self._set_step(None)
+                self.desktop.overlay.clear()
+                return Outcome("cleared", "Guide closed.")
+            if words in guidance.NEXT | guidance.REFRESH:
+                if not self.step:
+                    return Outcome("held", "Tell me what you want to do with “Help me…”")
+                step = self.step
+                guide = step.guide
+                if words in guidance.NEXT:
+                    guide = (
+                        None
+                        if step.applied and len(guide.parts) == 1
+                        else guide.advance(step.record)
+                    )
+                elif step.applied:
+                    return Outcome("held", "Already applied. Choose Next step or End guide.")
+                if guide is None:
+                    self._set_step(None)
+                    self.desktop.overlay.clear()
+                    return Outcome("cleared", "End of the guide. Check the result in your window.")
+            else:
+                try:
+                    guide = guidance.Guide.start(text)
+                except Refused as err:
+                    self._set_step(None)
+                    return Outcome("question", str(err))
+        if appearance and not guide:
             mark = self.desktop.overlay.mark
             if (
                 not mark
@@ -1952,7 +2159,9 @@ class Session:
         self.obs.wake()
         self.goal = text
         clause = s.clause(text)
-        if s.SHOW.search(clause) and not s.repeats_hint(clause) and s.content(text) is None:
+        if guide or (
+            s.SHOW.search(clause) and not s.repeats_hint(clause) and s.content(text) is None
+        ):
             # A different question retires the old pronoun even if the new
             # model request fails, times out or is interrupted.
             self.actions.remember(None)
@@ -1978,52 +2187,55 @@ class Session:
             )
             frame = await self.obs.fresh()
             self.actions._check(ticket)
-            if narrowed:
-                name, direction = narrowed
-                if not frame.find(name, Role.SLIDER):
-                    raise Refused("Name one visible size control")
-                self.trace.add("narrowed", ticket.epoch)
-                self.goal = text = f"Make {name} {direction}"
-            try:
-                reference = bind(text, frame, self.timeline, cues, cue_ns)
-            except Refused as err:
-                self.trace.add("ambiguous", ticket.epoch)
-                result = Outcome("question", str(err))
+            if guide:
+                result = await self._advise(guide, ticket, frame)
             else:
-                if reference:
-                    self.trace.add("reference", ticket.epoch, points=2 if reference.end else 1)
-                request = replace(self._request(text, frame), reference=reference)
-                if (
-                    _prepared
-                    and not narrowed
-                    and not reference
-                    and _prepared.text == text
-                    and _prepared.scene == self.timeline.scene
-                    and _prepared.fence == ticket.fence
-                    and _prepared.epoch + 1 == ticket.epoch
-                    and self.clock.now() < _prepared.expires_ns
-                ):
-                    self.trace.add("draft_reused", ticket.epoch, frame=frame.seq)
-                    proposal = _prepared.proposal
+                if narrowed:
+                    name, direction = narrowed
+                    if not frame.find(name, Role.SLIDER):
+                        raise Refused("Name one visible size control")
+                    self.trace.add("narrowed", ticket.epoch)
+                    self.goal = text = f"Make {name} {direction}"
+                try:
+                    reference = bind(text, frame, self.timeline, cues, cue_ns)
+                except Refused as err:
+                    self.trace.add("ambiguous", ticket.epoch)
+                    result = Outcome("question", str(err))
                 else:
-                    frame, proposal = await self._decide(ticket, frame, request)
-                self.actions._check(ticket)
-                if self._series and s.direct_request(text) in dict(self._series.plan.requests):
-                    if proposal.op != Op.OBSERVE or reference or self._live:
-                        raise Refused("An observation request cannot act")
-                    self.desktop.overlay.clear()
-                    series = self._series
-                    label = dict(series.plan.requests)[s.direct_request(text)]
-                    seq = await series.follow(self.obs, self.gate, ticket, label, self._emit)
-                    self.actions._check(ticket)
-                    n = len(series.accepted)
-                    result = Outcome("observed", f"{n} results observed", seq)
-                elif self.grant.search and s.direct_request(text) in self.grant.search.requests:
                     if reference:
-                        raise Refused("Please indicate one destination at a time")
-                    result = await self._navigate(ticket, frame, proposal, progress)
-                else:
-                    result = await self._apply(ticket, frame, proposal, reference)
+                        self.trace.add("reference", ticket.epoch, points=2 if reference.end else 1)
+                    request = replace(self._request(text, frame), reference=reference)
+                    if (
+                        _prepared
+                        and not narrowed
+                        and not reference
+                        and _prepared.text == text
+                        and _prepared.scene == self.timeline.scene
+                        and _prepared.fence == ticket.fence
+                        and _prepared.epoch + 1 == ticket.epoch
+                        and self.clock.now() < _prepared.expires_ns
+                    ):
+                        self.trace.add("draft_reused", ticket.epoch, frame=frame.seq)
+                        proposal = _prepared.proposal
+                    else:
+                        frame, proposal = await self._decide(ticket, frame, request)
+                    self.actions._check(ticket)
+                    if self._series and s.direct_request(text) in dict(self._series.plan.requests):
+                        if proposal.op != Op.OBSERVE or reference or self._live:
+                            raise Refused("An observation request cannot act")
+                        self.desktop.overlay.clear()
+                        series = self._series
+                        label = dict(series.plan.requests)[s.direct_request(text)]
+                        seq = await series.follow(self.obs, self.gate, ticket, label, self._emit)
+                        self.actions._check(ticket)
+                        n = len(series.accepted)
+                        result = Outcome("observed", f"{n} results observed", seq)
+                    elif self.grant.search and s.direct_request(text) in self.grant.search.requests:
+                        if reference:
+                            raise Refused("Please indicate one destination at a time")
+                        result = await self._navigate(ticket, frame, proposal, progress)
+                    else:
+                        result = await self._apply(ticket, frame, proposal, reference)
         except asyncio.CancelledError:
             if self._active is actor:
                 self.gate.brake("cancelled")

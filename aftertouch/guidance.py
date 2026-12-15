@@ -1,0 +1,255 @@
+"""One visible suggestion at a time. A planner can never accept one.
+
+Guide state is short-lived and belongs to the trusted coordinator. A control
+name and a proposed change are data. Neither is executed as user input.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+import secrets
+import unicodedata
+from dataclasses import dataclass, field, replace
+
+from . import steering as s
+from .gate import Ticket
+from .policy import CONSEQUENCE, PRIVATE, control_snapshot, resolve
+from .timing import SECOND
+from .types import Control, Frame, Op, Proposal, Refused, Role
+
+START = re.compile(
+    r"^\s*(?:(?:please|can you|could you|would you)\s+){0,2}"
+    r"(?:guide me(?: through)?|help me(?: with)?|walk me through|how (?:do|can) i)"
+    r"(?:[\s,:]+|$)",
+    re.I,
+)
+NEXT = frozenset({"next step", "what's next", "what is next", "continue guide"})
+REFRESH = frozenset({"check again", "refresh step", "show this step again"})
+END = frozenset({"end guide", "close guide", "finish guide", "stop guiding"})
+LIMIT = 8
+LIFETIME = 45 * SECOND
+
+
+def is_guide(text: str) -> bool:
+    return bool(START.match(text)) or s.normal(text) in NEXT | REFRESH | END
+
+
+def plain(text: str) -> str:
+    """Short, single-line copy only. Never render provider text as markup."""
+    return " ".join(
+        "".join(" " if unicodedata.category(c).startswith("C") else c for c in text).split()
+    )[:180]
+
+
+def clauses(text: str) -> tuple[str, ...]:
+    """Split explicit sequences without treating dictated words as further tasks."""
+    parts = []
+    rest = text.strip()
+    while rest:
+        # Unquoted dictation consumes the remainder, just like a direct command.
+        match = s.CONTENT.match(rest)
+        start = 0
+        if match:
+            if not match[1].startswith('"') or (end := rest.find('"', match.start(1) + 1)) < 0:
+                parts.append(rest)
+                break
+            start = end + 1
+        split = re.compile(r"(?:,\s*|\s+)(?:and\s+)?then\s+", re.I).search(rest, start)
+        if not split:
+            parts.append(rest)
+            break
+        # Leave ambiguous quoted spans intact. A model sees only a goal here.
+        if rest[: split.start()].count('"') % 2:
+            parts.append(rest)
+            break
+        parts.append(rest[: split.start()].strip())
+        rest = rest[split.end() :].strip()
+    return tuple(parts)
+
+
+@dataclass(frozen=True, slots=True)
+class Guide:
+    parts: tuple[str, ...] = field(repr=False)
+    index: int = 0
+    history: tuple[str, ...] = field(default=(), repr=False)
+
+    @classmethod
+    def start(cls, text: str) -> Guide:
+        match = START.match(text)
+        if not match:
+            raise Refused("Try “Help me…” and tell me what you want to do.")
+        parts = clauses(text[match.end() :])
+        if not parts or not all(parts):
+            raise Refused("Tell me what you want to do after “Help me”.")
+        if len(parts) > LIMIT:
+            raise Refused("Let’s start with up to eight steps.")
+        return cls(parts)
+
+    @property
+    def current(self) -> str:
+        return self.parts[self.index] if len(self.parts) > 1 else self.parts[0]
+
+    def advance(self, record: str) -> Guide | None:
+        index = self.index + 1
+        if index == LIMIT or (len(self.parts) > 1 and index == len(self.parts)):
+            return None
+        return replace(self, index=index, history=(*self.history, record)[-4:])
+
+
+@dataclass(frozen=True, slots=True)
+class Edit:
+    token: str = field(repr=False)
+    epoch: int
+    fence: int
+    expires_ns: int
+    binding: bytes = field(repr=False)
+    proposal: Proposal = field(repr=False)
+    instruction: str = field(repr=False)
+    label: str = field(repr=False)
+
+    def check(self, frame: Frame, ticket: Ticket, now: int) -> Control:
+        target = resolve(frame, self.proposal)
+        if (
+            ticket.epoch != self.epoch + 1
+            or self.fence != ticket.fence
+            or now >= self.expires_ns
+            or not frame.focused
+            or target is None
+            or control_snapshot(frame) != self.binding
+        ):
+            raise Refused("This step has changed or expired. Check it again.")
+        return target
+
+
+@dataclass(frozen=True, slots=True)
+class Step:
+    guide: Guide = field(repr=False)
+    advice: str = field(repr=False)
+    record: str = field(repr=False)
+    edit: Edit | None = field(default=None, repr=False)
+    applied: bool = False
+    # Keep model-authored prose visually separate from verified host messages.
+    from_model: bool = False
+
+    def event(self) -> dict:
+        return {
+            "active": True,
+            "number": self.guide.index + 1,
+            "total": len(self.guide.parts) if len(self.guide.parts) > 1 else 0,
+            "goal": plain(self.guide.current),
+            "advice": self.advice,
+            "from_model": self.from_model,
+            "applied": self.applied,
+            "edit": self.edit.label if self.edit else "",
+            "token": self.edit.token if self.edit else "",
+        }
+
+
+def make_edit(
+    guide: Guide, frame: Frame, ticket: Ticket, now: int, p: Proposal, c: Control
+) -> Edit | None:
+    """Limit a review to a small named slider step or the user's exact literal.
+
+    Policy, scope and fresh evidence are checked separately at preview and
+    acceptance. No free-form model advice, keystrokes or pointer clicks here.
+    """
+    if (
+        not frame.focused
+        or not c.enabled
+        or not c.name
+        or len(c.name) > 48
+        or plain(c.name) != c.name
+        or not frame.find(c.name)
+        or not c.ref
+        or PRIVATE.search(c.name)
+        or CONSEQUENCE.search(c.name)
+        or PRIVATE.search(guide.current)
+        or s.NEGATE.search(s.normal(guide.current))
+        or s.SHOW.search(s.normal(guide.current))
+        or s.UNDO.search(s.normal(guide.current))
+    ):
+        return None
+    if p.op == Op.ADJUST:
+        if (
+            c.role != Role.SLIDER
+            or c.number
+            or c.stepper
+            or p.continuous
+            or not all(x is not None and math.isfinite(x) for x in (c.low, c.high, c.step, c.value))
+            or c.step <= 0
+            or abs(p.amount) > 5
+            or abs(p.amount / c.step - round(p.amount / c.step)) > 1e-6
+            or not c.low <= c.value + p.amount <= c.high
+            or not c.low <= c.value <= c.high
+            or s.content(guide.current) is not None
+            or CONSEQUENCE.search(guide.current)
+        ):
+            return None
+        # A model must not reverse a literal direction or quietly resize a step.
+        words = s.clause(guide.current)
+        names = s.slider_names(words, frame)
+        amount = s.amount_in(words)
+        if (
+            (names and names != [c.name])
+            or (s.UP.search(words) and p.amount < 0)
+            or (s.DOWN.search(words) and p.amount > 0)
+            or (amount is not None and abs(p.amount) != amount)
+        ):
+            return None
+        value = c.value + p.amount
+        before, after = f"{c.value:g}", f"{value:g}"
+        if float(before) != c.value or float(after) != value or before == after:
+            return None
+        instruction = f"{'raise' if p.amount > 0 else 'lower'} {c.name} by {abs(p.amount):g}"
+        label = f"{c.name}  {before} → {after}"
+    elif p.op == Op.INSERT:
+        if (
+            c.role != Role.TEXT
+            or not c.focused
+            or c.content is None
+            or c.caret is None
+            or c.selection is not None
+            or p.text != s.content(guide.current)
+            or (p.target and p.target != c.name)
+            or len(p.text) > 96
+            or any(unicodedata.category(x).startswith("C") for x in p.text)
+        ):
+            return None
+        instruction = guide.current
+        label = f"Insert “{p.text}” in {c.name}"
+    else:
+        return None
+    return Edit(
+        secrets.token_hex(16),
+        ticket.epoch,
+        ticket.fence,
+        now + LIFETIME,
+        control_snapshot(frame),
+        p,
+        instruction,
+        label,
+    )
+
+
+def advice(p: Proposal, target: Control | None) -> tuple[str, bool]:
+    """A literal label is never a trusted instruction."""
+    if p.op == Op.ASK:
+        return plain(p.text) or "Which visible control do you mean?", True
+    if target:
+        name = plain(target.name)
+        if PRIVATE.search(name):
+            raise Refused("I can't guide you through this field.")
+        if CONSEQUENCE.search(name):
+            return f"Review “{name}” yourself. Check the effect before you decide.", False
+        if target.role == Role.TEXT and p.op == Op.INSERT:
+            return f"Put the text at the caret in “{name}”.", False
+        if target.role == Role.SLIDER and p.op == Op.ADJUST:
+            direction = "up" if p.amount > 0 else "down"
+            return f"Move “{name}” {direction} a little and check the result.", False
+        if p.op == Op.ANNOTATE and plain(p.text):
+            return plain(p.text), True
+        return f"Look for “{name}” in the highlighted area.", False
+    if p.point and p.op in (Op.ANNOTATE, Op.POINT, Op.CLICK):
+        return (plain(p.text), True) if plain(p.text) else ("Check the highlighted spot.", False)
+    return "I couldn't find a clear next step. Show the relevant controls and check again.", False

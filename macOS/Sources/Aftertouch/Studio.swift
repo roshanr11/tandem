@@ -63,6 +63,8 @@ struct Destination {
   @Published var showingOptions = false
   @Published var expanded = true
   @Published var review: ReviewCard?
+  @Published var guide: GuideStep?
+  @Published var guideDraft = false
   @Published var readAccess = AXIsProcessTrusted()
   @Published var screenAccess = CGPreflightScreenCaptureAccess()
   @Published var teaching = true
@@ -175,7 +177,10 @@ struct Destination {
       guard let self, self.microphone else { return }
       self.level = volume
       if self.practice != nil { return }
-      if first { self.link?.send(["type": "onset", "ns": ns]) }
+      if first {
+        if self.guide?.token.isEmpty == false { self.guide = nil }
+        self.link?.send(["type": "onset", "ns": ns])
+      }
     }
     speech.onOverlap = { [weak self] ns in
       guard let self else { return }
@@ -425,6 +430,8 @@ struct Destination {
       phase = next
       if next != .review { review = nil }
       if next == .paused {
+        guide = nil
+        guideDraft = false
         if prior != .paused { voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds) }
         held = false
         adjusting = false
@@ -517,6 +524,12 @@ struct Destination {
         interval.apply(id: id, revision: r, text: t, final: f)
       {
         transcript = t
+      }
+    case "guide":
+      guard !gate.paused else { return }
+      guide = GuideStep(values)
+      if let guide {
+        announce(guide.applied ? "Step verified." : guide.heading + ". Suggestion ready.")
       }
     case "review":
       if let n = values["nonce"] as? String, let v = values["verb"] as? String,
@@ -776,16 +789,44 @@ struct Destination {
     if gate.isHeld { detail = "Holding here. Say “there” or “keep going”." }
   }
 
+  func applyStep(_ step: GuideStep) {
+    guard ready, !teaching, guide == step, !step.token.isEmpty, gate.active,
+      !draft.active, phase != .working, !gate.paused, review == nil
+    else { return }
+    guide = nil
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    // This is the only UI path that can accept a guide token. The runtime
+    // checks the same native fence and fresh state before every submission.
+    link?.send(["type": "apply_step", "token": step.token])
+  }
+
+  func advanceGuide(_ command: String) {
+    guard ready, guide != nil, !gate.paused,
+      ["next step", "refresh step", "end guide"].contains(command),
+      command == "end guide" || !draft.active
+    else { return }
+    guide = nil
+    guideDraft = false
+    voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
+    gate.invalidate(pause: false)
+    link?.send(["type": "command", "text": command])
+  }
+
   func typeCommand() {
     guard ready, draft.canSubmit else { return }
-    let value = draft.text
-    let cue = LocalCue.from(value, moving: gate.adjusting)
+    let cue = LocalCue.from(draft.text, moving: gate.adjusting)
+    let value = guideDraft && cue == .none ? GuideStep.request(draft.text) : draft.text
+    guard value.unicodeScalars.count <= 4096 else {
+      detail = "Shorten the instruction a little. Your draft is still here."
+      return
+    }
     if gate.paused && ![.resume, .disconnect, .stop].contains(cue) {
       detail = "Resume before sending. Your words are still here."
       return
     }
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     draft.clear()
+    guideDraft = false
     transcript = value
     switch cue {
     case .stop, .pause: stop()
@@ -855,6 +896,8 @@ struct Destination {
     let pause = !["there", "cancel"].contains(reason)
     voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds)
     gate.invalidate(pause: pause)
+    guide = nil
+    guideDraft = false
     correction = nil
     held = false
     adjusting = false
@@ -966,6 +1009,8 @@ struct Destination {
   }
   func disconnect(_ message: String = "Disconnected. No capture or control.") {
     gate.disconnect()
+    guide = nil
+    guideDraft = false
     choiceToken = UUID()
     practiceTimer?.invalidate()
     practiceTimer = nil

@@ -316,6 +316,8 @@ class Service:
             raise Refused("Wait for the selected window")
         if isinstance(a, p.Halt):
             return asdict(await s.stop(a.reason, a.cue_ns))
+        if isinstance(a, p.ApplyStep):
+            return asdict(await s.apply_step(a.token))
         if isinstance(a, p.Command):
             if local_signal(a.text, moving=bool(s.actions.moving)) == "unmute":
                 raise Refused("Enable the microphone locally")

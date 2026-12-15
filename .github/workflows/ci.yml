@@ -38,3 +38,12 @@ jobs:
         env:
           UV_PYTHON: "3.12"
           TANDEM_TEXTEDIT_CHECK: "1"
+          TANDEM_UI_CHECK: "1"
+      - name: Inspect isolated example views
+        uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'push'
+        with:
+          name: Tandem-views
+          path: ${{ runner.temp }}/tandem-ui/*.png
+          if-no-files-found: ignore
+          retention-days: 2

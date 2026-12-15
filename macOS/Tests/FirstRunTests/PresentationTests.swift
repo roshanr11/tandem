@@ -1,0 +1,90 @@
+import AppKit
+import BarCore
+import SwiftUI
+import XCTest
+
+@testable import Aftertouch
+
+/// Render just our SwiftUI hierarchy, offscreen. No capture APIs, permission
+/// prompts, real documents, live profile keys, connected runtime or recordings.
+final class PresentationTests: XCTestCase {
+  @MainActor private func render(_ studio: Studio, as name: String, to folder: URL) throws {
+    let host = NSHostingView(rootView: Bar(studio: studio))
+    let size = host.fittingSize
+    XCTAssertEqual(size.width, studio.large ? 680 : 582, accuracy: 1)
+    XCTAssertTrue((130...730).contains(size.height), "Keep essential controls on a laptop screen.")
+    let frame = CGRect(origin: .zero, size: size)
+    let window = NSWindow(
+      contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.isOpaque = false
+    window.backgroundColor = .clear
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.contentView = host
+    defer { window.close() }
+    host.frame = frame
+    host.layoutSubtreeIfNeeded()
+    host.display()
+    let image = try XCTUnwrap(
+      NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: Int(size.width.rounded(.up)) * 2,
+        pixelsHigh: Int(size.height.rounded(.up)) * 2, bitsPerSample: 8, samplesPerPixel: 4,
+        hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+      ))
+    image.size = size
+    host.cacheDisplay(in: host.bounds, to: image)
+    let bytes = try XCTUnwrap(image.representation(using: .png, properties: [:]))
+    XCTAssertGreaterThan(bytes.count, 4_000)
+    try bytes.write(to: folder.appendingPathComponent(name + ".png"))
+  }
+
+  @MainActor func testExampleStates() throws {
+    let env = ProcessInfo.processInfo.environment
+    guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
+      env["TANDEM_UI_CHECK"] == "1", let root = env["RUNNER_TEMP"]
+    else {
+      throw XCTSkip("Render the public examples only on the disposable runner")
+    }
+    _ = NSApplication.shared
+    let folder = URL(fileURLWithPath: root).appendingPathComponent("tandem-ui")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let studio = Studio(runtime: nil)
+    defer { studio.quit() }
+    studio.screenAccess = false
+    studio.readAccess = false
+    try render(studio, as: "first-run", to: folder)
+    studio.beginPractice()
+    try render(studio, as: "practice", to: folder)
+    studio.endPractice()
+
+    studio.phase = .teaching
+    studio.seconds = 846
+    studio.remaining = 38
+    studio.activeScope = "TextEdit · Field notes"
+    studio.transcript = "Show me Document"
+    studio.detail = "Highlighted. You can do it, or ask me."
+    try render(studio, as: "teaching", to: folder)
+
+    studio.phase = .ready
+    studio.teaching = false
+    studio.availableControl = true
+    studio.activeScope = "Editor · Late afternoon"
+    studio.transcript = "Help me make the light warmer then bring out the colors"
+    studio.detail = "Suggestion ready. You decide what happens next."
+    studio.guide = try XCTUnwrap(
+      GuideStep([
+        "number": 1, "total": 2, "active": true,
+        "advice": "Move “Warmth” up a little and check the result.",
+        "from_model": false, "applied": false, "goal": "Make the light warmer",
+        "edit": "Warmth  12 → 13", "token": String(repeating: "0", count: 32),
+      ]))
+    try render(studio, as: "guide", to: folder)
+    studio.guide = nil
+    studio.phase = .paused
+    studio.detail = "You have control. Resume when ready."
+    try render(studio, as: "paused", to: folder)
+    studio.large = true
+    studio.contrast = true
+    try render(studio, as: "high-contrast", to: folder)
+  }
+}

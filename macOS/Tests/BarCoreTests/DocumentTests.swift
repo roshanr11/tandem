@@ -20,6 +20,7 @@ private final class DocumentHost {
   private(set) var verifiedPosts = 0
   private(set) var cues = 0
   private(set) var attempts = 0
+  private(set) var step: GuideStep?
   var selection = false
   var takeOverNext = false
 
@@ -137,6 +138,7 @@ private final class DocumentHost {
         return data
       }
       switch packet["event"] as? String {
+      case "guide": step = GuideStep(data)
       case "host.capture": try capture(data)
       case "host.input": try post(data)
       case "trace" where data["kind"] as? String == "host_dispatch": verifiedPosts += 1
@@ -167,6 +169,38 @@ final class DocumentTests: XCTestCase {
     XCTAssertEqual(host.attempts, 0)
     XCTAssertEqual(host.text, "Field notes")
     host.disconnect()
+  }
+
+  func testGuideCanShowThenVerifyAnExplicitNonRepeatableEdit() throws {
+    let host = try DocumentHost(editing: true)
+    defer { host.disconnect() }
+    XCTAssertEqual(try host.command("help me type \" — Jo\""), "guided")
+    let step = try XCTUnwrap(host.step)
+    XCTAssertEqual(step.edit, "Insert “ — Jo” in Document")
+    XCTAssertFalse(step.token.isEmpty)
+    XCTAssertEqual(host.attempts, 0)
+    let button = ["type": "apply_step", "token": step.token]
+    XCTAssertEqual(try host.send(button)["status"] as? String, "verified")
+    XCTAssertEqual(host.text, "Field notes — Jo")
+    XCTAssertTrue(try XCTUnwrap(host.step).applied)
+    let previous = host.attempts
+    XCTAssertEqual(try host.send(button)["status"] as? String, "held")
+    XCTAssertEqual(host.attempts, previous)
+    XCTAssertEqual(try host.command("next step"), "cleared")
+    XCTAssertNil(host.step)
+  }
+
+  func testReviewBecomesStaleWithSelectionOrNativeFence() throws {
+    for changedSelection in [true, false] {
+      let host = try DocumentHost(editing: true)
+      defer { host.disconnect() }
+      XCTAssertEqual(try host.command("Guide me through type X"), "guided")
+      let step = try XCTUnwrap(host.step)
+      if changedSelection { host.selection = true } else { host.gate.invalidate(pause: false) }
+      let button = ["type": "apply_step", "token": step.token]
+      XCTAssertEqual(try host.send(button)["status"] as? String, "held")
+      XCTAssertEqual(host.attempts, 0)
+    }
   }
 
   func testOneExactInsertionThenTakeoverAndExplicitResume() throws {

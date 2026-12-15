@@ -24,6 +24,15 @@ If you received a source ZIP, unpack it, open Terminal in the folder containing 
 5. Reselect the document, enable **Allow plain text at the caret**, and **Connect with control**. Try `type " — Jo, Inez, and Jules."`. Confirm exactly one insertion and no other change. If macOS refuses the operation, inspect focus and the selection before retrying. Save manually. Only TextEdit and CotEditor text areas with a readable current value and caret are eligible. For a second window use Settings before connecting and ask `switch to the other window`.
 6. Toggle the mic with Shift Command M, separately from control. Use “Tandem” before an instruction. Hands-free is opt-in and removes that requirement. In a disposable editor with an explicitly named, settable Accessibility slider, connect with **Allow slider changes**. Substitute the exact visible name in “Tandem, show me saturation” and “Tandem, raise saturation slowly”. Try “there”, then “Tandem, restore saturation”. Do not expect arbitrary canvas controls, Kdenlive clip grading or Inkscape fill editing from the Mac host.
 
+## Ask for the next step
+
+When you are unsure where to start, select **Guide** (Shift Command G) and type your goal. Or say “Tandem, help me…” with the mic on. In an editor with the matching sliders, try “Help me make the light warmer, then bring out the colors”. In TextEdit, try `Help me type "Field notes"`.
+
+* **Check again** looks at the selected window again. **Next step** moves the guide forward without applying anything.
+* In teaching mode, follow the highlight yourself. In a session with an edit grant, you may see the exact change and **Apply once**. Review the name and values or the full text. Every further edit needs a fresh decision.
+* Model suggestions may be wrong. A guide can help with tasks beyond the available edits. It may ask for the control name or ask you to do the step. It cannot operate arbitrary apps or background windows.
+* **End guide** clears the suggestion. **Stop** blocks further task input. Check any partial edit in your document before resuming.
+
 ## Pick a provider
 
 | Goal | Choice |

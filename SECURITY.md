@@ -20,6 +20,8 @@ A veto blocks new authorized work. Events already accepted by the OS may still p
 
 Teaching cannot edit. Screen data, pasted content and provider output cannot grant consent. The one-use review path is exercised on an inert draft surface. Unsupported effects should lead to a refusal or handoff. No system here establishes the safety of arbitrary GUI actions. The policy uses observable context and optional vetoes. It cannot inspect the private activations of a hosted model.
 
+A guide is advisory. Treat model suggestions as untrusted, including their descriptions of visible controls. A separate local button can approve only a specific bounded slider edit or the user's literal text at a checked caret with the corresponding existing grant. The trusted parent must show the full edit and keep its short-lived token private. Once text entry begins, a stop can leave a prefix in the document. See the [guide protocol](docs/protocol.md#guided-tasks).
+
 ## Reporting
 
 Use the repository’s private vulnerability reporting channel if enabled or contact the maintainer privately through a verified channel. If neither is available, ask for a private contact without disclosing details. Send only a minimal synthetic reproducer, OS/app versions and redacted event order. Never attach tokens, private instructions, account data or personal desktop content. There is no supported production release yet.

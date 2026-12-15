@@ -1,0 +1,59 @@
+import Foundation
+
+/// Copy for an in-memory suggestion. The approve button accepts only a
+/// locally bound token. Text from a provider is always displayed separately.
+public struct GuideStep: Equatable {
+  public let number: Int
+  public let total: Int
+  public let goal: String
+  public let advice: String
+  public let fromModel: Bool
+  public let applied: Bool
+  public let edit: String
+  public let token: String
+
+  public init?(_ data: [String: Any]) {
+    guard data["active"] as? Bool == true,
+      let number = data["number"] as? Int, (1...8).contains(number),
+      let total = data["total"] as? Int, total == 0 || (number...8).contains(total),
+      let goal = data["goal"] as? String, goal.count <= 180,
+      let advice = data["advice"] as? String, !advice.isEmpty, advice.count <= 240,
+      let fromModel = data["from_model"] as? Bool, let applied = data["applied"] as? Bool,
+      let edit = data["edit"] as? String, edit.count <= 188,
+      let token = data["token"] as? String, token.isEmpty == edit.isEmpty
+    else { return nil }
+    if !edit.isEmpty {
+      guard !applied, !fromModel,
+        !edit.unicodeScalars.contains(where: {
+          CharacterSet.controlCharacters.contains($0) || CharacterSet.newlines.contains($0)
+        }), token.range(of: #"^[0-9a-f]{32}\z"#, options: .regularExpression) != nil
+      else {
+        return nil
+      }
+    }
+    self.number = number
+    self.total = total
+    self.goal = goal
+    self.advice = advice
+    self.fromModel = fromModel
+    self.applied = applied
+    self.edit = edit
+    self.token = token
+  }
+
+  public var heading: String { total == 0 ? "Step \(number)" : "Step \(number) of \(total)" }
+  public var last: Bool { total == 0 ? applied || number == 8 : total == number }
+
+  public static func request(_ draft: String) -> String {
+    let body = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !body.isEmpty else { return "" }
+    if body.range(
+      of:
+        #"^(?:(?:please|can you|could you|would you)\s+){0,2}(?:guide me|help me|walk me through|how (?:can|do) i)\b"#,
+      options: [.caseInsensitive, .regularExpression]) != nil
+    {
+      return body
+    }
+    return "Guide me through " + body
+  }
+}

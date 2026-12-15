@@ -458,7 +458,7 @@ class Review:
     effect: Consequence
 
 
-def _snapshot(frame: Frame) -> bytes:
+def control_snapshot(frame: Frame) -> bytes:
     # The local coordinator owns state. Bind observed details as well, so
     # even an incomplete state token cannot hide a changed field or selection.
     data = (
@@ -485,7 +485,7 @@ def _snapshot(frame: Frame) -> bytes:
 def _binding(frame: Frame, proposal: Proposal, effect: Consequence) -> bytes:
     # Include exact Unicode, whitespace, window version, action route and relevant state.
     data = (
-        _snapshot(frame),
+        control_snapshot(frame),
         proposal.model_dump_json(),
         effect,
     )
@@ -506,7 +506,7 @@ class Reviews:
             ticket,
             min(ticket.expires_ns, self.clock.now() + 30 * SECOND),
             _binding(frame, p, effect),
-            _snapshot(frame),
+            control_snapshot(frame),
             effect,
         )
         return self.pending
@@ -516,7 +516,7 @@ class Reviews:
         return bool(
             review
             and self.clock.now() < review.deadline_ns
-            and secrets.compare_digest(review.snapshot, _snapshot(frame))
+            and secrets.compare_digest(review.snapshot, control_snapshot(frame))
         )
 
     def invalidate(self):

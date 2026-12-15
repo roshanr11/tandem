@@ -1,0 +1,74 @@
+import BarCore
+import SwiftUI
+
+/// The complete edit stays visible next to the button. Approvals have no
+/// keyboard default. The trusted host can still revoke one during preflight.
+struct GuidePanel: View {
+  @ObservedObject var studio: Studio
+  let step: GuideStep
+  private var busy: Bool {
+    studio.phase == .working || studio.phase == .paused || studio.draft.active
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      HStack(spacing: 9) {
+        Label(step.heading, systemImage: step.applied ? "checkmark.circle.fill" : "signpost.right")
+          .foregroundStyle(Color.sea).fontWeight(.semibold)
+        if step.total > 1 {
+          HStack(spacing: 3) {
+            ForEach(1...step.total, id: \.self) { index in
+              Capsule().fill(index <= step.number ? Color.sea : Color.white.opacity(0.22))
+                .frame(width: 14, height: 4)
+            }
+          }.accessibilityHidden(true)
+        }
+        Text(verbatim: step.goal).lineLimit(1).foregroundStyle(.white.opacity(0.8))
+          .help(step.goal)
+        Spacer(minLength: 0)
+        Button("End guide") { studio.advanceGuide("end guide") }
+          .buttonStyle(.plain).foregroundStyle(.white.opacity(0.85))
+          .accessibilityHint("Closes the suggestion and clears the cue")
+      }
+      if step.fromModel {
+        Label("Model suggestion · check before following", systemImage: "info.circle")
+          .foregroundStyle(Color.honey).fontWeight(.medium)
+      }
+      Text(verbatim: step.advice).fixedSize(horizontal: false, vertical: true)
+      if !step.edit.isEmpty && !studio.teaching {
+        HStack(spacing: 10) {
+          Text(verbatim: step.edit)
+            .fontWeight(.semibold).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+          Spacer(minLength: 0)
+          Button("Apply once") { studio.applyStep(step) }
+            .buttonStyle(ActionButton(tint: .sea))
+            .accessibilityLabel("Apply once, " + step.edit)
+            .help("Check this control again and apply only this edit.")
+            .disabled(busy)
+        }
+        .padding(9)
+        .background(.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 11))
+      }
+      HStack(spacing: 8) {
+        if !step.applied {
+          Button("Check again") { studio.advanceGuide("refresh step") }
+          Text("Or do it yourself.").foregroundStyle(.white.opacity(0.8))
+        } else {
+          Label("Checked in your window", systemImage: "checkmark").foregroundStyle(Color.sea)
+        }
+        Spacer(minLength: 4)
+        Button {
+          studio.advanceGuide("next step")
+        } label: {
+          Label(
+            step.last ? "Finish" : "Next step", systemImage: step.last ? "checkmark" : "arrow.right"
+          )
+        }
+        .accessibilityHint("Continues without applying a change.")
+      }.buttonStyle(ActionButton(compact: true)).disabled(busy)
+    }
+    .padding(13)
+    .background(Color.sea.opacity(0.066), in: RoundedRectangle(cornerRadius: 15))
+    .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.sea.opacity(0.26)))
+  }
+}

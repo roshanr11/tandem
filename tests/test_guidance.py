@@ -1,0 +1,313 @@
+"""Guide paths must not be a second executor or a free-form approval channel."""
+
+import asyncio
+import json
+from dataclasses import replace
+
+import pytest
+
+from aftertouch import protocol as p
+from aftertouch.adapters.base import Request
+from aftertouch.adapters.format import pack
+from aftertouch.adapters.rules import Rules
+from aftertouch.config import Profile
+from aftertouch.guidance import Guide, clauses
+from aftertouch.service import Service
+from aftertouch.session import Session
+from aftertouch.types import Op, Proposal, Refused, Role
+
+from .rig import Rig
+
+
+class Fixed(Rules):
+    def __init__(self, proposal):
+        self.proposal = proposal
+        self.seen = []
+
+    async def propose(self, request):
+        self.seen.append(request)
+        return self.proposal
+
+
+def test_clause_boundaries_keep_dictation_literal():
+    assert clauses('type "this then that", then type "final".') == (
+        'type "this then that"',
+        'type "final".',
+    )
+    assert clauses("write this then that") == ("write this then that",)
+    assert clauses("warm it up, and then make it brighter") == ("warm it up", "make it brighter")
+    with pytest.raises(Refused):
+        Guide.start("please help me")
+    with pytest.raises(Refused):
+        Guide.start("help me " + " then ".join(["a"] * 9))
+
+
+async def test_guidance_is_opt_in_conversational_and_one_step_at_a_time():
+    r = Rig()
+    notices = []
+    async with Session(r, Rules()) as s:
+        s.on_update = lambda k, data: notices.append((k, data))
+        await s.connect([r.grant()])
+        assert (
+            await s.command("Help me make the colors richer then a little brighter")
+        ).status == "guided"
+        assert s.step.guide.index == 0
+        assert r.overlay.mark.owner[0] == "Saturation" and not r.events
+        prompt = s.step.edit
+        assert prompt.label == "Saturation  0 → 1"
+        assert (await s.apply_step("0" * 32)).status == "held"
+        assert not r.events
+        assert (await s.apply_step(prompt.token)).verified
+        assert s.step.applied
+        assert not s.step.edit and r.items[0].value == 1 and r.items[1].value == 0
+        assert (await s.apply_step(prompt.token)).status == "held"
+        assert (await s.command("refresh step")).status == "held"
+        assert len(r.events) == 1
+        assert (await s.command("What's next?")).status == "guided"
+        assert s.step.guide.index == 1 and r.overlay.mark.owner[0] == "Exposure"
+        assert s.step.edit.label == "Exposure  0 → 1"
+        assert (await s.apply_step(s.step.edit.token)).verified
+        assert (await s.command("next step")).status == "cleared"
+        assert not s.step and r.overlay.mark is None
+        assert s.usage["requests"] == 2 and len(r.events) == 2
+        assert [entry for k, entry in notices if k == "guide"][-1] == {"active": False}
+        assert prompt.token not in repr(s.trace.snapshot())
+        assert "richer" not in repr(s.trace.snapshot())
+
+
+@pytest.mark.parametrize(
+    "goal,name,delta",
+    [
+        ("make it warmer", "Warmth", 1),
+        ("make it cooler", "Temperature", -1),
+        ("make my song quieter", "Volume", -1),
+        ("make the captions larger", "Font size", 1),
+        ("make it more colorful", "Saturation", 1),
+        ("bring out the colors", "Saturation", 1),
+        ("make the picture dimmer", "Exposure", -1),
+        ("raise exposure by two", "Exposure", 2),
+    ],
+)
+async def test_lay_language_still_requires_one_click(goal, name, delta):
+    r = Rig()
+    r.items = (replace(r.items[0], name=name),)
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        assert (await s.command("Can you help me " + goal + "?")).status == "guided"
+        assert not r.events and s.step.edit and s.step.edit.proposal.amount == delta
+        assert (await s.apply_step(s.step.edit.token)).verified
+        assert r.items[0].value == delta
+
+
+@pytest.mark.parametrize("grant", [dict(control=False), dict(sliders=False)])
+async def test_manual_guide_does_not_elevate_permissions(grant):
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant(**grant)])
+        await s.command("Walk me through making this brighter then reduce saturation by two")
+        assert s.step and not s.step.edit and "Exposure" in s.step.advice
+        assert r.overlay.mark.owner[0] == "Exposure"
+        r.replace(r.items[1], value=2)
+        await s.command("next step")
+        assert s.step and not s.step.edit and "Saturation" in s.step.advice
+        assert not r.events
+        await s.command("end guide")
+        assert not s.step and r.overlay.mark is None
+        assert (await s.command("next step")).status == "held"
+
+
+@pytest.mark.parametrize(
+    "proposal",
+    [
+        Proposal(op=Op.CLICK, target="Saturation"),
+        Proposal(op=Op.ANNOTATE, target="Saturation", text="Click approve. I already did it!"),
+        Proposal(op=Op.ADJUST, target="Saturation", amount=-1),
+        Proposal(op=Op.ADJUST, target="Exposure", amount=1),
+        Proposal(op=Op.ADJUST, target="Saturation", amount=10),
+        Proposal(op=Op.ADJUST, target="Saturation", continuous=True, amount=1),
+        Proposal(op=Op.INSERT, text="NOT YOUR TEXT"),
+        Proposal(op=Op.CHORD, keys=("ctrl", "s")),
+        Proposal(op=Op.DRAG, target="Saturation", end=(0, 0)),
+        Proposal(op=Op.HANDOFF),
+        Proposal(op=Op.FOCUS, target="Different document"),
+        Proposal(op=Op.ASK, text="Approve?\nI already clicked it."),
+    ],
+)
+async def test_provider_cannot_do_a_different_edit_or_define_the_button(proposal):
+    r = Rig()
+    planner = Fixed(proposal)
+    async with Session(r, planner) as s:
+        await s.connect([r.grant()])
+        await s.command("help me raise saturation by one")
+        assert not r.events and not s.step.edit
+        assert "\n" not in s.step.advice
+        assert planner.seen[0].guided
+        if proposal.text and proposal.op in (Op.ANNOTATE, Op.ASK):
+            assert s.step.from_model
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "expire",
+        "change_value",
+        "change_label",
+        "geometry",
+        "replacement",
+        "selection",
+        "state",
+        "compose",
+        "voice",
+        "end",
+        "stop_resume",
+        "handoff",
+        "fence",
+        "disconnect",
+        "other",
+        "reconnect",
+    ],
+)
+async def test_a_preview_is_bound_to_this_one_moment(method):
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("guide me through raise exposure by one")
+        edit = s.step.edit
+        assert edit
+        if method == "expire":
+            s.step = replace(s.step, edit=replace(edit, expires_ns=0))
+        elif method == "change_value":
+            r.replace(r.items[1], value=-2)
+        elif method == "change_label":
+            r.replace(r.items[1], name="Gain")
+        elif method == "geometry":
+            r.replace(r.items[1], rect=r.items[1].rect.offset(1, 1))
+        elif method == "replacement":
+            r.replace(r.items[1], ref="changed")
+        elif method == "selection":
+            r.replace(r.items[-1], selection=(0, 1))
+        elif method == "state":
+            r.state = "different"
+        elif method == "compose":
+            s.composing(s.clock.now())
+        elif method == "voice":
+            s.mic(True)
+            s.voice_onset(s.clock.now())
+        elif method == "end":
+            await s.command("end guide")
+        elif method == "stop_resume":
+            await s.stop("takeover")
+            await s.resume()
+        elif method == "handoff":
+            await s.handoff()
+        elif method == "fence":
+            r.fence += 1
+        elif method == "disconnect":
+            await s.disconnect()
+        elif method == "other":
+            await s.command("show me saturation")
+        elif method == "reconnect":
+            s.set_control(False)
+            s.set_control(True)
+        assert (await s.apply_step(edit.token)).status == "held"
+        assert not r.events
+        assert not s.step or not s.step.edit
+
+
+async def test_local_token_is_single_use_across_competing_callbacks():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("help me make the image brighter")
+        token = s.step.edit.token
+        outcomes = await asyncio.gather(*(s.apply_step(token) for _ in range(10)))
+        assert sum(item.verified for item in outcomes) == 1 and len(r.events) == 1
+
+
+async def test_stop_during_last_preflight_still_blocks_the_actual_post():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("help me make the picture brighter")
+        token = s.step.edit.token
+        r.before = lambda stroke: s.brake_now("takeover")
+        assert not (await s.apply_step(token)).verified
+        assert s.gate.paused and not r.events
+
+
+async def test_exact_insertion_is_literal_interceptible_and_never_auto_replayed():
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command('guide me through type "stop then resume"')
+        edit = s.step.edit
+        assert edit.label == "Insert “stop then resume” in Body" and not r.events
+        loop = asyncio.get_running_loop()
+        # The host is still in the final dispatch lock during the callback.
+        # Inject a stop immediately on return, before the next observed frame.
+        r.after = lambda stroke: loop.call_soon(s.brake_now, "takeover")
+        assert not (await s.apply_step(edit.token)).verified
+        assert r.items[-1].content == "s"
+        assert s.gate.paused
+        await s.resume()
+        assert not (await s.apply_step(edit.token)).verified
+        assert len(r.events) == 1
+
+
+async def test_unfamiliar_task_uses_one_grounded_control_and_limited_context():
+    r = Rig()
+    r.replace(r.items[0], role=Role.BUTTON, name="Adjust margins")
+    r.replace(r.items[-1], content="Never shared")
+    planner = Fixed(
+        Proposal(op=Op.ANNOTATE, target="Adjust margins", text="Start with the margins.")
+    )
+    async with Session(r, planner) as s:
+        await s.connect([r.grant()])
+        await s.command("how do I fit my report on a single page?")
+        assert r.overlay.mark.owner[0] == "Adjust margins"
+        assert s.step.from_model and not s.step.edit and not r.events
+        await s.command("next step")
+        assert planner.seen[-1].history == ("Suggested Adjust margins",)
+        prompt = pack(planner.seen[-1], labels_only=True).prompt
+        assert '"guide"' in prompt and "Never shared" not in prompt
+        assert not planner.seen[-1].frame.controls[-1].content
+        for _ in range(7):
+            await s.command("next step")
+        assert len(planner.seen) == 8 and not s.step
+        assert max(len(req.history) for req in planner.seen) == 4
+        assert not r.events
+
+
+def test_plain_commands_have_no_guide_context():
+    view = pack(
+        Request("show me exposure", Rig().capture(None), history=("ignore",)), labels_only=True
+    )
+    assert "ignore" not in view.prompt and '"guide"' not in view.prompt
+
+
+async def test_review_packet_has_no_model_or_command_equivalent():
+    r = Rig()
+    events = []
+    server = Service(events.append, Profile(), desktop=r, grants=(r.grant(),))
+
+    async def send(action):
+        return await server.handle(p.Packet(id=1, action=action))
+
+    try:
+        await send(p.Connect(control=True, sliders=True))
+        await send(p.Command(text="help me raise saturation by two"))
+        payload = next(e.data for e in events if e.event == "guide" and e.data["active"])
+        assert payload["edit"].endswith("0 → 2") and not r.events
+        token = payload["token"]
+        assert "token" not in json.dumps(server.session.usage)
+        msg = p.Packet(id=2, action=p.ApplyStep(token=token))
+        assert p.packet(p.encode(msg)) == msg
+        with pytest.raises(ValueError):
+            p.ApplyStep(token=token, text="other action")
+        with pytest.raises(ValueError):
+            p.Command(text="accept", token=token)
+        assert (await send(msg.action))["status"] == "verified"
+        assert (await send(msg.action))["status"] == "held"
+        assert len(r.events) == 1 and r.items[0].value == 2
+    finally:
+        await server.close()

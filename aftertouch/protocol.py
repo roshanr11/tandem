@@ -104,6 +104,13 @@ class Answer(FrozenModel):
     accept: bool
 
 
+class ApplyStep(FrozenModel):
+    """A separate trusted UI action. Never parsed from speech or planner output."""
+
+    type: Literal["apply_step"] = "apply_step"
+    token: str = Field(pattern=r"^[a-f0-9]{32}$")
+
+
 class Switch(FrozenModel):
     type: Literal["switch"] = "switch"
     provider: Alias
@@ -142,6 +149,7 @@ Action = Annotated[
     | Control
     | Pace
     | Answer
+    | ApplyStep
     | Switch
     | Physical
     | Onset
@@ -172,6 +180,7 @@ EventName = Literal[
     "transcript",
     "microphone",
     "review",
+    "guide",
     "holding",
     "motion",
     "brake",

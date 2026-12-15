@@ -147,6 +147,11 @@ def pack(request: Request, side: int = 896, labels_only: bool = False) -> View:
             observation["indicated_points"] = [
                 [round(pt[0] * w / iw), round(pt[1] * h / ih)] for pt in (ref.point, ref.end) if pt
             ]
+    if request.guided:
+        observation["guide"] = {
+            "step": "Suggest just the next visible control. Use annotate and short plain text advice, a small adjust, or ask for clarification. Never claim a step happened.",
+            "previous": [item[:120] for item in request.history[-4:]],
+        }
     if request.feedback:
         observation["feedback"] = request.feedback[:200]
     prompt = json.dumps(observation, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

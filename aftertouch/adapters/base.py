@@ -49,6 +49,7 @@ class Request:
     partial: bool = False
     reference: Reference | None = None
     cue: Cue | None = None
+    guided: bool = False
 
 
 class Planner(Protocol):

@@ -327,6 +327,29 @@ struct Bar: View {
     .help("Use on-device speech recognition. Shift Command M.")
   }
 
+  private var guideToggle: some View {
+    Button {
+      studio.guideDraft.toggle()
+      writing = true
+    } label: {
+      Label("Guide", systemImage: studio.guideDraft ? "signpost.right.fill" : "signpost.right")
+    }
+    .buttonStyle(ActionButton(tint: studio.guideDraft ? .sea : .clear, compact: true))
+    .disabled(studio.phase == .paused || studio.adjusting)
+    .keyboardShortcut("g", modifiers: [.command, .shift])
+    .accessibilityLabel("Guide my next typed request")
+    .accessibilityValue(studio.guideDraft ? "On" : "Off")
+    .help("Ask for the next step. You decide who makes the edit. Shift Command G.")
+  }
+
+  private var placeholder: String {
+    if studio.guideDraft { return "What would you like to do?" }
+    if studio.microphone {
+      return studio.handsFree ? "Listening · speak or type" : "Say “Tandem…” or type"
+    }
+    return studio.plainText ? "Show me Document…" : "Ask about this window…"
+  }
+
   private var input: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) {
@@ -348,11 +371,10 @@ struct Bar: View {
       }.foregroundStyle(subdued).font(.system(size: font - 1))
       HStack(spacing: 8) {
         mic
+        guideToggle
         HStack {
           TextField(
-            studio.microphone
-              ? (studio.handsFree ? "Listening · speak or type" : "Say “Tandem…” or type")
-              : "Show me saturation…",
+            placeholder,
             text: Binding(get: { studio.draft.text }, set: studio.editDraft)
           )
           .textFieldStyle(.plain)
@@ -383,6 +405,10 @@ struct Bar: View {
         } else if let correction = studio.correction {
           Button(correction, action: studio.correct).buttonStyle(ActionButton(tint: .honey))
         }
+      }
+      if studio.guideDraft {
+        Label("Your next request will show a suggestion first.", systemImage: "signpost.right")
+          .foregroundStyle(Color.sea)
       }
       if studio.draft.tooLong {
         Text("Shorten your instruction to 4096 characters.").foregroundStyle(Color.honey)
@@ -576,6 +602,9 @@ struct Bar: View {
         settings
       } else if studio.ready {
         input
+        if let step = studio.guide, studio.review == nil {
+          GuidePanel(studio: studio, step: step)
+        }
         review
       } else {
         permissions
