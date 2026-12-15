@@ -55,7 +55,7 @@ final class FirstRunTests: XCTestCase {
         "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"
       )
       print(
-        "Mac check | observations \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | expired before OS \(studio.expiredBeforeCall) | late render checks \(studio.lateRenderChecks) | verified effects \(studio.verifiedPosts) | brake \(studio.brakeDiagnostic.rawValue)"
+        "Mac check | observations \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | expired before OS \(studio.expiredBeforeCall) | late render checks \(studio.lateRenderChecks) | verified effects \(studio.verifiedPosts) | text check \(studio.textCheck.rawValue) | brake \(studio.brakeDiagnostic.rawValue)"
       )
       print(
         "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary) | approval \(studio.stoppedAt.rawValue) | topic \(studio.topicCheck.rawValue)"

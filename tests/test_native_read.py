@@ -183,6 +183,8 @@ async def test_delayed_character_read_must_be_unambiguous(fault):
         session.obs.until = timeout
         session.obs.fresh = delayed
         result = await session.command('type "AB"')
+        held = [event.data for event in session.trace.snapshot() if event.kind == "text_held"]
+        assert held == [{"stage": "verify"}]
         assert calls == int(fault not in {"missing_receipt", "denied", "wrong_receipt", "conflict"})
         assert not result.verified and not result.steps
         assert [stroke.text for _, stroke, _ in window.events] == ["A"]
@@ -227,3 +229,71 @@ async def test_approved_mac_slider_waits_only_for_the_same_picture(fault):
             assert not result.verified and not window.posted
         assert not (await s.apply_step(token)).verified
         assert len(window.posted) == int(fault == "none")
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "takeover",
+        "reverted",
+        "focus",
+        "caret",
+        "selection",
+        "other",
+        "pixels",
+        "always_old",
+    ],
+)
+async def test_four_aging_images_after_six_confirmed_characters(fault):
+    """Screen updates may miss the 88 ms budget without invalidating the task."""
+    window = Window()
+    async with Session(window, Rules(), Settings(serial=True)) as s:
+        await s.connect([window.grant()])
+        read = window.capture
+        calls = 0
+
+        def delayed(surface):
+            nonlocal calls
+            image = read(surface)
+            if len(window.events) != 6:
+                return image
+            calls += 1
+            # The first read confirms F. The next three are valid for
+            # planning but leave insufficient time for a native write.
+            if calls <= 4 or fault == "always_old":
+                time.sleep(0.104)
+            if calls == 4:
+                if fault == "takeover":
+                    s.gate.brake("takeover")
+                if fault == "reverted":
+                    return replace(image, state="different")
+                if fault == "focus":
+                    return replace(image, focused=False)
+                if fault == "pixels":
+                    return replace(image, digest="different")
+                if fault in {"other", "caret", "selection"}:
+                    fields = {
+                        "other": dict(content="XBCDEF"),
+                        "caret": dict(caret=1),
+                        "selection": dict(selection=(2, 3)),
+                    }
+                    changed = replace(image.controls[-1], **fields[fault])
+                    return replace(image, controls=(*image.controls[:-1], changed))
+            return image
+
+        window.capture = delayed
+        outcome = await asyncio.wait_for(s.command('type "ABCDEFG"'), 3)
+        assert calls >= 4
+        assert s.usage["requests"] == 1
+        submitted = "".join(event[1].text for event in window.events)
+        if fault == "none":
+            assert outcome.verified and outcome.steps == 7
+            assert submitted == "ABCDEFG" and calls >= 5
+            assert window.posted[-1][1] <= 88 * MS
+        else:
+            assert not outcome.verified
+            assert submitted == "ABCDEF"
+        assert submitted == window.items[-1].content
+        held = [event.data for event in s.trace.snapshot() if event.kind == "text_held"]
+        assert held == ([] if fault == "none" else [{"stage": "preflight"}])

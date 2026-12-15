@@ -226,6 +226,8 @@ private final class SessionActivity {
     private(set) var slowestAgeMS = 0
     private(set) var verifiedPosts = 0
     private(set) var lateRenderChecks = 0
+    enum TextCheck: String { case none, target, preflight, submit, verify, expiry, other }
+    private(set) var textCheck: TextCheck = .none
     private(set) var expiredBeforeCall = 0
     enum BrakeDiagnostic: String { case none, uncertain, host, takeover, other }
     private(set) var brakeDiagnostic: BrakeDiagnostic = .none
@@ -783,6 +785,8 @@ private final class SessionActivity {
       longestHandler = .zero
       slowestAgeMS = 0
       verifiedPosts = 0
+      lateRenderChecks = 0
+      textCheck = .none
       expiredBeforeCall = 0
       brakeDiagnostic = .none
       stoppedAt = .none
@@ -1267,6 +1271,9 @@ private final class SessionActivity {
           let fields = values["data"] as? [String: Any]
           stoppedAt = Checkpoint(rawValue: fields?["stage"] as? String ?? "") ?? .other
         case "effect": verifiedPosts += 1
+        case "text_held":
+          let fields = values["data"] as? [String: Any]
+          textCheck = TextCheck(rawValue: fields?["stage"] as? String ?? "") ?? .other
         case "await_render": lateRenderChecks += 1
         case "host_expired": expiredBeforeCall += 1
         case "brake":

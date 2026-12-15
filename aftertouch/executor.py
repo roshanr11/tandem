@@ -381,12 +381,15 @@ class Executor:
         ):
             raise Refused("The document changed while checking the control.")
 
-    async def _before_input(self, ticket: Ticket, frame: Frame, *, slider: bool = False) -> Frame:
+    async def _before_input(
+        self, ticket: Ticket, frame: Frame, *, slider: bool = False, prefix: Insertion | None = None
+    ) -> Frame:
         """Reserve time for native visibility and identity checks before queuing input.
 
         An observation can be fresh enough to plan with but leave almost no
         time for a second process to preflight an AX write. Ask for a new
-        sample of the same state before the first post, never after it.
+        sample of the same state before posting this step. A previous
+        character must already have its own verified effect.
         """
         if not getattr(self.desktop, "native", False):
             return frame
@@ -395,11 +398,19 @@ class Executor:
         # an older sample just because the window server is busy.
         cutoff = min(ticket.expires_ns, self.clock.now() + 3 * 460 * MS)
         candidate = frame
-        # A stationary Mac slider can spend the last wait on a frame fit
-        # for input. The observer may discard several older images. Its
-        # scene counter includes every observed change, even a reversion.
+        # A stationary slider or a verified prefix can spend the last wait
+        # on a frame fit for input. The observer may discard older images.
+        # Its scene counter sees changes even if they revert. A pending,
+        # refused or uncertain character never qualifies as a prefix.
+        confirmed = bool(
+            prefix
+            and prefix is self.insertion
+            and prefix.epoch == ticket.epoch
+            and prefix.verified > 0
+            and prefix.frame == frame.seq
+        )
         stable = (
-            slider
+            (slider or confirmed)
             and not self.continuous
             and frame.mode == "mac"
             and frame.focused
@@ -1218,6 +1229,7 @@ class Executor:
 
     async def _insert(self, ticket: Ticket, frame: Frame, c: Control, text: str) -> Outcome:
         progress = Insertion(ticket.epoch, len(text))
+        stage = "target"
         try:
             source = c.content
             start = c.caret
@@ -1226,6 +1238,7 @@ class Executor:
             # The next post depends on independently read text and caret.
             # A selection, an autocorrection, or a second writer ends the edit.
             for index, ch in enumerate(text):
+                stage = "target"
                 self._check(ticket)
                 editable = same(current, c)
                 if (
@@ -1255,13 +1268,19 @@ class Executor:
                 # matched native pre-call expiry may start a fresh
                 # check once, under the original task and approval deadline.
                 for attempt in range(2):
-                    current = await self._before_input(ticket, current)
+                    stage = "preflight"
+                    current = await self._before_input(
+                        ticket, current, prefix=progress if editable.ref and not attempt else None
+                    )
                     self.insertion = progress
+                    stage = "submit"
                     self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
                     try:
+                        stage = "verify"
                         current = await self._changed(ticket, current, exact, readback=editable)
                         break
                     except _NotEntered as missed:
+                        stage = "expiry"
                         if attempt:
                             raise
                         self._unchanged(current, missed.observation)
@@ -1271,6 +1290,8 @@ class Executor:
                 self.insertion = progress
             return Outcome("verified", "Inserted the exact text", current.seq, len(text))
         except Refused as err:
+            # Only a fixed stage name, never the exception, text or selection.
+            self.trace.add("text_held", ticket.epoch, stage=stage)
             # A late refusal cannot erase an already verified prefix. A
             # concurrent stop owns its own report and must win the race.
             if isinstance(err, Uncertain):

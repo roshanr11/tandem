@@ -75,6 +75,8 @@ A stationary external AX slider change or a single typed character with a matchi
 
 For a delayed character, require the same native window, document, other controls and receipt. Only one observed transition may separate the old and current frames. The entire expected document, focus, field identity, empty selection and exact caret must match. A successful check confirms just that character. The next character still requires the original live ticket and normal preflight. A posted write is never sent again.
 
+Before posting a new character after a verified prefix, the last observation wait can skip older images until one is at most 88 ms old. The preceding verified frame, session, target, controls, scene and input fence must agree. This shares the existing 1,380 ms read budget and does not extend the ticket or the 200 ms input deadline. On interruption, a `text_held` trace can identify `target`, `preflight`, `submit`, `verify` or `expiry`. It contains no text, error messages or selection details.
+
 Two opt-in, mutually exclusive connections carry **zero JPEG bytes** and still require a header. Set the same flag on `connect` and every `Snapshot`. Each requires one surface, a local planner that works without images, no remote consent, no focus or text grant, pointer `[-1, -1]` and no field content, selection or caret.
 
 * `teaching_labels: true` is read-only. Set all control grants to false. The surface represents a selected window.
