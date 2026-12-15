@@ -274,5 +274,13 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=429)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--keyboard", action="store_true")
+    parser.add_argument("--report", type=Path, help="Write JSON to a new file instead of stdout")
     args = parser.parse_args()
-    print(json.dumps(asyncio.run(check(args.seed, args.capture, keyboard=args.keyboard)), indent=2))
+    report = json.dumps(
+        asyncio.run(check(args.seed, args.capture, keyboard=args.keyboard)), indent=2
+    )
+    if args.report:
+        with args.report.open("x", encoding="utf-8") as target:
+            print(report, file=target)
+    else:
+        print(report)

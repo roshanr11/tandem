@@ -883,7 +883,7 @@ async def test_command_finder_reads_real_paths_only_on_request(monkeypatch):
 
 @pytest.mark.parametrize("laptop", [False, True])
 @pytest.mark.parametrize("keyboard", [False, True])
-async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard, laptop):
+async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard, laptop, tmp_path):
     import asyncio
     import json
     import shutil
@@ -893,27 +893,23 @@ async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard, laptop)
         pytest.skip("Install Gnumeric with ssconvert for the spreadsheet check")
     # Use another application process and its own Qt event loop. The
     # returned values are from a separately reopened disposable workbook.
+    # Keep the result separate from any desktop services sharing stdout.
+    result = tmp_path / "workbook.json"
     wrapper = ["./scripts/isolated", "--laptop"] if laptop else []
     child = await asyncio.create_subprocess_exec(
         *wrapper,
         sys.executable,
         "-m",
         "lab.sheet_check",
+        "--report",
+        str(result),
         "--seed",
         "581" if keyboard else "924",
         *(["--keyboard"] if keyboard else []),
-        stdout=asyncio.subprocess.PIPE,
     )
     try:
-        out, _ = await asyncio.wait_for(child.communicate(), 40)
-        assert child.returncode == 0
-        # The accessibility service can announce its startup on stdout
-        # when the subprocess also launches its own desktop bus.
-        report = json.loads(
-            out.removeprefix(
-                b"SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry\n"
-            )
-        )
+        assert await asyncio.wait_for(child.wait(), 40) == 0
+        report = json.loads(result.read_text(encoding="utf-8"))
         assert report["actions_by_tandem"] == 0
         assert report["topic_extra_requests"] == (None if keyboard else 0)
         assert report["cue"] == "Sum"
