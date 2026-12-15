@@ -46,6 +46,7 @@ TRACES = frozenset(
         "reviewer",
         "step",
         "scope_lost",
+        "suggestion_held",
         "pointer_row",
         "pointer_abort",
         "host_dispatch",

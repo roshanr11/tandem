@@ -183,6 +183,11 @@ struct Destination {
     private(set) var expiredBeforeCall = 0
     enum BrakeDiagnostic: String { case none, uncertain, host, takeover, other }
     private(set) var brakeDiagnostic: BrakeDiagnostic = .none
+    enum Checkpoint: String {
+      case none, choice, interrupted, authority, expired, revision, ticket, observation, binding,
+        permission, execution, other
+    }
+    private(set) var stoppedAt: Checkpoint = .none
     private(set) var transport: BarCore.Link.Failure?
     var armed: Bool { gate.active }
     var cueWindow: UInt32? { gate.inkWindow }
@@ -239,7 +244,7 @@ struct Destination {
   /// A remote session always displays the actual destination address.
   var activePlannerName: String {
     if remoteActive || destination.remote { return destination.location }
-    if profile == "offline", destination.name == "rules", destination.location == "in process" {
+    if profile == "offline", destination.name == "rules", destination.location == "on device" {
       return plannerInfo.name
     }
     return destination.name
@@ -666,6 +671,7 @@ struct Destination {
       verifiedPosts = 0
       expiredBeforeCall = 0
       brakeDiagnostic = .none
+      stoppedAt = .none
       serial = 0
       slackMS = (0, 0)
       leastSlackMS = nil
@@ -1064,6 +1070,9 @@ struct Destination {
           let fields = values["data"] as? [String: Any]
           scopeDiagnostic =
             ScopeDiagnostic(rawValue: fields?["failure"] as? String ?? "") ?? .unverified
+        case "suggestion_held":
+          let fields = values["data"] as? [String: Any]
+          stoppedAt = Checkpoint(rawValue: fields?["stage"] as? String ?? "") ?? .other
         case "effect": verifiedPosts += 1
         case "host_expired": expiredBeforeCall += 1
         case "brake":

@@ -37,15 +37,17 @@ final class FirstRunTests: XCTestCase {
         "Mac check | observations \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | expired before OS \(studio.expiredBeforeCall) | verified effects \(studio.verifiedPosts) | brake \(studio.brakeDiagnostic.rawValue)"
       )
       print(
-        "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary)"
+        "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary) | approval \(studio.stoppedAt.rawValue)"
       )
     #endif
   }
 
   @MainActor func testDisplayNameRequiresTheExpectedLocalAdapter() {
     let studio = Studio(runtime: "/unused")
-    studio.destination = Destination(name: "rules", location: "in process", remote: false)
+    studio.destination = Destination(name: "rules", location: "on device", remote: false)
     XCTAssertEqual(studio.activePlannerName, "Local commands")
+    studio.destination = Destination(name: "rules", location: "in process", remote: false)
+    XCTAssertEqual(studio.activePlannerName, "rules")
     studio.destination = Destination(name: "demo", location: "in process", remote: false)
     XCTAssertEqual(studio.activePlannerName, "demo")
     studio.destination = Destination(

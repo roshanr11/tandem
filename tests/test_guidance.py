@@ -552,3 +552,35 @@ async def test_same_hint_can_be_useful_after_the_view_changes():
         await s.command("next step")
         assert not s.step.question and not s.step.edit
         assert r.overlay.mark.owner[0] == "Saturation" and not r.events
+
+
+@pytest.mark.parametrize(
+    "stage", ["choice", "interrupted", "expired", "revision", "binding", "execution"]
+)
+async def test_approval_diagnostics_only_record_a_stage(stage, monkeypatch):
+    r = Rig()
+    async with Session(r, Rules()) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me make the colors richer")
+        token = s.step.edit.token
+        if stage == "choice":
+            token = "invalid selection"
+        elif stage == "interrupted":
+            s.composing(s.clock.now())
+        elif stage == "expired":
+            s.step = replace(s.step, edit=replace(s.step.edit, expires_ns=s.clock.now()))
+        elif stage == "revision":
+            r.fence += 1
+        elif stage == "binding":
+            r.state = "private document"
+        else:
+
+            async def block(*args, **kwargs):
+                raise Refused("private failure in a host")
+
+            monkeypatch.setattr(s.actions, "execute", block)
+        assert (await s.apply_step(token)).status == "held"
+        trace = s.trace.snapshot()
+        assert [e.data for e in trace if e.kind == "suggestion_held"] == [{"stage": stage}]
+        assert "private" not in repr(trace) and token not in repr(trace)
+        assert not r.events

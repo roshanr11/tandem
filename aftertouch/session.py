@@ -2252,22 +2252,27 @@ class Session:
         approval reuse, typed or spoken acceptance, or automatic next step.
         """
         step = self.step
+        # Trace only closed stage codes. A refusal can embed private host
+        # data. No document state, user text or capability goes in the log.
+        stage = ""
         if (
             not step
             or not (edit := step.edit)
             or not isinstance(token, str)
             or not token.isascii()
             or not secrets.compare_digest(token, edit.token)
-            or self._active
-            or self._closed
-            or self.gate.paused
-            or self.teaching
-            or not self.gate.enabled
-            or self._revoked_step == token
-            or self.clock.now() >= edit.expires_ns
-            or edit.epoch != self.gate.epoch
-            or self.desktop.fence != edit.fence
         ):
+            stage = "choice"
+        elif self._active or self._revoked_step == token:
+            stage = "interrupted"
+        elif self._closed or self.gate.paused or self.teaching or not self.gate.enabled:
+            stage = "authority"
+        elif self.clock.now() >= edit.expires_ns:
+            stage = "expired"
+        elif edit.epoch != self.gate.epoch or self.desktop.fence != edit.fence:
+            stage = "revision"
+        if stage:
+            self.trace.add("suggestion_held", self.gate.epoch, stage=stage)
             if isinstance(token, str):
                 self._revoke_edit(token)
             return Outcome("held", "That suggestion is no longer active. Check the step again.")
@@ -2276,20 +2281,26 @@ class Session:
         self.desktop.overlay.clear()
         self._active = actor = asyncio.current_task()
         self.goal = edit.instruction
+        stage = "ticket"
         self.obs.busy = True
         self.obs.wake()
         try:
             ticket = self.gate.begin(self.grant.surface, 5_000, expected_epoch=edit.epoch)
             ticket = replace(ticket, expires_ns=min(ticket.expires_ns, edit.expires_ns))
             self._phase(Phase.WORKING, "Checking the control again…")
+            stage = "observation"
             frame = await self.obs.fresh(after_ns=self.clock.now())
             self.actions._check(ticket)
+            stage = "binding"
             target = edit.check(frame, ticket, self.clock.now())
             if self._revoked_step == token:
+                stage = "interrupted"
                 raise Refused("The suggestion was interrupted.")
+            stage = "permission"
             decision = self._policy(frame, edit.proposal, target)
             if decision.verdict != Verdict.ALLOW:
                 raise Refused("Please handle this step yourself.")
+            stage = "execution"
             result = await self.actions.execute(ticket, frame, target, edit.proposal)
             self.actions._check(ticket)
             if result.verified:
@@ -2314,6 +2325,7 @@ class Session:
                 err.outcome if isinstance(err, InterruptedText) else Outcome("uncertain", str(err))
             )
         except Refused as err:
+            self.trace.add("suggestion_held", self.gate.epoch, stage=stage)
             result = Outcome("held", str(err))
         except Exception:
             self.gate.brake("host")
