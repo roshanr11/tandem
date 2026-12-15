@@ -37,3 +37,4 @@ jobs:
       - run: ./macOS/build
         env:
           UV_PYTHON: "3.12"
+          TANDEM_TEXTEDIT_CHECK: "1"

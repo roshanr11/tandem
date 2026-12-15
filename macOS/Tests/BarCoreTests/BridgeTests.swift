@@ -2,6 +2,35 @@ import XCTest
 
 @testable import BarCore
 
+struct ChildFixture {
+  let executable: URL
+  let script: URL
+
+  init() throws {
+    let env = ProcessInfo.processInfo.environment
+    guard let path = env["AFTERTOUCH_PYTHON"] else {
+      throw XCTSkip("Point AFTERTOUCH_PYTHON at the installed runtime interpreter")
+    }
+    executable = URL(fileURLWithPath: path)
+    script = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("tests/native_child.py")
+  }
+
+  func jpeg(_ value: Int) throws -> Data {
+    let task = Process()
+    let bytes = Pipe()
+    task.executableURL = executable
+    task.arguments = [script.path, "--jpeg", String(value)]
+    task.standardOutput = bytes
+    try task.run()
+    let data = bytes.fileHandleForReading.readDataToEndOfFile()
+    task.waitUntilExit()
+    XCTAssertEqual(task.terminationStatus, 0)
+    return data
+  }
+}
+
 /// Test the real stdio + media transport on either Linux or macOS.
 /// This double deliberately has no OS input APIs or file access to a fixture.
 final class BridgeTests: XCTestCase {
@@ -27,28 +56,8 @@ final class BridgeTests: XCTestCase {
   }
 
   func testPythonRoundTrip() throws {
-    let env = ProcessInfo.processInfo.environment
-    guard let path = env["AFTERTOUCH_PYTHON"] else {
-      throw XCTSkip("Point AFTERTOUCH_PYTHON at the installed runtime interpreter")
-    }
-    let executable = URL(fileURLWithPath: path)
-    let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("tests/native_child.py")
-    func jpeg(_ value: Int) throws -> Data {
-      let task = Process()
-      let bytes = Pipe()
-      task.executableURL = executable
-      task.arguments = [script.path, "--jpeg", String(value)]
-      task.standardOutput = bytes
-      try task.run()
-      let data = bytes.fileHandleForReading.readDataToEndOfFile()
-      task.waitUntilExit()
-      XCTAssertEqual(task.terminationStatus, 0)
-      return data
-    }
-
-    let images = try [jpeg(0), jpeg(200)]
+    let child = try ChildFixture()
+    let images = try [child.jpeg(0), child.jpeg(200)]
     let posted = expectation(description: "Host got a gated input")
     let confirmed = expectation(description: "Runtime accepted host receipt")
     let verified = expectation(description: "Fresh frame verified")
@@ -118,7 +127,7 @@ final class BridgeTests: XCTestCase {
       link.disconnect()
       link = nil
     }
-    try link.run(python: executable, prefix: [script.path])
+    try link.run(python: child.executable, prefix: [child.script.path])
     wait(for: [posted, confirmed, verified, done], timeout: 10, enforceOrder: true)
   }
 }

@@ -10,6 +10,7 @@ var targets: [Target] = [
 products.append(.executable(name: "Tandem", targets: ["Aftertouch"]))
 targets.append(.target(name: "Shortcuts", linkerSettings: [.linkedFramework("Carbon")]))
 targets.append(.executableTarget(name: "Aftertouch", dependencies: ["BarCore", "Shortcuts"]))
+targets.append(.testTarget(name: "FirstRunTests", dependencies: ["BarCore", "Aftertouch"]))
 #endif
 
 let package = Package(

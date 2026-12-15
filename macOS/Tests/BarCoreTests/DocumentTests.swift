@@ -1,0 +1,200 @@
+import Foundation
+import XCTest
+
+@testable import BarCore
+
+/// Exercise the actual Swift gate, private pipe, Python service and document
+/// policy. The frame and editor here are synthetic. No OS grants are needed.
+private final class DocumentHost {
+  typealias Message = [String: Any]
+  private let inbox = NSCondition()
+  private var queue: [Message] = []
+  private var link: Link!
+  private let jpeg: Data
+  private var number = 0
+  private var receipt: InputReceipt?
+  private let editing: Bool
+  let gate = Interlock()
+  private(set) var text = "Field notes"
+  private(set) var posts = 0
+  private(set) var verifiedPosts = 0
+  private(set) var cues = 0
+  private(set) var attempts = 0
+  var selection = false
+  var takeOverNext = false
+
+  init(editing: Bool) throws {
+    self.editing = editing
+    let fixture = try ChildFixture()
+    jpeg = try fixture.jpeg(75)
+    link = try Link(
+      interlock: gate, onMessage: { [weak self] in self?.accept($0) },
+      onError: { [weak self] in self?.accept([:]) })
+    #if os(macOS)
+      let config = fixture.script.deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("configs/offline.toml")
+      try link.run(python: fixture.executable, profile: config)
+    #else
+      // The production CLI deliberately requires macOS for --native-pipe.
+      try link.run(python: fixture.executable, prefix: [fixture.script.path])
+    #endif
+    let welcome = try next(until: Date().addingTimeInterval(10))
+    XCTAssertEqual(welcome["event"] as? String, "welcome")
+    let data = try XCTUnwrap(welcome["data"] as? Message)
+    XCTAssertEqual(data["phase"] as? String, "disconnected")
+    XCTAssertEqual(data["local_only"] as? Bool, true)
+    XCTAssertFalse(gate.active)
+    try gate.connect(windows: ["15"], authority: editing ? .plainText : [])
+    let window: Message = [
+      "pid": 100, "display": "4", "window": "15", "app": "TextEdit",
+      "document": "Practice", "bounds": [0, 0, 120, 120],
+    ]
+    let connected = try send([
+      "type": "connect", "control": editing, "text": editing, "windows": [window],
+    ])
+    XCTAssertEqual(connected["teaching"] as? Bool, !editing)
+    XCTAssertEqual(connected["muted"] as? Bool, true)
+  }
+
+  deinit { link?.disconnect() }
+
+  func disconnect() {
+    link.disconnect()
+    XCTAssertFalse(gate.active)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: link.mediaPath))
+  }
+
+  private func accept(_ message: Message) {
+    inbox.lock()
+    queue.append(message)
+    inbox.signal()
+    inbox.unlock()
+  }
+
+  private func next(until end: Date) throws -> Message {
+    inbox.lock()
+    defer { inbox.unlock() }
+    while queue.isEmpty {
+      guard inbox.wait(until: end) else { throw FlowError.unavailable }
+    }
+    let message = queue.removeFirst()
+    guard !message.isEmpty else { throw FlowError.lost }
+    return message
+  }
+
+  private func capture(_ data: Message) throws {
+    var field: Message = [
+      "name": "Document", "ref": "e1", "role": "text", "rect": [5, 5, 110, 100],
+      "focused": true, "enabled": true,
+    ]
+    if editing {
+      field["content"] = text
+      field["caret"] = text.unicodeScalars.count
+      if selection { field["selection"] = [0, 1] }
+    }
+    var header: Message = [
+      "v": 1, "seq": data["seq"]!, "window": "15", "pointer": [-1, -1],
+      "ns": DispatchTime.now().uptimeNanoseconds, "focused": true, "state": "doc",
+      "fence": data["fence"]!, "controls": [field], "coherent": true,
+    ]
+    if let receipt, data["after"] as? Int == receipt.serial {
+      header["receipt"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(receipt))
+    }
+    link.frame(header: try JSONSerialization.data(withJSONObject: header), jpeg: jpeg)
+  }
+
+  private func post(_ data: Message) throws {
+    let request = try JSONDecoder().decode(
+      Submission.self, from: JSONSerialization.data(withJSONObject: data))
+    attempts += 1
+    XCTAssertEqual(request.ref, "e1")
+    XCTAssertEqual(request.stroke.kind, "text")
+    if takeOverNext {
+      takeOverNext = false
+      gate.invalidate()
+      XCTAssertThrowsError(try gate.commit(request) { XCTFail("Stale post") })
+      receipt = try XCTUnwrap(gate.retireIfRevoked(request))
+      number += 1
+      link.send(["type": "physical", "event": "key", "ns": DispatchTime.now().uptimeNanoseconds])
+      return
+    }
+    receipt = try gate.commit(request) {
+      posts += 1
+      text += request.stroke.text
+    }
+  }
+
+  func send(_ action: Message) throws -> Message {
+    number += 1
+    link.send(action)
+    let end = Date().addingTimeInterval(10)
+    while Date() < end {
+      let packet = try next(until: end)
+      let data = try XCTUnwrap(packet["data"] as? Message)
+      if let id = packet["reply"] as? Int {
+        if id != number { continue }  // the interrupted instruction can retire later
+        XCTAssertEqual(packet["ok"] as? Bool, true)
+        return data
+      }
+      switch packet["event"] as? String {
+      case "host.capture": try capture(data)
+      case "host.input": try post(data)
+      case "trace" where data["kind"] as? String == "host_dispatch": verifiedPosts += 1
+      case "overlay" where data["window"] as? String == "15": cues += 1
+      default: break
+      }
+    }
+    throw FlowError.unavailable
+  }
+
+  func command(_ words: String) throws -> String {
+    if !gate.paused {
+      gate.invalidate(pause: false)
+      _ = try send(["type": "composing", "ns": DispatchTime.now().uptimeNanoseconds])
+      gate.invalidate(pause: false)
+    }
+    return try XCTUnwrap(send(["type": "command", "text": words])["status"] as? String)
+  }
+}
+
+final class DocumentTests: XCTestCase {
+  func testTeachingNeedsNoDocumentContentAndCannotEdit() throws {
+    let host = try DocumentHost(editing: false)
+    XCTAssertEqual(try host.command("Show me Document"), "shown")
+    XCTAssertGreaterThan(host.cues, 0)
+    XCTAssertEqual(try host.command("Show me Missing"), "question")
+    XCTAssertNotEqual(try host.command("type X"), "verified")
+    XCTAssertEqual(host.attempts, 0)
+    XCTAssertEqual(host.text, "Field notes")
+    host.disconnect()
+  }
+
+  func testOneExactInsertionThenTakeoverAndExplicitResume() throws {
+    let host = try DocumentHost(editing: true)
+    let suffix = " — Jo, Inez, and Jules."
+    XCTAssertEqual(try host.command("type \"" + suffix + "\""), "verified")
+    XCTAssertEqual(host.text, "Field notes" + suffix)
+    XCTAssertEqual(host.posts, suffix.unicodeScalars.count)
+    XCTAssertEqual(host.verifiedPosts, host.posts)
+    host.takeOverNext = true
+    XCTAssertEqual(try host.command("type Z"), "paused")
+    XCTAssertTrue(host.gate.paused)
+    XCTAssertEqual(try host.command("type X"), "paused")
+    host.gate.resume()
+    XCTAssertEqual(try host.send(["type": "resume"])["status"] as? String, "ready")
+    XCTAssertEqual(try host.command("Show me Document"), "shown")
+    XCTAssertEqual(host.attempts, host.posts + 1)
+    XCTAssertEqual(host.text, "Field notes" + suffix)
+    host.disconnect()
+    host.gate.resume()
+    XCTAssertFalse(host.gate.active)
+  }
+
+  func testSelectionRefusesReplacement() throws {
+    let host = try DocumentHost(editing: true)
+    host.selection = true
+    XCTAssertNotEqual(try host.command("type X"), "verified")
+    XCTAssertEqual(host.attempts, 0)
+    host.disconnect()
+  }
+}

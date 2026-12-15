@@ -128,7 +128,10 @@ struct Destination {
     return names
   }
 
-  init() {
+  private let runtime: String?
+
+  init(runtime: String? = Bundle.main.object(forInfoDictionaryKey: "TandemRuntime") as? String) {
+    self.runtime = runtime
     priority.onSummon = { [weak self] in self?.summon?() }
     priority.isArmed = { [weak self] in self?.gate.active ?? false }
     priority.occludes = { [weak self] point in self?.obscures?(point) ?? false }
@@ -239,7 +242,7 @@ struct Destination {
   func connect() {
     checkAccess()
     guard canStart, let primary = target,
-      let executable = Bundle.main.object(forInfoDictionaryKey: "TandemRuntime") as? String
+      let executable = runtime
     else {
       detail = "Choose a window and check both permissions."
       return
