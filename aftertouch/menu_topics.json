@@ -88,6 +88,13 @@
     "should",
     "s"
   ],
+  "equivalents": {
+    "photo": "image",
+    "picture": "image",
+    "entire": "whole",
+    "just": "only",
+    "active": "current"
+  },
   "topics": [
     {
       "titles": [
@@ -573,7 +580,12 @@
         "crop a picture",
         "crop an image"
       ],
-      "hint": "Keep a chosen part of the picture."
+      "hint": "Keep a chosen part of the picture.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Adjustments"
+      ]
     },
     {
       "titles": [
@@ -589,22 +601,41 @@
         "image dimensions",
         "resize an image",
         "shrink picture",
-        "image size"
+        "image size",
+        "shrink the whole image",
+        "scale whole image",
+        "resize whole image"
       ],
-      "hint": "Change the dimensions of the picture."
+      "hint": "Change the dimensions of the picture.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Adjustments"
+      ]
     },
     {
       "titles": [
         "Rotate Left",
         "Rotate Counterclockwise",
-        "Rotate 90° Counterclockwise"
+        "Rotate 90° Counterclockwise",
+        "Rotate 90° Counter-Clockwise"
       ],
       "terms": [
         "rotate left",
         "turn picture left",
-        "rotate image left"
+        "rotate image left",
+        "rotate only current layer left",
+        "rotate whole image left",
+        "rotate only current layer counterclockwise",
+        "rotate whole image counterclockwise"
       ],
-      "hint": "Rotate a quarter turn to the left."
+      "hint": "Rotate a quarter turn to the left.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Rotate",
+        "Flip"
+      ]
     },
     {
       "titles": [
@@ -615,9 +646,19 @@
       "terms": [
         "rotate right",
         "turn picture right",
-        "rotate image right"
+        "rotate image right",
+        "rotate only current layer right",
+        "rotate whole image right",
+        "rotate only current layer clockwise",
+        "rotate whole image clockwise"
       ],
-      "hint": "Rotate a quarter turn to the right."
+      "hint": "Rotate a quarter turn to the right.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Rotate",
+        "Flip"
+      ]
     },
     {
       "titles": [
@@ -627,9 +668,19 @@
       "terms": [
         "mirror image",
         "horizontal flip",
-        "flip picture sideways"
+        "flip picture sideways",
+        "flip only current layer horizontally",
+        "flip whole image horizontally",
+        "mirror only current layer",
+        "mirror whole image"
       ],
-      "hint": "Reflect the image from left to right."
+      "hint": "Reflect from left to right.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Rotate",
+        "Flip"
+      ]
     },
     {
       "titles": [
@@ -648,7 +699,10 @@
         "picture warmer",
         "colors richer"
       ],
-      "hint": "Look for controls that change the colors in the picture."
+      "hint": "Look for controls that change the colors in the picture.",
+      "submenus": [
+        "Adjustments"
+      ]
     },
     {
       "titles": [
@@ -696,6 +750,108 @@
         "break group apart"
       ],
       "hint": "Work with the individual objects again."
+    },
+    {
+      "titles": [
+        "Rotate 180°",
+        "Rotate 180 Degrees"
+      ],
+      "terms": [
+        "rotate the whole image upside down",
+        "rotate only the current layer upside down",
+        "rotate whole image 180 degrees",
+        "rotate only current layer 180 degrees"
+      ],
+      "hint": "Turn the picture or layer upside down.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Rotate",
+        "Flip"
+      ]
+    },
+    {
+      "titles": [
+        "Flip Vertical",
+        "Flip Vertically"
+      ],
+      "terms": [
+        "flip whole image vertically",
+        "flip only current layer vertically",
+        "vertical flip"
+      ],
+      "hint": "Reflect from top to bottom.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Rotate",
+        "Flip"
+      ]
+    },
+    {
+      "titles": [
+        "Scale Layer",
+        "Resize Layer"
+      ],
+      "terms": [
+        "resize only current layer",
+        "scale only current layer",
+        "shrink only current layer"
+      ],
+      "hint": "Change the dimensions of the selected layer.",
+      "submenus": [
+        "Transform",
+        "Transformations",
+        "Adjustments"
+      ]
+    },
+    {
+      "titles": [
+        "Desaturate",
+        "Black and White",
+        "Black & White"
+      ],
+      "terms": [
+        "make image black and white",
+        "remove the colors",
+        "remove color from the image",
+        "desaturate the picture"
+      ],
+      "hint": "Remove color while keeping shades of gray.",
+      "submenus": [
+        "Adjustments",
+        "Desaturate"
+      ]
+    },
+    {
+      "titles": [
+        "Brightness-Contrast",
+        "Brightness and Contrast"
+      ],
+      "terms": [
+        "reduce brightness",
+        "increase brightness",
+        "adjust brightness",
+        "adjust contrast",
+        "change brightness and contrast"
+      ],
+      "hint": "Adjust how light the picture looks or how far apart its light and dark tones are.",
+      "submenus": [
+        "Adjustments"
+      ]
+    },
+    {
+      "titles": [
+        "Exposure"
+      ],
+      "terms": [
+        "adjust exposure",
+        "change image exposure"
+      ],
+      "hint": "Lighten or darken the picture.",
+      "submenus": [
+        "Adjustments"
+      ]
     }
   ]
 }

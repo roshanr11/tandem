@@ -53,6 +53,58 @@ final class MenuIndexTests: XCTestCase {
     }
   }
 
+  func testMenuExamplesAcrossBothHosts() throws {
+    struct Study: Decodable {
+      struct Row: Decodable {
+        let query: String
+        let found: [String]
+        let expected: [String]
+      }
+      let queries: [Row]
+    }
+    let menu = try index()
+    let base = (0..<4).reduce(URL(fileURLWithPath: #filePath)) { path, _ in
+      path.deletingLastPathComponent()
+    }
+    for name in ["gimp-menu", "gimp-menu-follow-up"] {
+      let file = base.appendingPathComponent("results/control/\(name).json")
+      let rows = try JSONDecoder().decode(Study.self, from: Data(contentsOf: file)).queries
+      let paths = try Set(rows.flatMap { $0.found + $0.expected }).map {
+        try XCTUnwrap(menu.match($0.components(separatedBy: " → ")))
+      }
+      for row in rows {
+        let branches = menu.branches(for: menu.matchingTitles(row.query))
+        let available = paths.filter { $0.parts.count == 2 || branches.contains($0.parts[1]) }
+        XCTAssertEqual(
+          menu.find(row.query, in: available).map(\.title), row.found.sorted(), row.query)
+      }
+    }
+  }
+
+  func testSameNameOnALayerCannotMoveToTheImage() throws {
+    let menu = try index()
+    let image = try XCTUnwrap(menu.match(["Image", "Transform", "Rotate 90° clockwise"]))
+    let layer = try XCTUnwrap(menu.match(["Layer", "Transform", "Rotate 90° clockwise"]))
+    let left = try XCTUnwrap(menu.match(["Image", "Transform", "Rotate 90° counter-clockwise"]))
+    XCTAssertEqual(menu.find("rotate right", in: [layer, image]), [image, layer])
+    XCTAssertTrue(menu.find("rotate clockwise", in: [left]).isEmpty)
+    XCTAssertTrue(menu.find("turn the whole picture right", in: [layer]).isEmpty)
+    XCTAssertTrue(menu.find("rotate only this layer right", in: [image]).isEmpty)
+    XCTAssertTrue(menu.matchingTitles("current layer").isEmpty)
+    XCTAssertTrue(menu.matchingTitles("don't rotate the photo").isEmpty)
+    XCTAssertNil(menu.match(["View", "All"]))
+    XCTAssertNil(menu.match(["Select", "Find", "All"]))
+    XCTAssertNotNil(menu.match(["Select", "All"]))
+    XCTAssertFalse(menu.branches(for: menu.matchingTitles("rotate right")).contains("Desaturate"))
+    XCTAssertFalse(
+      menu.branches(for: menu.matchingTitles("make this photo black and white")).contains(
+        "Transform"))
+    let many = ["Image", "Layer", "Tools"].flatMap { heading in
+      ["Rotate Left", "Rotate Right"].compactMap { menu.match([heading, $0]) }
+    }
+    XCTAssertTrue(menu.find("rotate", in: many).isEmpty)
+  }
+
   func testNoGuessedDirection() throws {
     let menu = try index()
     XCTAssertEqual(menu.matchingTitles("select everything"), ["select all"])

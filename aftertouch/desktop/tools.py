@@ -85,7 +85,9 @@ class ToolLabels(TreeReader):
                 if isinstance(name, str) and 1 <= len(name) <= 80 and name.isprintable()
             )
 
-    def menu_paths(self, surface: Surface, deadline: float) -> tuple[CommandPath, ...]:
+    def menu_paths(
+        self, surface: Surface, deadline: float, submenus: frozenset[str] = BRANCHES
+    ) -> tuple[CommandPath, ...]:
         """An explicit one-off lookup. The normal capture path never calls this."""
         menus = [
             (Element(*c.ref.split("|", 1)), (c.name,))
@@ -129,7 +131,7 @@ class ToolLabels(TreeReader):
                     if not isinstance(name, str) or len(name) > 80:
                         continue
                     if role == "menu":
-                        if len(parents) == 1 and name.strip(" ") in BRANCHES:
+                        if len(parents) == 1 and name.strip(" ") in BRANCHES & submenus:
                             menus.append((child, parents + (name.strip(" "),)))
                     elif hit := command_path(parents + (name,)):
                         results.append(hit)
@@ -203,12 +205,12 @@ class ToolDesktop:
         deadline = time.monotonic() + 2.5
         if not self._front(surface):
             raise Refused("Bring the selected window to the front.")
-        first = query.matches(self.ax.menu_paths(surface, deadline))
+        first = query.matches(self.ax.menu_paths(surface, deadline, query.submenus))
         if not first:
             return ()
         if (
             not self._front(surface)
-            or first != query.matches(self.ax.menu_paths(surface, deadline))
+            or first != query.matches(self.ax.menu_paths(surface, deadline, query.submenus))
             or time.monotonic() >= deadline
             or not self._front(surface)
         ):

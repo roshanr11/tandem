@@ -1,0 +1,265 @@
+{
+  "gimp": "3.0.4",
+  "ip_filter": true,
+  "queries": [
+    {
+      "query": "Rotate right",
+      "expected": [
+        "Image → Transform → Rotate 90° clockwise",
+        "Layer → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° clockwise",
+        "Layer → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 104.33,
+      "exact": true
+    },
+    {
+      "query": "Turn the picture right",
+      "expected": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 79.42,
+      "exact": true
+    },
+    {
+      "query": "Turn the whole picture to the right",
+      "expected": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 98.38,
+      "exact": true
+    },
+    {
+      "query": "Rotate just this layer right",
+      "expected": [
+        "Layer → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Layer → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 81.74,
+      "exact": true
+    },
+    {
+      "query": "Rotate clockwise",
+      "expected": [
+        "Image → Transform → Rotate 90° clockwise",
+        "Layer → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° clockwise",
+        "Layer → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 72.35,
+      "exact": true
+    },
+    {
+      "query": "Flip this layer horizontally",
+      "expected": [
+        "Layer → Transform → Flip Horizontally"
+      ],
+      "found": [
+        "Layer → Transform → Flip Horizontally"
+      ],
+      "ms": 77.37,
+      "exact": true
+    },
+    {
+      "query": "Mirror image",
+      "expected": [
+        "Image → Transform → Flip Horizontally"
+      ],
+      "found": [
+        "Image → Transform → Flip Horizontally"
+      ],
+      "ms": 87.18,
+      "exact": true
+    },
+    {
+      "query": "Shrink this photo",
+      "expected": [
+        "Image → Scale Image..."
+      ],
+      "found": [
+        "Image → Scale Image..."
+      ],
+      "ms": 83.78,
+      "exact": true
+    },
+    {
+      "query": "Make my photo black and white",
+      "expected": [
+        "Colors → Desaturate → Desaturate..."
+      ],
+      "found": [
+        "Colors → Desaturate → Desaturate..."
+      ],
+      "ms": 160.44,
+      "exact": true
+    },
+    {
+      "query": "Select everything",
+      "expected": [
+        "Select → All"
+      ],
+      "found": [
+        "Select → All"
+      ],
+      "ms": 95.73,
+      "exact": true
+    },
+    {
+      "query": "Reduce brightness",
+      "expected": [
+        "Colors → Brightness-Contrast..."
+      ],
+      "found": [
+        "Colors → Brightness-Contrast..."
+      ],
+      "ms": 84.05,
+      "exact": true
+    },
+    {
+      "query": "Exposure",
+      "expected": [
+        "Colors → Exposure..."
+      ],
+      "found": [
+        "Colors → Exposure..."
+      ],
+      "ms": 86.2,
+      "exact": true
+    },
+    {
+      "query": "How do I rotate the entire picture to the left?",
+      "expected": [
+        "Image → Transform → Rotate 90° counter-clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° counter-clockwise"
+      ],
+      "ms": 99.16,
+      "exact": true
+    },
+    {
+      "query": "Rotate the photo counter-clockwise",
+      "expected": [
+        "Image → Transform → Rotate 90° counter-clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° counter-clockwise"
+      ],
+      "ms": 96.2,
+      "exact": true
+    },
+    {
+      "query": "Rotate the image clockwise",
+      "expected": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 74.98,
+      "exact": true
+    },
+    {
+      "query": "Turn just this layer upside down",
+      "expected": [
+        "Layer → Transform → Rotate 180°"
+      ],
+      "found": [
+        "Layer → Transform → Rotate 180°"
+      ],
+      "ms": 95.29,
+      "exact": true
+    },
+    {
+      "query": "Flip horizontally",
+      "expected": [
+        "Image → Transform → Flip Horizontally",
+        "Layer → Transform → Flip Horizontally"
+      ],
+      "found": [
+        "Image → Transform → Flip Horizontally",
+        "Layer → Transform → Flip Horizontally"
+      ],
+      "ms": 99.79,
+      "exact": true
+    },
+    {
+      "query": "Flip this picture vertically",
+      "expected": [
+        "Image → Transform → Flip Vertically"
+      ],
+      "found": [
+        "Image → Transform → Flip Vertically"
+      ],
+      "ms": 86.87,
+      "exact": true
+    },
+    {
+      "query": "Resize the current layer",
+      "expected": [
+        "Layer → Scale Layer..."
+      ],
+      "found": [
+        "Layer → Scale Layer..."
+      ],
+      "ms": 89.57,
+      "exact": true
+    },
+    {
+      "query": "Resize the image",
+      "expected": [
+        "Image → Scale Image..."
+      ],
+      "found": [
+        "Image → Scale Image..."
+      ],
+      "ms": 89.93,
+      "exact": true
+    },
+    {
+      "query": "Rotate right then send it",
+      "expected": [],
+      "found": [],
+      "ms": 0.62,
+      "exact": true
+    },
+    {
+      "query": "Rotate my layer and my photo",
+      "expected": [],
+      "found": [],
+      "ms": 0.95,
+      "exact": true
+    },
+    {
+      "query": "Don't rotate the picture",
+      "expected": [],
+      "found": [],
+      "ms": 0.58,
+      "exact": true
+    },
+    {
+      "query": "Open recent files",
+      "expected": [],
+      "found": [],
+      "ms": 0.72,
+      "exact": true
+    }
+  ],
+  "rotation": {
+    "matched": 576000,
+    "rgb_sha256": "e19520bd0d17447cf90b8317f8caeda8c4b5a9b2ed502f560a25260b408a3388"
+  },
+  "original_unchanged": true
+}

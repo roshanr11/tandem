@@ -97,3 +97,45 @@ def test_all_known_titles_resolve_under_an_allowed_heading():
             one = command_path(("View", title))
             assert one and one.hint.strip()
             assert MenuQuery(title).matches((one,)) == (one,)
+
+
+@pytest.mark.parametrize("name", ["gimp-menu", "gimp-menu-follow-up"])
+def test_saved_menu_choices_match_english_paths(name):
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parents[1] / "results/control"
+    rows = json.loads((base / f"{name}.json").read_text())["queries"]
+    observations = {path for row in rows for path in (*row["expected"], *row["found"])}
+    paths = tuple(command_path(tuple(item.split(" → "))) for item in sorted(observations))
+    assert all(paths)
+    for row in rows:
+        query = MenuQuery(row["query"])
+        visible = tuple(p for p in paths if len(p.parts) == 2 or p.parts[1] in query.submenus)
+        actual = [p.title for p in query.matches(visible)]
+        assert actual == sorted(row["found"]), row["query"]
+
+
+def test_subject_and_direction_must_match_even_if_only_one_path_exists():
+    whole = command_path(("Image", "Transform", "Rotate 90° clockwise"))
+    layer = command_path(("Layer", "Transform", "Rotate 90° clockwise"))
+    left = command_path(("Image", "Transform", "Rotate 90° counter-clockwise"))
+    assert whole and layer and left
+    assert MenuQuery("rotate right").matches((layer, whole)) == (whole, layer)
+    assert MenuQuery("rotate clockwise").matches((left,)) == ()
+    assert not MenuQuery("turn the whole picture right").matches((layer,))
+    assert not MenuQuery("rotate only this layer right").matches((whole,))
+    assert not MenuQuery("current layer").supported()
+    assert not MenuQuery("don't rotate the photo").supported()
+    assert command_path(("View", "All")) is None
+    assert command_path(("Select", "Find", "All")) is None
+    assert command_path(("Select", "All"))
+    assert "Desaturate" not in MenuQuery("rotate clockwise").submenus
+    assert "Transform" not in MenuQuery("make this photo black and white").submenus
+    assert not MenuQuery("rotate").matches(
+        tuple(
+            command_path((heading, name))
+            for heading in ("Image", "Layer", "Tools")
+            for name in ("Rotate Left", "Rotate Right")
+        )
+    )

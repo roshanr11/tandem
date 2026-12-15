@@ -19,10 +19,13 @@ enum MenuLookup {
     let titles = index.matchingTitles(words)
     guard !titles.isEmpty else { return [] }
     let search = Reader(target: target, index: index)
+    let branches = index.branches(for: titles)
     func verified() throws -> [MenuIndex.Match] {
-      let first = try search.lookFor(words, uniqueTitle: titles.count == 1)
+      let first = try search.lookFor(words, uniqueTitle: titles.count == 1, branches: branches)
       if !first.isEmpty {
-        guard first == (try search.lookFor(words, uniqueTitle: titles.count == 1)) else {
+        guard
+          first == (try search.lookFor(words, uniqueTitle: titles.count == 1, branches: branches))
+        else {
           throw FlowError.stale
         }
       }
@@ -118,7 +121,9 @@ enum MenuLookup {
       return try children(container, limit: 80)
     }
 
-    func lookFor(_ query: String, uniqueTitle: Bool) throws -> [MenuIndex.Match] {
+    func lookFor(_ query: String, uniqueTitle: Bool, branches: Set<String>) throws -> [MenuIndex
+      .Match]
+    {
       let app = AXUIElementCreateApplication(target.pid)
       try verify(app)
       guard let bar = try Inspection.object(app, "AXMenuBar"), try owned(bar),
@@ -138,6 +143,7 @@ enum MenuLookup {
           guard remaining >= 0 else { throw FlowError.oversize }
           guard let label = try name(command, role: "AXMenuItem") else { continue }
           if index.submenus.contains(label) {
+            guard branches.contains(label) else { continue }
             let entries = try contents(of: command)
             remaining -= entries.count
             guard remaining >= 0 else { throw FlowError.oversize }

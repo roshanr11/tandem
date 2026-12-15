@@ -15,13 +15,18 @@ from .types import Refused
 
 _TOPICS = json.loads(files("aftertouch").joinpath("menu_topics.json").read_text("utf-8"))
 HEADINGS = frozenset(_TOPICS["headings"])
-BRANCHES = frozenset(_TOPICS["submenus"])
+_COMMON = frozenset(_TOPICS["submenus"])
+BRANCHES = _COMMON.union(*(topic.get("submenus", ()) for topic in _TOPICS["topics"]))
 _FILLERS = frozenset(_TOPICS["fillers"])
+_SAME = _TOPICS["equivalents"]
+_SUBJECTS = frozenset({"layer", "image", "only", "whole", "current"})
 _TITLES = {title.lower(): topic for topic in _TOPICS["topics"] for title in topic["titles"]}
 
 
 def _terms(text: str) -> frozenset[str]:
-    return frozenset(re.findall("[a-z0-9]+", text.lower())) - _FILLERS
+    # A hyphen in "counter-clockwise" must never expose "clockwise".
+    text = re.sub(r"\bcounter[ -]+clockwise\b", "counterclockwise", text.lower())
+    return frozenset(_SAME.get(w, w) for w in re.findall("[a-z0-9]+", text)) - _FILLERS
 
 
 def _label(text: str) -> str:
@@ -41,6 +46,12 @@ class CommandPath:
         return " → ".join(self.parts)
 
 
+def _key(parts: tuple[str, ...]) -> str:
+    title = _label(parts[-1]).lower()
+    # "All" alone says nothing outside a verified Select menu.
+    return "select all" if title == "all" and parts[:-1] == ("Select",) else title
+
+
 def command_path(parts: tuple[str, ...]) -> CommandPath | None:
     if len(parts) not in (2, 3) or parts[0] not in HEADINGS:
         return None
@@ -49,7 +60,7 @@ def command_path(parts: tuple[str, ...]) -> CommandPath | None:
     sanitized = _label(parts[-1])
     if not sanitized.isascii() and "°" not in sanitized:
         return None
-    topic = _TITLES.get(sanitized.lower())
+    topic = _TITLES.get(_key(parts))
     if not topic:
         return None
     return CommandPath((*parts[:-1], parts[-1].strip(" ")), topic["hint"])
@@ -64,17 +75,34 @@ class MenuQuery:
             raise Refused("Try a few words in English, like “word wrap” or “check spelling”.")
         self.text = _label(text).lower()
 
-    def supported(self) -> bool:
-        return any(
-            self.query <= _terms(phrase)
+        self.topics = [
+            topic
             for topic in _TOPICS["topics"]
-            for phrase in topic["titles"] + topic["terms"]
-        )
+            if not self.query <= _SUBJECTS
+            and any(self.query <= _terms(phrase) for phrase in topic["titles"] + topic["terms"])
+        ]
+        # Restrict traversal before contacting the application. A long
+        # unrelated menu must not consume the inspection budget.
+        self.submenus = frozenset().union(*(t.get("submenus", _COMMON) for t in self.topics))
+
+    def supported(self) -> bool:
+        return bool(self.topics)
 
     def matches(self, paths: tuple[CommandPath, ...]) -> tuple[CommandPath, ...]:
+        if self.query <= _SUBJECTS:
+            return ()
         scores = {}
         for path in paths:
-            title = _label(path.parts[-1]).lower()
+            title = _key(path.parts)
+            # Identical command names appear under Image and Layer. Never
+            # substitute the other path when the requested scope is absent.
+            heading = path.parts[0]
+            if "layer" in self.query and heading != "Layer" and "layer" not in _terms(title):
+                continue
+            if "image" in self.query and heading == "Layer":
+                continue
+            if "whole" in self.query and heading != "Image":
+                continue
             topic = _TITLES[title]
             # Require every significant word. Do not combine fragments
             # across aliases or use fuzzy spelling for a different command.
@@ -91,10 +119,11 @@ class MenuQuery:
         if not scores:
             return ()
         best = min(scores.values())[0]
-        return tuple(p for p in sorted(scores, key=scores.get) if scores[p][0] == best)[:4]
+        hits = tuple(p for p in sorted(scores, key=scores.get) if scores[p][0] == best)
+        return hits if len(hits) <= 4 else ()
 
 
 def describe(paths: tuple[CommandPath, ...]) -> str:
     if not paths:
-        return "I couldn't verify that path. Try a shorter name. Some apps hide closed menus."
+        return "I couldn't verify that path. Try a specific command or direction. Some apps hide closed menus."
     return "\n".join(f"{hit.title} · {hit.hint}" for hit in paths)

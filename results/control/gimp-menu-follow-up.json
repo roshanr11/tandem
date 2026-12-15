@@ -1,0 +1,158 @@
+{
+  "gimp": "3.0.4",
+  "ip_filter": true,
+  "queries": [
+    {
+      "query": "How do I turn my photo clockwise?",
+      "expected": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "found": [
+        "Image → Transform → Rotate 90° clockwise"
+      ],
+      "ms": 141.5,
+      "exact": true
+    },
+    {
+      "query": "Can I rotate only the active layer counterclockwise?",
+      "expected": [
+        "Layer → Transform → Rotate 90° counter-clockwise"
+      ],
+      "found": [
+        "Layer → Transform → Rotate 90° counter-clockwise"
+      ],
+      "ms": 101.29,
+      "exact": true
+    },
+    {
+      "query": "Make the entire photo face the other way up",
+      "expected": [
+        "Image → Transform → Rotate 180°"
+      ],
+      "found": [],
+      "ms": 0.85,
+      "exact": false
+    },
+    {
+      "query": "What do I use to flip only this layer vertically?",
+      "expected": [
+        "Layer → Transform → Flip Vertically"
+      ],
+      "found": [
+        "Layer → Transform → Flip Vertically"
+      ],
+      "ms": 74.16,
+      "exact": true
+    },
+    {
+      "query": "I want a mirror image of this picture",
+      "expected": [
+        "Image → Transform → Flip Horizontally"
+      ],
+      "found": [],
+      "ms": 0.68,
+      "exact": false
+    },
+    {
+      "query": "Can I make this photo smaller?",
+      "expected": [
+        "Image → Scale Image..."
+      ],
+      "found": [],
+      "ms": 0.75,
+      "exact": false
+    },
+    {
+      "query": "Where is the tool to resize just this layer?",
+      "expected": [
+        "Layer → Scale Layer..."
+      ],
+      "found": [],
+      "ms": 0.74,
+      "exact": false
+    },
+    {
+      "query": "Which menu lets me remove color from my photo?",
+      "expected": [
+        "Colors → Desaturate → Desaturate..."
+      ],
+      "found": [
+        "Colors → Desaturate → Desaturate..."
+      ],
+      "ms": 84.32,
+      "exact": true
+    },
+    {
+      "query": "How do I lighten this picture?",
+      "expected": [
+        "Colors → Brightness-Contrast...",
+        "Colors → Exposure..."
+      ],
+      "found": [],
+      "ms": 0.61,
+      "exact": false
+    },
+    {
+      "query": "Where do I adjust the contrast?",
+      "expected": [
+        "Colors → Brightness-Contrast..."
+      ],
+      "found": [
+        "Colors → Brightness-Contrast..."
+      ],
+      "ms": 80.84,
+      "exact": true
+    },
+    {
+      "query": "Which command selects the whole canvas?",
+      "expected": [
+        "Select → All"
+      ],
+      "found": [],
+      "ms": 0.86,
+      "exact": false
+    },
+    {
+      "query": "How can I turn my picture 90 degrees to the left?",
+      "expected": [
+        "Image → Transform → Rotate 90° counter-clockwise"
+      ],
+      "found": [],
+      "ms": 0.73,
+      "exact": false
+    },
+    {
+      "query": "What if I want a horizontal flip?",
+      "expected": [
+        "Image → Transform → Flip Horizontally",
+        "Layer → Transform → Flip Horizontally"
+      ],
+      "found": [],
+      "ms": 0.68,
+      "exact": false
+    },
+    {
+      "query": "Rotate my picture or maybe just the layer",
+      "expected": [],
+      "found": [],
+      "ms": 0.6,
+      "exact": true
+    },
+    {
+      "query": "Make a copy and mail it",
+      "expected": [],
+      "found": [],
+      "ms": 0.59,
+      "exact": true
+    },
+    {
+      "query": "I don't want a mirror image",
+      "expected": [],
+      "found": [],
+      "ms": 0.57,
+      "exact": true
+    }
+  ],
+  "rotation": null,
+  "original_unchanged": true
+}

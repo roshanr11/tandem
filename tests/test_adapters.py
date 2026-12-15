@@ -893,3 +893,36 @@ async def test_interrupted_typed_turn_discloses_nothing_after_late_connect(tmp_p
         assert sum("video" in packet.get("realtimeInput", {}) for packet in packets) == 1
     else:
         assert not packets
+
+
+@pytest.mark.parametrize("mode", ["llama", "ollama"])
+@pytest.mark.parametrize("finish", ["stop", "length", "cancelled", "error", "missing", "partial"])
+async def test_local_completion_cannot_expose_an_unfinished_edit(mode, finish):
+    # Identical valid slider proposal in every packet. Only the provider's
+    # completion signal differs. Exercise the entire session and local gate.
+    message = {
+        "role": "assistant",
+        "content": json.dumps({"op": "adjust", "target": "Saturation", "amount": 1}),
+    }
+    if mode == "llama":
+        choice = {"message": message}
+        if finish != "missing":
+            choice["finish_reason"] = None if finish == "partial" else finish
+        packet = {"choices": [choice]}
+    else:
+        packet = {"message": message, "done_reason": "stop" if finish == "partial" else finish}
+        if finish != "missing":
+            packet["done"] = finish != "partial"
+    stub = HTTPStub(mode, result=packet)
+    host = Rig()
+    planner = stub.planner()
+    async with Session(host, planner, Settings(local_only=False)) as s:
+        await s.connect([host.grant()], consent=planner.capabilities.destination)
+        outcome = await s.command("Raise saturation by one")
+        assert s.usage["requests"] == 1 and stub.calls
+        if finish == "stop":
+            assert outcome.verified and host.items[0].value == 1 and len(host.events) == 1
+        else:
+            assert outcome.status == "paused" and s.gate.paused
+            assert not host.events and host.items[0].value == 0 and host.overlay.mark is None
+            assert not any(e.kind == "dispatch" for e in s.trace.snapshot())

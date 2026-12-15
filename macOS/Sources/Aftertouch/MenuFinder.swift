@@ -98,7 +98,7 @@ struct MenuFinder: View {
         matches = try await MenuLookup.find(query, in: choice)
         status =
           matches.isEmpty
-          ? "I couldn’t verify that path. Try a shorter name. Some apps hide closed menus."
+          ? "I couldn’t verify that path. Try a specific command or direction. Some apps hide closed menus."
           : "Open the menu yourself when you’re ready. Some items may be dimmed."
       } catch is CancellationError {
         return
