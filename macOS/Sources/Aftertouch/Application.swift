@@ -266,7 +266,7 @@ struct Grab: NSViewRepresentable {
     let main = NSMenu()
     let app = NSMenuItem()
     main.addItem(app)
-    main.setSubmenu(menu.copy() as! NSMenu, for: app)
+    main.setSubmenu((menu.copy() as! NSMenu), for: app)
     let edit = NSMenuItem()
     main.addItem(edit)
     let editing = NSMenu(title: "Edit")

@@ -185,9 +185,10 @@ actor Desktop {
       MainActor.assumeIsolated { _ = self?.receive(event, external: true) }
     }
     local = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-      MainActor.assumeIsolated {
-        (self?.receive(event, external: false) ?? false) ? nil : event
+      let handled = MainActor.assumeIsolated {
+        self?.receive(event, external: false) ?? false
       }
+      return handled ? nil : event
     }
     guard global != nil, local != nil else {
       end()

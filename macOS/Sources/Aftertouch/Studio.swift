@@ -78,7 +78,7 @@ struct Destination {
   private var practiceTimer: Timer?
   private var choiceToken = UUID()
   private var gate = Interlock()
-  private var link: Link?
+  private var link: BarCore.Link?
   private var desktop: Desktop?
   private var lastSubmission: Task<Void, Never>?
   private var accepted: [Choice] = []
@@ -269,7 +269,7 @@ struct Destination {
     remaining = budget
     detail = "Checking the local runtime…"
     do {
-      let pipe = try Link(
+      let pipe = try BarCore.Link(
         interlock: gate,
         onMessage: { [weak self] message in
           DispatchQueue.main.async {

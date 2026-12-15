@@ -523,7 +523,7 @@ struct Bar: View {
     }
   }
 
-  var body: some View {
+  private var contents: some View {
     VStack(alignment: .leading, spacing: 12) {
       header
       if let check = studio.practice {
@@ -572,41 +572,31 @@ struct Bar: View {
         }
       }
     }
-    .font(.system(size: font))
-    .foregroundStyle(.white)
-    .tint(Color.sea)
-    .padding(17)
-    .frame(width: studio.large ? 680 : 582, alignment: .leading)
-    .fixedSize(horizontal: false, vertical: true)
-    .background(
-      strong ? Color.black : Color.slate, in: RoundedRectangle(cornerRadius: 23, style: .continuous)
-    )
-    .overlay(
-      RoundedRectangle(cornerRadius: 23, style: .continuous)
-        .stroke(.white.opacity(strong ? 0.86 : 0.17), lineWidth: strong ? 2 : 1)
-    )
-    .preferredColorScheme(.dark)
-    .onAppear { studio.requestTyping = { writing = true } }
-    .onChange(of: studio.showingOptions) { _, _ in studio.onResize?() }
-    .onChange(of: studio.practice?.step) { _, _ in studio.onResize?() }
-    .onChange(of: studio.practice?.text) { _, _ in studio.onResize?() }
-    .onChange(of: studio.microphone) { _, _ in studio.onResize?() }
-    .onChange(of: studio.profile) { _, _ in studio.onResize?() }
-    .onChange(of: studio.secondary) { _, _ in studio.onResize?() }
-    .onChange(of: studio.consent) { _, _ in studio.onResize?() }
-    .onChange(of: studio.showRest) { _, _ in studio.onResize?() }
-    .onChange(of: studio.summonRegistered) { _, _ in studio.onResize?() }
-    .onChange(of: studio.large) { _, _ in studio.onResize?() }
-    .onChange(of: studio.phase) { _, _ in studio.onResize?() }
-    .onChange(of: studio.choices.count) { _, _ in studio.onResize?() }
-    .onChange(of: studio.selected) { _, _ in studio.onResize?() }
-    .onChange(of: studio.voiceNotice) { _, _ in studio.onResize?() }
-    .onChange(of: studio.draft.active) { _, _ in studio.onResize?() }
-    .onChange(of: studio.draft.unchanged) { _, _ in studio.onResize?() }
-    .onChange(of: studio.draft.tooLong) { _, _ in studio.onResize?() }
-    .onChange(of: studio.transcript) { _, _ in studio.onResize?() }
-    .onChange(of: studio.connecting) { _, _ in studio.onResize?() }
-    .onChange(of: studio.detail) { _, _ in studio.onResize?() }
+  }
+
+  var body: some View {
+    contents
+      .font(.system(size: font))
+      .foregroundStyle(.white)
+      .tint(Color.sea)
+      .padding(17)
+      .frame(width: studio.large ? 680 : 582, alignment: .leading)
+      .fixedSize(horizontal: false, vertical: true)
+      .background(
+        strong ? Color.black : Color.slate,
+        in: RoundedRectangle(cornerRadius: 23, style: .continuous)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 23, style: .continuous)
+          .stroke(.white.opacity(strong ? 0.86 : 0.17), lineWidth: strong ? 2 : 1)
+      )
+      .preferredColorScheme(.dark)
+      .onAppear { studio.requestTyping = { writing = true } }
+      .onGeometryChange(for: CGSize.self) {
+        $0.size
+      } action: { _ in
+        studio.onResize?()
+      }
   }
 }
 
