@@ -25,6 +25,21 @@ final class FirstRunTests: XCTestCase {
     }
   }
 
+  @MainActor @nonobjc func report(_ studio: Studio) {
+    #if DEBUG
+      let hints = [
+        "Wait for a fresh window image", "Focus the window first", "Native target unavailable",
+        "This step has changed or expired. Check it again.",
+        "That suggestion is no longer active. Check the step again.",
+        "Session ended. Recheck the window, runtime and profile.",
+      ]
+      let reason = hints.firstIndex(of: studio.detail) ?? -1
+      print(
+        "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary) | reason \(reason)"
+      )
+    #endif
+  }
+
   @MainActor func testDisposableTextEdit() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -173,6 +188,20 @@ final class FirstRunTests: XCTestCase {
     studio.connect()
     try await until { studio.ready && !studio.teaching }
     print("Mac check | plain text connected")
+    defer {
+      report(studio)
+      if let reading = try? inspection.inspect().fields.first(where: { $0.ref == field.ref }) {
+        print(
+          "Mac check | text unchanged \(reading.content == field.content) | at end \(reading.caret == reading.content?.count)"
+        )
+      }
+    }
+    do {
+      try target.requireVisible(field.rect, ink: nil)
+      print("Mac check | text area fully visible")
+    } catch {
+      print("Mac check | text area visibility could not be established")
+    }
     if field.caret != "Field notes".count {
       studio.editDraft("Go to end")
       studio.typeCommand()

@@ -95,6 +95,21 @@ extension FirstRunTests {
     studio.connect()
     try await until { studio.ready && !studio.teaching }
     print("Mac check | connected Cove with only slider permission")
+    defer {
+      report(studio)
+      if let reading = try? sliders() {
+        print(
+          "Mac check | first edit visible \(reading["Warmth"] == 1) | no edits \(reading == initial)"
+        )
+      }
+    }
+    do {
+      let one = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
+      try choice.requireVisible(one.rect, ink: nil)
+      print("Mac check | first slider fully visible")
+    } catch {
+      print("Mac check | first slider visibility could not be established")
+    }
     func ask(_ command: String) {
       studio.editDraft(command)
       studio.typeCommand()
@@ -105,7 +120,9 @@ extension FirstRunTests {
     XCTAssertEqual(first.edit, "Warmth  0 → 1")
     XCTAssertTrue(try sliders() == initial)
     print("Mac check | guide displayed without changing the editor")
+    report(studio)
     studio.applyStep(first)
+    print("Mac check | first step submitted \(studio.guide == nil)")
     try await until { studio.guide?.applied == true }
     XCTAssertTrue(try sliders() == ["Warmth": 1, "Exposure": 0, "Saturation": 0])
     studio.advanceGuide("next step")

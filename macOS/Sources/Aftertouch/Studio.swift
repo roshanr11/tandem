@@ -94,6 +94,18 @@ struct Destination {
   private var practiceTimer: Timer?
   private var choiceToken = UUID()
   private var gate = Interlock()
+  #if DEBUG
+    // Test instrumentation deliberately has no access to the message body,
+    // frame, URL, text, token, control names or any value in the document.
+    enum Boundary {
+      case idle, queued, completed, malformed
+      case capture(FlowError?)
+      case input(FlowError?)
+      case readFailure(String, Int32)
+    }
+    private(set) var boundary: Boundary = .idle
+    var armed: Bool { gate.active }
+  #endif
   private var link: BarCore.Link?
   private var desktop: Desktop?
   private var lastSubmission: Task<Void, Never>?
@@ -533,10 +545,21 @@ struct Destination {
         await barrier?.value
         guard current == token else { return }
         do { try await desktop.capture(req, link: link) } catch {
-          if current == token { disconnect("Window or permission changed. Choose it again.") }
+          guard current == token else { return }
+          #if DEBUG
+            if let failure = error as? Inspection.ReadFailure {
+              boundary = .readFailure(failure.attribute, failure.status)
+            } else {
+              boundary = .capture(error as? FlowError)
+            }
+          #endif
+          disconnect("Window or permission changed. Choose it again.")
         }
       }
     case "host.input":
+      #if DEBUG
+        boundary = .malformed
+      #endif
       guard let desktop, let raw = try? JSONSerialization.data(withJSONObject: values),
         let req = try? JSONDecoder().decode(Submission.self, from: raw)
       else {
@@ -545,15 +568,34 @@ struct Destination {
       }
       let current = token
       let barrier = lastSubmission
+      #if DEBUG
+        boundary = .queued
+      #endif
       lastSubmission = Task {
         await barrier?.value
         guard current == token else { return }
-        do { try await desktop.perform(req) } catch FlowError.covered {
-          if current == token {
-            disconnect("The control was covered. Uncover it and choose the window again.")
-          }
+        do {
+          try await desktop.perform(req)
+          #if DEBUG
+            if current == token { boundary = .completed }
+          #endif
         } catch {
-          if current == token {
+          guard current == token else { return }
+          #if DEBUG
+            if let failure = error as? Inspection.ReadFailure {
+              boundary = .readFailure(failure.attribute, failure.status)
+            } else {
+              boundary = .input(error as? FlowError)
+            }
+          #endif
+          switch error {
+          case FlowError.covered:
+            disconnect("The control was covered. Uncover it and choose the window again.")
+          case FlowError.stale:
+            disconnect("The window or control changed. Check the result before reconnecting.")
+          case FlowError.refused:
+            disconnect("The app didn’t allow this edit. Check the control and permissions.")
+          default:
             disconnect("Stopped at the input boundary. Inspect the document before reconnecting.")
           }
         }
