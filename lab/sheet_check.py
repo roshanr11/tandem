@@ -60,7 +60,7 @@ def verify(original: bytes, document: Path):
     }
 
 
-async def check(seed=429, capture: Path | None = None):
+async def check(seed=429, capture: Path | None = None, *, keyboard=False):
     require_isolated()
     if not shutil.which("ssconvert"):
         raise SystemExit("Install gnumeric with ssconvert for the spreadsheet check.")
@@ -95,7 +95,10 @@ async def check(seed=429, capture: Path | None = None):
                 assert desk.session is None
                 assert p.lesson_note.isVisible() and not p.entry.isVisible()
                 await snap("start")
-                await click(p.delegate)
+                if keyboard:
+                    driver.key("Alt_L", "h")
+                else:
+                    await click(p.delegate)
                 await wait_until(lambda: desk.attached and p.active == "teaching" or task.done(), 6)
                 if task.done():
                     await task
@@ -113,7 +116,10 @@ async def check(seed=429, capture: Path | None = None):
                 await snap("connected")
 
                 async def ask(question):
-                    await click(p.entry)
+                    if keyboard:
+                        driver.key("F6")
+                    else:
+                        await click(p.entry)
                     await wait_until(p.entry.hasFocus)
                     start = time.monotonic()
                     for letter in question:
@@ -125,26 +131,37 @@ async def check(seed=429, capture: Path | None = None):
                     await wait_until(lambda: p.active == "teaching" and p.guide_box.isVisible(), 6)
                     return round((time.monotonic() - start) * 1000, 1)
 
-                await ask("help me format these numbers")
-                assert p.question and not session.desktop.overlay.mark
-                assert {b.text().split("  ")[-1] for b in p.topics if b.isVisible()} == {
-                    "Money",
-                    "Percent",
-                    "Group digits",
-                }
-                await snap("choose")
-                requests = session.usage["requests"]
-                money = next(b for b in p.topics if "Money" in b.text())
-                await click(money)
-                await wait_until(lambda: session.desktop.overlay.mark and p.active == "teaching", 4)
-                assert session.desktop.overlay.mark.owner[0] == "Accounting"
-                assert requests == session.usage["requests"]
-                await click(p.advance)
-                await wait_until(lambda: not p.guide_box.isVisible())
-                await click(p.stop)
+                if keyboard:
+                    driver.key("Control_L", "period")
+                else:
+                    await ask("help me format these numbers")
+                    assert p.question and not session.desktop.overlay.mark
+                    assert {b.text().split("  ")[-1] for b in p.topics if b.isVisible()} == {
+                        "Money",
+                        "Percent",
+                        "Group digits",
+                    }
+                    await snap("choose")
+                    requests = session.usage["requests"]
+                    money = next(b for b in p.topics if "Money" in b.text())
+                    await click(money)
+                    await wait_until(
+                        lambda: session.desktop.overlay.mark and p.active == "teaching", 4
+                    )
+                    assert session.desktop.overlay.mark.owner[0] == "Accounting"
+                    assert requests == session.usage["requests"]
+                    await click(p.advance)
+                    await wait_until(lambda: not p.guide_box.isVisible())
+                    await click(p.stop)
                 await wait_until(lambda: p.active == "paused")
                 assert not session.desktop.overlay.mark
-                await click(p.stop)
+                if keyboard:
+                    await wait_until(p.entry.hasFocus)
+                    for letter in "resume":
+                        driver.key(letter)
+                    driver.key("Return")
+                else:
+                    await click(p.stop)
                 await wait_until(lambda: p.active == "teaching")
                 assert not session.gate.enabled and not session.desktop.overlay.mark
                 elapsed = await ask("How do I add these up?")
@@ -161,22 +178,40 @@ async def check(seed=429, capture: Path | None = None):
                 assert trial.document.read_bytes() == initial
                 assert p.detail.text() == desk.sheet_hint and "Baskets sold" in desk.sheet_hint
                 await snap("sum")
-                await click(p.delegate)
+                if keyboard:
+                    driver.key("F6")
+                    driver.key("Alt_L", "h")
+                else:
+                    await click(p.delegate)
                 await wait_until(lambda: p.active == "disconnected" and not desk.attached)
                 assert not session.grants and not session.gate.enabled
                 assert not session.desktop.overlay.mark
                 # The assistant has disconnected. An outside participant
-                # operates the button it pointed out and selects the range.
+                # follows the instructions with the keyboard or toolbar.
                 assert p.lesson_note.isVisible() and "∑" in p.lesson_note.text()
                 assert not p.entry.isVisible() and not p.delegate.isVisible()
                 await snap("handoff")
-                x, y = total.rect.x + total.rect.w // 2, total.rect.y + total.rect.h // 2
-                driver.click(x, y)
-                await asyncio.sleep(0.25)
-                driver.key("Up")
-                for _ in range(4):
-                    driver.key("Shift_L", "Up")
-                await asyncio.sleep(0.15)
+                if keyboard:
+                    # Type only after handoff. These are the keys for the
+                    # literal example shown beside the disposable exercise.
+                    assert "=SUM(B3:B7)" in p.lesson_note.text()
+                    for char in "=SUM(B3:B7)":
+                        if char in "():":
+                            driver.key("Shift_L", {"(": "9", ")": "0", ":": "semicolon"}[char])
+                        elif char.isupper():
+                            driver.key("Shift_L", char.lower())
+                        else:
+                            driver.key("equal" if char == "=" else char)
+                        await asyncio.sleep(0.025)
+                    await asyncio.sleep(0.14)
+                else:
+                    x, y = total.rect.x + total.rect.w // 2, total.rect.y + total.rect.h // 2
+                    driver.click(x, y)
+                    await asyncio.sleep(0.25)
+                    driver.key("Up")
+                    for _ in range(4):
+                        driver.key("Shift_L", "Up")
+                    await asyncio.sleep(0.15)
                 await snap("range")
                 driver.key("Return")
                 await asyncio.sleep(0.16)
@@ -195,7 +230,13 @@ async def check(seed=429, capture: Path | None = None):
                     # Gnumeric recalculates its selection summary on idle.
                     await asyncio.sleep(0.75)
                     await snap("finished")
-                await click(p.leave)
+                if keyboard:
+                    driver.key("F6")
+                    await wait_until(p.leave.hasFocus)
+                    assert not session.grants and not desk.attached
+                    driver.key("Alt_L", "q")
+                else:
+                    await click(p.leave)
                 await asyncio.wait_for(task, 4)
                 inputs = sum(e.kind == "dispatch" for e in session.trace.snapshot())
                 assert not inputs
@@ -205,13 +246,16 @@ async def check(seed=429, capture: Path | None = None):
                     "scope": "menu headings and toolbar buttons",
                     "actions_by_tandem": inputs,
                     "visible_labels": len(latest.controls),
-                    "format": "Money → Accounting",
-                    "topic_extra_requests": 0,
+                    "format": None if keyboard else "Money → Accounting",
+                    "topic_extra_requests": None if keyboard else 0,
                     "stop_and_resume": "teaching only",
                     "request": "How do I add these up?",
                     "cue": "Sum",
                     "time_from_first_key_ms": elapsed,
-                    "after_disconnect": "external participant clicked Sum, selected the cells and saved",
+                    "interaction": "keyboard" if keyboard else "pointer and keyboard",
+                    "after_disconnect": "external participant typed the example formula and saved"
+                    if keyboard
+                    else "external participant clicked Sum, selected the cells and saved",
                     **observed,
                 }
             finally:
@@ -226,5 +270,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=429)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--keyboard", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(asyncio.run(check(args.seed, args.capture)), indent=2))
+    print(json.dumps(asyncio.run(check(args.seed, args.capture, keyboard=args.keyboard)), indent=2))

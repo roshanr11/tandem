@@ -877,7 +877,8 @@ async def test_command_finder_reads_real_paths_only_on_request(monkeypatch):
         assert file.read_bytes() == original
 
 
-async def test_stock_gnumeric_keeps_its_cells_and_input_device():
+@pytest.mark.parametrize("keyboard", [False, True])
+async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard):
     import asyncio
     import json
     import shutil
@@ -892,15 +893,18 @@ async def test_stock_gnumeric_keeps_its_cells_and_input_device():
         "-m",
         "lab.sheet_check",
         "--seed",
-        "924",
+        "581" if keyboard else "924",
+        *(["--keyboard"] if keyboard else []),
         stdout=asyncio.subprocess.PIPE,
     )
     try:
         out, _ = await asyncio.wait_for(child.communicate(), 40)
         assert child.returncode == 0
         report = json.loads(out)
-        assert report["actions_by_tandem"] == report["topic_extra_requests"] == 0
+        assert report["actions_by_tandem"] == 0
+        assert report["topic_extra_requests"] == (None if keyboard else 0)
         assert report["cue"] == "Sum"
+        assert report["interaction"] == ("keyboard" if keyboard else "pointer and keyboard")
         assert report["formula"] == "=SUM(B3:B7)"
         assert report["original_cells_unchanged"] == 32
         assert report["reopened"] == report["expected"] > 0

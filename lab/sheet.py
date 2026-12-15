@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager, closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from Xlib import display
+from Xlib import XK, X, display, error
 
 from aftertouch.desktop.x11 import windows
 from aftertouch.types import Refused, Route, Surface
@@ -24,6 +24,49 @@ from .environment import process, require_isolated, wait_until
 
 NAMESPACE = "http://www.gnumeric.org/v10.dtd"
 FRUIT = ("Pears", "Apples", "Peaches", "Plums", "Cherries")
+
+
+class SheetShortcut:
+    """F6 goes back to the bar in this private fixture, even after disconnect.
+
+    Only the Gnumeric example window gets a passive shortcut. This belongs
+    to the practice UI, not the host. Do not select events on the root or
+    subscribe to the editor's keystrokes. Closing the display removes it.
+    """
+
+    def __init__(self, conn, surface):
+        require_isolated()
+        if surface.app != "Gnumeric" or surface.document != "Market.gnumeric - Gnumeric":
+            raise Refused("The workbook shortcut needs the practice sheet.")
+        self.conn = conn
+        self.editor = conn.create_resource_object("window", int(surface.window))
+        self.code = conn.keysym_to_keycode(XK.XK_F6)
+        if not self.code:  # X.AnyKey is zero.
+            return
+        for locks in (0, X.LockMask, X.Mod2Mask, X.LockMask | X.Mod2Mask):
+            failure = error.CatchError()
+            self.editor.grab_key(
+                self.code, locks, False, X.GrabModeAsync, X.GrabModeSync, onerror=failure
+            )
+            conn.sync()
+            if failure.get_error():
+                self.editor.ungrab_key(self.code, X.AnyModifier)
+                conn.sync()
+                self.code = 0
+                break
+
+    def poll(self, focus_bar):
+        while self.code and self.conn.pending_events():
+            event = self.conn.next_event()
+            if event.type == X.KeyPress and event.detail == self.code:
+                try:
+                    if not event.send_event and event.window.id == self.editor.id:
+                        focus_bar()
+                finally:
+                    # Let the first character through to the new focus, even
+                    # when F6 and the next key arrive in a single burst.
+                    self.conn.ungrab_keyboard(X.CurrentTime)
+                    self.conn.sync()
 
 
 def accepts_tools(profile, planner) -> bool:

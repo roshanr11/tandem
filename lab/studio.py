@@ -63,6 +63,7 @@ class Desk:
         self.passage = passage
         self.sheet = sheet
         self.sheet_hint = ""
+        self.sheet_shortcut = None
         self.exact_color = exact_color
         self.skip_missing = skip_missing
         self.keep = keep
@@ -113,6 +114,9 @@ class Desk:
         self.panel_id = int(self.panel.winId())
         self.panel.hint.setText("Alt + H  Connect    ·    Alt + Q  End")
         if self.sheet:
+            from .sheet import SheetShortcut
+
+            self.sheet_shortcut = SheetShortcut(self.conn, self.surface)
             self.panel.lesson_note.setText(
                 "How many baskets did the market sell? Learn to total a column in Gnumeric."
             )
@@ -173,7 +177,9 @@ class Desk:
 
     def hint(self):
         self.panel.hint.setText(
-            "Tools only   ·   No cell access"
+            "F6  Ask   ·   Alt + H  Disconnect"
+            if self.sheet_shortcut and self.sheet_shortcut.code
+            else "Tools only   ·   No cell access"
             if self.sheet
             else "F2  Type     ·     Esc twice  Stop"
         )
@@ -184,10 +190,24 @@ class Desk:
         self.bind(session)
         self.attached = True
 
+    def sheet_bar(self):
+        """A person's request to focus the UI never reopens a session."""
+        if self.attached:
+            self.action("compose")
+        else:
+            with contextlib.suppress(Refused):
+                self.focus(self.panel_id)
+                button = (
+                    self.panel.delegate if self.panel.delegate.isVisible() else self.panel.leave
+                )
+                button.setFocus(Qt.FocusReason.ShortcutFocusReason)
+
     async def events(self):
         next_budget = 0
         try:
             while True:
+                if self.sheet_shortcut:
+                    self.sheet_shortcut.poll(self.sheet_bar)
                 if self.requested.is_set():
                     self.action("compose")
                 self.app.processEvents()
@@ -241,7 +261,11 @@ class Desk:
                         or "Keep working in Gnumeric. Tandem has stopped reading the toolbar."
                     )
                     p.message("End practice closes and discards this copy.")
-                    p.hint.setText("Guide disconnected")
+                    p.hint.setText(
+                        "F6  Bar   ·   Alt + Q  End"
+                        if self.sheet_shortcut and self.sheet_shortcut.code
+                        else "Guide disconnected"
+                    )
                     p.appearance()
                 else:
                     self.exit.set()
@@ -447,7 +471,10 @@ class Desk:
                 and mark.owner[0] == "Sum"
                 and answer.status in {"shown", "guided"}
             ):
-                self.sheet_hint = "Select the empty total under Baskets sold. Choose ∑, drag across the five counts and press Enter."
+                self.sheet_hint = (
+                    "In B8 under Baskets sold, choose ∑ and drag over the five counts. "
+                    "Or type =SUM(B3:B7) in B8. Press Enter."
+                )
                 self.panel.message(self.sheet_hint)
             elif answer.status == "question" or (
                 self.session.step and self.session.step.question and not self.session.step.explore

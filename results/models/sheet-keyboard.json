@@ -1,0 +1,22 @@
+{
+  "system": "stock Gnumeric in an isolated X11 desktop",
+  "seed": 581,
+  "scope": "menu headings and toolbar buttons",
+  "actions_by_tandem": 0,
+  "visible_labels": 54,
+  "format": null,
+  "topic_extra_requests": null,
+  "stop_and_resume": "teaching only",
+  "request": "How do I add these up?",
+  "cue": "Sum",
+  "time_from_first_key_ms": 126.3,
+  "interaction": "keyboard",
+  "after_disconnect": "external participant typed the example formula and saved",
+  "cell": "B8",
+  "formula": "=SUM(B3:B7)",
+  "original_cells_unchanged": 32,
+  "expected": 139,
+  "reopened": 139,
+  "version": "Gnumeric 1.12.57, Debian 13",
+  "participant": "Scripted X11 input from a separate test driver. Verify using ssconvert."
+}

@@ -141,7 +141,7 @@ case "$mode" in
         echo 'Running the picture lesson and file check on a private display.'
         exec ./scripts/offline ./scripts/isolated python -m lab.guide ;;
     sheet)
-        echo 'Choose Connect and ask “How do I add these up?”'
+        echo 'Choose Connect and ask “How do I add these up?” Press F6 to return to the bar.'
         exec ./scripts/studio --sheet ;;
     picture)
         echo 'Choose Connect and ask “How do I make it warmer?” Press F2 for another question.'
