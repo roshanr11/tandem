@@ -686,7 +686,15 @@ private final class SessionActivity {
     }
   }
 
+  #if DEBUG
+    private(set) var frontProblem: FrontProblem?
+  #endif
+
   func chooseLabels() {
+    chooseFrontWindow(Choice.frontLabels)
+  }
+
+  func chooseFrontWindow(_ read: () throws -> Choice) {
     guard !ready, !connecting, !openingExample, practice == nil, canTeachFromLabels else { return }
     choiceToken = UUID()
     choices = []
@@ -695,17 +703,21 @@ private final class SessionActivity {
     sliders = false
     plainText = false
     checkAccess()
-    guard readAccess else {
-      detail = "Allow Accessibility before choosing a window."
-      return
-    }
+    #if DEBUG
+      frontProblem = nil
+    #endif
     do {
-      let choice = try Choice.frontLabels()
+      guard readAccess else { throw FrontProblem.access }
+      let choice = try read()
       choices = [choice]
       selected = choice.id
       detail = "Check the window name before connecting."
     } catch {
-      detail = "Bring one document to the front, close any dialogs and try again."
+      let problem = FrontProblem.reason(for: error)
+      #if DEBUG
+        frontProblem = problem
+      #endif
+      detail = problem.hint
     }
   }
 
@@ -941,6 +953,10 @@ private final class SessionActivity {
       disconnect(after: failure.operation)
     case FlowError.covered:
       disconnect("The control was covered. Uncover it and choose the window again.")
+    case FlowError.stale where req.stroke.kind == "text":
+      disconnect(
+        "Typing stopped. Check the text and caret before continuing. Don’t repeat the whole request."
+      )
     case FlowError.stale:
       disconnect("The window or control changed. Check the result before reconnecting.")
     case FlowError.refused:

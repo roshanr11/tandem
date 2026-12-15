@@ -443,3 +443,58 @@ extension BoundaryTests {
     XCTAssertEqual(calls, 1)
   }
 }
+
+extension BoundaryTests {
+  func testConsecutiveCharacterCanOnlyReportNonDeliveryForTheSameTarget() throws {
+    // The Intel submission returned 66 ms past expiry. Reporting its
+    // refusal must never turn into permission to enter the writer late.
+    for issue in [
+      "observed", "limit", "after", "first", "optOut", "epoch", "window", "ref",
+      "fence", "sameFrame", "previousExpiry", "stop", "hold", "noField", "invalidStroke",
+    ] {
+      var now: UInt64 = 1_000_000_000
+      let gate = Interlock(now: { now })
+      try gate.connect(windows: ["a", "b"], authority: .plainText)
+      gate.runtimeEpoch(2, blocked: false)
+      var writes = ""
+      let lead = request(
+        gate, expiry: issue == "previousExpiry" ? now : now + 1,
+        stroke: Stroke(kind: "text", text: "A"))
+      if issue != "first" {
+        let result = try gate.commit(lead) { writes += "A" }
+        XCTAssertEqual(result.status, issue == "previousExpiry" ? .expired : .posted)
+      }
+      let before = writes
+      now += 400_000_000
+      let lag: UInt64 = issue == "after" ? 150_000_001 : issue == "limit" ? 150_000_000 : 66_000_000
+      if issue == "fence" { gate.invalidate(pause: false) }
+      let epoch = ["epoch", "fence"].contains(issue) ? 3 : 2
+      gate.runtimeEpoch(epoch, blocked: false)
+      if issue == "stop" { gate.invalidate() }
+      if issue == "hold" {
+        gate.setWorking(true)
+        XCTAssertTrue(gate.holdOnVoice())
+      }
+      let next = Submission(
+        window: issue == "window" ? "b" : "a", frame: issue == "sameFrame" ? 42 : 43,
+        serial: issue == "first" ? 1 : 2, epoch: epoch, fence: gate.fence, expires: now - lag,
+        ref: issue == "ref" ? "other" : issue == "noField" ? "" : "item",
+        stroke: Stroke(kind: "text", text: issue == "invalidStroke" ? "BC" : "B"),
+        reportExpiry: issue != "optOut")
+      if ["observed", "limit"].contains(issue) {
+        let proof = try gate.commit(next) { writes += "B" }
+        XCTAssertEqual(proof.status, .expired)
+        XCTAssertEqual(proof.started_ns, now)
+        XCTAssertEqual(proof.finished_ns, now)
+        XCTAssertThrowsError(try gate.commit(next) { writes += "B" })
+        let again = Submission(
+          window: "a", frame: 44, serial: 3, epoch: 2, fence: 0,
+          expires: now - lag, ref: "item", stroke: next.stroke, reportExpiry: true)
+        XCTAssertThrowsError(try gate.commit(again) { writes += "B" })
+      } else {
+        XCTAssertThrowsError(try gate.commit(next) { writes += "B" }, issue)
+      }
+      XCTAssertEqual(writes, before, issue)
+    }
+  }
+}

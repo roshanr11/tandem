@@ -34,8 +34,8 @@ public struct Submission: Codable, Equatable {
   public let expires_ns: UInt64
   public let ref: String
   public let stroke: Stroke
-  /// Opt-in proof of non-delivery for a slider or an absolute caret placement.
-  /// The request receives no additional time to act.
+  /// Opt-in proof of non-delivery for a slider, absolute caret placement or
+  /// consecutive character. The request receives no additional time to act.
   public let report_expiry: Bool?
 
   public init(
@@ -108,6 +108,17 @@ public final class Interlock: @unchecked Sendable {
   private var authority: Authority = []
   private var windows = Set<String>()
   private var serial = 0
+  /// The last successful text call. Do not store a stroke or document.
+  private struct TextCall {
+    let window, ref: String
+    let serial, frame, epoch, fence: Int
+
+    func precedes(_ next: Submission) -> Bool {
+      serial == next.serial - 1 && frame < next.frame && window == next.window
+        && epoch == next.epoch && fence == next.fence && ref == next.ref
+    }
+  }
+  private var textCall: TextCall?
   private var epoch = -1
   private var counter = 0
   private var blocked = true
@@ -238,6 +249,7 @@ public final class Interlock: @unchecked Sendable {
     counter += 1
     closed = true
     windows.removeAll()
+    textCall = nil
     authority = []
     armed = false
     blocked = true
@@ -277,7 +289,12 @@ public final class Interlock: @unchecked Sendable {
       if time >= request.expires_ns {
         let limit: UInt64
         switch request.stroke.kind {
-        case "text": limit = 50_000_000
+        case "text":
+          // Only after a posted character on this exact field may the
+          // caller request the same refusal window as an absolute slider.
+          // An expired serial is consumed here without calling the writer.
+          let consecutive = request.report_expiry == true && textCall?.precedes(request) == true
+          limit = consecutive ? 150_000_000 : 50_000_000
         case "key" where request.report_expiry == true && request.stroke.keys == ["cmd", "down"]:
           // Inspection assigns an absolute AXSelectedTextRange. It never
           // posts a key event for this exact operation.
@@ -299,7 +316,15 @@ public final class Interlock: @unchecked Sendable {
         closeLocked()
         throw error
       }
-      return InputReceipt(request, .posted, start: time, finish: now())
+      let finished = now()
+      if request.stroke.kind == "text" {
+        textCall = TextCall(
+          window: request.window, ref: request.ref, serial: request.serial,
+          frame: request.frame, epoch: request.epoch, fence: request.fence)
+      } else {
+        textCall = nil
+      }
+      return InputReceipt(request, .posted, start: time, finish: finished)
     }
   }
 }

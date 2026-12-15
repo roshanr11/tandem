@@ -5,6 +5,38 @@ import CoreGraphics
 import Foundation
 import ScreenCaptureKit
 
+/// Only a fixed category leaves the label picker on failure. Never put the
+/// application, title, document or AX payload into a diagnostic.
+enum FrontProblem: String, Error, CaseIterable {
+  case access, activate, excluded, busy, document, display, ambiguous, changed
+
+  var hint: String {
+    switch self {
+    case .access: return "Allow Accessibility before choosing a window."
+    case .activate: return "Bring the other app forward, then choose Use front window."
+    case .excluded: return "Choose a regular document without private fields or dialogs."
+    case .busy:
+      return
+        "The app didn’t answer in time. Wait for it to finish opening, then choose the window again."
+    case .document: return "Open a named document and make its window larger before choosing it."
+    case .display: return "Keep the whole window on one supported display, then choose it again."
+    case .ambiguous:
+      return
+        "I couldn’t match one window. Move it away from other windows of the same size and try again."
+    case .changed:
+      return "The front window changed. Bring the document forward and choose it again."
+    }
+  }
+
+  static func reason(for error: Error) -> Self {
+    if let problem = error as? Self { return problem }
+    if let read = error as? Inspection.ReadFailure, read.status == AXError.cannotComplete.rawValue {
+      return .busy
+    }
+    return .excluded
+  }
+}
+
 // No private window-number attributes. An ambiguous AX-to-window match is
 // unusable. Visible duplicate titles are never resolved just by their text.
 struct Choice: Identifiable {
@@ -70,27 +102,40 @@ struct Choice: Identifiable {
   /// supplies PID, geometry and a window number even without recording access.
   /// Only an explicit request for the front app takes this path.
   @MainActor static func frontLabels() throws -> Choice {
-    guard AXIsProcessTrusted(), let owner = NSWorkspace.shared.frontmostApplication,
+    guard AXIsProcessTrusted() else { throw FrontProblem.access }
+    guard let owner = NSWorkspace.shared.frontmostApplication,
       owner.processIdentifier != getpid(), !owner.isTerminated,
-      let app = owner.localizedName, let bundle = owner.bundleIdentifier,
-      !Inspection.excluded(app), !Inspection.excluded(bundle)
-    else { throw FlowError.unavailable }
+      let app = owner.localizedName, let bundle = owner.bundleIdentifier
+    else { throw FrontProblem.activate }
+    guard !Inspection.excluded(app), !Inspection.excluded(bundle)
+    else { throw FrontProblem.excluded }
+
     let pid = owner.processIdentifier
     let application = AXUIElementCreateApplication(pid)
-    AXUIElementSetMessagingTimeout(application, 0.12)
-    guard let active = try Inspection.object(application, "AXFocusedWindow"),
-      let title = try Inspection.attribute(active, "AXTitle", String.self),
-      !title.isEmpty, !Inspection.excluded(title),
+    guard AXUIElementSetMessagingTimeout(application, 0.12) == .success
+    else { throw FrontProblem.busy }
+    guard let active = try Inspection.object(application, "AXFocusedWindow")
+    else { throw FrontProblem.activate }
+    guard let title = try Inspection.attribute(active, "AXTitle", String.self), !title.isEmpty
+    else { throw FrontProblem.document }
+    guard !Inspection.excluded(title),
       try Inspection.attribute(active, "AXSubrole", String.self) == "AXStandardWindow",
-      try Inspection.attribute(active, "AXModal", Bool.self) != true,
-      let area = try Inspection.shape(active), area.width >= 160, area.height >= 100
-    else { throw FlowError.privateWindow }
-    let (display, scale) = try coordinateSpace(area)
-    guard area.width * area.height * CGFloat(scale * scale) <= 24_000_000,
+      try Inspection.attribute(active, "AXModal", Bool.self) != true
+    else { throw FrontProblem.excluded }
+    guard let area = try Inspection.shape(active), area.width >= 160, area.height >= 100
+    else { throw FrontProblem.document }
+    guard let (display, scale) = try? coordinateSpace(area),
+      area.width * area.height * CGFloat(scale * scale) <= 24_000_000
+    else { throw FrontProblem.display }
+    guard
       let rows = CGWindowListCopyWindowInfo(
         [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
-      let number = uniqueWindow(in: rows, pid: pid, bounds: area), owner.isActive
-    else { throw FlowError.stale }
+      let number = uniqueWindow(in: rows, pid: pid, bounds: area)
+    else { throw FrontProblem.ambiguous }
+    // Never follow a different document if focus moved during the lookup.
+    guard owner.isActive, let confirmed = try Inspection.object(application, "AXFocusedWindow"),
+      CFEqual(confirmed, active), owner.isActive
+    else { throw FrontProblem.changed }
     return Choice(
       window: nil, front: active, number: number, pid: pid, app: app, title: title, bundle: bundle,
       display: display, scale: scale, bounds: area)

@@ -163,7 +163,7 @@ We tuned on this workbook. Only 17 turns per model profile used inference. [All 
 
 The [picture lesson](../macOS/README.md#compare-after-stopping) tests a different question. Can you look back at the color you liked without changing the picture? The [Intel check](https://github.com/roshanr11/tandem/actions/runs/49644131433/job/152898775681) compared a preview at 2 with a separate render. The slider stayed at 3 until the user chose a change.
 
-A later [write failure](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540) left **one character** in TextEdit. Tandem disconnected. The gate now closes at the failing write itself. Other runs have lost a frame or let an edit expire during a busy layout. [Mac failures and fixes](testing.md#macos) · [Current CI](https://github.com/roshanr11/tandem/actions/workflows/ci.yml) · [Remaining hardware checks](../macOS/README.md#first-live-document)
+A later [write failure](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540) left **one character** in TextEdit. Tandem disconnected. The gate now closes at the failing write itself. Other runs have lost a frame or let an edit expire during a busy layout. On a [repeat of an identical revision](testing.md#how-far-did-textedit-get), one Mac stopped after 9 of 23 characters and the other stopped before selection. [Mac failures and fixes](testing.md#macos) · [Current CI](https://github.com/roshanr11/tandem/actions/workflows/ci.yml) · [Remaining hardware checks](../macOS/README.md#first-live-document)
 
 ## Check the numbers
 

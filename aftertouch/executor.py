@@ -1269,11 +1269,18 @@ class Executor:
                 # check once, under the original task and approval deadline.
                 for attempt in range(2):
                     stage = "preflight"
-                    current = await self._before_input(
-                        ticket, current, prefix=progress if editable.ref and not attempt else None
-                    )
+                    if not attempt:
+                        current = await self._before_input(
+                            ticket, current, prefix=progress if editable.ref else None
+                        )
+                    elif (
+                        self.obs.timeline.latest is not current
+                        or not 0 <= self.clock.now() - current.oldest_ns <= 88 * MS
+                    ):
+                        raise Refused("The document is no longer current.")
                     self.insertion = progress
                     stage = "submit"
+                    scene = self.obs.timeline.scene
                     self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
                     try:
                         stage = "verify"
@@ -1284,7 +1291,17 @@ class Executor:
                         if attempt:
                             raise
                         self._unchanged(current, missed.observation)
-                        current = missed.observation
+                        # A declined character has no effect to account for.
+                        # Reject even a transient change and require the first
+                        # image to be fit for a fresh preflight on its own.
+                        observed = missed.observation
+                        if (
+                            not current.digest
+                            or observed.digest != current.digest
+                            or self.obs.timeline.scene != scene
+                        ):
+                            raise
+                        current = observed
                         self.trace.add("text_recheck", ticket.epoch, frame=current.seq)
                 progress = replace(progress, verified=index + 1, frame=current.seq)
                 self.insertion = progress

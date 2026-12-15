@@ -253,6 +253,24 @@ final class FirstRunTests: XCTestCase {
       studio.selected = target.id
     }
     XCTAssertTrue(field.enabled)
+    // Simulate only failed lookups, before the single real selection. Even
+    // a previous selection with text enabled must be retired on failure.
+    for cause in FrontProblem.allCases {
+      selectWindow()
+      studio.plainText = true
+      studio.chooseFrontWindow { throw cause }
+      XCTAssertTrue(studio.choices.isEmpty)
+      XCTAssertFalse(studio.plainText)
+      XCTAssertTrue(studio.sharingScope.isEmpty)
+      XCTAssertFalse(studio.canStart)
+      XCTAssertEqual(studio.phase, .disconnected)
+      XCTAssertEqual(studio.detail, cause.hint)
+    }
+    let busy = Inspection.ReadFailure(
+      attribute: "AXFocusedWindow", status: AXError.cannotComplete.rawValue)
+    XCTAssertEqual(FrontProblem.reason(for: busy), .busy)
+    XCTAssertEqual(FrontProblem.reason(for: FlowError.privateWindow), .excluded)
+    print("Mac check | eight selection refusals cleared the old window and text permission")
     let panel = Panels(studio)
     panel.show(focus: false)
     defer {
@@ -262,6 +280,11 @@ final class FirstRunTests: XCTestCase {
     defer { report(studio) }
     print("Mac check | selecting the front window by Accessibility")
     studio.chooseLabels()
+    #if DEBUG
+      if let cause = studio.frontProblem {
+        print("Mac check | front selection \(cause.rawValue) | editor active \(editor.isActive)")
+      }
+    #endif
     let quick = try XCTUnwrap(studio.target)
     XCTAssertEqual(quick.id, target.id)
     XCTAssertEqual(quick.pid, editor.processIdentifier)

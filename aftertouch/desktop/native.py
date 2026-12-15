@@ -177,6 +177,9 @@ class NativeDesktop:
         self._pending: tuple[dict, int, int] | None = None
         self.receipt: InputReceipt | None = None
         self._receipt_seq = 0
+        # Bind consecutive characters to one authorization and opaque field.
+        # Never retain typed content or a frame in the receipt book.
+        self._text_step: tuple[int, str] | None = None
         self.record = None
 
     def advance(self, value: int):
@@ -347,7 +350,7 @@ class NativeDesktop:
         # never extend the 200 ms deadline for submitting input.
         lateness = -1
         if expected["op"] == Kind.TEXT.value and self._text:
-            lateness = 50 * MS
+            lateness = (150 if expected.get("report_expiry") else 50) * MS
         elif expected["op"] == Kind.KEY.value and self._text and expected.get("report_expiry"):
             lateness = 50 * MS
         elif expected["op"] == Kind.SET.value and expected.get("report_expiry"):
@@ -426,6 +429,57 @@ class NativeDesktop:
         if self._latest_fence != self.fence or frame.capture_fence != self.fence:
             raise Refused("Wait for a fresh window image")
 
+    def _request_expiry_report(
+        self, frame: Frame, control: Control | None, stroke: Stroke, ticket: Ticket
+    ) -> bool:
+        """Called in serial order under the outbox lock. Never grant input time."""
+        previous, self._text_step = self._text_step, None
+        if control is None or not control.ref:
+            return False
+        if stroke.kind == Kind.SET:
+            return control.role == Role.SLIDER and not (
+                control.number or control.stepper or control.linked
+            )
+        if not (
+            self._text
+            and control.role == Role.TEXT
+            and control.enabled
+            and control.focused
+            and control.content is not None
+            and control.caret is not None
+            and control.selection is None
+        ):
+            return False
+        # This exact native operation sets an absolute, empty text range.
+        if stroke == Stroke(Kind.KEY, keys=("cmd", "down")):
+            return True
+        if not (
+            len(stroke.text) == 1
+            and stroke == Stroke(Kind.TEXT, text=stroke.text)
+            and frame.mode == "mac"
+            and frame.digest
+            and frame.focused
+            and frame.surface == ticket.surface
+            and frame.capture_fence == ticket.fence == self.fence
+        ):
+            return False
+
+        # Only the first image confirming the preceding call can
+        # request an extended *refusal*. Never chain refusals.
+        self._text_step = (ticket.revision, control.ref)
+        last = self.receipt
+        return (
+            previous == self._text_step
+            and last is not None
+            and last.status == "posted"
+            and last.serial + 1 == self._delivered
+            and last.epoch == ticket.epoch
+            and last.fence == ticket.fence
+            and last.window == frame.surface.window
+            and last.frame < frame.seq == self._receipt_seq
+            and last.finished_ns <= frame.oldest_ns
+        )
+
     def post(self, frame, control, stroke: Stroke, ticket: Ticket):
         if self.local_sliders and stroke.kind != Kind.SET:
             raise Refused("Only the built-in sliders are available")
@@ -443,28 +497,7 @@ class NativeDesktop:
                 fence=ticket.fence,
                 expires_ns=min(frame.ns + 200 * MS, ticket.expires_ns),
             )
-            if (
-                stroke.kind == Kind.SET
-                and control is not None
-                and control.role == Role.SLIDER
-                and control.ref
-                and not (control.number or control.stepper or control.linked)
-            ):
-                metadata["report_expiry"] = True
-            elif (
-                self._text
-                and stroke == Stroke(Kind.KEY, keys=("cmd", "down"))
-                and control is not None
-                and control.role == Role.TEXT
-                and control.enabled
-                and control.focused
-                and control.ref
-                and control.content is not None
-                and control.caret is not None
-                and control.selection is None
-            ):
-                # This exact native operation sets an absolute, empty text
-                # range. No other shortcut may request a non-delivery report.
+            if self._request_expiry_report(frame, control, stroke, ticket):
                 metadata["report_expiry"] = True
             # No character content, labels or pixels in the receipt book.
             self._pending = (

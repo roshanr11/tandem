@@ -39,6 +39,28 @@ In the [next check](https://github.com/roshanr11/tandem/actions/runs/49616795954
 
 In [one Intel run](https://github.com/roshanr11/tandem/actions/runs/49637923697/job/152876579405) the picture passed approval, a direct edit and selective undo. The first continuous step expired before changing anything. Its remaining budget fell from 159 ms on receipt to −8 ms on return. The in-app picture now performs its small local mutation in the ordered UI message instead of scheduling a second task. Visibility, deadline and gate checks are unchanged. The rendering task and the separate host for external apps keep their own scheduling.
 
+### How far did TextEdit get?
+
+**Two runs of the same commit disagreed.** [Both Macs passed](https://github.com/roshanr11/tandem/actions/runs/49662640847) on `7b92e9b`. We pushed that exact revision to `main` and ran the workflow again.
+
+| Repeat | Last independent observation | Where it stopped |
+| --- | --- | --- |
+| [Intel](https://github.com/roshanr11/tandem/actions/runs/49663955390/job/152969822255) | The first 9 of 23 requested characters were in the file’s text area. | The next submission arrived with 131 ms left. The handler returned 66 ms past expiry with a stale result. Tandem disconnected. |
+| [Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49663955390/job/152969822291) | TextEdit was frontmost and had two fields. | **Use front window** returned no selection. Zero submissions. The log did not identify which check failed. |
+
+**What can we reproduce?** In the [transport test](../tests/test_delayed_text.py) the real executor types into a test peer with a scripted clock for receipts. It confirms nine characters. Then the peer reports it declined the tenth before calling the OS, 66 ms late. This reproduces the original partial result under one possible explanation. The hosted log alone cannot establish that explanation.
+
+The revised [native gate](../macOS/Tests/BarCoreTests/BoundaryTests.swift) can report that exact non-delivery after the earlier character has posted. A new check can finish the remaining text once. We count 24 requests, 23 simulated writes and one declined call. The test peer’s text must match exactly. A second expiry, changed pixels, selection, caret, takeover or missing receipt prevents completion. The [protocol](protocol.md#native-route) still forbids a late call or a repeat of uncertain input.
+
+The [Mac check](../macOS/Tests/FirstRunTests/FirstRunTests.swift) now exercises eight selection failures before the real lookup. Each must clear the old selection and text grant. The picker checks the same focused window again and logs only a fixed failure category in test builds. No automatic switch to another document.
+
+```sh
+./scripts/offline pytest -q tests/test_delayed_text.py
+swift test --package-path macOS --filter BoundaryTests.testConsecutiveCharacter
+```
+
+These two focused commands exercise the transport and the portable Swift gate. Only the hosted check opens TextEdit. Inspect a partial edit before continuing. Never repeat uncertain text.
+
 ### Native slider access
 
 In the signed app exercise the test driver uses the standard Accessibility **increment** and **decrement** actions on Warmth. The only acceptable readings are 0 → 1 → 0. The in-process [picture test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) delivers twelve arrow events directly to the displayed control, checks each unit and renders the result. It also tries a detached slider after disconnect. No key events go to the desktop. These checks do not exercise a physical switch.
