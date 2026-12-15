@@ -30,6 +30,26 @@ final class VoiceCheckTests: XCTestCase {
     XCTAssertEqual(check.hear(id: "9", revision: 1, text: "disconnect", final: true), .finished)
   }
 
+  func testEitherPermissionCanBlockListening() {
+    for speech in VoiceReadiness.Access.allCases {
+      for mic in VoiceReadiness.Access.allCases {
+        let status = VoiceReadiness(speech: speech, microphone: mic)
+        let both = [speech, mic]
+        if both.contains(.restricted) {
+          XCTAssertFalse(status.canAsk)
+          XCTAssertTrue(status.note.contains("restricted"))
+        } else if both.contains(.denied) {
+          XCTAssertFalse(status.canAsk)
+          XCTAssertTrue(
+            status.note.contains(speech == .denied ? "Speech Recognition" : "Microphone"))
+        } else {
+          XCTAssertTrue(status.canAsk)
+          XCTAssertTrue(status.note.contains(both.contains(.firstUse) ? "ask" : "Start listening"))
+        }
+      }
+    }
+  }
+
   func testExitAtAnyTimeAndOverlappingSpeech() {
     var check = VoiceCheck(handsFree: true)
     XCTAssertEqual(check.hear(id: "1", revision: 1, text: check.phrase, final: true), .next)
@@ -45,7 +65,10 @@ final class VoiceCheckTests: XCTestCase {
   func testDisplayedPhrasesCompleteBothModes() {
     for mode in [true, false] {
       var check = VoiceCheck(handsFree: mode)
+      let phrases = check.phrases
+      XCTAssertEqual(phrases.count, 5)
       for step in VoiceCheck.Step.allCases {
+        XCTAssertEqual(phrases[step.rawValue], check.phrase)
         XCTAssertEqual(step, check.step)
         XCTAssertFalse(check.explanation.isEmpty)
         let result = check.hear(

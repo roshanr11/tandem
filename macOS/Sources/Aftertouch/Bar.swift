@@ -70,6 +70,7 @@ struct BarRegion: NSViewRepresentable {
 struct Bar: View {
   @ObservedObject var studio: Studio
   var sample: NSImage? = Welcome.sample
+  var previewAccess: VoiceReadiness? = nil  // Example states for offscreen layout checks only.
   @FocusState private var writing: Bool
   @State private var page = "Model"
   @State private var middleHeight: CGFloat = 300
@@ -99,6 +100,7 @@ struct Bar: View {
         "Pauses control immediately. Say Tandem, resume now or choose Resume."
       )
       .accessibilitySortPriority(10)
+      .accessibilityIdentifier("session.stop")
       #if DEBUG
         .background(BarRegion { studio.stopMarker = $0 })
       #endif
@@ -118,15 +120,19 @@ struct Bar: View {
       .foregroundStyle(signal)
       .padding(.horizontal, 8).padding(.vertical, 4)
       .background(signal.opacity(0.09), in: Capsule())
-      .accessibilityLabel("Session, \(studio.phase.label)")
+      .accessibilityLabel(
+        studio.practice == nil ? "Session, \(studio.phase.label)" : "Voice check, disconnected")
       Spacer(minLength: 6)
       if studio.practice != nil {
-        Text("\(studio.practiceSeconds)s left")
+        Text(studio.readiness == nil ? "\(studio.practiceSeconds)s left" : "Mic off")
           .monospacedDigit().foregroundStyle(subdued)
-          .accessibilityLabel("\(studio.practiceSeconds) seconds left in voice check")
+          .accessibilityLabel(
+            studio.readiness == nil
+              ? "\(studio.practiceSeconds) seconds left in voice check" : "Microphone off")
         Button("End check") { studio.endPractice() }
           .buttonStyle(ActionButton(tint: .coral))
           .keyboardShortcut(.cancelAction)
+          .accessibilityIdentifier("voice.cancel")
       } else if studio.ready {
         Text("\(studio.remaining) left · \(studio.timeLeft)")
           .font(.system(size: font - 1, design: .monospaced))
@@ -147,6 +153,7 @@ struct Bar: View {
             studio.showingOptions ? "Done" : "Settings",
             systemImage: studio.showingOptions ? "checkmark" : "slider.horizontal.3")
         }.buttonStyle(ActionButton(compact: true)).disabled(studio.connecting)
+          .accessibilityIdentifier(studio.showingOptions ? "settings.close" : "settings.open")
         Button {
           NSApp.terminate(nil)
         } label: {
@@ -168,7 +175,9 @@ struct Bar: View {
         }.buttonStyle(ActionButton(compact: true))
           .keyboardShortcut("m", modifiers: [.command, .shift])
           .disabled(studio.openingExample)
-          .accessibilityHint("Use only the microphone and on-device speech for 90 seconds.")
+          .accessibilityIdentifier("voice.preview")
+          .accessibilityHint(
+            "Preview five phrases and check permissions. The microphone stays off.")
         Text("Rehearse stop and resume without sharing a window.")
           .foregroundStyle(subdued).fixedSize(horizontal: false, vertical: true)
       }
@@ -189,10 +198,12 @@ struct Bar: View {
               : "Allow Screen Recording",
             systemImage: "macwindow")
         }.buttonStyle(ActionButton()).disabled(studio.openingExample)
+          .accessibilityIdentifier(studio.screenAccess ? "windows.list" : "permission.screen")
         if !studio.readAccess {
           Button(action: studio.inspectPermission) {
             Label("Allow Accessibility", systemImage: "accessibility")
           }.buttonStyle(ActionButton())
+            .accessibilityIdentifier("permission.access")
         }
       }
       if let issue = studio.setupProblem {
@@ -253,6 +264,8 @@ struct Bar: View {
           Button(action: studio.connect) {
             Text(studio.sliders || studio.plainText ? "Connect with control" : "Connect to teach")
           }.buttonStyle(ActionButton(tint: .sea)).disabled(!studio.canStart)
+            .accessibilityIdentifier(
+              studio.sliders || studio.plainText ? "connect.control" : "connect.teach")
         }
       }
     }
@@ -416,6 +429,7 @@ struct Bar: View {
         .buttonStyle(ActionButton(compact: true))
         .keyboardShortcut("t", modifiers: [.command, .shift])
         .accessibilityHint("Explain controls one by one without making changes.")
+        .accessibilityIdentifier("tour.start")
         if window.bundle == "org.tandem.computeruse.cove" {
           example("Find saturation", draft: "Show me saturation")
           example(
@@ -486,6 +500,7 @@ struct Bar: View {
         if studio.phase == .paused {
           Button("Resume", action: studio.resume).buttonStyle(ActionButton(tint: .honey))
             .keyboardShortcut("r", modifiers: [.command, .shift])
+            .accessibilityIdentifier("session.resume")
         } else if studio.adjusting {
           Button("There", action: studio.settle).buttonStyle(ActionButton(tint: .honey))
             .keyboardShortcut(.return, modifiers: .command)
@@ -581,6 +596,7 @@ struct Bar: View {
       } label: {
         Label("Disconnect", systemImage: "power")
       }.keyboardShortcut("d", modifiers: [.command, .shift])
+        .accessibilityIdentifier("session.disconnect")
       if !studio.dockTop { stopButton }
     }.buttonStyle(ActionButton(compact: true))
   }
@@ -682,7 +698,12 @@ struct Bar: View {
   private var middle: some View {
     VStack(alignment: .leading, spacing: 12) {
       if let check = studio.practice {
-        voiceCheck(check)
+        if let access = studio.readiness {
+          VoicePreview(
+            studio: studio, check: check, access: previewAccess ?? access, strong: strong)
+        } else {
+          voiceCheck(check)
+        }
       } else if studio.connecting {
         confirm
       } else if studio.showingOptions && studio.review == nil {

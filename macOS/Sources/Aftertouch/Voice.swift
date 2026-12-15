@@ -139,6 +139,24 @@ private final class Feed: @unchecked Sendable {
   private var interval = ""
   private var monitor: Task<Void, Never>?
 
+  static func permissions() -> VoiceReadiness {
+    let speech: VoiceReadiness.Access
+    switch SFSpeechRecognizer.authorizationStatus() {
+    case .authorized: speech = .allowed
+    case .notDetermined: speech = .firstUse
+    case .denied: speech = .denied
+    default: speech = .restricted
+    }
+    let mic: VoiceReadiness.Access
+    switch AVCaptureDevice.authorizationStatus(for: .audio) {
+    case .authorized: mic = .allowed
+    case .notDetermined: mic = .firstUse
+    case .denied: mic = .denied
+    default: mic = .restricted
+    }
+    return VoiceReadiness(speech: speech, microphone: mic)
+  }
+
   func start(_ gate: Interlock) async throws {
     stop()
     let expected = generation

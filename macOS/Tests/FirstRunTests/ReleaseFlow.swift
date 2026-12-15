@@ -1,0 +1,142 @@
+import AppKit
+import ApplicationServices
+import BarCore
+import XCTest
+
+@testable import Aftertouch
+
+/// Closed list of button presses in our own freshly launched app. No
+/// global input, grant prompts, model calls, edits, or microphone activation.
+private enum ReleaseButton: String {
+  case preview = "voice.preview"
+  case end = "voice.cancel"
+  case options = "settings.open"
+  case sample = "model.sample.local"
+  case close = "settings.close"
+  case picture = "picture.open"
+  case teach = "connect.teach"
+  case tour = "tour.start"
+  case next = "tour.next.1"
+  case stop = "session.stop"
+  case resume = "session.resume"
+  case disconnect = "session.disconnect"
+}
+
+@MainActor private struct ReleasePanel {
+  let app: NSRunningApplication
+
+  func owned(_ node: AXUIElement) -> Bool {
+    var pid: pid_t = 0
+    return !app.isTerminated && AXUIElementGetPid(node, &pid) == .success
+      && pid == app.processIdentifier
+  }
+
+  func view() -> [String: AXUIElement] {
+    guard !app.isTerminated else { return [:] }
+    let root = AXUIElementCreateApplication(app.processIdentifier)
+    guard var stack = try? Inspection.attribute(root, "AXWindows", [AXUIElement].self)
+    else { return [:] }
+    var result = [String: AXUIElement]()
+    var count = 0
+    while let node = stack.popLast() {
+      count += 1
+      guard count < 300, owned(node) else { return [:] }
+      if let name = try? Inspection.attribute(node, "AXIdentifier", String.self),
+        !name.isEmpty
+      {
+        // Controls have to be unambiguous even during window transitions.
+        if ReleaseButton(rawValue: name) != nil && result[name] != nil { return [:] }
+        result[name] = node
+      }
+      if let children = try? Inspection.attribute(node, "AXChildren", [AXUIElement].self) {
+        stack.append(contentsOf: children)
+      }
+    }
+    return result
+  }
+
+  func button(_ action: ReleaseButton) -> AXUIElement? {
+    guard let node = view()[action.rawValue], owned(node),
+      (try? Inspection.attribute(node, "AXRole", String.self)) == "AXButton",
+      (try? Inspection.attribute(node, "AXEnabled", Bool.self)) == true
+    else { return nil }
+    return node
+  }
+}
+
+extension FirstRunTests {
+  @MainActor func checkReleaseFlow(_ launched: NSRunningApplication, app: URL) async throws {
+    guard AXIsProcessTrusted() else {
+      print("Mac check | no existing Accessibility grant for the release UI test")
+      return
+    }
+    let ui = ReleasePanel(app: launched)
+    @MainActor func press(_ action: ReleaseButton, line: UInt = #line) async throws {
+      var match: AXUIElement?
+      try await until(line: line) {
+        match = ui.button(action)
+        return match != nil
+      }
+      guard let node = match, ui.owned(node),
+        AXUIElementPerformAction(node, kAXPressAction as CFString) == .success
+      else { throw FlowError.refused }
+      print("Mac check | release button \(action.rawValue)")
+    }
+
+    try await press(.preview)
+    try await until {
+      let view = ui.view()
+      return view["voice.listen"] != nil || view["voice.recheck"] != nil
+    }
+    try await press(.end)
+    try await press(.options)
+    try await press(.sample)
+    try await until {
+      guard let label = ui.view()["model.result"],
+        let answer = try? Inspection.attribute(label, "AXValue", String.self)
+      else { return false }
+      return answer.hasPrefix("Found Saturation")
+    }
+    try await press(.close)
+    let cove = "org.tandem.computeruse.cove"
+    let source = app.appendingPathComponent("Contents/Helpers/Cove.app").resolvingSymlinksInPath()
+    let prior = NSRunningApplication.runningApplications(withBundleIdentifier: cove)
+    var editor: NSRunningApplication?
+    defer { if let editor, !editor.isTerminated { editor.terminate() } }
+    try await press(.picture)
+    try await until {
+      let candidates = NSRunningApplication.runningApplications(withBundleIdentifier: cove).filter {
+        other in
+        other.isFinishedLaunching && !other.isTerminated
+          && other.bundleURL?.resolvingSymlinksInPath().path == source.path
+          && !prior.contains(where: { $0.processIdentifier == other.processIdentifier })
+      }
+      guard candidates.count == 1 else { return false }
+      editor = candidates.first
+      return true
+    }
+    let view = ui.view()
+    if view["permission.screen"] != nil || view["permission.access"] != nil {
+      print("Mac check | release stopped at a permission boundary without prompting")
+      XCTAssertNil(ui.button(.teach))
+      return
+    }
+    try await press(.teach)
+    try await press(.tour)
+    try await press(.next)
+    try await until { ui.view()["tour.next.2"] != nil }
+    XCTAssertNil(ui.view()["guide.apply"])
+    try await press(.stop)
+    try await press(.resume)
+    try await until {
+      let view = ui.view()
+      return view["session.resume"] == nil && view["session.stop"] != nil
+        && view["tour.next.2"] == nil
+    }
+    try await press(.disconnect)
+    try await until { ui.button(.preview) != nil }
+    XCTAssertTrue(try XCTUnwrap(editor).terminate())
+    try await until { editor?.isTerminated == true }
+    print("Mac check | release picture, teaching tour, stop, resume and disconnect completed")
+  }
+}

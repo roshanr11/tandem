@@ -8,13 +8,16 @@ import XCTest
 /// Render just our SwiftUI hierarchy, offscreen. No capture APIs, permission
 /// prompts, real documents, live profile keys, connected runtime or recordings.
 final class PresentationTests: XCTestCase {
-  @MainActor private func render(_ studio: Studio, as name: String, to folder: URL) throws {
+  @MainActor private func render(
+    _ studio: Studio, as name: String, to folder: URL, access: VoiceReadiness? = nil
+  ) throws {
     let art = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
         "Art/Point-Reyes.png")
     let sample = try XCTUnwrap(NSImage(contentsOf: art))
     let host = NSHostingView(
-      rootView: Bar(studio: studio, sample: sample).environment(\.displayScale, 2))
+      rootView: Bar(studio: studio, sample: sample, previewAccess: access).environment(
+        \.displayScale, 2))
     let size = host.fittingSize
     XCTAssertEqual(size.width, studio.large ? 680 : 582, accuracy: 1)
     XCTAssertTrue((130...730).contains(size.height), "Keep essential controls on a laptop screen.")
@@ -28,9 +31,17 @@ final class PresentationTests: XCTestCase {
     window.contentView = host
     defer { window.close() }
     host.frame = frame
-    host.layer?.contentsScale = 2
     host.layoutSubtreeIfNeeded()
     host.display()
+    // The virtual display can be 1×. Rasterize the text sublayers at
+    // the same scale as the destination before caching our own view.
+    func prepare(_ layer: CALayer) {
+      layer.contentsScale = 2
+      layer.setNeedsDisplay()
+      for child in layer.sublayers ?? [] { prepare(child) }
+      layer.displayIfNeeded()
+    }
+    if let root = host.layer { prepare(root) }
     let image = try XCTUnwrap(
       NSBitmapImageRep(
         bitmapDataPlanes: nil, pixelsWide: Int(size.width.rounded(.up)) * 2,
@@ -66,7 +77,14 @@ final class PresentationTests: XCTestCase {
     try render(studio, as: "local-model", to: folder)
     studio.showingOptions = false
     studio.beginPractice()
-    try render(studio, as: "practice", to: folder)
+    try render(
+      studio, as: "practice", to: folder,
+      access: VoiceReadiness(speech: .firstUse, microphone: .firstUse))
+    studio.large = true
+    try render(
+      studio, as: "voice-denied", to: folder,
+      access: VoiceReadiness(speech: .allowed, microphone: .denied))
+    studio.large = false
     studio.endPractice()
 
     studio.phase = .teaching

@@ -86,6 +86,7 @@ struct Destination {
   @Published var enablingVoice = false
   @Published var voiceNotice: String?
   @Published private(set) var practice: VoiceCheck?
+  @Published private(set) var readiness: VoiceReadiness?
   @Published private(set) var practiceSeconds = 0
   @Published var showingOptions = false {
     didSet { if !showingOptions { cancelModelCheck() } }
@@ -784,13 +785,32 @@ struct Destination {
   // Never start a runtime or attach to an editor in this mode. Even the
   // acoustic veto points at a separate, disconnected interlock.
   func beginPractice() {
-    guard phase == .disconnected, !connecting, link == nil, practice == nil else { return }
+    guard phase == .disconnected, !connecting, !openingExample, !checkingModel,
+      link == nil, practice == nil, !microphone, !enablingVoice
+    else { return }
     choiceToken = UUID()
+    showingOptions = false
+    practice = VoiceCheck(handsFree: handsFree)
+    practiceSeconds = 0
+    readiness = Voice.permissions()
+    detail = "Mic off. No window or model connected."
+  }
+
+  func checkPracticeAccess() {
+    guard practice != nil, readiness != nil else { return }
+    readiness = Voice.permissions()
+  }
+
+  func listenForPractice() {
+    guard phase == .disconnected, !connecting, !checkingModel, link == nil,
+      practice != nil, readiness != nil, !microphone, !enablingVoice
+    else { return }
+    checkPracticeAccess()
+    guard readiness?.canAsk == true else { return }
+    readiness = nil
     let attempt = UUID()
     voiceToken = attempt
-    showingOptions = false
     enablingVoice = true
-    practice = VoiceCheck(handsFree: handsFree)
     practiceSeconds = 90
     detail = "Checking your microphone and on-device speech recognition…"
     let until = DispatchTime.now().uptimeNanoseconds + 90_000_000_000
@@ -831,6 +851,8 @@ struct Destination {
     microphone = false
     enablingVoice = false
     practice = nil
+    readiness = nil
+    practiceSeconds = 0
     level = 0
     detail = note + " Mic off."
     onAnnounce?(detail)
@@ -1254,6 +1276,8 @@ struct Destination {
     practiceTimer?.invalidate()
     practiceTimer = nil
     practice = nil
+    readiness = nil
+    practiceSeconds = 0
     lastSubmission?.cancel()
     lastSubmission = nil
     token = UUID()

@@ -43,6 +43,7 @@ struct GuidePanel: View {
           Button("Apply once") { studio.applyStep(step) }
             .buttonStyle(ActionButton(tint: .sea))
             .accessibilityLabel("Apply once, " + step.edit)
+            .accessibilityIdentifier("guide.apply")
             .help("Check this control again and apply only this edit.")
             .disabled(busy)
         }
@@ -65,6 +66,7 @@ struct GuidePanel: View {
             systemImage: step.last ? "checkmark" : "arrow.right"
           )
         }
+        .accessibilityIdentifier((step.tour ? "tour.next." : "guide.next.") + String(step.number))
         .accessibilityHint(
           step.last ? "Closes this guide." : "Continues without applying a change.")
       }.buttonStyle(ActionButton(compact: true)).disabled(busy)

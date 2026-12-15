@@ -46,8 +46,10 @@ struct ModelSettings: View {
           if let destination { reviewing = destination } else { studio.testModel() }
         }
         .buttonStyle(ActionButton(tint: .sea, compact: true))
+        .accessibilityIdentifier(profile == "offline" ? "model.sample.local" : "model.sample")
         .accessibilityHint("Test the model with sample sliders without connecting a window.")
         Text(studio.sampleResult ?? "Ask which slider makes colors pop. No desktop or voice data.")
+          .accessibilityIdentifier("model.result")
           .fixedSize(horizontal: false, vertical: true)
       }
     }

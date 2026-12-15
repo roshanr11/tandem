@@ -18,7 +18,10 @@ public struct VoiceCheck {
 
   public init(handsFree: Bool) { self.handsFree = handsFree }
 
-  public var phrase: String {
+  public var phrase: String { prompt(for: step) }
+  public var phrases: [String] { Step.allCases.map { prompt(for: $0) } }
+
+  private func prompt(for step: Step) -> String {
     switch step {
     case .address: return handsFree ? "Show me saturation" : "Tandem, show me saturation"
     case .there: return "Right there"
@@ -66,5 +69,41 @@ public struct VoiceCheck {
     guard matched, let next = Step(rawValue: step.rawValue + 1) else { return .repeatStep }
     step = next
     return .next
+  }
+}
+
+/// A read-only explanation of macOS permissions. It is never sufficient
+/// to start recording. The voice engine still requests each permission.
+public struct VoiceReadiness: Equatable {
+  public enum Access: String, Equatable, CaseIterable {
+    case allowed = "Allowed"
+    case firstUse = "Ask when you start"
+    case denied = "Off in System Settings"
+    case restricted = "Restricted on this Mac"
+
+    var available: Bool { self == .allowed || self == .firstUse }
+  }
+  public let speech: Access
+  public let microphone: Access
+
+  public init(speech: Access, microphone: Access) {
+    self.speech = speech
+    self.microphone = microphone
+  }
+
+  public var canAsk: Bool { speech.available && microphone.available }
+
+  public var note: String {
+    if speech == .restricted || microphone == .restricted {
+      return "Voice is restricted on this Mac. You can still use the keyboard."
+    }
+    if !canAsk {
+      let section = speech == .denied ? "Speech Recognition" : "Microphone"
+      return "Allow Tandem in System Settings → Privacy & Security → \(section), then check again."
+    }
+    if speech == .firstUse || microphone == .firstUse {
+      return "macOS will ask for any missing permissions. You can decline and keep typing."
+    }
+    return "The mic stays off until you choose Start listening."
   }
 }

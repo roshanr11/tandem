@@ -56,14 +56,22 @@ final class FirstRunTests: XCTestCase {
       "Mac preflight | screen \(studio.screenAccess) | accessibility \(studio.readAccess) | mic \(audio) | speech \(speech)"
     )
 
-    // Cancel synchronously before the recognition task can request access.
+    // Exercise the disconnected preview without requesting either permission.
     studio.beginPractice()
     XCTAssertNotNil(studio.practice)
+    XCTAssertEqual(studio.readiness, Voice.permissions())
+    XCTAssertFalse(studio.enablingVoice || studio.microphone)
+    XCTAssertEqual(studio.practiceSeconds, 0)
+    await Task.yield()
+    studio.checkPracticeAccess()
     XCTAssertTrue(studio.sharingScope.isEmpty)
     XCTAssertFalse(studio.canStart)
     studio.endPractice()
     await Task.yield()
     XCTAssertNil(studio.practice)
+    XCTAssertNil(studio.readiness)
+    XCTAssertEqual(speech, SFSpeechRecognizer.authorizationStatus() == .authorized)
+    XCTAssertEqual(audio, AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)
     XCTAssertFalse(studio.enablingVoice)
     XCTAssertFalse(studio.microphone)
     XCTAssertEqual(studio.phase, .disconnected)

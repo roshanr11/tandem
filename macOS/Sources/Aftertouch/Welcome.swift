@@ -33,6 +33,7 @@ struct Welcome: View {
           Label(studio.openingExample ? "Opening…" : "Try a picture", systemImage: "photo")
         }.buttonStyle(ActionButton(tint: .sea, compact: true))
           .disabled(studio.openingExample)
+          .accessibilityIdentifier("picture.open")
           .accessibilityHint("Opens the sample editor without connecting to a window.")
       }
       Spacer(minLength: 0)

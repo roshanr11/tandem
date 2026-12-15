@@ -6,7 +6,7 @@ import XCTest
 
 extension FirstRunTests {
   /// The app must launch to its disconnected panel without a permission prompt.
-  /// Inspect only ownership, dimensions and visibility of our fresh process.
+  /// Use only a fresh process and public practice data on a disposable Mac.
   @MainActor func testBundledAppOpensWithoutASelectedWindow() async throws {
     let env = ProcessInfo.processInfo.environment
     guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
@@ -27,6 +27,7 @@ extension FirstRunTests {
     config.promptsUserIfNeeded = false
     let launched = try await NSWorkspace.shared.openApplication(at: path, configuration: config)
     guard launched.bundleIdentifier == id,
+      launched.bundleURL?.resolvingSymlinksInPath().path == path.resolvingSymlinksInPath().path,
       !prior.contains(where: { $0.processIdentifier == launched.processIdentifier })
     else { throw FlowError.refused }
     defer { if !launched.isTerminated { launched.terminate() } }
@@ -53,6 +54,7 @@ extension FirstRunTests {
       }
     }
     print("Mac check | bundled Tandem launched with a visible control bar")
+    try await checkReleaseFlow(launched, app: path)
     XCTAssertTrue(launched.terminate())
     try await until { launched.isTerminated }
   }
