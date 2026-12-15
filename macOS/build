@@ -13,6 +13,7 @@ swift build --package-path macOS --configuration release --product Tandem
 swift build --package-path macOS --configuration release --product Cove
 bin="$(swift build --package-path macOS --configuration release --show-bin-path)"
 app="$PWD/macOS/.build/Tandem.app"
+export TANDEM_HOST_APP="$app"
 mkdir -p "$app/Contents/"{MacOS,Resources/Profiles}
 export TANDEM_COVE_APP="$app/Contents/Helpers/Cove.app"
 mkdir -p "$TANDEM_COVE_APP/Contents/"{MacOS,Resources}

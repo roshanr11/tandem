@@ -91,7 +91,6 @@ extension FirstRunTests {
     print("Mac check | found three named sliders, before any window image")
     let beforeCapture = try inspector.inspect()
     let startup = try XCTUnwrap(beforeCapture.fields.first { $0.name == "Warmth" })
-    visibility(choice, startup, window: beforeCapture.window)
     let primary = try XCTUnwrap(NSScreen.screens.first)
     let r = startup.rect
     let cover = NSPanel(
@@ -114,12 +113,12 @@ extension FirstRunTests {
     cover.orderOut(nil)
     try await Task.sleep(for: .milliseconds(200))
     print("Mac check | refused control under a real overlapping panel")
-    do {
-      try choice.requireVisible(
-        startup.rect, ink: nil, dock: choice.dockSurface, bound: beforeCapture.window)
-      print("Mac check | uncovered before capture")
-    } catch {
-      print("Mac check | obscured before capture")
+    try choice.requireVisible(
+      startup.rect, ink: nil, dock: choice.dockSurface, bound: beforeCapture.window)
+    let panels = Panels(studio)
+    defer {
+      panels.clear()
+      panels.window.orderOut(nil)
     }
     studio.choices = [choice]
     studio.selected = choice.id
@@ -127,22 +126,9 @@ extension FirstRunTests {
     studio.connect()
     try await until { studio.ready && !studio.teaching }
     print("Mac check | connected Cove with only slider permission")
-    defer {
-      report(studio)
-      if let reading = try? sliders() {
-        print(
-          "Mac check | first edit visible \(reading["Warmth"] == 1) | no edits \(reading == initial)"
-        )
-      }
-    }
-    let one = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
-    do {
-      try choice.requireVisible(
-        one.rect, ink: nil, dock: choice.dockSurface, bound: beforeCapture.window)
-      print("Mac check | first slider fully visible")
-    } catch {
-      visibility(choice, one, window: beforeCapture.window)
-    }
+    defer { report(studio) }
+    panels.show(focus: false)
+    try await until { panels.window.isVisible && panels.window.frame.height > 120 }
     func ask(_ command: String) {
       studio.editDraft(command)
       studio.typeCommand()
@@ -153,7 +139,8 @@ extension FirstRunTests {
     XCTAssertEqual(first.edit, "Warmth  0 → 1")
     XCTAssertTrue(try sliders() == initial)
     print("Mac check | guide displayed without changing the editor")
-    report(studio)
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertTrue(editor.isActive)
     studio.applyStep(first)
     print("Mac check | first step submitted \(studio.guide == nil)")
     try await until { studio.guide?.applied == true }
@@ -162,6 +149,8 @@ extension FirstRunTests {
     try await until { studio.guide?.number == 2 && studio.phase == .ready }
     let second = try XCTUnwrap(studio.guide)
     XCTAssertEqual(second.edit, "Saturation  0 → 1")
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertTrue(editor.isActive)
     studio.applyStep(second)
     try await until { studio.guide?.applied == true }
     let both = try sliders()
