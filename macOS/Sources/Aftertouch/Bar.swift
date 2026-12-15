@@ -4,17 +4,18 @@ import SwiftUI
 
 struct Prism: View {
   var body: some View {
-    Canvas { context, size in
-      let w = size.width
-      for (i, color) in [Color.honey, Color.coral, Color.sea].enumerated() {
-        var line = Path()
-        let x = CGFloat(i) * w * 0.235 + w * 0.24
-        let y = [0.50, 0.20, 0.34][i] * w
-        line.move(to: CGPoint(x: x - 0.060 * w, y: y + 0.35 * w))
-        line.addLine(to: CGPoint(x: x + 0.060 * w, y: y))
-        context.stroke(
-          line, with: .color(color), style: StrokeStyle(lineWidth: 0.145 * w, lineCap: .round))
-      }
+    // Native capsule layers suffice for a static mark. Avoid an offscreen
+    // Metal canvas on Intel systems without a usable GPU.
+    ZStack {
+      Capsule().fill(Color.honey)
+        .frame(width: 4, height: 14)
+        .rotationEffect(.degrees(19)).offset(x: -6.5, y: 4)
+      Capsule().fill(Color.coral)
+        .frame(width: 4, height: 14)
+        .rotationEffect(.degrees(19)).offset(y: -4)
+      Capsule().fill(Color.sea)
+        .frame(width: 4, height: 14)
+        .rotationEffect(.degrees(19)).offset(x: 6.5, y: 0)
     }
     .frame(width: 27, height: 27)
     .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
@@ -725,8 +726,12 @@ struct Bar: View {
   /// The real panel supplies the visible height of its current display.
   /// Measure the unconstrained column, never the scroll view's default
   /// preferred size. Stop and Disconnect stay outside the scrolling region.
+  private var tight: Bool { (studio.panelHeight ?? 800) < 270 }
+  private var inset: CGFloat { tight ? 10 : 17 }
+  private var gap: CGFloat { tight ? 8 : 12 }
+
   private var contents: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: gap) {
       header
         .onGeometryChange(for: CGFloat.self) {
           $0.size.height.rounded(.up)
@@ -734,7 +739,7 @@ struct Bar: View {
           headerHeight = $0
         }
       if let limit = studio.panelHeight {
-        let fixed = 34 + 12 + headerHeight + (studio.ready ? 12 + footerHeight : 0)
+        let fixed = 2 * inset + gap + headerHeight + (studio.ready ? gap + footerHeight : 0)
         let room = max(48, (limit - fixed).rounded(.down))
         ScrollView(.vertical) {
           middle
@@ -767,7 +772,7 @@ struct Bar: View {
       .font(.system(size: font))
       .foregroundStyle(.white)
       .tint(Color.sea)
-      .padding(17)
+      .padding(.horizontal, 17).padding(.vertical, inset)
       .frame(width: studio.large ? 680 : 582, alignment: .leading)
       .fixedSize(horizontal: false, vertical: true)
       .background(

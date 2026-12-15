@@ -24,8 +24,12 @@ jobs:
       - run: ./scripts/offline ./demo
       - run: ./scripts/offline ./scripts/isolated python -m lab.ordinary
   macos:
-    runs-on: macos-15-intel
-    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,7 +47,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'push'
         with:
-          name: Tandem-views
+          name: Tandem-views-${{ matrix.os }}
           path: ${{ runner.temp }}/tandem-ui/*.png
           if-no-files-found: ignore
           retention-days: 2

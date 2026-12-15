@@ -44,6 +44,28 @@ final class BarPlacementTests: XCTestCase {
     XCTAssertEqual(flipped.maxY, work.maxY)
   }
 
+  func testFitBesideDocumentAndKeepStopVisible() throws {
+    // The hosted TextEdit layout left a 227-point strip next to the
+    // field, too little room for the 263-point regular connected bar.
+    for top in [false, true] {
+      for strip in [166.0, 172.5, 227.0, 283.0] {
+        let target = CGRect(
+          x: work.minX + 287, y: top ? work.minY : work.minY + strip,
+          width: work.width - 390, height: work.height - strip)
+        let room = try XCTUnwrap(BarPlacement.clearHeight(beside: target, width: 582, work: work))
+        XCTAssertEqual(room, strip.rounded(.down))
+        let initial = CGRect(x: work.midX - 291, y: work.midY - 50, width: 582, height: room)
+        let clear = try XCTUnwrap(BarPlacement.avoiding(target, panel: initial, work: work))
+        XCTAssertTrue(clear.intersection(target).isEmpty)
+        XCTAssertTrue(work.contains(clear))
+      }
+    }
+    let left = CGRect(x: work.minX, y: work.minY, width: work.width - 582, height: work.height)
+    XCTAssertEqual(BarPlacement.clearHeight(beside: left, width: 582, work: work), work.height)
+    XCTAssertNil(BarPlacement.clearHeight(beside: left, width: 680, work: work))
+    XCTAssertNil(BarPlacement.clearHeight(beside: work, width: 582, work: work))
+  }
+
   func testSmallerDisplayCanRecoverAWindowMovedOffscreen() {
     let result = BarPlacement.fit(
       size: CGSize(width: 680, height: 810),

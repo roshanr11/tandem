@@ -20,6 +20,19 @@ public enum BarPlacement {
       width: w, height: h)
   }
 
+  /// Maximum available panel height without covering this target. When
+  /// neither a side nor a usable vertical strip fits, leave the controls
+  /// visible and let the host refuse any occluded operation.
+  public static func clearHeight(
+    beside target: CGRect, width: CGFloat, work: CGRect
+  ) -> CGFloat? {
+    if target.intersection(work).isEmpty { return work.height }
+    let horizontal = max(target.minX - work.minX, work.maxX - target.maxX)
+    if horizontal >= width.rounded(.up) { return work.height }
+    let vertical = max(target.minY - work.minY, work.maxY - target.maxY).rounded(.down)
+    return vertical >= 166 ? vertical : nil
+  }
+
   /// Move only if the user will see the whole control in the new position.
   /// Prefer the smallest displacement on the same edge. A separate check
   /// at the native input boundary still requires actual visibility.

@@ -151,21 +151,24 @@ struct Grab: NSViewRepresentable {
       return
     }
     let work = screen.visibleFrame.insetBy(dx: 12, dy: 12)
-    let limit = min(work.height, heightLimit ?? work.height)
-    if studio.panelHeight != limit { studio.panelHeight = limit }
+    var limit = min(work.height, heightLimit ?? work.height)
     var box = BarPlacement.fit(
       size: size, previous: initialized ? window.frame : nil, work: work, top: studio.dockTop)
     initialized = true
     // A direct text command need not produce a teaching marker. Prefer
     // a clear strip beside the document while the bar is still settling.
     var avoid = markedControl
-    if avoid == nil, studio.ready, studio.plainText,
+    if studio.ready, studio.plainText,
       let choice = studio.sharingScope.first(where: { $0.id == studio.currentWindow })
     {
       let rect = choice.bounds
       let top = Self.cocoa(rect.origin)
       avoid = CGRect(x: top.x, y: top.y - rect.height, width: rect.width, height: rect.height)
     }
+    if let avoid, let room = BarPlacement.clearHeight(beside: avoid, width: box.width, work: work) {
+      limit = min(limit, room)
+    }
+    if studio.panelHeight != limit { studio.panelHeight = limit }
     if let mark = avoid, let next = BarPlacement.avoiding(mark, panel: box, work: work) {
       box = next
       if next.minY == work.minY || next.maxY == work.maxY {
@@ -206,6 +209,7 @@ struct Grab: NSViewRepresentable {
   }
 
   func clear() {
+    if markedControl != nil { scheduleSize() }
     markedControl = nil
     inkWindow?.orderOut(nil)
     inkWindow = nil

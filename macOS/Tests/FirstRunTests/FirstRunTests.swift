@@ -192,6 +192,9 @@ final class FirstRunTests: XCTestCase {
     print(
       "Mac check | TextEdit overlap \(!area.intersection(panel.window.frame).isEmpty) | room \(Int(widest)) x or \(Int(tallest)) y | bar \(Int(panel.window.frame.height)) tall"
     )
+    XCTAssertTrue(panel.window.isVisible)
+    XCTAssertTrue(area.intersection(panel.window.frame).isEmpty)
+    XCTAssertTrue(work.contains(panel.window.frame))
     if field.caret != "Field notes".count {
       studio.editDraft("Go to end")
       print("Mac check | caret command accepted by composer \(studio.draft.canSubmit)")
