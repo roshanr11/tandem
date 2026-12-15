@@ -875,6 +875,9 @@ struct Bar: View {
             .onGeometryChange(for: CGFloat.self) {
               $0.size.height.rounded(.up)
             } action: {
+              #if DEBUG
+                studio.viewportMeasurements += 1
+              #endif
               middleHeight = $0
             }
         }

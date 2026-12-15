@@ -112,7 +112,9 @@ extension FirstRunTests {
       print("Mac check | lesson elapsed \(began.duration(to: .now))")
       report(studio)
       #if DEBUG
-        print("Mac check | layouts \(panels.layoutCount) | longest \(panels.longestLayout)")
+        print(
+          "Mac check | layouts \(panels.layoutCount) | longest \(panels.longestLayout) | height measurements \(studio.viewportMeasurements) | track updates \(studio.trackUpdates)"
+        )
         print(
           "Mac check | preview \(lesson.previewCheck.rawValue) | offer \(studio.guide?.picture != nil) | retirement \(studio.retirement.rawValue) | draft \(studio.draft.active) | revision \(lesson.revision)"
         )

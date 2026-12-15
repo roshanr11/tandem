@@ -24,24 +24,45 @@ struct PictureSlider: NSViewRepresentable {
   }
 
   func updateNSView(_ track: PictureTrack, context: Context) {
-    track.parameter = key
+    #if DEBUG
+      studio.trackUpdates += 1
+    #endif
     track.studio = studio
     track.lesson = lesson
-    track.minValue = -Double(key.limit)
-    track.maxValue = Double(key.limit)
-    track.integerValue = lesson.value(key)
-    track.trackFillColor = NSColor(tint)
-    track.setAccessibilityIdentifier(key.id)
-    track.setAccessibilityLabel(key.rawValue)
-    track.setAccessibilityHelp(
-      highlighted ? "Highlighted by Tandem." : "Adjust the practice picture.")
+    track.refresh(key, value: lesson.value(key), tint: tint, highlighted: highlighted)
   }
 }
 
 @MainActor final class PictureTrack: NSSlider {
   weak var studio: Studio?
   weak var lesson: PictureLesson?
-  var parameter = PictureControl.saturation
+  private(set) var parameter = PictureControl.saturation
+  private var configured = false
+  private var currentTint: Color?
+  private var currentHighlight: Bool?
+
+  /// The bar updates its budget clock and status even while a slider
+  /// sits still. Avoid rewriting AppKit values and accessibility metadata
+  /// when only another part of the SwiftUI view has changed.
+  func refresh(_ key: PictureControl, value: Int, tint: Color, highlighted: Bool) {
+    if !configured || parameter != key {
+      parameter = key
+      minValue = -Double(key.limit)
+      maxValue = Double(key.limit)
+      setAccessibilityIdentifier(key.id)
+      setAccessibilityLabel(key.rawValue)
+      configured = true
+    }
+    if doubleValue != Double(value) { integerValue = value }
+    if currentTint != tint {
+      trackFillColor = NSColor(tint)
+      currentTint = tint
+    }
+    if currentHighlight != highlighted {
+      setAccessibilityHelp(highlighted ? "Highlighted by Tandem." : "Adjust the practice picture.")
+      currentHighlight = highlighted
+    }
+  }
 
   private func takeOver() -> PictureLesson? {
     guard isEnabled, let studio, studio.ready, let lesson, studio.lesson === lesson else {

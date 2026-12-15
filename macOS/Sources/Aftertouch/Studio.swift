@@ -216,6 +216,8 @@ private final class SessionActivity {
     private(set) var lateObservations = 0
     private(set) var longestDelivery = Duration.zero
     private(set) var longestHandler = Duration.zero
+    var viewportMeasurements = 0
+    var trackUpdates = 0
     var reportingActivity: Bool { activity != nil }
     private(set) var slowestAgeMS = 0
     private(set) var verifiedPosts = 0
@@ -909,7 +911,9 @@ private final class SessionActivity {
           if status == "held" {
             // Only a fixed category can reach the test report.
             switch text {
-            case "No recent frame": progress = .noFrame
+            case "No recent frame",
+              "I couldn't get a current view. Check the window before giving another instruction.":
+              progress = .noFrame
             case "The window is updating slowly. Check the result before continuing.":
               progress = .slowPreflight
             case "Wait for a fresh window image": progress = .missingFence

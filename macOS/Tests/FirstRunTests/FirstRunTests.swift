@@ -3,6 +3,7 @@ import AppKit
 import ApplicationServices
 import BarCore
 import CoreGraphics
+import Darwin
 import Speech
 import XCTest
 
@@ -16,10 +17,16 @@ final class FirstRunTests: XCTestCase {
   // could itself change scheduling on a background Mac test process.
   @MainActor @nonobjc func waitForUI(for duration: Duration, line: UInt = #line) async throws {
     let started = ContinuousClock.now
+    let mainCPU = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+    let appCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
     try await Task.sleep(for: duration)
     let extra = started.duration(to: .now) - duration
     if extra > .milliseconds(500) {
-      print("Mac check | UI wake late by \(extra) at test line \(line)")
+      let mainMS = (clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) &- mainCPU) / 1_000_000
+      let appMS = (clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) &- appCPU) / 1_000_000
+      print(
+        "Mac check | UI wake late by \(extra) at test line \(line) | main CPU ms \(mainMS) | process CPU ms \(appMS)"
+      )
     }
   }
 

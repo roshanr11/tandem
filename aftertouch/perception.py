@@ -12,6 +12,8 @@ from .gate import Host
 from .timing import MS, SECOND, Clock, Timeline, Trace
 from .types import CaptureDeadline, Frame, Mark, Refused, SupersededFrame, Surface
 
+READ_TIMEOUT_MS = 1200
+
 
 class NoRecentFrame(Refused):
     """Scoped observations did not meet the freshness budget in time."""
@@ -181,7 +183,7 @@ class Observer:
                 await asyncio.wait_for(self._request.wait(), delay)
 
     async def fresh(
-        self, *, after_ns: int = -1, max_age_ms: int = 140, timeout: float = 1.2
+        self, *, after_ns: int = -1, max_age_ms: int = 140, timeout: float = READ_TIMEOUT_MS / 1000
     ) -> Frame:
         try:
             async with asyncio.timeout(timeout):
@@ -207,7 +209,9 @@ class Observer:
                         self.wake()
                         await event.wait()
         except TimeoutError as err:
-            raise NoRecentFrame("No recent frame") from err
+            raise NoRecentFrame(
+                "I couldn't get a current view. Check the window before giving another instruction."
+            ) from err
 
     async def watch(self, first: Frame, changed: Callable[[Frame], bool]) -> Frame:
         """Wait for a relevant change without driving additional captures."""

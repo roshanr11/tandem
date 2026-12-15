@@ -26,7 +26,7 @@ from .executor import (
 from .gate import Gate, Kind, Stroke, Ticket
 from .history import recap
 from .labels import Series
-from .perception import Desktop, Observer
+from .perception import READ_TIMEOUT_MS, Desktop, Observer
 from .pointer import PointerModel, capture_size
 from .pointing import Reference, bind
 from .policy import (
@@ -1875,7 +1875,14 @@ class Session:
             )
 
     async def _apply(
-        self, ticket: Ticket, observed: Frame, p: Proposal, reference: Reference | None = None
+        self,
+        ticket: Ticket,
+        observed: Frame,
+        p: Proposal,
+        reference: Reference | None = None,
+        *,
+        read_start_ns: int,
+        observed_scene: int,
     ):
         self.actions._check(ticket)
         if reference and not reference.agrees(p):
@@ -1890,7 +1897,37 @@ class Session:
         # The latest in-flight capture might precede a change made while
         # the planner was working. Require both controls and pixels to be
         # observed after the answer. Dispatch has its own final checks.
-        latest = await self._question_read(self.clock.now())
+        now = self.clock.now()
+        # Only a direct, stationary native slider may use the unspent
+        # part of its first observation wait. Include planning in the
+        # shared allowance. Never borrow time from preflight or verification.
+        remaining = min(read_start_ns + 2 * READ_TIMEOUT_MS * MS, ticket.expires_ns) - now
+        if (
+            remaining > READ_TIMEOUT_MS * MS
+            and observed.mode == "mac"
+            and getattr(self.desktop, "native", False)
+            and self.settings.route == Route.AX
+            and not self.teaching
+            and self.gate.enabled
+            and p.op == Op.ADJUST
+            and not p.continuous
+            and not reference
+        ):
+            latest = await self.obs.fresh(after_ns=now, timeout=remaining / SECOND)
+            self.actions._check(ticket)
+            elapsed = self.clock.now() - now
+            if elapsed > READ_TIMEOUT_MS * MS:
+                # Reject even a change that reverted during the decision.
+                if (
+                    elapsed > remaining
+                    or observed_scene != self.timeline.scene
+                    or not latest.focused
+                    or self.gate.suspended
+                ):
+                    raise Refused("The view changed while waiting. Check the window first.")
+                self.trace.add("shared_read", ticket.epoch, frame=latest.seq)
+        else:
+            latest = await self._question_read(now)
         self.actions._check(ticket)
         if p.op == Op.OBSERVE:
             names = ", ".join(c.name for c in latest.controls if c.name)[:240]
@@ -2693,10 +2730,12 @@ class Session:
             )
             # Tours describe a current value or location. Both readings
             # must postdate the request, including a manual check again.
+            read_start_ns = self.clock.now()
             if guide and guide.tour:
-                frame = await self._question_read(self.clock.now(), tour=True)
+                frame = await self._question_read(read_start_ns, tour=True)
             else:
                 frame = await self._question_read()
+            observed_scene = self.timeline.scene
             self.actions._check(ticket)
             if guide and guide.tour:
                 if _menu_id is not None and ticket.fence != options.fence:
@@ -2750,7 +2789,14 @@ class Session:
                             raise Refused("Please indicate one destination at a time")
                         result = await self._navigate(ticket, frame, proposal, progress)
                     else:
-                        result = await self._apply(ticket, frame, proposal, reference)
+                        result = await self._apply(
+                            ticket,
+                            frame,
+                            proposal,
+                            reference,
+                            read_start_ns=read_start_ns,
+                            observed_scene=observed_scene,
+                        )
         except asyncio.CancelledError:
             if self._active is actor:
                 self.gate.brake("cancelled")
