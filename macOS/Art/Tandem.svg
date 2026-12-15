@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Tandem</title>
+  <defs>
+    <linearGradient id="case" x2="0.25" y2="1">
+      <stop stop-color="#293E54"/>
+      <stop offset=".54" stop-color="#16283E"/>
+      <stop offset="1" stop-color="#0F1C2F"/>
+    </linearGradient>
+    <linearGradient id="bezel" x2="0" y2="1">
+      <stop stop-color="#72889A"/>
+      <stop offset=".38" stop-color="#293D50"/>
+      <stop offset="1" stop-color="#0A1421"/>
+    </linearGradient>
+    <filter id="drop" x="-.2" y="-.2" width="1.4" height="1.5">
+      <feGaussianBlur stdDeviation="19"/>
+    </filter>
+    <g id="lines" fill="none" stroke-linecap="round" stroke-width="112">
+      <path d="M284 756 371 502" stroke="#FFD27D"/>
+      <path d="M468 523 555 269" stroke="#FF8775"/>
+      <path d="M652 631 739 377" stroke="#8AE3CF"/>
+    </g>
+    <path id="tile" d="M512 100C696 100 789 100 857 168C924 235 924 328 924 512C924 696 924 789 857 856C789 924 696 924 512 924C328 924 235 924 167 856C100 789 100 696 100 512C100 328 100 235 167 168C235 100 328 100 512 100Z"/>
+  </defs>
+  <use href="#tile" y="19" opacity=".35" filter="url(#drop)"/>
+  <use href="#tile" fill="url(#case)" stroke="url(#bezel)" stroke-width="5"/>
+  <path d="M284 772 371 518M468 539 555 285M652 647 739 393" stroke="#06121F" opacity=".75" stroke-width="114" stroke-linecap="round" filter="url(#drop)"/>
+  <use href="#lines"/>
+</svg>

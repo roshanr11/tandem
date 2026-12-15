@@ -166,6 +166,7 @@ final class FirstRunTests: XCTestCase {
     studio.typeCommand()
     try await until { shown }
     XCTAssertTrue(panel.window.isVisible)
+    XCTAssertGreaterThan(panel.window.frame.height, 205)
     XCTAssertTrue(editor.isActive)
     XCTAssertEqual(try Data(contentsOf: file), original)
     XCTAssertEqual(

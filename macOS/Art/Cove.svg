@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Cove</title>
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#714D77"/><stop offset=".29" stop-color="#DB6E6E"/>
+      <stop offset=".58" stop-color="#FFD78B"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#38978E"/><stop offset="1" stop-color="#13445A"/>
+    </linearGradient>
+    <filter id="drop" x="-.2" y="-.2" width="1.4" height="1.5"><feGaussianBlur stdDeviation="19"/></filter>
+    <path id="tile" d="M512 100C696 100 789 100 857 168C924 235 924 328 924 512C924 696 924 789 857 856C789 924 696 924 512 924C328 924 235 924 167 856C100 789 100 696 100 512C100 328 100 235 167 168C235 100 328 100 512 100Z"/>
+    <clipPath id="crop"><use href="#tile"/></clipPath>
+  </defs>
+  <use href="#tile" y="19" opacity=".35" filter="url(#drop)"/>
+  <g clip-path="url(#crop)">
+    <rect width="1024" height="1024" fill="url(#sunset)"/>
+    <circle cx="628" cy="444" r="216" fill="#FFE591" opacity=".26"/>
+    <circle cx="628" cy="444" r="174" fill="#FFF3BE"/>
+    <path d="M562 586 716 561 816 524 942 441V639H562Z" fill="#B9545B"/>
+    <path d="M607 585 763 570 923 507V638H617Z" fill="#563E60"/>
+    <path d="M56 581H965V984H56Z" fill="url(#water)"/>
+    <path d="M523 592H745L727 604 578 613 684 623 669 633 566 646 726 655 718 667 591 677 667 686 645 696 545 685 556 664 491 646Z" fill="#FFDB91"/>
+    <path d="M86 367 315 438 419 534 546 588 453 620H86Z" fill="#AB5353"/>
+    <path d="M109 431 287 481 390 548 599 601 420 653H103Z" fill="#5C405C"/>
+    <path d="M42 468 218 534 375 560 533 649 332 772H38Z" fill="#233950"/>
+    <path d="M58 560 258 629 316 686 567 761 380 853H58Z" fill="#102339"/>
+    <path d="M276 787C555 958 754 660 943 692" stroke="#95E7CE" stroke-linecap="round" stroke-width="51" fill="none"/>
+    <path d="M49 723C435 1008 715 694 979 750V949H49Z" fill="#173047"/>
+  </g>
+</svg>

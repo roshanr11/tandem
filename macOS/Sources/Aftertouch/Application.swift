@@ -82,7 +82,8 @@ struct Grab: NSViewRepresentable {
   init(_ studio: Studio) {
     self.studio = studio
     let panel = BarWindow(
-      contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+      contentRect: NSRect(x: 0, y: 0, width: 582, height: 200),
+      styleMask: [.borderless, .nonactivatingPanel],
       backing: .buffered, defer: false)
     window = panel
     panel.isFloatingPanel = true
@@ -100,7 +101,10 @@ struct Grab: NSViewRepresentable {
     panel.sharingType = .none
     host = NSHostingView(rootView: Bar(studio: studio))
     super.init()
-    host.sizingOptions = []
+    // Preserve SwiftUI's ideal size when measuring the panel. With no
+    // sizing options a hosting view in a borderless panel can report zero.
+    // Only our placement code decides where to put the window.
+    host.sizingOptions = [.intrinsicContentSize]
     panel.contentView = host
     panel.delegate = self
 
@@ -136,7 +140,7 @@ struct Grab: NSViewRepresentable {
   }
 
   private func resize() {
-    let size = host.fittingSize
+    let size = host.intrinsicContentSize
     guard size.width > 100, size.height > 40, let screen = window.screen ?? NSScreen.main else {
       return
     }
@@ -264,8 +268,21 @@ struct Grab: NSViewRepresentable {
     self.panels = panels
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     self.item = item
-    item.button?.image = NSImage(
-      systemSymbolName: "waveform.path", accessibilityDescription: "Tandem")
+    let mark = NSImage(size: NSSize(width: 20, height: 18), flipped: true) { _ in
+      let strokes = NSBezierPath()
+      for p in [CGPoint(x: 3, y: 15), CGPoint(x: 8.5, y: 10), CGPoint(x: 14, y: 12)] {
+        strokes.move(to: p)
+        strokes.line(to: CGPoint(x: p.x + 2.5, y: p.y - 7.5))
+      }
+      strokes.lineCapStyle = .round
+      strokes.lineWidth = 3
+      NSColor.black.setStroke()
+      strokes.stroke()
+      return true
+    }
+    mark.isTemplate = true
+    item.button?.image = mark
+    item.button?.toolTip = "Tandem"
     item.button?.setAccessibilityLabel("Tandem controls")
     let menu = NSMenu(title: "Tandem")
     for (name, action, key) in [

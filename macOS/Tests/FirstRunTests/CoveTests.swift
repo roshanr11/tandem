@@ -128,7 +128,13 @@ extension FirstRunTests {
     print("Mac check | connected Cove with only slider permission")
     defer { report(studio) }
     panels.show(focus: false)
-    try await until { panels.window.isVisible && panels.window.frame.height > 120 }
+    defer {
+      print(
+        "Mac check | Cove bar visible \(panels.window.isVisible) | height \(Int(panels.window.frame.height))"
+      )
+    }
+    try await until { panels.window.isVisible && panels.window.frame.height > 205 }
+    let teachingHeight = panels.window.frame.height
     func ask(_ command: String) {
       studio.editDraft(command)
       studio.typeCommand()
@@ -141,6 +147,8 @@ extension FirstRunTests {
     print("Mac check | guide displayed without changing the editor")
     try await Task.sleep(for: .milliseconds(300))
     XCTAssertTrue(editor.isActive)
+    XCTAssertGreaterThan(panels.window.frame.height, teachingHeight + 70)
+    print("Mac check | guide resized a visible panel")
     studio.applyStep(first)
     print("Mac check | first step submitted \(studio.guide == nil)")
     try await until { studio.guide?.applied == true }

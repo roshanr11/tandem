@@ -30,6 +30,12 @@ extension FirstRunTests {
       !prior.contains(where: { $0.processIdentifier == launched.processIdentifier })
     else { throw FlowError.refused }
     defer { if !launched.isTerminated { launched.terminate() } }
+    var matchedOwner = false
+    defer {
+      print(
+        "Mac check | finished launching \(launched.isFinishedLaunching) | process ended \(launched.isTerminated) | owned a visible window \(matchedOwner)"
+      )
+    }
     try await until {
       guard launched.isFinishedLaunching, !launched.isTerminated,
         let rows = CGWindowListCopyWindowInfo(
@@ -42,7 +48,8 @@ extension FirstRunTests {
           let bounds = row[kCGWindowBounds as String] as? NSDictionary,
           let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary)
         else { return false }
-        return frame.width >= 500 && frame.height >= 120
+        matchedOwner = true
+        return frame.width >= 550 && frame.height >= 230
       }
     }
     print("Mac check | bundled Tandem launched with a visible control bar")
