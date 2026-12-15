@@ -44,3 +44,49 @@ final class SampleOfferTests: XCTestCase {
     XCTAssertNil(SampleOffer(empty))
   }
 }
+
+extension SampleOfferTests {
+  func testLocalPictureAlternativesCanBeIllustratedWithoutIssuingAChoice() throws {
+    var sample = shown
+    sample["picture_frame"] = 18
+    sample["earlier"] = -2
+    let card = try XCTUnwrap(SampleOffer(sample))
+    for (index, value) in [-2, -1].enumerated() {
+      let option = card.options[index]
+      let comparison = try XCTUnwrap(card.preview(option))
+      XCTAssertEqual(comparison.control, .exposure)
+      XCTAssertEqual(comparison.frame, 18)
+      XCTAssertEqual(comparison.before, 0)
+      XCTAssertEqual(comparison.after, value)
+      XCTAssertEqual(Set(try XCTUnwrap(card.packet(option)).keys), ["type", "token", "choice"])
+    }
+    XCTAssertNil(card.preview(card.options[2]))
+    let plain = try XCTUnwrap(SampleOffer(shown))
+    XCTAssertNil(plain.preview(plain.options[1]))
+    XCTAssertNil(card.preview(plain.options[0]))
+  }
+
+  func testNoPictureComparisonWithInvalidOrOutOfRangeInputs() throws {
+    for value in [0, -1, true, 2.3, "10", Double.nan, Double(Int32.max) + 1] as [Any] {
+      var sample = shown
+      sample["picture_frame"] = value
+      XCTAssertNil(SampleOffer(sample))
+    }
+    for (key, value) in [
+      ("name", "Contrast"), ("earlier", -2.1), ("earlier", 4),
+      ("current", -4), ("earlier", 1_000_000),
+    ] as [(String, Any)] {
+      var sample = shown
+      sample["picture_frame"] = 8
+      sample[key] = value
+      let card = try XCTUnwrap(SampleOffer(sample))
+      XCTAssertNil(card.preview(card.options[0]))
+    }
+    var wide = shown
+    wide["name"] = "Warmth"
+    wide["picture_frame"] = 2
+    wide["earlier"] = 6
+    let card = try XCTUnwrap(SampleOffer(wide))
+    XCTAssertNil(card.preview(card.options[0]))
+  }
+}

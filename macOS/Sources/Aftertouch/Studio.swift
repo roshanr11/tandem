@@ -154,7 +154,11 @@ private final class SessionActivity {
   @Published private(set) var draft = Composition()
   @Published var transcript = ""
   @Published var currentWindow = ""
-  @Published private(set) var correction: SampleOffer?
+  @Published private(set) var correction: SampleOffer? {
+    didSet {
+      if oldValue != nil && oldValue != correction { lesson?.discardComparison() }
+    }
+  }
   @Published var adjusting = false
   @Published var availableControl = false
   @Published var held = false
@@ -1587,7 +1591,8 @@ private final class SessionActivity {
   func comparePicture(_ sample: PictureLesson.Comparison) {
     guard let lesson, ready, !teaching, !draft.active, review == nil,
       phase == .ready || phase == .listening,
-      guide?.picture == sample.proposal, let current = lesson.comparison, current.id == sample.id
+      sample.reading == nil, guide?.picture == sample.proposal, let current = lesson.comparison,
+      current.id == sample.id
     else { return }
     lesson.compare(current, gate: gate)
     announce(lesson.showingPreview ? "Preview only. No edit applied." : "Current picture.")
@@ -1788,6 +1793,23 @@ private final class SessionActivity {
     correction = nil
     link?.send(["type": "resume"])
   }
+  /// Inspect a past reading locally. This path cannot send a choice.
+  func previewReading(_ option: SampleOffer.Option, in offer: SampleOffer) {
+    guard let lesson, ready, !teaching, correction == offer, review == nil, guide == nil,
+      phase == .ready || phase == .listening, !draft.active, gate.active,
+      !gate.paused, !gate.isHeld, !gate.adjusting, let proposal = offer.preview(option)
+    else { return }
+    if lesson.showingPreview, lesson.comparison?.reading == option {
+      lesson.discardComparison()
+      announce("Current picture. \(offer.name) is \(proposal.before).")
+      return
+    }
+    lesson.prepareComparison(proposal, gate: gate, reading: option) { [weak self] in
+      self?.announce(
+        "Preview of \(offer.name) at \(option.value). The slider is still at \(proposal.before).")
+    }
+  }
+
   func choose(_ option: SampleOffer.Option, in offer: SampleOffer) {
     guard ready, !teaching, correction == offer, review == nil, guide == nil,
       phase == .ready || phase == .listening, !draft.active,

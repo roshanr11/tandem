@@ -870,12 +870,28 @@ class Session:
                     return await self.correct(automatic=True)
                 choices = offer.choices()
                 if choices:
+                    # The built-in picture can illustrate an alternative
+                    # only from a rendered observation of this exact stop.
+                    # An external editor receives no preview capability.
+                    picture = {}
+                    current = self.timeline.latest
+                    if (
+                        current is not None
+                        and current.mode == "panel"
+                        and getattr(self.desktop, "local_sliders", False)
+                        and current.focused
+                        and current.capture_fence == offer.fence
+                        and offer.matches(current)
+                    ):
+                        picture["picture_frame"] = current.seq
+                        text = f"{report.name} is at {report.settled:g}. Choose Keep to leave it there."
                     self._emit(
                         "sample_offer",
                         active=True,
                         token=offer.token,
                         name=report.name,
                         current=report.settled,
+                        **picture,
                         **choices,
                     )
                 else:

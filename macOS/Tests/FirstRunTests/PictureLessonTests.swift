@@ -338,12 +338,45 @@ extension FirstRunTests {
     try await waitForUI(for: .milliseconds(250))
     XCTAssertEqual(lesson.revision, settled)
     let readings = try example()
+    let heldValue = lesson.value(.saturation)
+    let heldImage = lesson.image
+    let remaining = studio.remaining
+    let reading = try XCTUnwrap(offer.preview(choice))
+    XCTAssertEqual(reading.before, heldValue)
+    XCTAssertEqual(reading.after, 2)
+    studio.previewReading(choice, in: offer)
+    try await until { lesson.showingPreview }
+    XCTAssertEqual(lesson.comparison?.reading, choice)
+    XCTAssertEqual(lesson.value(.saturation), heldValue)
+    XCTAssertEqual(lesson.revision, settled)
+    XCTAssertTrue(lesson.image === heldImage)
+    XCTAssertEqual(studio.correction, offer)
+    XCTAssertEqual(studio.remaining, remaining)
+    let shown = try XCTUnwrap(lesson.displayed.tiffRepresentation)
+    let expectedReading = NSImage(
+      cgImage: try sample.render(Grade(saturation: 2, warmth: 12)), size: .zero)
+    XCTAssertTrue(try shown == XCTUnwrap(expectedReading.tiffRepresentation))
+    try await waitForUI(for: .milliseconds(180))
+    let readingPreview = try example()
+    studio.previewReading(choice, in: offer)
+    XCTAssertFalse(lesson.showingPreview)
+    XCTAssertTrue(lesson.displayed === heldImage)
+    XCTAssertEqual(lesson.revision, settled)
+    studio.previewReading(choice, in: offer)
+    try await until { lesson.showingPreview }
+    XCTAssertEqual(studio.remaining, remaining)
     studio.choose(choice, in: offer)
+    XCTAssertNil(lesson.comparison)
+    XCTAssertFalse(lesson.showingPreview)
     try await until {
       studio.correction == nil && studio.phase == .ready
         && lesson.value(.saturation) == 2 && lesson.complete
     }
     try checkImage(Grade(saturation: 2, warmth: 12))
+    XCTAssertTrue(try shown == XCTUnwrap(lesson.image.tiffRepresentation))
+    studio.previewReading(choice, in: offer)
+    XCTAssertNil(lesson.comparison)
+    print("Mac check | two local previews, no mutation, one chosen image matched pixels")
     studio.choose(choice, in: offer)
     try await waitForUI(for: .milliseconds(150))
     XCTAssertEqual(lesson.revision, settled + 1)
@@ -409,6 +442,7 @@ extension FirstRunTests {
     try save(topicsImage, name: "inside-topics")
     try save(illustration, name: "inside-tandem")
     try save(readings, name: "inside-readings")
+    try save(readingPreview, name: "inside-reading-preview")
     try save(currentLight, name: "inside-current")
     try save(proposedLight, name: "inside-preview")
     XCTAssertGreaterThan(lesson.independentReads, 0)

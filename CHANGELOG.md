@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Compare a nearby value after “there” in the Mac practice picture. See a local preview and keep the current value or choose the earlier look in a separate step.
+* Inspect [two hundred paired GUI trials and the interruption studies](docs/experiments.md). Recompute the charts and table with Python.
 * Describe a problem such as “the picture looks too dark” for a local suggestion. One unambiguous visible slider is required. There is no model call or edit for these hints.
 * Start the Mac app or Linux practice desktop with `./start`. Check prerequisites with `./start --check`. Try the [Gnumeric exercise](docs/try.md#total-a-column-in-gnumeric) by keyboard or pointer. The assistant sees only toolbar and menu labels.
 * Ask one question by voice on Mac, review the words with the mic off and decide whether to ask. Move a practice slider one unit with the arrow keys or Accessibility actions.

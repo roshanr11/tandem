@@ -294,3 +294,35 @@ async def test_a_reading_expires_even_when_nothing_appears_to_change(action):
             await session.obs.fresh(after_ns=time.monotonic_ns())
         assert offers[-1] == {"active": False}
         assert not rig.events
+
+
+@pytest.mark.parametrize(
+    ("mode", "local", "expected"),
+    [("panel", True, True), ("mac", True, False), ("panel", False, False), ("mac", False, False)],
+)
+async def test_only_in_app_picture_readings_can_request_a_preview(mode, local, expected):
+    from dataclasses import replace
+
+    rig = Rig()
+    rig.local_sliders = local
+    capture = rig.capture
+    rig.capture = lambda surface: replace(capture(surface), mode=mode, capture_fence=rig.fence)
+    notices = []
+    async with Session(rig, Rules(), Settings(serial=True)) as session:
+        session.on_update = lambda key, value: (
+            notices.append(value) if key == "sample_offer" else None
+        )
+        from aftertouch.policy import Grant
+
+        await session.connect([Grant(rig.surface, control=True, sliders=True)], teaching=True)
+        session.set_control(True)
+        await offer(session, rig)
+        card = notices[-1]
+        assert card["earlier"] == 2 and card["later"] == 3 and card["current"] == 4
+        assert ("picture_frame" in card) == expected
+        if expected:
+            assert card["picture_frame"] == session.timeline.latest.seq
+        assert not rig.events
+        assert (await session.choose_sample(card["token"], "keep")).status == "cleared"
+        assert notices[-1] == {"active": False}
+        assert not rig.events

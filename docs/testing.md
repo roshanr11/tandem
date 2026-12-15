@@ -53,6 +53,8 @@ On [macOS 26](https://github.com/roshanr11/tandem/actions/runs/49637923697/job/1
 
 These runs also lost the TextEdit window list before the first submission. The observation-side Accessibility app reference now allows 240 ms for a reply. The separate preflight reference still allows 40 ms and a write 32 ms. A slow reply cannot extend a frame's validity or an input deadline. The permission, focus, identity and interruption checks still apply.
 
+After reserving the gutter, [Intel](https://github.com/roshanr11/tandem/actions/runs/49641384681/job/152888939980) and [Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49642634036/job/152893414077) each recorded **24 height measurements** and passed 120 tests. The first comparison took 0.38 and 0.34 seconds, respectively. The full lessons took 8.27 and 6.77 seconds. Each Mac verified 24 effects in TextEdit and four in Cove. These are individual runs at adjacent revisions. Other changes and runner load could also affect the timings.
+
 In a [separate Intel run](https://github.com/roshanr11/tandem/actions/runs/49639871645/job/152883572864), TextEdit contained nine characters of the expected suffix. Eight were verified along with the caret move. The ninth was uncertain and the session paused. The [regression](../tests/test_native_read.py) reproduces the symptom by delaying fresh images for 1.09 s after one character. With a matching posted receipt and no fresh conflicting reading, one extra observation can now verify that character. The test records exactly two calls to type “AB”. Fifteen negative cases must stop after “A”. This tests a possible cause of the hosted failure.
 
 ## Install on Linux

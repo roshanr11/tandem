@@ -15,6 +15,7 @@ public struct SampleOffer: Equatable, Sendable {
   public let name: String
   public let token: String
   public let options: [Option]
+  private let pictureFrame: Int?
 
   public init?(_ data: [String: Any]) {
     func number(_ key: String) -> NSNumber? {
@@ -44,9 +45,27 @@ public struct SampleOffer: Equatable, Sendable {
     }
     guard !choices.isEmpty else { return nil }
     choices.append(Option(side: .keep, value: display(current)))
+    if data["picture_frame"] != nil {
+      guard let n = number("picture_frame"), let frame = Int(exactly: n.doubleValue),
+        (1...Int(Int32.max)).contains(frame)
+      else { return nil }
+      pictureFrame = frame
+    } else {
+      pictureFrame = nil
+    }
     options = choices
     name = label
     token = binding
+  }
+
+  /// A comparison has no approval token. Keep is never a new edit.
+  public func preview(_ option: Option) -> PictureProposal? {
+    guard let frame = pictureFrame, option.side != .keep, options.contains(option),
+      let control = PictureControl(rawValue: name),
+      let current = options.first(where: { $0.side == .keep }),
+      let before = Int(current.value), let after = Int(option.value)
+    else { return nil }
+    return PictureProposal(frame: frame, control: control, before: before, after: after)
   }
 
   public func packet(_ option: Option) -> [String: Any]? {

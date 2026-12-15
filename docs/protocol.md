@@ -37,6 +37,8 @@ Display the name literally, the present value and just the alternative readings 
 
 `Client.choose_sample(token, choice)` accepts `earlier`, `later` or `keep`. The client supplies no value. Keep dismisses without posting task input. Other choices request a new verification and edit under the same grant. Clear the UI on a decision, replacement, local interruption, loss of session or `{"active":false}`. Never substitute a new token for one pressed earlier. Never log or share these notices with a planner. Readings expire after 45 seconds or when the stop state, host authorization or observed control changes. An offer can disappear earlier. A fresh authorization cannot revive it.
 
+For the built-in picture only, an offer may include a positive `picture_frame` sequence. The Mac host can preview a distinct integral reading within five steps if that observation still belongs to the same uninterrupted run of rendered pixels and the same fence. Showing a copy cannot publish a frame, spend a choice or send a command. The response still carries just the side and token. Never use a client-provided value as a target. This capability does not apply to external windows.
+
 ## Guided tasks
 
 Send a normal command beginning with `Help me`, `Walk me through` or `Guide me through`. The host asks for one suggestion, validates the visible target and returns status `guided`. Nothing is applied. `next step` asks for a new observation, `refresh step` checks the current one again and `end guide` dismisses it. Explicit clauses separated by “then” advance only on request. A guide ends after at most eight suggestions, with four brief context entries. The planner may see the current clause and prior suggested control names under the same sharing decision.

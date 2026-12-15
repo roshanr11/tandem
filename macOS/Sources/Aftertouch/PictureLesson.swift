@@ -20,6 +20,7 @@ import SwiftUI
   struct Comparison {
     let id: UUID
     let proposal: PictureProposal
+    let reading: SampleOffer.Option?
     let image: NSImage
     let revision: UInt64
     let fence: Int
@@ -98,7 +99,10 @@ import SwiftUI
 
   /// A local illustration of a proposed change. No call to move, apply,
   /// publish, or the session. The observed picture is always the real one.
-  func prepareComparison(_ proposal: PictureProposal?, gate: Interlock) {
+  func prepareComparison(
+    _ proposal: PictureProposal?, gate: Interlock,
+    reading: SampleOffer.Option? = nil, onReady: (() -> Void)? = nil
+  ) {
     discardComparison()
     guard let proposal else { return }
     let fence = gate.fence
@@ -172,9 +176,11 @@ import SwiftUI
         self.previewCheck = .displayed
       #endif
       self.comparison = Comparison(
-        id: id, proposal: proposal,
+        id: id, proposal: proposal, reading: reading,
         image: NSImage(cgImage: sample, size: .zero),
         revision: version, fence: fence)
+      if reading != nil { self.showingPreview = true }
+      onReady?()
     }
   }
 
@@ -368,7 +374,7 @@ struct PictureCard: View {
         .foregroundStyle(.white.opacity(studio.contrast ? 1 : 0.8))
         .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
-        if let sample = lesson.comparison {
+        if let sample = lesson.comparison, sample.reading == nil {
           Button {
             studio.comparePicture(sample)
           } label: {

@@ -141,6 +141,40 @@ struct GuidePanel: View {
   }
 }
 
+/// The preview and the decision have separate, stable button positions.
+/// A second click on a preview can never land on an edit button.
+private struct ReadingPreviews: View {
+  @ObservedObject var studio: Studio
+  @ObservedObject var lesson: PictureLesson
+  let offer: SampleOffer
+
+  var body: some View {
+    let readings = offer.options.filter { offer.preview($0) != nil }
+    if !readings.isEmpty {
+      HStack(spacing: 8) {
+        ForEach(readings) { option in
+          let showing = lesson.showingPreview && lesson.comparison?.reading == option
+          Button {
+            studio.previewReading(option, in: offer)
+          } label: {
+            Label(
+              showing ? "Show current" : "Preview \(option.value)",
+              systemImage: showing ? "eye.slash" : "eye"
+            ).frame(minWidth: 118)
+          }
+          .buttonStyle(ActionButton(tint: showing ? .honey : .clear, compact: true))
+          .fixedSize()
+          .accessibilityIdentifier("sample.preview." + option.id)
+          .accessibilityLabel(
+            showing ? "Show current picture" : "Preview \(offer.name) at \(option.value)"
+          )
+          .help("Compare the picture without changing a slider.")
+        }
+      }
+    }
+  }
+}
+
 struct SamplePanel: View {
   @ObservedObject var studio: Studio
   let offer: SampleOffer
@@ -150,7 +184,9 @@ struct SamplePanel: View {
       Button {
         studio.choose(option, in: offer)
       } label: {
-        Text(verbatim: option.title).monospacedDigit()
+        Text(
+          verbatim: option.side == .keep ? option.title : "Use " + option.id + "  " + option.value
+        ).monospacedDigit()
       }
       .buttonStyle(ActionButton(compact: true))
       .fixedSize()
@@ -171,6 +207,9 @@ struct SamplePanel: View {
       Text(verbatim: offer.name + " · Which value looked right?")
         .fontWeight(.semibold).foregroundStyle(Color.honey)
         .fixedSize(horizontal: false, vertical: true)
+      if let lesson = studio.lesson {
+        ReadingPreviews(studio: studio, lesson: lesson, offer: offer)
+      }
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) { choices }
         VStack(alignment: .leading, spacing: 6) { choices }

@@ -41,6 +41,16 @@ Try the following with the guide closed.
 
 The picture, sliders and preview live in the bar. Its session can change only those three sliders. No screen images, microphone, global input monitor, window list or other application are needed. Local profiles that work from control names can also use this mode. Switch back to **Local commands** if **Try it here** is missing.
 
+### Compare after stopping
+
+In **Try it here** with picture edits enabled, type `Raise saturation slowly`. Choose **There** when the colors look right. If Tandem saw a nearby earlier value, the bar can ask **Which value looked right?**
+
+* **Preview 2** shows a copy of the picture at 2 while the slider stays at its current value. Choose **Show current** to switch back.
+* **Use earlier 2** requests a single new edit. Tandem checks the picture and the original stop again first.
+* **Keep 3** leaves the slider at 3 even when the preview is visible.
+
+The numbers are examples. A preview is available only for a recent reading within five steps of the current value in the built-in picture. If there’s no matching reading, the bar offers no comparison. Stop and Disconnect clear the choice.
+
 ### Compare before applying
 
 Try `Help me raise exposure by one` with picture edits enabled. Below, the left view shows the current picture. The right view previews a brighter version. Look at the sun and the cliff. If the highlights look washed out, choose **Show current** and **End guide**.
@@ -119,7 +129,7 @@ Only eligible TextEdit and CotEditor text areas with a readable value and caret 
 
 Choose **List windows** and select **Point Reyes — Cove**. Try teaching first. To try an edit, disconnect, select it again, allow slider changes and reconnect. Ask `Help me make it warmer then bring out the colors` and review each change separately. Or try `Raise saturation slowly`, then **There**. Choose **My turn** to work manually and **Disconnect** to end the grant.
 
-If the slider passed a value near “there”, look for **Which value looked right?** Choose **Earlier** or **Later** for a fresh, checked change to a value Tandem saw. **Keep** leaves the slider alone. The readings are estimates. There may be just one alternative, or no reliable reading. A manual change can dismiss the choice.
+If the slider passed a value near “there”, look for **Which value looked right?** Choose **Use earlier** or **Use later** for a fresh, checked change to a value Tandem saw. **Keep** leaves the slider alone. The readings are estimates. There may be just one alternative, or no reliable reading. A manual change can dismiss the choice.
 
 <details>
 <summary>See a choice after a delayed stop in the built-in picture</summary>
