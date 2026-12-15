@@ -103,12 +103,12 @@ extension FirstRunTests {
         )
       }
     }
+    let one = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
     do {
-      let one = try XCTUnwrap(try inspector.inspect().fields.first { $0.name == "Warmth" })
       try choice.requireVisible(one.rect, ink: nil)
       print("Mac check | first slider fully visible")
     } catch {
-      print("Mac check | first slider visibility could not be established")
+      visibility(choice, one)
     }
     func ask(_ command: String) {
       studio.editDraft(command)

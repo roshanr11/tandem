@@ -32,12 +32,62 @@ final class FirstRunTests: XCTestCase {
         "This step has changed or expired. Check it again.",
         "That suggestion is no longer active. Check the step again.",
         "Session ended. Recheck the window, runtime and profile.",
+        "Control unavailable", "Wait for a fresh frame", "Control is unavailable",
+        "That shortcut has no verified local meaning", "Please confirm the direction and size",
+        "Focus the authorized text field and dictate the exact text",
+        "Control changed before the final check", "Cancelled",
+        "I can't establish the exact effect. Please take this step.",
+        "Window or control changed", "That operation is outside the selected navigation area.",
+        "No valid proposal. Inspect the window and resume.",
+        "Focus the selected window", "Observation stopped or expired", "Ready",
+        "Focus the selected window first", "That control is unavailable",
+        "Check the visible control", "I need one visible, available control.",
+        "The target is unavailable", "Selection changed", "Window changed",
+        "Is that a request to make a change?",
       ]
       let reason = hints.firstIndex(of: studio.detail) ?? -1
       print(
         "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary) | reason \(reason)"
       )
     #endif
+  }
+
+  // Classify obstructions without recording any window name, ID or geometry.
+  @MainActor @nonobjc func visibility(_ target: Choice, _ field: Field) {
+    guard
+      let rows = CGWindowListCopyWindowInfo(
+        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
+      ) as? [[String: Any]]
+    else { return }
+    let r = field.rect
+    let area = CGRect(x: r[0], y: r[1], width: r[2], height: r[3])
+    var partial = 0
+    var silent = 0
+    for row in rows {
+      let id = (row[kCGWindowNumber as String] as? NSNumber)?.uint32Value
+      let owner = (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value
+      let alpha = (row[kCGWindowAlpha as String] as? NSNumber)?.doubleValue
+      let rect = (row[kCGWindowBounds as String] as? NSDictionary).flatMap {
+        CGRect(dictionaryRepresentation: $0 as CFDictionary)
+      }?.integral
+      if id == nil || owner == nil || alpha == nil || rect == nil { partial += 1 }
+      if id == target.window.windowID {
+        print(
+          "Mac check | target covered | contains \(rect?.contains(area) == true) | opaque \((alpha ?? 0) >= 0.99) | malformed layers \(partial) | transparent \(silent)"
+        )
+        return
+      }
+      guard let rect, !rect.intersection(area).isEmpty else { continue }
+      if alpha == 0 {
+        silent += 1
+        continue
+      }
+      let min = (row[kCGWindowLayer as String] as? NSNumber)?.intValue ?? -1
+      print(
+        "Mac check | occluder | same app \(owner == target.pid) | own \(owner == getpid()) | level \(min) | opaque \((alpha ?? 0) >= 0.99) | covers entire control \(rect.contains(area)) | spans screen \(rect.contains(CGDisplayBounds(target.display)))"
+      )
+    }
+    print("Mac check | target absent")
   }
 
   @MainActor func testDisposableTextEdit() async throws {
@@ -167,6 +217,9 @@ final class FirstRunTests: XCTestCase {
       studio.choices = [target]
       studio.selected = target.id
     }
+    print(
+      "Mac check | text enabled \(field.enabled) | focused fields \(first.fields.filter { $0.focused }.count)"
+    )
     print("Mac check | testing read-only connection")
     selectWindow()
     studio.connect()
@@ -200,10 +253,11 @@ final class FirstRunTests: XCTestCase {
       try target.requireVisible(field.rect, ink: nil)
       print("Mac check | text area fully visible")
     } catch {
-      print("Mac check | text area visibility could not be established")
+      visibility(target, field)
     }
     if field.caret != "Field notes".count {
       studio.editDraft("Go to end")
+      print("Mac check | caret command accepted by composer \(studio.draft.canSubmit)")
       studio.typeCommand()
       try await until { studio.detail == "Caret at the end" }
     }

@@ -22,6 +22,7 @@ private final class DocumentHost {
   private(set) var attempts = 0
   private(set) var step: GuideStep?
   var selection = false
+  var atEnd = true
   var takeOverNext = false
 
   init(editing: Bool) throws {
@@ -90,7 +91,7 @@ private final class DocumentHost {
     ]
     if editing {
       field["content"] = text
-      field["caret"] = text.unicodeScalars.count
+      field["caret"] = atEnd ? text.unicodeScalars.count : 0
       if selection { field["selection"] = [0, 1] }
     }
     var header: Message = [
@@ -109,6 +110,14 @@ private final class DocumentHost {
       Submission.self, from: JSONSerialization.data(withJSONObject: data))
     attempts += 1
     XCTAssertEqual(request.ref, "e1")
+    if request.stroke.kind == "key" {
+      XCTAssertEqual(request.stroke.keys, ["cmd", "down"])
+      receipt = try gate.commit(request) {
+        posts += 1
+        atEnd = true
+      }
+      return
+    }
     XCTAssertEqual(request.stroke.kind, "text")
     if takeOverNext {
       takeOverNext = false
@@ -160,6 +169,18 @@ private final class DocumentHost {
 }
 
 final class DocumentTests: XCTestCase {
+  func testMoveToEndBeforeInsertingInAnExistingDocument() throws {
+    let host = try DocumentHost(editing: true)
+    defer { host.disconnect() }
+    host.atEnd = false
+    XCTAssertEqual(try host.command("Go to end"), "verified")
+    XCTAssertEqual(host.attempts, 1)
+    XCTAssertTrue(host.atEnd)
+    XCTAssertEqual(host.text, "Field notes")
+    XCTAssertEqual(try host.command("type \" — More\""), "verified")
+    XCTAssertEqual(host.text, "Field notes — More")
+  }
+
   func testTeachingNeedsNoDocumentContentAndCannotEdit() throws {
     let host = try DocumentHost(editing: false)
     XCTAssertEqual(try host.command("Show me Document"), "shown")
