@@ -53,7 +53,7 @@ public struct Submission: Codable, Equatable {
 /// One native call or a definite refusal before any call. A posted call
 /// still needs evidence from a later window image and accessibility read.
 public struct InputReceipt: Codable, Equatable, Sendable {
-  public enum Status: String, Codable, Sendable { case posted, refused }
+  public enum Status: String, Codable, Sendable { case posted, refused, expired }
   public let serial: Int
   public let frame: Int
   public let window: String
@@ -259,9 +259,19 @@ public final class Interlock: @unchecked Sendable {
       guard !closed, armed, !held, !blocked, !revoked,
         request.fence == counter, request.epoch == epoch,
         request.serial == serial + 1, request.frame > 0,
-        time < request.expires_ns, request.expires_ns - time <= 200_000_000,
         windows.contains(request.window), authority.permits(request.stroke)
       else { throw FlowError.stale }
+      // Evidence of non-delivery is created only inside the same lock
+      // and strictly BEFORE calling the OS. Consume this serial forever.
+      // No post failure, cancellation or stale identity can arrive here.
+      if time >= request.expires_ns {
+        guard request.stroke.kind == "text", !request.ref.isEmpty,
+          request.expires_ns > 0, time - request.expires_ns <= 50_000_000
+        else { throw FlowError.stale }
+        serial = request.serial
+        return InputReceipt(request, .expired, start: time, finish: time)
+      }
+      guard request.expires_ns - time <= 200_000_000 else { throw FlowError.stale }
       serial = request.serial
       do { try post() } catch {
         blocked = true

@@ -500,3 +500,93 @@ async def test_native_deadline_reserve_is_before_post_and_only_for_the_same_cont
                 await s.actions._before_input(ticket, first)
             assert not r.events
         assert samples == (3 if during == "slow" else 1)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "different_frame",
+        "earlier",
+        "late",
+        "elapsed",
+        "disabled",
+        "different_op",
+        "not_first",
+        "expired_grant",
+        "fence",
+        "wrong_window",
+        "unrelated",
+        "refused",
+    ],
+)
+def test_expired_text_requires_a_bound_pre_call_receipt(tmp_path, monkeypatch, fault):
+    from types import SimpleNamespace
+
+    from aftertouch.desktop import native
+    from aftertouch.timing import MS
+    from aftertouch.types import Frame
+
+    # A private clock for the native transport module only.
+    now = 700 * MS
+    monkeypatch.setattr(native, "time", SimpleNamespace(monotonic_ns=lambda: now))
+    panel = Surface("9", 45, "15", "Editor", "View", Rect(0, 0, 50, 80))
+    path = tmp_path / "media"
+    os.mkfifo(path, 0o600)
+    events = []
+    host = NativeDesktop([panel], path, lambda *args: events.append(args), text=fault != "disabled")
+    try:
+        task = Ticket(5, 9, panel, now + (200 if fault == "expired_grant" else 500) * MS, 0)
+        frame = Frame(13, now, panel, (), Image.new("RGB", (50, 80)), capture_fence=0)
+        stroke = Stroke(Kind.TEXT, text="Q") if fault != "different_op" else Stroke(Kind.FOCUS)
+        host.post(frame, None, stroke, task)
+        sent = events[-1][1]
+        receipt = {k: sent[k] for k in ("frame", "epoch", "serial", "fence", "window")}
+        expiry = sent["expires_ns"]
+        stamp = expiry + {"earlier": -1, "late": 50 * MS + 1}.get(fault, 1)
+        receipt.update(
+            started_ns=stamp,
+            finished_ns=stamp + int(fault == "elapsed"),
+            status="refused" if fault == "refused" else "expired",
+        )
+        if fault == "unrelated":
+            receipt["serial"] += 1
+        if fault == "wrong_window":
+            receipt["window"] = "other"
+        report = native.Snapshot(
+            v=1,
+            seq=14,
+            window="15",
+            ns=expiry + 60 * MS,
+            fence=0,
+            focused=True,
+            controls=(),
+            pointer=(-1, -1),
+            state="doc",
+            receipt=native.InputReceipt(**receipt),
+        )
+        if fault in (
+            "earlier",
+            "late",
+            "elapsed",
+            "disabled",
+            "different_op",
+            "wrong_window",
+            "unrelated",
+        ):
+            with pytest.raises(Refused):
+                host._report(1, report)
+            assert host.delivery(task.epoch) is None
+            return
+        host._report(1, report)
+        if fault == "fence":
+            host.advance(1)
+        if fault == "different_frame":
+            frame = replace(frame, seq=11)
+        seen = replace(frame, seq=14, ns=report.ns)
+        if fault == "not_first":
+            host._report(1, report.model_copy(update={"seq": 15}))
+            seen = replace(seen, seq=15)
+        assert host.missed_text_preflight(task, frame, seen) == (fault == "none")
+    finally:
+        host.close()

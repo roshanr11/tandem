@@ -24,6 +24,9 @@ private final class DocumentHost {
   var selection = false
   var atEnd = true
   var takeOverNext = false
+  var expireBeforeText = 0
+  var duringExpiry: (() -> Void)?
+  private(set) var frames: [Int] = []
 
   init(editing: Bool) throws {
     self.editing = editing
@@ -119,6 +122,18 @@ private final class DocumentHost {
       return
     }
     XCTAssertEqual(request.stroke.kind, "text")
+    frames.append(request.frame)
+    if expireBeforeText > 0 {
+      expireBeforeText -= 1
+      let now = DispatchTime.now().uptimeNanoseconds
+      if now <= request.expires_ns {
+        Thread.sleep(forTimeInterval: Double(request.expires_ns - now) / 1_000_000_000 + 0.001)
+      }
+      receipt = try gate.commit(request) { XCTFail("Expired text reached the application") }
+      XCTAssertEqual(receipt?.status, .expired)
+      duringExpiry?()
+      return
+    }
     if takeOverNext {
       takeOverNext = false
       gate.invalidate()
@@ -251,5 +266,44 @@ final class DocumentTests: XCTestCase {
     XCTAssertNotEqual(try host.command("type X"), "verified")
     XCTAssertEqual(host.attempts, 0)
     host.disconnect()
+  }
+}
+
+extension DocumentTests {
+  func testOneMissedPreflightNeedsANewFrameAndNoDuplicateText() throws {
+    let host = try DocumentHost(editing: true)
+    defer { host.disconnect() }
+    host.expireBeforeText = 1
+    XCTAssertEqual(try host.command("type QA"), "verified")
+    XCTAssertEqual(host.attempts, 3)
+    XCTAssertEqual(Set(host.frames).count, 3)
+    XCTAssertEqual(host.posts, 2)
+    XCTAssertEqual(host.verifiedPosts, 2)
+    XCTAssertEqual(host.text, "Field notesQA")
+  }
+
+  func testNoFreshCheckAfterSelectionChange() throws {
+    let host = try DocumentHost(editing: true)
+    defer { host.disconnect() }
+    host.expireBeforeText = 1
+    host.duringExpiry = { [weak host] in host?.selection = true }
+    XCTAssertNotEqual(try host.command("type QA"), "verified")
+    XCTAssertEqual(host.attempts, 1)
+    XCTAssertEqual(host.posts, 0)
+    XCTAssertEqual(host.text, "Field notes")
+  }
+
+  func testSecondMissedPreflightCannotLoopOrRenewAnApproval() throws {
+    let host = try DocumentHost(editing: true)
+    defer { host.disconnect() }
+    XCTAssertEqual(try host.command("Help me type QA"), "guided")
+    let step = try XCTUnwrap(host.step)
+    let button = ["type": "apply_step", "token": step.token]
+    host.expireBeforeText = 2
+    XCTAssertEqual(try host.send(button)["status"] as? String, "held")
+    XCTAssertEqual(try host.send(button)["status"] as? String, "held")
+    XCTAssertEqual(host.attempts, 2)
+    XCTAssertEqual(host.posts, 0)
+    XCTAssertEqual(host.text, "Field notes")
   }
 }

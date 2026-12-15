@@ -50,6 +50,7 @@ TRACES = frozenset(
         "pointer_abort",
         "host_dispatch",
         "host_refused",
+        "host_expired",
     }
 )
 

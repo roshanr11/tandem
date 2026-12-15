@@ -230,3 +230,59 @@ final class BoundaryTests: XCTestCase {
     XCTAssertEqual([UInt8](media), [0, 0, 0, 1, 0, 0, 0, 2, 9, 8, 7])
   }
 }
+
+extension BoundaryTests {
+  func testTextDeadlineCanOnlyRetireBeforeEnteringTheOS() throws {
+    var now: UInt64 = 200_000_001
+    let gate = Interlock(now: { now })
+    try gate.connect(windows: ["a"], authority: .plainText)
+    gate.runtimeEpoch(2, blocked: false)
+    let key = Stroke(kind: "text", text: "Q")
+    let old = request(gate, expiry: 200_000_000, stroke: key)
+    var entered = 0
+    XCTAssertThrowsError(try gate.commit(request(gate, expiry: 1, stroke: key)) { entered += 1 })
+    XCTAssertThrowsError(
+      try gate.commit(
+        request(gate, expiry: now, stroke: Stroke(kind: "key", keys: ["cmd", "down"]))
+      ) { entered += 1 })
+    let expired = try gate.commit(old) { entered += 1 }
+    XCTAssertEqual(expired.status, .expired)
+    XCTAssertEqual(expired.started_ns, now)
+    XCTAssertEqual(expired.finished_ns, now)
+    XCTAssertThrowsError(try gate.commit(old) { entered += 1 })
+    XCTAssertEqual(entered, 0)
+    let current = request(gate, serial: 2, expiry: now + 1, stroke: key)
+    let receipt = try gate.commit(current) {
+      entered += 1
+      now += 1_000_000
+    }
+    XCTAssertEqual(receipt.status, .posted)
+    XCTAssertGreaterThan(receipt.finished_ns, current.expires_ns)
+    XCTAssertThrowsError(try gate.commit(current) { entered += 1 })
+    XCTAssertEqual(entered, 1)
+    let cancelled = request(gate, serial: 3, expiry: now, stroke: key)
+    gate.invalidate()
+    XCTAssertThrowsError(try gate.commit(cancelled) { entered += 1 })
+    XCTAssertEqual(gate.retireIfRevoked(cancelled)?.status, .refused)
+    XCTAssertEqual(entered, 1)
+  }
+
+  func testThrowAfterEnteringTextCallCannotBecomeAnExpiry() throws {
+    var now: UInt64 = 2_000
+    let gate = Interlock(now: { now })
+    try gate.connect(windows: ["a"], authority: .plainText)
+    gate.runtimeEpoch(2, blocked: false)
+    let op = request(gate, expiry: now + 1, stroke: Stroke(kind: "text", text: "Q"))
+    var entered = 0
+    XCTAssertThrowsError(
+      try gate.commit(op) {
+        entered += 1
+        now += 5_000_000
+        throw FlowError.stale
+      })
+    XCTAssertTrue(gate.paused)
+    XCTAssertNil(gate.retireIfRevoked(op))
+    XCTAssertThrowsError(try gate.commit(op) { entered += 1 })
+    XCTAssertEqual(entered, 1)
+  }
+}

@@ -169,6 +169,7 @@ struct Destination {
     private(set) var lateObservations = 0
     private(set) var slowestAgeMS = 0
     private(set) var verifiedPosts = 0
+    private(set) var expiredBeforeCall = 0
     enum BrakeDiagnostic: String { case none, uncertain, host, takeover, other }
     private(set) var brakeDiagnostic: BrakeDiagnostic = .none
     private(set) var transport: BarCore.Link.Failure?
@@ -606,6 +607,7 @@ struct Destination {
       lateObservations = 0
       slowestAgeMS = 0
       verifiedPosts = 0
+      expiredBeforeCall = 0
       brakeDiagnostic = .none
       serial = 0
       slackMS = (0, 0)
@@ -999,6 +1001,7 @@ struct Destination {
         switch values["kind"] as? String {
         case "scope_lost": progress = .scopeLost
         case "effect": verifiedPosts += 1
+        case "host_expired": expiredBeforeCall += 1
         case "brake":
           let fields = values["data"] as? [String: Any]
           brakeDiagnostic = BrakeDiagnostic(rawValue: fields?["reason"] as? String ?? "") ?? .other

@@ -147,6 +147,14 @@ class Insertion:
         )
 
 
+class _NotEntered(Refused):
+    """A matching, expired text receipt from the locked native preflight."""
+
+    def __init__(self, observation: Frame):
+        super().__init__("Typing held before delivery. Check the control.")
+        self.observation = observation
+
+
 class InterruptedText(Uncertain):
     def __init__(self, progress: Insertion):
         self.outcome = progress.report("uncertain", "More text may have arrived.")
@@ -318,6 +326,20 @@ class Executor:
         if not self.gate.current(ticket):
             raise Refused("Stopped or expired")
 
+    @staticmethod
+    def _unchanged(frame: Frame, candidate: Frame) -> None:
+        if (
+            not candidate.focused
+            or candidate.focused != frame.focused
+            or candidate.surface != frame.surface
+            or candidate.state != frame.state
+            or candidate.controls != frame.controls
+            or candidate.capture_fence != frame.capture_fence
+            or candidate.mode != frame.mode
+            or candidate.modified != frame.modified
+        ):
+            raise Refused("The document changed while checking the control.")
+
     async def _before_input(self, ticket: Ticket, frame: Frame) -> Frame:
         """Reserve time for native visibility and identity checks before queuing input.
 
@@ -338,31 +360,21 @@ class Executor:
                 return candidate
             if attempt < 3:
                 candidate = await self.obs.fresh(after_ns=candidate.ns, timeout=0.46)
-                if (
-                    not candidate.focused
-                    or candidate.focused != frame.focused
-                    or candidate.surface != frame.surface
-                    or candidate.state != frame.state
-                    or candidate.controls != frame.controls
-                    or candidate.capture_fence != frame.capture_fence
-                    or candidate.mode != frame.mode
-                    or candidate.modified != frame.modified
-                ):
-                    raise Refused("The document changed while checking the control.")
+                self._unchanged(frame, candidate)
         raise Refused("The window is updating slowly. Check the result before continuing.")
 
     async def _changed(self, ticket: Ticket, frame: Frame, predicate, timeout: float = 0.95):
         posted = self.gate.last_post_ns
-        refused = False
+        denial = None
 
         def observed(latest):
-            nonlocal posted, refused
+            nonlocal posted, denial
             if getattr(self.desktop, "native", False):
                 receipt = self.desktop.delivery(ticket.epoch)
                 if receipt is None:
                     return False
-                if receipt.status == "refused":
-                    refused = True
+                if receipt.status != "posted":
+                    denial = receipt
                     return True
                 posted = receipt.started_ns
             return predicate(latest)
@@ -372,9 +384,19 @@ class Executor:
         except Refused as err:
             raise Uncertain("Input was posted. Check the window before trying again.") from err
         self._check(ticket)
-        if refused:
+        if denial is not None:
             if self.gate.suspended:
                 raise SpeechHold("Held at the native host")
+            check = getattr(self.desktop, "missed_text_preflight", None)
+            if (
+                denial.status == "expired"
+                and seen is not None
+                and check is not None
+                and check(ticket, frame, seen)
+                and seen.seq > frame.seq
+                and seen.oldest_ns >= denial.finished_ns
+            ):
+                raise _NotEntered(seen)
             raise Refused("The native host blocked that input")
         if not seen:
             raise Uncertain("No visible effect. I won't repeat that input.")
@@ -1053,9 +1075,6 @@ class Executor:
                     or editable.caret != start + index
                 ):
                     raise Refused("The selection changed")
-                current = await self._before_input(ticket, current)
-                self.insertion = progress
-                self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
                 expected = source[:start] + text[: index + 1] + source[start:]
                 end = start + index + 1
 
@@ -1070,7 +1089,22 @@ class Executor:
                         and actual.selection is None
                     )
 
-                current = await self._changed(ticket, current, exact)
+                # Never repeat a posted or ambiguous event. Only the
+                # matched native pre-call expiry may start a fresh
+                # check once, under the original task and approval deadline.
+                for attempt in range(2):
+                    current = await self._before_input(ticket, current)
+                    self.insertion = progress
+                    self.gate.post(ticket, current, editable, Stroke(Kind.TEXT, text=ch))
+                    try:
+                        current = await self._changed(ticket, current, exact)
+                        break
+                    except _NotEntered as missed:
+                        if attempt:
+                            raise
+                        self._unchanged(current, missed.observation)
+                        current = missed.observation
+                        self.trace.add("text_recheck", ticket.epoch, frame=current.seq)
                 progress = replace(progress, verified=index + 1, frame=current.seq)
                 self.insertion = progress
             return Outcome("verified", "Inserted the exact text", current.seq, len(text))

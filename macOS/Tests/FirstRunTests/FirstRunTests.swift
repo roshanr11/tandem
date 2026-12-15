@@ -34,7 +34,7 @@ final class FirstRunTests: XCTestCase {
         "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"
       )
       print(
-        "Mac check | usable stream \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | verified effects \(studio.verifiedPosts) | brake \(studio.brakeDiagnostic.rawValue)"
+        "Mac check | observations \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | expired before OS \(studio.expiredBeforeCall) | verified effects \(studio.verifiedPosts) | brake \(studio.brakeDiagnostic.rawValue)"
       )
       print(
         "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary)"

@@ -62,7 +62,7 @@ class InputReceipt(FrozenModel):
     fence: int = Field(ge=0)
     started_ns: int = Field(ge=1)
     finished_ns: int = Field(ge=1)
-    status: Literal["posted", "refused"]
+    status: Literal["posted", "refused", "expired"]
 
 
 class Snapshot(FrozenModel):
@@ -164,6 +164,7 @@ class NativeDesktop:
         self._outbox = threading.Lock()
         self._pending: tuple[dict, int, int] | None = None
         self.receipt: InputReceipt | None = None
+        self._receipt_seq = 0
         self.record = None
 
     def advance(self, value: int):
@@ -322,13 +323,25 @@ class NativeDesktop:
             )
             or not queued <= item.started_ns <= item.finished_ns <= header.ns
             or (item.status == "posted" and item.started_ns >= expected["expires_ns"])
+            or (
+                item.status == "expired"
+                and (
+                    not self._text
+                    or expected["op"] != Kind.TEXT.value
+                    or item.started_ns != item.finished_ns
+                    or not 0 <= item.started_ns - expected["expires_ns"] <= 50 * MS
+                )
+            )
         ):
             raise Refused("Mismatched native input receipt")
         self.receipt = item
+        self._receipt_seq = header.seq
         self._pending = None
         if self.record:
             self.record(
-                "host_dispatch" if item.status == "posted" else "host_refused",
+                {"posted": "host_dispatch", "refused": "host_refused", "expired": "host_expired"}[
+                    item.status
+                ],
                 item.epoch,
                 serial=item.serial,
                 frame=item.frame,
@@ -343,6 +356,22 @@ class NativeDesktop:
     def delivery(self, epoch: int) -> InputReceipt | None:
         item = self.receipt
         return item if item and item.serial == self._delivered and item.epoch == epoch else None
+
+    def missed_text_preflight(self, ticket: Ticket, frame: Frame, observed: Frame) -> bool:
+        """Accept only a fresh, unrevoked, strictly pre-call text expiry."""
+        receipt = self.delivery(ticket.epoch)
+        return bool(
+            self._text
+            and not self._failed
+            and not self._closed.is_set()
+            and receipt
+            and receipt.status == "expired"
+            and observed.seq == self._receipt_seq
+            and receipt.window == frame.surface.window
+            and receipt.frame == frame.seq
+            and receipt.fence == frame.capture_fence == ticket.fence == self.fence
+            and frame.oldest_ns + 200 * MS <= receipt.started_ns < ticket.expires_ns
+        )
 
     def check(self, frame: Frame, c: Control | None, stroke: Stroke):
         if self.local_sliders and stroke.kind != Kind.SET:
