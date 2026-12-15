@@ -110,6 +110,23 @@ actor Desktop {
       link.frame(header: try JSONEncoder().encode(header), jpeg: Data(), labelsOnly: true)
       return
     }
+    do {
+      try await screen(request, choice: choice, inspector: inspector, receipt: receipt, link: link)
+    } catch let failure as Inspection.ReadFailure
+      where failure.mayRepeatObservation(
+        after: request.after, submitted: lastInput,
+        current: !closed && !gate.paused && lastFrame == request.sequence
+          && gate.fence == request.fence)
+    {
+      // A busy app can time out before or after ScreenCaptureKit returns.
+      // Discard the entire sample. Never share a tree with the next attempt.
+      try await screen(request, choice: choice, inspector: inspector, receipt: receipt, link: link)
+    }
+  }
+
+  private func screen(
+    _ request: Capture, choice: Choice, inspector: Inspection, receipt: InputReceipt?, link: Link
+  ) async throws {
     guard let window = choice.window else { throw FlowError.refused }
     let before = try inspector.inspect()
     let config = SCStreamConfiguration()

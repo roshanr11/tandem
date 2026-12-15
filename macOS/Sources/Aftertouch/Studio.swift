@@ -181,6 +181,7 @@ struct Destination {
     private(set) var lateObservations = 0
     private(set) var slowestAgeMS = 0
     private(set) var verifiedPosts = 0
+    private(set) var lateRenderChecks = 0
     private(set) var expiredBeforeCall = 0
     enum BrakeDiagnostic: String { case none, uncertain, host, takeover, other }
     private(set) var brakeDiagnostic: BrakeDiagnostic = .none
@@ -189,6 +190,10 @@ struct Destination {
         permission, execution, other
     }
     private(set) var stoppedAt: Checkpoint = .none
+    enum TopicCheck: String {
+      case none, choice, intervention, revision, timeout, scene, selection, other
+    }
+    private(set) var topicCheck: TopicCheck = .none
     private(set) var transport: BarCore.Link.Failure?
     var armed: Bool { gate.active }
     var cueWindow: UInt32? { gate.inkWindow }
@@ -1092,10 +1097,14 @@ struct Destination {
           let fields = values["data"] as? [String: Any]
           scopeDiagnostic =
             ScopeDiagnostic(rawValue: fields?["failure"] as? String ?? "") ?? .unverified
+        case "topic_retired":
+          let fields = values["data"] as? [String: Any]
+          topicCheck = TopicCheck(rawValue: fields?["stage"] as? String ?? "") ?? .other
         case "suggestion_held":
           let fields = values["data"] as? [String: Any]
           stoppedAt = Checkpoint(rawValue: fields?["stage"] as? String ?? "") ?? .other
         case "effect": verifiedPosts += 1
+        case "await_render": lateRenderChecks += 1
         case "host_expired": expiredBeforeCall += 1
         case "brake":
           let fields = values["data"] as? [String: Any]

@@ -210,3 +210,26 @@ async def test_trusted_bar_typing_keeps_read_only_topics_but_discards_a_stale_bu
         s._offer_frame(before)
         assert (await s.command("Reply to guide show option one")).status == "guided"
         assert not host.events and not s.step.edit and host.overlay.mark
+
+
+@pytest.mark.parametrize("reason", ["choice", "intervention", "timeout", "revision", "scene"])
+async def test_a_retired_topic_reports_only_a_fixed_diagnostic(reason):
+    host = editor()
+    async with Session(host, Rules()) as s:
+        await s.connect([host.grant()])
+        menu = await ask(s)
+        key = menu["id"]
+        if reason == "choice":
+            key = "0" * 32
+        if reason == "intervention":
+            host.fence += 1
+        if reason == "timeout":
+            s.step = replace(s.step, explore=replace(s.step.explore, expires_ns=0))
+        if reason == "revision":
+            s.gate.begin(host.surface, 1000)
+        if reason == "scene":
+            s._offer_frame(replace(host.capture(host.surface), state="other"))
+        assert (await s.show_option(key, 1)).status == "held"
+        stages = [e.data for e in s.trace.snapshot() if e.kind == "topic_retired"]
+        assert stages == [{"stage": reason}]
+        assert not host.events and not host.overlay.mark

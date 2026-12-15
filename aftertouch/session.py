@@ -338,6 +338,15 @@ class Session:
             self._read_slider(frame)
         if self.step and (topics := self.step.explore):
             if topics.epoch != self.gate.epoch or not topics.visible(frame, self.clock.now()):
+                # Only a fixed reason code can leave the coordinator.
+                stage = (
+                    "revision"
+                    if topics.epoch != self.gate.epoch
+                    else "timeout"
+                    if self.clock.now() >= topics.expires_ns
+                    else "scene"
+                )
+                self.trace.add("topic_retired", self.gate.epoch, stage=stage)
                 # Keep the question open so a late reply stays a suggestion.
                 self._set_step(replace(self.step, explore=None))
         if self.step and self.step.edit:
@@ -2394,14 +2403,20 @@ class Session:
         if type(menu_id) is not str or type(number) is not int or not 1 <= number <= 3:
             return Outcome("held", "Choose an available topic.")
         options = self.step.explore if self.step and self.step.question else None
-        if (
-            not options
-            or menu_id != options.id
-            or number > len(options.titles)
-            or options.fence != self.desktop.fence
-            or options.epoch != self.gate.epoch
-            or self.clock.now() >= options.expires_ns
-        ):
+        if not options:
+            return Outcome("held", "Choose a current topic or ask for a new guide.")
+        if menu_id != options.id or number > len(options.titles):
+            reason = "choice"
+        elif options.fence != self.desktop.fence:
+            reason = "intervention"
+        elif options.epoch != self.gate.epoch:
+            reason = "revision"
+        elif self.clock.now() >= options.expires_ns:
+            reason = "timeout"
+        else:
+            reason = ""
+        if reason:
+            self.trace.add("topic_retired", self.gate.epoch, stage=reason)
             return Outcome("held", "Choose a current topic or ask for a new guide.")
         return await self.command(
             f"Show option {number}", expected_epoch=options.epoch, _menu_id=menu_id
@@ -2502,6 +2517,7 @@ class Session:
                     and (_menu_id != options.id or options.fence != self.desktop.fence)
                 )
             ):
+                self.trace.add("topic_retired", self.gate.epoch, stage="selection")
                 return Outcome("held", "Choose a current topic or ask for a new guide.")
             # An ordinal reply is a new read-only request. The native fence
             # may advance on typing. An actual button must still have its

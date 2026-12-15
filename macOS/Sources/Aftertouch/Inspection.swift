@@ -299,6 +299,12 @@ final class Inspection {
   struct ReadFailure: Error {
     let attribute: String
     let status: Int32
+
+    /// Applies only to capturing a view before the first input. Never
+    /// repeat OS calls, visibility checks at dispatch, or edits.
+    func mayRepeatObservation(after: Int, submitted: Int, current: Bool) -> Bool {
+      status == AXError.cannotComplete.rawValue && after == 0 && submitted == 0 && current
+    }
   }
 
   /// A busy app can time out on either read. Only the disarmed teaching

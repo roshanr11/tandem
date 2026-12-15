@@ -13,6 +13,10 @@ from .timing import MS, SECOND, Clock, Timeline, Trace
 from .types import CaptureDeadline, Frame, Mark, Refused, SupersededFrame, Surface
 
 
+class NoRecentFrame(Refused):
+    """Scoped observations did not meet the freshness budget in time."""
+
+
 class Renderer(Protocol):
     mark: Mark | None
 
@@ -203,7 +207,7 @@ class Observer:
                         self.wake()
                         await event.wait()
         except TimeoutError as err:
-            raise Refused("No recent frame") from err
+            raise NoRecentFrame("No recent frame") from err
 
     async def watch(self, first: Frame, changed: Callable[[Frame], bool]) -> Frame:
         """Wait for a relevant change without driving additional captures."""

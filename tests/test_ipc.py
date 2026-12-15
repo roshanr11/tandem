@@ -717,3 +717,124 @@ async def test_hands_free_ignores_a_suffix_across_decoder_intervals(prefix):
         assert (await say(7, "Tandem, resume now"))["status"] in ("ready", "listening")
         assert (await say(8, "raise exposure by one"))["status"] == "verified"
         assert len(rig.events) == 1 and rig.items[1].value == 1
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "delay",
+        "held",
+        "changed",
+        "denied",
+        "other",
+        "late",
+        "missing",
+        "contradiction",
+        "document",
+        "fence",
+        "stop",
+        "slow",
+    ],
+)
+async def test_native_verified_post_waits_only_for_missing_evidence(scenario):
+    from types import SimpleNamespace
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.perception import NoRecentFrame
+    from aftertouch.session import Session, Settings
+
+    from .rig import Rig
+
+    rig = Rig()
+    rig.native = True
+    actual_post = rig.post
+    receipt = None
+
+    def os_post(frame, field, stroke, ticket):
+        nonlocal receipt
+        actual_post(frame, field, stroke, ticket)
+        if scenario != "missing":
+            receipt = SimpleNamespace(
+                frame=frame.seq + int(scenario == "other"),
+                status="refused" if scenario == "denied" else "posted",
+                started_ns=rig.events[0][2],
+            )
+
+    rig.post = os_post
+    rig.delivery = lambda epoch: receipt
+    async with Session(rig, Rules(), Settings(serial=True)) as s:
+        await s.connect([rig.grant()])
+        fresh = s.obs.fresh
+        checks = 0
+
+        async def first(predicate, after, timeout):
+            assert len(rig.events) == 1
+            if scenario == "contradiction":
+                original = rig.capture(None)
+                observed = replace(original, digest="0")
+                assert not predicate(observed)
+            if scenario == "held":
+                s.gate.hold(s.gate.epoch, time.monotonic_ns(), typing=True)
+            raise NoRecentFrame("No recent frame")
+
+        async def final(**kwargs):
+            nonlocal checks
+            if rig.events:
+                checks += 1
+                assert kwargs["timeout"] == 0.68
+                assert kwargs["after_ns"] >= rig.events[0][2]
+                if scenario == "stop":
+                    s.gate.brake("stop")
+                elif scenario == "changed":
+                    rig.replace(rig.items[1], value=9)
+                elif scenario == "document":
+                    rig.state = "document-2"
+                elif scenario == "fence":
+                    rig.fence += 1
+                elif scenario == "late":
+                    raise NoRecentFrame("No recent frame")
+            return await fresh(**kwargs)
+
+        s.obs.until = first
+        s.obs.fresh = final
+        result = await s.command(
+            "raise saturation slowly" if scenario == "slow" else "raise saturation by one"
+        )
+        assert len(rig.events) == 1 and rig.items[0].value == 1
+        assert result.verified == (scenario == "delay")
+        assert checks == int(scenario in {"delay", "changed", "stop", "late", "document", "fence"})
+        assert not s.actions.history or scenario == "delay"
+        assert sum(e.kind == "effect" for e in s.trace.snapshot()) == int(scenario == "delay")
+
+
+async def test_native_host_with_only_old_samples_never_runs_twice():
+    from types import SimpleNamespace
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    rig = Rig()
+    rig.native = True
+    actual_capture, actual_post = rig.capture, rig.post
+    receipt = None
+
+    def old_images(surface):
+        if rig.events and time.monotonic_ns() - rig.events[0][2] < 1_060_000_000:
+            time.sleep(0.045)
+            return replace(actual_capture(surface), ns=time.monotonic_ns() - 220_000_000)
+        return actual_capture(surface)
+
+    def post(frame, field, stroke, ticket):
+        nonlocal receipt
+        actual_post(frame, field, stroke, ticket)
+        receipt = SimpleNamespace(frame=frame.seq, status="posted", started_ns=rig.events[0][2])
+
+    rig.post, rig.capture = post, old_images
+    rig.delivery = lambda epoch: receipt
+    async with Session(rig, Rules()) as session:
+        await session.connect([rig.grant()])
+        outcome = await session.command("raise exposure by one")
+        assert outcome.verified and len(rig.events) == 1
+        assert sum(e.kind == "await_render" for e in session.trace.snapshot()) == 1

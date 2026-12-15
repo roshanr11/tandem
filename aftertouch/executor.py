@@ -12,7 +12,7 @@ from . import numeric
 from .cues import column
 from .gate import CaretRepaint, ExpiredObservation, Gate, Kind, SpeechHold, Stroke, Ticket
 from .navigation import unchanged
-from .perception import Observer
+from .perception import NoRecentFrame, Observer
 from .pointer import PointerModel, guide
 from .timing import MS, SECOND
 from .types import (
@@ -404,12 +404,21 @@ class Executor:
                 self._unchanged(frame, candidate)
         raise Refused("The window is updating slowly. Check the result before continuing.")
 
-    async def _changed(self, ticket: Ticket, frame: Frame, predicate, timeout: float = 0.95):
+    async def _changed(
+        self,
+        ticket: Ticket,
+        frame: Frame,
+        predicate,
+        timeout: float = 0.95,
+        *,
+        stationary_slider: Control | None = None,
+    ):
         posted = self.gate.last_post_ns
         denial = None
+        evaluated = False
 
         def observed(latest):
-            nonlocal posted, denial
+            nonlocal posted, denial, evaluated
             if getattr(self.desktop, "native", False):
                 receipt = self.desktop.delivery(ticket.epoch)
                 if receipt is None:
@@ -418,10 +427,45 @@ class Executor:
                     denial = receipt
                     return True
                 posted = receipt.started_ns
+            evaluated = True
             return predicate(latest)
 
         try:
-            seen = await self.obs.until(observed, posted, timeout)
+            try:
+                seen = await self.obs.until(observed, posted, timeout)
+            except NoRecentFrame:
+                # A verified post followed by nothing but stale captures is
+                # different from seeing a fresh, contradictory value. Only
+                # the former can wait once for a new observation. Never post
+                # here, never enter the expiry path, never extend a lease.
+                if (
+                    evaluated
+                    or not stationary_slider
+                    or not getattr(self.desktop, "native", False)
+                    or getattr(self.desktop, "local_sliders", False)
+                    or self.gate.suspended
+                    or not self.gate.current(ticket)
+                ):
+                    raise
+                receipt = self.desktop.delivery(ticket.epoch)
+                if not receipt or receipt.status != "posted" or receipt.frame != frame.seq:
+                    raise
+                self.trace.add("await_render", ticket.epoch)
+                latest = await self.obs.fresh(after_ns=self.clock.now(), timeout=0.68)
+                self._check(ticket)
+                if (
+                    self.gate.suspended
+                    or latest.capture_fence != frame.capture_fence
+                    or receipt != self.desktop.delivery(ticket.epoch)
+                    or any(
+                        c != stationary_slider and c not in latest.controls for c in frame.controls
+                    )
+                    or len(frame.controls) != len(latest.controls)
+                    or not predicate(latest)
+                ):
+                    raise
+                posted = receipt.started_ns
+                seen = latest
         except Refused as err:
             raise Uncertain("Input was posted. Check the window before trying again.") from err
         self._check(ticket)
@@ -785,7 +829,17 @@ class Executor:
             return True
 
         try:
-            return await self._changed(ticket, frame, verified)
+            stationary = (
+                self.route == Route.AX
+                and not self.continuous
+                and not group
+                and not c.linked
+                and not c.stepper
+                and not c.number
+            )
+            return await self._changed(
+                ticket, frame, verified, stationary_slider=c if stationary else None
+            )
         except _NotEntered as missed:
             # Only one absolute set. The first serial is permanently spent
             # and the host proved it never called the OS. No motion, no

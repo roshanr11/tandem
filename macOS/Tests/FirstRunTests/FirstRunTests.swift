@@ -34,10 +34,10 @@ final class FirstRunTests: XCTestCase {
         "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"
       )
       print(
-        "Mac check | observations \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | expired before OS \(studio.expiredBeforeCall) | verified effects \(studio.verifiedPosts) | brake \(studio.brakeDiagnostic.rawValue)"
+        "Mac check | observations \(studio.observations) | over 140 ms \(studio.lateObservations) | max sample age ms \(studio.slowestAgeMS) | expired before OS \(studio.expiredBeforeCall) | late render checks \(studio.lateRenderChecks) | verified effects \(studio.verifiedPosts) | brake \(studio.brakeDiagnostic.rawValue)"
       )
       print(
-        "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary) | approval \(studio.stoppedAt.rawValue)"
+        "Mac check | phase \(studio.phase.rawValue) | armed \(studio.armed) | boundary \(studio.boundary) | approval \(studio.stoppedAt.rawValue) | topic \(studio.topicCheck.rawValue)"
       )
     #endif
   }
@@ -425,6 +425,18 @@ extension FirstRunTests {
 }
 
 extension FirstRunTests {
+  func testOnlyAnUninterruptedViewCanRepeatAnInitialBusyRead() {
+    let busy = Inspection.ReadFailure(
+      attribute: "AXWindows", status: AXError.cannotComplete.rawValue)
+    XCTAssertTrue(busy.mayRepeatObservation(after: 0, submitted: 0, current: true))
+    XCTAssertFalse(busy.mayRepeatObservation(after: 0, submitted: 1, current: true))
+    XCTAssertFalse(busy.mayRepeatObservation(after: 1, submitted: 1, current: true))
+    XCTAssertFalse(busy.mayRepeatObservation(after: 0, submitted: 0, current: false))
+    let denied = Inspection.ReadFailure(
+      attribute: "AXWindows", status: AXError.apiDisabled.rawValue)
+    XCTAssertFalse(denied.mayRepeatObservation(after: 0, submitted: 0, current: true))
+  }
+
   func testTeachingTimeoutDiscardsBothSidesButPermissionErrorsRemainTerminal() throws {
     var calls = 0
     func fail(_ attempts: Set<Int>, status: AXError = .cannotComplete) throws -> Int {
