@@ -11,7 +11,7 @@ from . import cues as ink
 from . import guidance
 from . import steering as s
 from . import tour as window_tour
-from .adapters.base import Cue, LivePlanner, ModelError, Planner, Request, bounded
+from .adapters.base import Cue, LivePlanner, ModelError, Planner, Request, bounded, model_issue
 from .executor import Brake, Change, Executor, Expectation, Outcome, confirm_target, same
 from .gate import Gate, Kind, Stroke, Ticket
 from .history import recap
@@ -2372,9 +2372,14 @@ class Session:
             result = Outcome("uncertain", str(err))
         except Refused as err:
             result = Outcome("held", str(err))
-        except (ModelError, TimeoutError, ValueError, OSError):
+        except ModelError as error:
             self.gate.brake("provider")
-            result = Outcome("paused", "No valid proposal. Inspect the window and resume.")
+            issue = model_issue(error)
+            self.trace.add("provider_issue", self.gate.epoch, category=issue.value)
+            result = Outcome("paused", issue.hint + " Check your window before resuming.")
+        except (TimeoutError, ValueError, OSError):
+            self.gate.brake("provider")
+            result = Outcome("paused", "No valid proposal. Inspect the window before resuming.")
         except Exception:
             self.gate.brake("host")
             self._end_turn("failed")

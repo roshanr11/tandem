@@ -28,7 +28,7 @@ final class FirstRunTests: XCTestCase {
   @MainActor @nonobjc func report(_ studio: Studio) {
     #if DEBUG
       print(
-        "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS)"
+        "Mac check | handshake \(studio.progress.rawValue) | completed captures \(studio.frameCount) | slowest ms \(studio.slowestMS) | transport \(studio.transport?.rawValue ?? "ok")"
       )
       print(
         "Mac check | submission \(studio.serial) | stage \(studio.stage?.rawValue ?? "none") | remaining ms at receipt and return \(studio.slackMS) | minimum completed \(studio.leastSlackMS ?? 0)"

@@ -184,8 +184,15 @@ class NativeDesktop:
                 },
             )
         try:
-            deadline = time.monotonic() + 1.1
+            # The very first ScreenCaptureKit request can start slowly.
+            # Only wait for its header during the existing 4s connection
+            # phase. Normal transport, frame age, and every dispatch
+            # deadline are unchanged. A stale frame cannot authorize input.
+            opening = self._seq == 1 and serial == 0
+            deadline = time.monotonic() + (3.0 if opening else 1.1)
             sizes = self._exactly(8, deadline)
+            if opening:
+                deadline = min(deadline, time.monotonic() + 1.1)
             meta, length = struct.unpack(">II", sizes)
             if not (0 < meta <= MAX_META and 0 < length <= MAX_JPEG):
                 raise Refused("Invalid frame size")

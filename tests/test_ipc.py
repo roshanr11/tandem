@@ -91,7 +91,7 @@ def test_offline_profile_limit():
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX IPC")
-def test_media_fifo_integrity(tmp_path):
+def test_media_fifo_integrity(tmp_path, monkeypatch):
     s = Surface("9", 45, "15", "Editor", "View", Rect(-100, 30, 50, 80), scale=2)
     path = tmp_path / "private"
     path.write_bytes(b"")
@@ -136,11 +136,21 @@ def test_media_fifo_integrity(tmp_path):
             ).encode()
             os.write(parent, struct.pack(">II", len(meta), len(jpeg)) + meta + jpeg)
 
+        deadlines = []
+        exact = desktop._exactly
+
+        def measure(length, end):
+            deadlines.append((length, end - time.monotonic()))
+            return exact(length, end)
+
+        monkeypatch.setattr(desktop, "_exactly", measure)
         thread = threading.Thread(target=write, args=(1,))
         thread.start()
         f = desktop.capture(s)
         thread.join()
         assert f.find("Exposure").value == 4
+        assert deadlines[0][0] == 8 and 1.1 < deadlines[0][1] <= 3.0
+        assert len(deadlines) == 3 and all(t <= 1.1 for _, t in deadlines[1:])
         assert f.surface.to_screen((6, 6)) == (-97, 33)
         stroke = Stroke(Kind.SET, value=5)
         ticket = Ticket(4, 5, s, time.monotonic_ns() + 5_000_000_000, 0)
@@ -161,6 +171,7 @@ def test_media_fifo_integrity(tmp_path):
         write(3, fence=1)
         current = desktop.capture(s)
         assert desktop.delivery(ticket.epoch).status == "refused"
+        assert all(t <= 1.1 for _, t in deadlines[1:])
         assert desktop.delivery(ticket.epoch + 1) is None
         desktop.check(current, current.controls[0], stroke)
         # A new image arriving must not make the old frame eligible again.

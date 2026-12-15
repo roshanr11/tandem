@@ -6,6 +6,7 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Protocol, runtime_checkable
 
 from ..pointing import Reference
@@ -71,8 +72,42 @@ class Grounder(Protocol):
     async def locate(self, frame: Frame, description: str) -> tuple[int, int] | None: ...
 
 
+class ModelIssue(StrEnum):
+    """Public categories, never provider text or diagnostic headers."""
+
+    UNREACHABLE = "unreachable"
+    SETUP = "setup"
+    KEY = "key"
+    MISSING = "missing"
+    RATE = "rate"
+    DEADLINE = "deadline"
+    FORMAT = "format"
+    REFUSED = "refused"
+
+    @property
+    def hint(self) -> str:
+        return {
+            ModelIssue.UNREACHABLE: "Could not reach the provider. Check the server and its address.",
+            ModelIssue.SETUP: "Check the local model, its permissions and the selected profile.",
+            ModelIssue.KEY: "Check the provider key and access to this model.",
+            ModelIssue.MISSING: "Check the full endpoint and model ID.",
+            ModelIssue.RATE: "The provider reported a limit. Check usage before trying again.",
+            ModelIssue.DEADLINE: "The model took too long. Try labels or a smaller model.",
+            ModelIssue.FORMAT: "The reply was unusable. Check the model and response format.",
+            ModelIssue.REFUSED: "The server refused the request. Check model and format support.",
+        }[self]
+
+
 class ModelError(Exception):
-    """Clients display a safe local summary and never a remote exception string."""
+    """The UI uses a fixed local hint even for third-party adapters."""
+
+    def __init__(self, *args, issue: ModelIssue = ModelIssue.FORMAT):
+        super().__init__(*args)
+        self.issue = issue
+
+
+def model_issue(error: ModelError) -> ModelIssue:
+    return error.issue if type(getattr(error, "issue", None)) is ModelIssue else ModelIssue.FORMAT
 
 
 def strict_json(raw: str | bytes):
@@ -109,7 +144,7 @@ async def bounded(task: asyncio.Task, timeout: float):
     try:
         done, _ = await asyncio.wait((task,), timeout=timeout)
         if not done:
-            raise ModelError("Provider deadline")
+            raise ModelError("Provider deadline", issue=ModelIssue.DEADLINE)
         return task.result()
     finally:
         if not task.done():

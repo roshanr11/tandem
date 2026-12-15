@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import httpx
 
 from ..types import Refused
-from .base import ModelError
+from .base import ModelError, ModelIssue
 from .format import SCHEMA, View
 
 PROTOCOLS = frozenset({"chat", "openrouter", "anthropic"})
@@ -84,7 +84,9 @@ class ChatProtocol:
             return {}
         key = "stub" if mock else os.environ.get(self.key)
         if not key or not re.fullmatch(r"[!-~]{1,4096}", key):
-            raise ModelError("Set the selected provider's key before connecting")
+            raise ModelError(
+                "Set the selected provider's key before connecting", issue=ModelIssue.KEY
+            )
         if self.vendor == "anthropic":
             return {"x-api-key": key, "anthropic-version": "2023-06-01"}
         return {"Authorization": "Bearer " + key}

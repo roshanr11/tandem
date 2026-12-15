@@ -16,7 +16,7 @@ import httpx
 
 from ..types import Frame, Proposal, Refused
 from . import dials
-from .base import Capabilities, ModelError, Request, decode, strict_json
+from .base import Capabilities, ModelError, ModelIssue, Request, decode, strict_json
 from .chat import PROTOCOLS, ChatProtocol
 from .format import (
     DIRECTIONS,
@@ -53,7 +53,13 @@ class ResponseStatus(ModelError):
     """Only a numeric status for local diagnostics. Never preserve a response body."""
 
     def __init__(self, status: int):
-        super().__init__("HTTP request refused")
+        issue = {
+            401: ModelIssue.KEY,
+            403: ModelIssue.KEY,
+            404: ModelIssue.MISSING,
+            429: ModelIssue.RATE,
+        }.get(status, ModelIssue.REFUSED)
+        super().__init__("HTTP request refused", issue=issue)
         self.status = status
 
 
@@ -164,14 +170,16 @@ class Vision:
             meta = p.lstat()
             parent = p.parent.stat()
         except OSError as exc:
-            raise ModelError("Start the local model server first") from exc
+            raise ModelError(
+                "Start the local model server first", issue=ModelIssue.UNREACHABLE
+            ) from exc
         if (
             not stat.S_ISSOCK(meta.st_mode)
             or meta.st_uid != os.getuid()
             or parent.st_uid != os.getuid()
             or parent.st_mode & 0o077
         ):
-            raise ModelError("Use a private directory for the local socket")
+            raise ModelError("Use a private directory for the local socket", issue=ModelIssue.SETUP)
 
     async def _json(self, path: str, body=None):
         if self.closed:
@@ -183,7 +191,7 @@ class Vision:
         if self.mode == "responses":
             key = os.environ.get("OPENAI_API_KEY") if not self.mock else "stub"
             if not key:
-                raise ModelError("No hosted API authorization")
+                raise ModelError("No hosted API authorization", issue=ModelIssue.KEY)
             headers["Authorization"] = "Bearer " + key
         raw = (
             json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
@@ -210,13 +218,13 @@ class Vision:
             # Re-check dynamic aliases and server policy before every disclosure.
             status, _, _ = await self._json("/api/status")
             if status.get("cloud", {}).get("disabled") is not True:
-                raise ModelError("Start Ollama with OLLAMA_NO_CLOUD=1")
+                raise ModelError("Start Ollama with OLLAMA_NO_CLOUD=1", issue=ModelIssue.SETUP)
             info, _, _ = await self._json("/api/show", {"model": self.model})
             if any(info.get(k) for k in ("remote_model", "remote_host", "cloud")):
-                raise ModelError("Remote model alias")
+                raise ModelError("Remote model alias", issue=ModelIssue.SETUP)
             caps = info.get("capabilities", [])
             if type(caps) is not list or (not self.labels_only and "vision" not in caps):
-                raise ModelError("This model cannot see images")
+                raise ModelError("This model cannot see images", issue=ModelIssue.SETUP)
         if self.mode == "llama" and not self.ready:
             models, _, _ = await self._json("/v1/models")
             vision = any(
@@ -230,7 +238,7 @@ class Vision:
             if self.labels_only:
                 vision = any(item.get("id") == self.model for item in models.get("data", []))
             if not vision:
-                raise ModelError("Missing model or vision projector")
+                raise ModelError("Missing model or vision projector", issue=ModelIssue.SETUP)
         self.ready = True
 
     @property
@@ -504,10 +512,12 @@ class Vision:
             OverflowError,
             IndexError,
             RecursionError,
-            httpx.HTTPError,
-            OSError,
         ) as err:
             raise ModelError("Vision request failed") from err
+        except (httpx.TimeoutException, TimeoutError) as err:
+            raise ModelError("Vision request failed", issue=ModelIssue.DEADLINE) from err
+        except (httpx.HTTPError, OSError) as err:
+            raise ModelError("Vision request failed", issue=ModelIssue.UNREACHABLE) from err
 
     async def close(self):
         self.closed = True

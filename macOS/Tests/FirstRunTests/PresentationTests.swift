@@ -53,18 +53,21 @@ final class PresentationTests: XCTestCase {
     let bytes = try XCTUnwrap(image.representation(using: .png, properties: [:]))
     XCTAssertGreaterThan(bytes.count, 4_000)
     try bytes.write(to: folder.appendingPathComponent(name + ".png"))
-    if ["first-run", "practice"].contains(name) {
-      // Compare a SwiftUI renderer with the 1× host render, using the same
-      // disconnected state. No native text fields are on either screen.
-      let renderer = ImageRenderer(content: host.rootView)
-      renderer.scale = 2
-      renderer.proposedSize = ProposedViewSize(size)
-      if let image = renderer.cgImage,
-        let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
-      {
-        try png.write(to: folder.appendingPathComponent(name + "-swiftui.png"))
+    #if arch(arm64)
+      if ["first-run", "practice"].contains(name) {
+        // Keep the native host checks above on both architectures. ImageRenderer
+        // needs Metal and cannot draw the invisible AppKit window drag target.
+        let view = Bar(studio: studio, sample: sample, previewAccess: access, draggable: false)
+        let renderer = ImageRenderer(content: view.environment(\.displayScale, 2))
+        renderer.scale = 2
+        renderer.proposedSize = ProposedViewSize(size)
+        if let image = renderer.cgImage,
+          let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        {
+          try png.write(to: folder.appendingPathComponent(name + "-swiftui.png"))
+        }
       }
-    }
+    #endif
   }
 
   @MainActor func testExampleStates() throws {

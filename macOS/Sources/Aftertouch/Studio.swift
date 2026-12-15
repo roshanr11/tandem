@@ -153,6 +153,7 @@ struct Destination {
     private(set) var progress = Handshake.setup
     private(set) var frameCount = 0
     private(set) var slowestMS = 0
+    private(set) var transport: BarCore.Link.Failure?
     var armed: Bool { gate.active }
   #endif
   private var link: BarCore.Link?
@@ -477,6 +478,7 @@ struct Destination {
       progress = .launch
       frameCount = 0
       slowestMS = 0
+      transport = nil
     #endif
     do {
       let pipe = try BarCore.Link(
@@ -492,8 +494,11 @@ struct Destination {
             if let self, self.token == ticket {
               #if DEBUG
                 self.progress = .hostClosed
+                self.transport = self.link?.failure
               #endif
-              self.disconnect("Session ended. Recheck the window, runtime and profile.")
+              self.disconnect(
+                self.link?.failure?.hint
+                  ?? "Session ended. Recheck the window, runtime and profile.")
             }
           }
         })

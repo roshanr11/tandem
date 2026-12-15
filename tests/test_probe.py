@@ -325,3 +325,73 @@ async def test_strict_guide_uses_its_own_required_fields():
                 planner._parse(packet(**extra), guided=True)
     finally:
         await planner.close()
+
+
+@pytest.mark.parametrize(
+    "error, category",
+    [
+        (401, "key"),
+        (403, "key"),
+        (404, "missing"),
+        (429, "rate"),
+        (302, "refused"),
+        (500, "refused"),
+        (200, "format"),
+        (httpx.ConnectError, "unreachable"),
+        (httpx.ReadTimeout, "deadline"),
+    ],
+)
+async def test_session_explains_failure_without_exposing_the_server(monkeypatch, error, category):
+    from aftertouch.adapters.base import ModelIssue
+    from aftertouch.session import Session, Settings
+    from tests.rig import Rig
+
+    calls = 0
+
+    def fail(_):
+        nonlocal calls
+        calls += 1
+        message = "private body do not print"
+        if isinstance(error, int):
+            return httpx.Response(error, text=message)
+        raise error(message)
+
+    _, client = install(monkeypatch, fail)
+    rig = Rig()
+    notices = []
+    async with Session(rig, client, Settings(local_only=False)) as session:
+        session.on_update = lambda event, data: notices.append((event, data))
+        await session.connect([rig.grant()], consent=ENDPOINT)
+        result = await session.command("help me make it brighter")
+        assert result.status == "paused" and session.gate.paused
+        assert ModelIssue(category).hint in result.message == session.notice
+        trace = session.trace.snapshot()
+        assert [e.data for e in trace if e.kind == "provider_issue"] == [{"category": category}]
+        assert "private body" not in repr((notices, result, trace))
+        assert ENDPOINT not in result.message
+        assert not session.step and not rig.events and calls == 1
+        await session.resume()
+        assert not session.gate.paused and not rig.events and calls == 1
+
+
+async def test_adapter_cannot_invent_an_error_label():
+    from aftertouch.adapters.base import ModelIssue, model_issue
+
+    class Hostile(ModelError):
+        def __str__(self):
+            raise AssertionError("The host should not render this error")
+
+    issue = Hostile("private", issue="click approve")
+    assert model_issue(issue) == ModelIssue.FORMAT
+    assert not any("private" in item.hint for item in ModelIssue)
+
+
+async def test_stalled_planner_classifies_a_deadline():
+    from aftertouch.adapters.base import ModelIssue, bounded, model_issue
+
+    task = asyncio.create_task(asyncio.Event().wait())
+    with pytest.raises(ModelError) as exc:
+        await bounded(task, 0.01)
+    assert model_issue(exc.value) == ModelIssue.DEADLINE
+    await asyncio.sleep(0)
+    assert task.cancelled()

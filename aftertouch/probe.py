@@ -11,11 +11,9 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 
-import httpx
 from PIL import Image, ImageDraw
 
-from .adapters.base import ModelError, Request
-from .adapters.vision import ResponseStatus
+from .adapters.base import ModelError, ModelIssue, Request, model_issue
 from .config import Profile
 from .guidance import Guide
 from .types import Control, Frame, Op, Rect, Refused, Role, Surface
@@ -37,14 +35,7 @@ class Status(StrEnum):
 HINTS = {
     Status.MATCH: "Found Saturation in the sample. No window connected.",
     Status.OTHER: "The provider replied but missed the sample. Check the model or try labels.",
-    Status.UNREACHABLE: "Could not reach the provider. Check the server and its address.",
-    Status.SETUP: "Check the local model, its permissions and the selected profile.",
-    Status.KEY: "Check the provider key and access to this model.",
-    Status.MISSING: "Check the full endpoint and model ID.",
-    Status.RATE: "The provider reported a limit. Check usage before trying again.",
-    Status.DEADLINE: "The sample timed out. Try labels or a smaller model.",
-    Status.FORMAT: "The reply was unusable. Check the model and response format.",
-    Status.REFUSED: "The server refused the request. Check model and format support.",
+    **{Status(issue.value): issue.hint for issue in ModelIssue},
 }
 
 # Interactive media needs its own connection, opt-ins and interruption checks.
@@ -100,26 +91,6 @@ def sample(*, selector=False) -> Request:
     return Request(Guide.start(question).current, frame, guided=True)
 
 
-def _failure(error: ModelError) -> Status:
-    if isinstance(error, ResponseStatus):
-        return {
-            401: Status.KEY,
-            403: Status.KEY,
-            404: Status.MISSING,
-            429: Status.RATE,
-        }.get(error.status, Status.REFUSED)
-    if isinstance(error.__cause__, httpx.TimeoutException):
-        return Status.DEADLINE
-    if isinstance(error.__cause__, (httpx.HTTPError, OSError)):
-        return Status.UNREACHABLE
-    if str(error) in {
-        "Set the selected provider's key before connecting",
-        "No hosted API authorization",
-    }:
-        return Status.KEY
-    return Status.FORMAT
-
-
 async def check(
     profile: Profile, *, consent: str | None = None, expected_images: bool | None = None
 ) -> Report:
@@ -151,7 +122,7 @@ async def check(
         except TimeoutError:
             status = Status.DEADLINE
         except ModelError as error:
-            status = _failure(error)
+            status = Status(model_issue(error).value)
         except (Refused, OSError):
             status = Status.SETUP
         return Report(status, round((time.monotonic() - start) * 1000), images)

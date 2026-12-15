@@ -20,7 +20,7 @@ from websockets.asyncio.client import connect
 
 from ..timing import MS, SECOND
 from ..types import Frame, Proposal, Refused
-from .base import Capabilities, ModelError, Request, decode, strict_json
+from .base import Capabilities, ModelError, ModelIssue, Request, decode, strict_json
 from .format import DIRECTIONS, FIELDS, pack, picture
 
 ENDPOINT = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
@@ -149,7 +149,7 @@ class Gemini:
             return await self.connector()
         key = os.environ.get("GEMINI_API_KEY")
         if not key:
-            raise ModelError("Missing Gemini Live authorization")
+            raise ModelError("Missing Gemini Live authorization", issue=ModelIssue.KEY)
         return await Direct(
             ENDPOINT,
             additional_headers={"x-goog-api-key": key},
@@ -431,6 +431,12 @@ class Gemini:
         except Exception as err:
             if self.active is t:
                 self.end_turn("failed")
+            if isinstance(err, ModelError):
+                raise
+            if isinstance(err, TimeoutError):
+                raise ModelError("Live request failed", issue=ModelIssue.DEADLINE) from err
+            if isinstance(err, OSError):
+                raise ModelError("Live request failed", issue=ModelIssue.UNREACHABLE) from err
             raise ModelError("Live request failed") from err
 
     def end_turn(self, status):

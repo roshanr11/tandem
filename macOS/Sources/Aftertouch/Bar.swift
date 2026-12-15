@@ -71,6 +71,7 @@ struct Bar: View {
   @ObservedObject var studio: Studio
   var sample: NSImage? = Welcome.sample
   var previewAccess: VoiceReadiness? = nil  // Example states for offscreen layout checks only.
+  var draggable = true
   @FocusState private var writing: Bool
   @State private var page = "Model"
   @State private var middleHeight: CGFloat = 300
@@ -111,7 +112,9 @@ struct Bar: View {
       HStack(spacing: 7) {
         Prism()
         Text("Tandem").font(.system(size: font + 2, weight: .semibold, design: .rounded))
-      }.overlay { Grab().accessibilityHidden(true) }.help("Drag to reposition")
+      }.overlay {
+        if draggable { Grab().accessibilityHidden(true) }
+      }.help("Drag to reposition")
       Text(
         studio.practice != nil
           ? "Voice check" : studio.connecting ? "Connecting" : studio.phase.label

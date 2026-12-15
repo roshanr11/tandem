@@ -22,6 +22,23 @@ public final class Link: @unchecked Sendable {
   private let media: FileHandle
   private var count = 0
   private var ended = false
+  public enum Failure: String, Sendable {
+    case runtime, malformed, queue, request, media
+    public var hint: String {
+      switch self {
+      case .media: return "Couldn’t send the window image. Check the window size and reconnect."
+      case .queue: return "Too many requests were waiting. Check the window before reconnecting."
+      case .request, .malformed, .runtime:
+        return "Session ended. Check the window and the installed runtime."
+      }
+    }
+  }
+  private var cause: Failure?
+  public var failure: Failure? {
+    lock.lock()
+    defer { lock.unlock() }
+    return cause
+  }
   private let onError: () -> Void
   private let onMessage: Callback
   private let interlock: Interlock
@@ -99,15 +116,15 @@ public final class Link: @unchecked Sendable {
           onMessage(message)
         }
       }
-    } catch {}
-    fail()
+    } catch { return fail(.malformed) }
+    fail(.runtime)
   }
 
   public func send(_ action: [String: Any]) {
     guard !closed else { return }
     let fence = interlock.fence
     guard queueLimit.wait(timeout: .now()) == .success else {
-      fail()
+      fail(.queue)
       return
     }
     writer.async { [weak self] in
@@ -118,7 +135,7 @@ public final class Link: @unchecked Sendable {
       do {
         let packet = try Lines.packet(id: self.count, fence: fence, action: action)
         try self.input.fileHandleForWriting.write(contentsOf: packet)
-      } catch { self.fail() }
+      } catch { self.fail(.request) }
     }
   }
 
@@ -145,17 +162,18 @@ public final class Link: @unchecked Sendable {
             offset += n
           }
         }
-      } catch { self.fail() }
+      } catch { self.fail(.media) }
     }
   }
 
-  private func finish() -> Bool {
+  private func finish(_ failure: Failure? = nil) -> Bool {
     lock.lock()
     if ended {
       lock.unlock()
       return false
     }
     ended = true
+    cause = failure
     lock.unlock()
     interlock.disconnect()
     let child = process
@@ -168,7 +186,7 @@ public final class Link: @unchecked Sendable {
     return true
   }
 
-  private func fail() { if finish() { onError() } }
+  private func fail(_ failure: Failure) { if finish(failure) { onError() } }
 
   public func disconnect() {
     interlock.disconnect()
