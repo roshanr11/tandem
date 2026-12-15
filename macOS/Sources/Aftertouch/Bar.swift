@@ -468,7 +468,7 @@ struct Bar: View {
         .keyboardShortcut("t", modifiers: [.command, .shift])
         .accessibilityHint("Explain controls one by one without making changes.")
         .accessibilityIdentifier("tour.start")
-        if window.bundle == "org.tandem.computeruse.cove" {
+        if window.builtIn || window.bundle == "org.tandem.computeruse.cove" {
           example("Find saturation", draft: "Show me saturation")
           example(
             "Warm up the picture", draft: "make it warmer then bring out the colors", guide: true)
@@ -618,9 +618,14 @@ struct Bar: View {
   private var footer: some View {
     HStack(spacing: 7) {
       if studio.teaching && studio.availableControl {
-        Button("Enable edits", action: studio.enable).disabled(studio.phase == .paused)
+        Button(
+          studio.lesson == nil ? "Enable edits" : "Enable picture edits", action: studio.enable
+        )
+        .disabled(studio.phase == .paused)
+        .accessibilityIdentifier("session.enable")
       } else if studio.availableControl {
         Button("My turn", action: studio.handoff).disabled(studio.phase == .paused)
+          .accessibilityIdentifier("session.handoff")
           .keyboardShortcut("h", modifiers: [.command, .shift])
       }
       if studio.phase == .working || studio.review != nil {
@@ -751,6 +756,9 @@ struct Bar: View {
       } else if studio.showingOptions && studio.review == nil {
         settings
       } else if studio.ready {
+        if let lesson = studio.lesson {
+          PictureCard(studio: studio, lesson: lesson)
+        }
         input
         if let step = studio.guide, studio.review == nil {
           GuidePanel(studio: studio, step: step) { writing = true }
@@ -764,7 +772,7 @@ struct Bar: View {
         .font(.system(size: font, weight: .medium))
         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel("Status, \(studio.detail)")
-      if studio.ready && studio.showRest && !studio.showingOptions {
+      if studio.lesson == nil && studio.ready && studio.showRest && !studio.showingOptions {
         Divider()
         HStack(spacing: 14) {
           BarRegion { studio.restMarker = $0 }

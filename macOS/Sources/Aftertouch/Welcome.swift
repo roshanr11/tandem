@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The only image on arrival is a bundled resource. Neither option asks
-/// the desktop host for an image, connects a model or authorizes an edit.
+/// The only image on arrival is a bundled resource. Direct practice
+/// starts a local teaching session. Opening Cove is a separate choice.
 struct Welcome: View {
   @ObservedObject var studio: Studio
   let picture: NSImage?
@@ -27,14 +27,31 @@ struct Welcome: View {
         Text("Start with a practice picture")
           .font(.system(size: studio.large ? 21 : 18, weight: .semibold, design: .rounded))
           .fixedSize(horizontal: false, vertical: true)
-        Text("Find a control or try a change on a local copy in Cove.")
-          .foregroundStyle(secondary).fixedSize(horizontal: false, vertical: true)
-        Button(action: studio.openExample) {
-          Label(studio.openingExample ? "Opening…" : "Try a picture", systemImage: "photo")
-        }.buttonStyle(ActionButton(tint: .sea, compact: true))
-          .disabled(studio.openingExample)
+        Text(
+          studio.canTeachFromLabels
+            ? "Try the sliders right here. No screen or Accessibility access needed."
+            : "Open a copy in Cove, or choose Local commands to practice here."
+        )
+        .foregroundStyle(secondary).fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 8) {
+          if studio.canTeachFromLabels {
+            Button {
+              studio.startPicture()
+            } label: {
+              Label("Try it here", systemImage: "photo")
+            }.buttonStyle(ActionButton(tint: .sea, compact: true))
+              .accessibilityIdentifier("picture.start")
+              .accessibilityHint("Start local teaching on the included picture. No desktop access.")
+          }
+          Button(action: studio.openExample) {
+            Label(
+              studio.openingExample ? "Opening…" : "Open Cove", systemImage: "arrow.up.forward.app")
+          }.buttonStyle(
+            ActionButton(tint: studio.canTeachFromLabels ? .clear : .sea, compact: true)
+          )
           .accessibilityIdentifier("picture.open")
-          .accessibilityHint("Opens the sample editor without connecting to a window.")
+          .accessibilityHint("Opens the separate editor without connecting to its window.")
+        }.disabled(studio.openingExample || studio.checkingModel)
       }
       Spacer(minLength: 0)
     }

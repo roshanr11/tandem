@@ -137,14 +137,16 @@ public final class Interlock: @unchecked Sendable {
   public var adjusting: Bool { withLock { motion != nil } }
   public var isHeld: Bool { withLock { held } }
 
-  public func connect(windows ids: [String], authority granted: Authority) throws {
+  public func connect(windows ids: [String], authority granted: Authority, teaching: Bool = false)
+    throws
+  {
     try withLock {
       guard !closed, windows.isEmpty, !ids.isEmpty, Set(ids).count == ids.count else {
         throw FlowError.invalid
       }
       windows = Set(ids)
       authority = granted
-      armed = !granted.isEmpty
+      armed = !teaching && !granted.isEmpty
       blocked = false
     }
   }

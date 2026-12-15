@@ -1,4 +1,5 @@
 import AppKit
+import PictureKit
 import UniformTypeIdentifiers
 
 /// Independent user interface. All edits flow from ordinary slider actions.

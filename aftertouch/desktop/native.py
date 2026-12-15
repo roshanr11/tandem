@@ -79,6 +79,8 @@ class Snapshot(FrozenModel):
     receipt: InputReceipt | None = None
     coherent: bool = True
     teaching_labels: bool = False
+    local_sliders: bool = False
+    render_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class Marks:
@@ -131,7 +133,12 @@ class NativeDesktop:
         text=False,
         fence=0,
         teaching_labels=False,
+        local_sliders=False,
     ):
+        if local_sliders and (teaching_labels or text or len(surfaces) != 1):
+            raise Refused("Use a single built-in slider panel")
+        self.local_sliders = local_sliders
+        self._no_pixels = teaching_labels or local_sliders
         if teaching_labels and (text or len(surfaces) != 1):
             raise Refused("Choose one window for read-only teaching")
         self.teaching_labels = teaching_labels
@@ -209,7 +216,7 @@ class NativeDesktop:
             meta, length = struct.unpack(">II", sizes)
             if not (
                 0 < meta <= MAX_META
-                and (length == 0 if self.teaching_labels else 0 < length <= MAX_JPEG)
+                and (length == 0 if self._no_pixels else 0 < length <= MAX_JPEG)
             ):
                 raise Refused("Invalid frame size")
             raw = self._exactly(meta, deadline)
@@ -218,6 +225,8 @@ class NativeDesktop:
             if (
                 header.v != 1
                 or header.teaching_labels != self.teaching_labels
+                or header.local_sliders != self.local_sliders
+                or (header.render_hash is not None) != self.local_sliders
                 or header.seq != self._seq
                 or header.window != surface.window
                 or header.fence > self.fence
@@ -240,12 +249,25 @@ class NativeDesktop:
                 for c in controls
             ) or len({c.ref for c in controls}) != len(controls):
                 raise Refused("Unverified control")
-            if self.teaching_labels:
+            if self.local_sliders and (
+                not 1 <= len(controls) <= 24
+                or len({c.name.casefold() for c in controls}) != len(controls)
+                or any(
+                    c.role != Role.SLIDER
+                    or c.value is None
+                    or c.low is None
+                    or c.high is None
+                    or not c.low <= c.value <= c.high
+                    for c in controls
+                )
+            ):
+                raise Refused("Expected only the built-in sliders")
+            if self._no_pixels:
                 if header.pointer != (-1, -1) or any(
                     c.content is not None or c.selection is not None or c.caret is not None
                     for c in controls
                 ):
-                    raise Refused("Unexpected data for read-only teaching")
+                    raise Refused("Unexpected data for control-only observation")
                 image = Image.new("RGB", (1, 1))
             else:
                 with Image.open(io.BytesIO(jpeg), formats=("JPEG",)) as im:
@@ -261,8 +283,8 @@ class NativeDesktop:
                 surface,
                 controls,
                 image,
-                "" if self.teaching_labels else Frame.fingerprint(jpeg),
-                mode="labels" if self.teaching_labels else "mac",
+                (header.render_hash or "") if self._no_pixels else Frame.fingerprint(jpeg),
+                mode="panel" if self.local_sliders else "labels" if self.teaching_labels else "mac",
                 state=header.state,
                 focused=header.focused,
                 modified=header.modified,
@@ -323,6 +345,8 @@ class NativeDesktop:
         return item if item and item.serial == self._delivered and item.epoch == epoch else None
 
     def check(self, frame: Frame, c: Control | None, stroke: Stroke):
+        if self.local_sliders and stroke.kind != Kind.SET:
+            raise Refused("Only the built-in sliders are available")
         if self.teaching_labels:
             raise Refused("This view is read-only")
         if self._closed.is_set() or self._failed or frame.surface not in self.allowed:
@@ -339,6 +363,8 @@ class NativeDesktop:
             raise Refused("Wait for a fresh window image")
 
     def post(self, frame, control, stroke: Stroke, ticket: Ticket):
+        if self.local_sliders and stroke.kind != Kind.SET:
+            raise Refused("Only the built-in sliders are available")
         if self.teaching_labels:
             raise Refused("This view is read-only")
         with self._outbox:

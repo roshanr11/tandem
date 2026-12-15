@@ -496,7 +496,7 @@ class Practice:
     ) -> Practice | None:
         if (
             p.op != Op.ADJUST
-            or frame.mode not in {"ax", "mac", "labels"}
+            or frame.mode not in {"ax", "mac", "labels", "panel"}
             or c.precision != (None, None)
             or not _eligible(guide, frame, c)
             or not _slider(guide, frame, p, c)
@@ -524,7 +524,7 @@ class Practice:
             or frame.seq <= self.sequence
             or frame.oldest_ns <= self.captured
             or not 0 <= now - frame.oldest_ns <= 250 * MS
-            or frame.mode not in {"ax", "mac", "labels"}
+            or frame.mode not in {"ax", "mac", "labels", "panel"}
             or c is None
             or c.precision != (None, None)
             or c.value is None

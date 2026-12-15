@@ -1,0 +1,122 @@
+import AppKit
+import ApplicationServices
+import BarCore
+import PictureKit
+import XCTest
+
+@testable import Aftertouch
+
+extension FirstRunTests {
+  @MainActor func testInsideTandem() async throws {
+    let env = ProcessInfo.processInfo.environment
+    guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
+      env["RUNNER_OS"] == "macOS", env["TANDEM_UI_CHECK"] == "1",
+      let runtime = env["AFTERTOUCH_PYTHON"]
+    else { throw XCTSkip("Use a disposable Mac with a window server.") }
+    _ = NSApplication.shared
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+        "Art/Point-Reyes.png")
+    let sample = try Photo(url: file)
+    let lesson = try PictureLesson(url: file)
+    let studio = Studio(runtime: runtime)
+    let panels = Panels(studio)
+    let before = (AXIsProcessTrusted(), CGPreflightScreenCaptureAccess())
+    defer {
+      report(studio)
+      studio.quit()
+      panels.clear()
+      panels.window.orderOut(nil)
+    }
+    // Save only the pixels drawn by our own view in this disposable test.
+    // The source, planner, headings and all commands here are fixed examples.
+    func example() throws {
+      guard let root = env["RUNNER_TEMP"], let view = panels.window.contentView,
+        studio.profile == "offline", studio.lesson === lesson,
+        studio.activeScope == "Point Reyes · In Tandem", !studio.microphone, !studio.remoteActive
+      else { return }
+      view.layoutSubtreeIfNeeded()
+      view.display()
+      let area = view.bounds
+      let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: area))
+      view.cacheDisplay(in: area, to: bitmap)
+      let bytes = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+      let folder = URL(fileURLWithPath: root).appendingPathComponent("tandem-ui")
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      try bytes.write(to: folder.appendingPathComponent("inside-tandem.png"))
+    }
+    panels.show(focus: false)
+    // These are presentation flags. No system grant is changed.
+    studio.screenAccess = false
+    studio.readAccess = false
+    studio.startPicture(lesson)
+    try await until { studio.ready && studio.teaching && lesson.rows?.window != nil }
+    XCTAssertEqual(studio.sharingScope.count, 1)
+    XCTAssertTrue(try XCTUnwrap(studio.sharingScope.first).builtIn)
+    XCTAssertFalse(studio.microphone || studio.canPark || studio.remoteActive)
+    XCTAssertFalse(studio.readAccess || studio.screenAccess)
+    print("Mac check | local picture connected in teaching without desktop permissions")
+    func ask(_ command: String) {
+      studio.editDraft(command)
+      studio.typeCommand()
+    }
+    func checkImage(_ grade: Grade) throws {
+      XCTAssertEqual(lesson.grade, grade)
+      let expected = NSImage(cgImage: try sample.render(grade), size: .zero)
+      let bytes = try XCTUnwrap(lesson.image.tiffRepresentation)
+      XCTAssertTrue(try bytes == XCTUnwrap(expected.tiffRepresentation))
+    }
+    ask("How do I make it warmer?")
+    try await until { studio.guide != nil && lesson.highlighted == .warmth }
+    XCTAssertEqual(studio.guide?.token, "")
+    XCTAssertEqual(lesson.revision, 0)
+    studio.touchPicture()
+    lesson.move(.warmth, to: 12)
+    try await until { studio.guide?.reading.contains("0 to 12") == true && lesson.complete }
+    try checkImage(Grade(warmth: 12))
+    print("Mac check | local picture taught Warmth and rendered a manual change")
+    studio.advanceGuide("end guide")
+    try await until { studio.detail == "Guide closed." }
+    studio.enable()
+    try await until { studio.phase == .ready && !studio.teaching }
+    ask("Help me bring out the colors")
+    try await until { studio.guide?.edit == "Saturation  0 → 1" && studio.phase == .ready }
+    let preview = try XCTUnwrap(studio.guide)
+    try await Task.sleep(for: .milliseconds(250))
+    XCTAssertEqual(lesson.revision, 1)
+    try example()
+    studio.applyStep(preview)
+    try await until { studio.guide?.applied == true && lesson.complete }
+    try checkImage(Grade(saturation: 1, warmth: 12))
+    XCTAssertEqual(lesson.revision, 2)
+    studio.applyStep(preview)
+    studio.advanceGuide("next step")
+    try await until { studio.guide == nil && studio.detail.hasPrefix("End of the guide") }
+    ask("raise exposure by one")
+    try await until { studio.detail.contains("Exposure 0") && lesson.complete }
+    try checkImage(Grade(saturation: 1, exposure: 1, warmth: 12))
+    ask("undo just exposure")
+    try await until { studio.detail.contains("back to") && lesson.complete }
+    try checkImage(Grade(saturation: 1, warmth: 12))
+    print(
+      "Mac check | local picture approval, direct edit and selective undo match rendered pixels")
+    studio.touchPicture()
+    lesson.move(.saturation, to: 5)
+    try await until { studio.phase == .paused && lesson.complete }
+    try checkImage(Grade(saturation: 5, warmth: 12))
+    XCTAssertEqual(lesson.revision, 5)
+    try await Task.sleep(for: .milliseconds(240))
+    studio.resume()
+    try await until { studio.phase == .ready }
+    studio.stop()
+    try await until { studio.phase == .paused }
+    studio.disconnect()
+    XCTAssertTrue(studio.sharingScope.isEmpty)
+    XCTAssertNil(studio.lesson)
+    lesson.move(.exposure, to: 1)
+    XCTAssertEqual(lesson.revision, 5)
+    XCTAssertEqual(before.0, AXIsProcessTrusted())
+    XCTAssertEqual(before.1, CGPreflightScreenCaptureAccess())
+    print("Mac check | local picture takeover, resume, stop and disconnect with grants unchanged")
+  }
+}

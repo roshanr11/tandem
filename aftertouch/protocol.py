@@ -47,9 +47,21 @@ class Connect(FrozenModel):
     request_budget: int | None = Field(default=None, ge=1, le=2000)
     session_seconds: int | None = Field(default=None, ge=1, le=86400)
     teaching_labels: bool = False
+    local_sliders: bool = False
 
     @model_validator(mode="after")
     def read_only_view(self):
+        if self.local_sliders and (
+            self.teaching_labels
+            or len(self.windows) != 1
+            or self.consent is not None
+            or not self.control
+            or not self.sliders
+            or self.text
+            or self.focus
+            or self.navigation
+        ):
+            raise ValueError("Use one built-in slider panel with local teaching first")
         if self.teaching_labels and (
             len(self.windows) != 1
             or self.consent is not None

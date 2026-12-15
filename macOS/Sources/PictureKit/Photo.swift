@@ -1,36 +1,66 @@
 import AppKit
 import CoreImage
+import CryptoKit
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Cove is a standalone editor. It has no IPC or knowledge of the assistant.
-/// Keep one original and always render from it. Export never rewrites input.
-struct Grade: Equatable, Sendable {
-  var saturation = 0
-  var exposure = 0
-  var warmth = 0
+/// Both editors render from an immutable original. They share color math
+/// and no session state, IPC, window references or desktop permissions.
+package struct Grade: Equatable, Sendable {
+  package var saturation: Int
+  package var exposure: Int
+  package var warmth: Int
+
+  package init(saturation: Int = 0, exposure: Int = 0, warmth: Int = 0) {
+    self.saturation = saturation
+    self.exposure = exposure
+    self.warmth = warmth
+  }
 }
 
-enum ImageProblem: Error { case unreadable, existing, export }
+package enum ImageProblem: Error { case unreadable, existing, export }
 
 /// The original image and context are immutable references. Core Image
 /// renders here, outside the AppKit slider action and accessibility reply.
-actor PhotoRenderer {
+package actor PhotoRenderer {
   let photo: Photo
-  init(_ photo: Photo) { self.photo = photo }
+  package init(_ photo: Photo) { self.photo = photo }
 
-  func preview(_ grade: Grade) -> CGImage? {
+  package static func fingerprint(_ image: CGImage) throws -> String {
+    // The same pixels used to construct the displayed preview. Exclude
+    // window chrome, slider numbers, uninitialized padding and timestamps.
+    let w = image.width
+    let h = image.height
+    guard w <= 1920 && h <= 1920,
+      let space = CGColorSpace(name: CGColorSpace.sRGB),
+      let buffer = CGContext(
+        data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 4 * w,
+        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+      let base = buffer.data
+    else { throw ImageProblem.unreadable }
+    buffer.setBlendMode(.copy)
+    buffer.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+    let bytes = Data(bytes: base, count: w * h * 4)
+    return SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+  }
+
+  package func checked(_ grade: Grade) -> (image: CGImage, fingerprint: String)? {
+    guard let frame = preview(grade), let digest = try? Self.fingerprint(frame) else { return nil }
+    return (frame, digest)
+  }
+
+  package func preview(_ grade: Grade) -> CGImage? {
     try? photo.render(grade, limit: 1920)
   }
 }
 
-struct Photo {
-  let original: CIImage
-  let name: String
+package struct Photo {
+  package let original: CIImage
+  package let name: String
   let color = CGColorSpace(name: CGColorSpace.sRGB)!
   let context: CIContext
 
-  init(url: URL) throws {
+  package init(url: URL) throws {
     guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
       CGImageSourceGetCount(source) == 1,
       let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
@@ -46,7 +76,7 @@ struct Photo {
     context = CIContext(options: [.workingColorSpace: color, .outputColorSpace: color])
   }
 
-  func render(_ grade: Grade, limit: CGFloat? = nil) throws -> CGImage {
+  package func render(_ grade: Grade, limit: CGFloat? = nil) throws -> CGImage {
     var picture = original
     if let limit {
       let scale = min(1, limit / max(picture.extent.width, picture.extent.height))
@@ -78,7 +108,7 @@ struct Photo {
     return result
   }
 
-  func export(_ grade: Grade, to destination: URL) throws {
+  package func export(_ grade: Grade, to destination: URL) throws {
     guard !FileManager.default.fileExists(atPath: destination.path) else {
       throw ImageProblem.existing
     }

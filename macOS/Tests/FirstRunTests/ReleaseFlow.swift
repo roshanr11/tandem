@@ -13,6 +13,7 @@ private enum ReleaseButton: String {
   case options = "settings.open"
   case sample = "model.sample.local"
   case close = "settings.close"
+  case lesson = "picture.start"
   case picture = "picture.open"
   case teach = "connect.teach"
   case tour = "tour.start"
@@ -98,6 +99,26 @@ extension FirstRunTests {
       return answer.hasPrefix("Found Saturation")
     }
     try await press(.close)
+    let before = ui.view()
+    try await press(.lesson)
+    try await press(.tour)
+    try await press(.next)
+    try await until { ui.view()["tour.next.2"] != nil }
+    XCTAssertNil(ui.view()["guide.apply"])
+    try await press(.stop)
+    try await press(.resume)
+    try await until {
+      let view = ui.view()
+      return view["session.resume"] == nil && view["session.stop"] != nil
+        && view["tour.next.2"] == nil
+    }
+    try await press(.disconnect)
+    try await until { ui.button(.preview) != nil }
+    let after = ui.view()
+    for grant in ["permission.screen", "permission.access"] {
+      XCTAssertEqual(before[grant] != nil, after[grant] != nil)
+    }
+    print("Mac check | signed app completed an in-app tour, stop, resume and disconnect")
     let cove = "org.tandem.computeruse.cove"
     let source = app.appendingPathComponent("Contents/Helpers/Cove.app").resolvingSymlinksInPath()
     let prior = NSRunningApplication.runningApplications(withBundleIdentifier: cove)

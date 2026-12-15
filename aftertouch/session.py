@@ -416,8 +416,13 @@ class Session:
 
     def _permitted(self, planner: Planner, consent: str | None):
         cap = planner.capabilities
-        if getattr(self.desktop, "teaching_labels", False) and (
-            not cap.local or isinstance(planner, LivePlanner) or "image/jpeg" in cap.modalities
+        if (
+            getattr(self.desktop, "teaching_labels", False)
+            or getattr(self.desktop, "local_sliders", False)
+        ) and (
+            not cap.local
+            or isinstance(planner, LivePlanner)
+            or any(mime.casefold().startswith("image/") for mime in cap.modalities)
         ):
             raise Refused("This teaching view only accepts a local planner using control names")
         if self.grants and self.grant.drawing_tools and isinstance(planner, LivePlanner):
@@ -433,6 +438,14 @@ class Session:
         if self._closed or self.grants or not grants:
             raise Refused("Select windows for a new session")
         self._permitted(self.planner, consent)
+        if getattr(self.desktop, "local_sliders", False) and (
+            not self.settings.local_only
+            or self.settings.route != Route.AX
+            or not teaching
+            or len(grants) != 1
+            or grants[0] != Grant(grants[0].surface, control=True, sliders=True)
+        ):
+            raise Refused("Start the local slider panel in teaching mode")
         if getattr(self.desktop, "teaching_labels", False) and (
             not self.settings.local_only
             or self.settings.route != Route.AX

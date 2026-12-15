@@ -148,6 +148,7 @@ class Service:
                     text=a.text,
                     fence=fence,
                     teaching_labels=a.teaching_labels,
+                    local_sliders=a.local_sliders,
                 )
                 self.grants = tuple(
                     Grant(
@@ -185,7 +186,7 @@ class Service:
             s.trace.notify = self.trace
             if self.native_pipe:
                 self.desktop.record = s.trace.add
-            frame = await s.connect(grants, consent=a.consent)
+            frame = await s.connect(grants, consent=a.consent, teaching=a.local_sliders)
             return {"frame": frame.seq, "window": frame.surface.window, **self.status()}
         except Exception:
             if self.session:

@@ -7,7 +7,7 @@ import ScreenCaptureKit
 import Shortcuts
 import UniformTypeIdentifiers
 
-private struct Header: Encodable {
+struct Header: Encodable {
   let v = 1
   let seq: Int
   let window: String
@@ -20,6 +20,8 @@ private struct Header: Encodable {
   let receipt: InputReceipt?
   let coherent: Bool
   var teaching_labels: Bool? = nil
+  var local_sliders: Bool? = nil
+  var render_hash: String? = nil
 }
 
 struct Capture {
@@ -76,7 +78,8 @@ actor Desktop {
   }
 
   func capture(_ request: Capture, link: Link) async throws {
-    guard !closed, let choice = selected[request.window], let inspector = inspect[request.window],
+    guard !closed, let choice = selected[request.window], !choice.builtIn,
+      let inspector = inspect[request.window],
       request.sequence == lastFrame + 1, request.fence <= gate.fence,
       request.after <= lastInput
     else { throw FlowError.stale }
@@ -149,7 +152,8 @@ actor Desktop {
   #endif
 
   func perform(_ request: Submission, dock: DockSurface?) throws {
-    guard !closed, selected[request.window]?.labelsOnly == false, request.serial == lastInput + 1,
+    guard !closed, selected[request.window]?.labelsOnly == false,
+      selected[request.window]?.builtIn == false, request.serial == lastInput + 1,
       let inspector = inspect[request.window],
       let (id, tree) = views[request.frame], request.window == id
     else { throw FlowError.stale }
@@ -202,7 +206,7 @@ actor Desktop {
     return summonRegistration != nil
   }
 
-  func start(keysOnly: Bool = false) throws {
+  func start(keysOnly: Bool = false, insideApp: Bool = false) throws {
     end()
     stopRegistration = ATRegisterStop(UInt32(switchKey), Unmanaged.passUnretained(self).toOpaque())
     {
@@ -220,8 +224,10 @@ actor Desktop {
         .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
         .leftMouseDragged, .rightMouseDragged, .scrollWheel, .mouseMoved,
       ]
-    global = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
-      MainActor.assumeIsolated { _ = self?.receive(event, external: true) }
+    if !insideApp {
+      global = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
+        MainActor.assumeIsolated { _ = self?.receive(event, external: true) }
+      }
     }
     local = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
       let handled = MainActor.assumeIsolated {
@@ -229,7 +235,7 @@ actor Desktop {
       }
       return handled ? nil : event
     }
-    guard global != nil, local != nil else {
+    guard insideApp || global != nil, local != nil else {
       end()
       throw FlowError.unavailable
     }

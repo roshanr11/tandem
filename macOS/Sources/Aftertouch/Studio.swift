@@ -90,10 +90,14 @@ struct Destination {
   @Published var enablingVoice = false
   @Published var voiceNotice: String?
   @Published private(set) var practice: VoiceCheck?
+  @Published private(set) var lesson: PictureLesson?
   @Published private(set) var readiness: VoiceReadiness?
   @Published private(set) var practiceSeconds = 0
   @Published var showingOptions = false {
-    didSet { if !showingOptions { cancelModelCheck() } }
+    didSet {
+      if !showingOptions { cancelModelCheck() }
+      if showingOptions && lesson != nil && gate.active { stop() }
+    }
   }
   @Published var expanded = true
   @Published var dockTop = false
@@ -195,8 +199,13 @@ struct Destination {
   }
   var canStart: Bool {
     guard phase == .disconnected && !connecting && !openingExample && !checkingModel,
-      practice == nil && link == nil, readAccess, let target, setupProblem == nil
+      practice == nil && link == nil, let target, setupProblem == nil
     else { return false }
+    if target.builtIn {
+      return lesson != nil && canTeachFromLabels && !plainText && sliders
+        && secondary.isEmpty && choices.count == 1
+    }
+    guard readAccess, lesson == nil else { return false }
     if target.labelsOnly {
       return canTeachFromLabels && !plainText && !sliders && secondary.isEmpty && choices.count == 1
     }
@@ -242,7 +251,7 @@ struct Destination {
     priority.onPoint = { [weak self] point, ns in
       guard let self, !self.gate.paused,
         self.accepted.contains(where: {
-          !$0.labelsOnly && $0.id == self.currentWindow && $0.bounds.contains(point)
+          !$0.builtIn && !$0.labelsOnly && $0.id == self.currentWindow && $0.bounds.contains(point)
         })
       else { return }
       self.link?.send([
@@ -369,6 +378,43 @@ struct Destination {
 
   /// Launch only the bundled, separate editor with its original illustration.
   /// Never connect, enable input, request permission or read a previous image.
+  func startPicture() {
+    guard !ready, !connecting, practice == nil, !openingExample, !checkingModel,
+      !microphone, !enablingVoice, canTeachFromLabels, lesson == nil
+    else { return }
+    do {
+      let url = Bundle.main.bundleURL.appendingPathComponent(
+        "Contents/Helpers/Cove.app/Contents/Resources/Point-Reyes.png")
+      startPicture(try PictureLesson(url: url))
+    } catch {
+      detail = "Couldn't open the included picture. Rebuild the app."
+    }
+  }
+
+  func startPicture(_ picture: PictureLesson) {
+    guard phase == .disconnected, !connecting, practice == nil, !openingExample,
+      canTeachFromLabels, link == nil, lesson == nil, !checkingModel
+    else { return }
+    guard setupProblem == nil, runtime != nil else {
+      detail = setupProblem ?? "Run the app builder again."
+      return
+    }
+    lesson = picture
+    picture.onError = { [weak self] in self?.disconnect("The picture couldn't be rendered.") }
+    let item = picture.selection
+    choices = [item]
+    selected = item.id
+    secondary = ""
+    plainText = false
+    sliders = true
+    connect()
+  }
+
+  func touchPicture() {
+    guard lesson != nil, gate.active else { return }
+    intervene("takeover", ns: DispatchTime.now().uptimeNanoseconds)
+  }
+
   func openExample() {
     guard !ready, !connecting, !openingExample, practice == nil else { return }
     let url = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/Cove.app")
@@ -490,7 +536,7 @@ struct Destination {
   }
 
   func connect() {
-    checkAccess()
+    if lesson == nil { checkAccess() }
     guard canStart, let primary = target,
       let executable = runtime
     else {
@@ -506,7 +552,10 @@ struct Destination {
     token = ticket
     accepted = scope
     currentWindow = primary.id
-    activeScope = primary.app + " · " + primary.title + (primary.labelsOnly ? " · Labels only" : "")
+    activeScope =
+      primary.builtIn
+      ? "Point Reyes · In Tandem"
+      : primary.app + " · " + primary.title + (primary.labelsOnly ? " · Labels only" : "")
     selectedGrant = []
     if sliders { selectedGrant.insert(.slider) }
     if plainText && scope.allSatisfy({ Inspection.textApps.contains($0.bundle) }) {
@@ -571,22 +620,35 @@ struct Destination {
       return
     }
     do {
-      try gate.connect(windows: accepted.map(\.id), authority: selectedGrant)
-      priority.scope = accepted
+      let internalOnly = lesson != nil
+      if internalOnly {
+        guard accepted.count == 1, accepted[0].builtIn, selectedGrant == .slider,
+          !destination.remote, !sharesImages, canTeachFromLabels
+        else { throw FlowError.invalid }
+      } else if accepted.contains(where: { $0.builtIn }) {
+        throw FlowError.invalid
+      }
+      try gate.connect(
+        windows: accepted.map(\.id), authority: selectedGrant, teaching: internalOnly)
+      priority.scope = internalOnly ? [] : accepted
       priority.switchKey = UInt16(exactly: keyCode) ?? 100
-      try priority.start(keysOnly: accepted.first?.labelsOnly == true)
+      try priority.start(keysOnly: accepted.first?.labelsOnly == true, insideApp: internalOnly)
       availableControl = !selectedGrant.isEmpty
-      teaching = !availableControl
+      teaching = internalOnly || !availableControl
       consent = nil
       remoteActive = destination.remote
-      desktop = Desktop(
-        choices: accepted, allowText: selectedGrant.contains(.plainText), gate: gate)
+      desktop =
+        internalOnly
+        ? nil
+        : Desktop(
+          choices: accepted, allowText: selectedGrant.contains(.plainText), gate: gate)
       var action: [String: Any] = [
         "type": "connect", "windows": accepted.map(\.wire), "control": availableControl,
         "sliders": selectedGrant.contains(.slider), "text": selectedGrant.contains(.plainText),
         "focus": selectedGrant.contains(.focus), "request_budget": remaining,
         "session_seconds": seconds,
       ]
+      if internalOnly { action["local_sliders"] = true }
       if accepted.contains(where: { $0.labelsOnly }) {
         guard accepted.count == 1, selectedGrant.isEmpty, !destination.remote,
           !sharesImages, canTeachFromLabels
@@ -660,7 +722,7 @@ struct Destination {
       modelID = values["model"] as? String ?? ""
       sharesImages =
         (p["modalities"] as? [String])?.contains(where: { $0.hasPrefix("image") }) ?? true
-      if accepted.contains(where: { $0.labelsOnly }) && (!local || sharesImages) {
+      if accepted.contains(where: { $0.builtIn || $0.labelsOnly }) && (!local || sharesImages) {
         disconnect("This window supports only local teaching from control names.")
         return
       }
@@ -702,7 +764,7 @@ struct Destination {
         if prior != .paused { voiceWindow.invalidate(at: DispatchTime.now().uptimeNanoseconds) }
         held = false
         adjusting = false
-        onClear?()
+        clearPresentation()
       }
       if let mode = values["teaching"] as? Bool {
         teaching = mode
@@ -721,7 +783,7 @@ struct Destination {
       }
       announce(Feedback.transition(from: prior, to: next))
     case "host.capture":
-      guard let desktop, let req = try? Capture(values) else {
+      guard (desktop != nil) != (lesson != nil), let req = try? Capture(values) else {
         disconnect()
         return
       }
@@ -744,7 +806,14 @@ struct Destination {
             let start = DispatchTime.now().uptimeNanoseconds
             if connecting { progress = .capture }
           #endif
-          try await desktop.capture(req, link: link)
+          if let lesson {
+            let header = try lesson.snapshot(req, gate: gate)
+            link.frame(header: header, jpeg: Data(), labelsOnly: true)
+          } else if let desktop {
+            try await desktop.capture(req, link: link)
+          } else {
+            throw FlowError.lost
+          }
           #if DEBUG
             if current == token {
               frameCount += 1
@@ -768,7 +837,8 @@ struct Destination {
       #if DEBUG
         boundary = .malformed
       #endif
-      guard !accepted.contains(where: { $0.labelsOnly }), let desktop,
+      guard !accepted.contains(where: { $0.labelsOnly }),
+        (desktop != nil) != (lesson != nil),
         let raw = try? JSONSerialization.data(withJSONObject: values),
         let req = try? JSONDecoder().decode(Submission.self, from: raw)
       else {
@@ -790,8 +860,14 @@ struct Destination {
         await barrier?.value
         guard current == token else { return }
         do {
-          let dock = accepted.first(where: { $0.id == req.window })?.dockSurface
-          try await desktop.perform(req, dock: dock)
+          if let lesson {
+            try lesson.perform(req, gate: gate)
+          } else if let desktop {
+            let dock = accepted.first(where: { $0.id == req.window })?.dockSurface
+            try await desktop.perform(req, dock: dock)
+          } else {
+            throw FlowError.lost
+          }
           #if DEBUG
             if current == token {
               boundary = .completed
@@ -814,7 +890,7 @@ struct Destination {
               - Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
             // Never wait for instrumentation before disarming the host.
             Task { [weak self] in
-              let failedAt = await desktop.failureStage(req.window)
+              let failedAt = await self?.desktop?.failureStage(req.window)
               if self?.serial == req.serial { self?.stage = failedAt }
             }
           #endif
@@ -832,9 +908,9 @@ struct Destination {
       }
     case "overlay":
       if values["clear"] as? Bool == true {
-        onClear?()
+        clearPresentation()
       } else if !gate.paused && (values["window"] as? String) == currentWindow {
-        onCue?(values)
+        if let lesson { lesson.mark(values) } else { onCue?(values) }
       }
     case "holding":
       held = true
@@ -896,7 +972,11 @@ struct Destination {
       return
     }
     seconds = Int((expiry - ns + 999_999_999) / 1_000_000_000)
-    if !CGPreflightScreenCaptureAccess() || !AXIsProcessTrusted() {
+    let access: ViewAccess =
+      lesson != nil ? .inApp : accepted.first?.labelsOnly == true ? .frontLabels : .window
+    if !access.available(
+      accessibility: AXIsProcessTrusted(), screen: CGPreflightScreenCaptureAccess())
+    {
       disconnect("Permission changed.")
     }
   }
@@ -1293,7 +1373,7 @@ struct Destination {
     } else {
       detail = "Stopped."
     }
-    onClear?()
+    clearPresentation()
     if reason == "takeover" {
       var event: [String: Any] = [
         "type": "physical", "event": point == nil ? "key" : "motion", "ns": ns,
@@ -1334,7 +1414,7 @@ struct Destination {
     link?.send(["type": "pace", "seconds": pace])
   }
   var canPark: Bool {
-    ready && showRest && !gate.active && (phase == .teaching || phase == .paused)
+    ready && lesson == nil && showRest && !gate.active && (phase == .teaching || phase == .paused)
   }
 
   /// Only the local button or its shortcut reaches this method. There is no
@@ -1388,8 +1468,12 @@ struct Destination {
     gate.arm(true)
     link?.send(["type": "control", "enabled": true])
   }
-  func clear() {
+  private func clearPresentation() {
+    lesson?.mark(nil)
     onClear?()
+  }
+  func clear() {
+    clearPresentation()
     link?.send(["type": "clear"])
   }
   func answer(_ card: ReviewCard, _ accept: Bool) {
@@ -1418,9 +1502,11 @@ struct Destination {
     timer?.invalidate()
     timer = nil
     speech.stop()
-    onClear?()
+    clearPresentation()
     if let desktop { Task { await desktop.stop() } }
     desktop = nil
+    lesson?.close()
+    lesson = nil
     link?.disconnect()
     link = nil
     enablingVoice = false

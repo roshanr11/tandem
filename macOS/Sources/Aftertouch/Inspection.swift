@@ -12,7 +12,8 @@ struct Choice: Identifiable {
   let window: SCWindow?
   let front: AXUIElement?
   let number: CGWindowID
-  var labelsOnly: Bool { window == nil }
+  var labelsOnly: Bool { window == nil && front != nil }
+  var builtIn: Bool { window == nil && front == nil }
   let pid: pid_t
   let app: String
   let title: String
@@ -282,7 +283,8 @@ final class Inspection {
   init(choice: Choice, allowText: Bool) {
     target = choice
     // Plain insertion is restricted to named, local document editors.
-    text = !choice.labelsOnly && allowText && Self.textApps.contains(choice.bundle)
+    text =
+      !choice.builtIn && !choice.labelsOnly && allowText && Self.textApps.contains(choice.bundle)
     app = AXUIElementCreateApplication(choice.pid)
     AXUIElementSetMessagingTimeout(app, 0.04)
   }
@@ -547,7 +549,7 @@ final class Inspection {
     #if DEBUG
       stage = .window
     #endif
-    guard !target.labelsOnly else { throw FlowError.refused }
+    guard !target.builtIn, !target.labelsOnly else { throw FlowError.refused }
     let fresh = try inspect()
     guard CFEqual(seen.window, fresh.window), seen.document == fresh.document,
       seen.identity == fresh.identity

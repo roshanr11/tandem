@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import BarCore
+import PictureKit
 import XCTest
 
 @testable import Aftertouch
