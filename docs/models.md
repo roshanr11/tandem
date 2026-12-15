@@ -31,7 +31,7 @@ python -m aftertouch doctor --config configs/compatible.toml \
   --output-format json --labels-only
 ```
 
-The same startup options work with `serve` and `shell`. `--output-format schema` requests constrained output. Try `json` for a JSON-object server or `prompt` for a server without a structured-output option. All paths still parse and validate one proposal. Some models will fail this task. Use `--include-images` only with vision models and a window you are willing to share.
+The same startup options work with `check-model`, `serve` and `shell`. `--output-format schema` requests constrained output. Try `json` for a JSON-object server or `prompt` for a server without a structured-output option. All paths still parse and validate one proposal. Some models will fail this task. Use `--include-images` only with vision models and a window you are willing to share.
 
 | Connection | Credential and boundary |
 | --- | --- |
@@ -40,6 +40,23 @@ The same startup options work with `serve` and `shell`. `--output-format schema`
 | Fixed provider | OpenRouter uses `OPENROUTER_API_KEY`, Anthropic uses `ANTHROPIC_API_KEY`, OpenAI uses `OPENAI_API_KEY` and Gemini uses `GEMINI_API_KEY`. Check model availability and provider terms. |
 
 Keep keys out of commands, profiles and screenshots. No automatic fallback to another endpoint. See [security](../SECURITY.md) before authorizing any server, including a relay on your own machine.
+
+### Try it before sharing a window
+
+In **Settings → Model**, choose **Try on a sample**. Tandem asks which of three imaginary sliders could make colors pop. A match means the planner identified Saturation or proposed one step in the right direction. A server can speak the right protocol and still miss. The check never opens a desktop session, listens, or applies a proposal.
+
+To rehearse locally with no provider, use `tandem check-model`. If you already run the server above, first inspect `doctor`. Then decide whether to send a sample. This command authorizes the specific URL **for this check only**.
+
+```sh
+tandem check-model --config configs/compatible.toml \
+  --model my-loaded-model --endpoint http://127.0.0.1:1234/v1/chat/completions \
+  --output-format json --labels-only --expect-sample labels \
+  --consent http://127.0.0.1:1234/v1/chat/completions
+```
+
+* A labels check sends example control data and a question. An image check adds a generated 420 × 224 graphic. `--expect-sample labels` or `--expect-sample image` rejects a mismatch before the request. Use only a trusted profile and destination. Charges and retention rules can apply. Stopping a check cannot retrieve data already sent.
+* `match` returns exit code 0. A miss, unusable reply, server error or timeout returns 1. A refused or invalid setup returns 2. The report contains a local explanation, duration and image flag. Provider replies stay out of the report.
+* `check-model` supports the built-in request/response planners. A live media stream and a third-party plugin need separate checks. A single match says little about quality on your tasks. [Look at the broader trials](#when-the-model-should-ask).
 
 ## A private local server
 

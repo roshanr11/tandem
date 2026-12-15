@@ -57,6 +57,30 @@ extension FirstRunTests {
     try await until { launched.isTerminated }
   }
 
+  @MainActor func testLocalSampleWithNoWindowAndNoPermissions() async throws {
+    guard let runtime = ProcessInfo.processInfo.environment["AFTERTOUCH_PYTHON"] else {
+      throw XCTSkip("Point AFTERTOUCH_PYTHON at the installed runtime interpreter")
+    }
+    let studio = Studio(runtime: runtime)
+    defer { studio.quit() }
+    studio.screenAccess = false
+    studio.readAccess = false
+    studio.showingOptions = true
+    studio.testModel()
+    XCTAssertTrue(studio.checkingModel)
+    XCTAssertTrue(studio.sharingScope.isEmpty)
+    try await until { !studio.checkingModel }
+    XCTAssertTrue(studio.sampleResult?.hasPrefix("Found Saturation") == true)
+    XCTAssertFalse(studio.microphone)
+    XCTAssertEqual(studio.phase, .disconnected)
+    studio.testModel()
+    studio.profile = "compatible"
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertNil(studio.sampleResult)
+    XCTAssertFalse(studio.checkingModel)
+    XCTAssertTrue(studio.sharingScope.isEmpty)
+  }
+
   @MainActor func testNewSelectionRevokesOnlyThePreviousGrants() {
     let studio = Studio(runtime: nil)
     defer { studio.quit() }

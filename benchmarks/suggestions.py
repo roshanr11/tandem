@@ -139,6 +139,7 @@ async def run(profile, seed):
     return {
         "kind": "Synthetic control labels, user requests and host. No approvals or desktop.",
         "adapter": profile.planner.adapter,
+        "format": profile.planner.options.get("output"),
         "model": profile.planner.model,
         "seed": seed,
         "results": {
@@ -154,8 +155,9 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, default=Path("configs/offline.toml"))
     parser.add_argument("--seed", type=int, default=265)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--output-format", choices=("schema", "json", "prompt"))
     args = parser.parse_args()
-    data = asyncio.run(run(load(args.config), args.seed))
+    data = asyncio.run(run(load(args.config).configured(output=args.output_format), args.seed))
     print(json.dumps(data["results"], indent=2))
     if args.output:
         args.output.write_text(json.dumps(data, indent=2) + "\n")

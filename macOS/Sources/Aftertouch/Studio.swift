@@ -43,15 +43,26 @@ struct Destination {
   @Published var profile = "offline" {
     didSet {
       if profile != oldValue {
+        cancelModelCheck()
         setup = ModelSetup()
+        if profile == "chat-private" { setup.format = "schema" }
         providerKey = ""
       }
     }
   }
   @Published var setup = ModelSetup() {
-    didSet { if setup.endpoint != oldValue.endpoint { providerKey = "" } }
+    didSet {
+      if setup != oldValue { cancelModelCheck() }
+      if setup.endpoint != oldValue.endpoint { providerKey = "" }
+    }
   }
-  @Published var providerKey = ""
+  @Published var providerKey = "" {
+    didSet { if providerKey != oldValue { cancelModelCheck() } }
+  }
+  @Published private(set) var checkingModel = false
+  @Published private(set) var sampleResult: String?
+  private var modelCheck: ModelCheck?
+  private var sampleToken = UUID()
   @Published private(set) var modelID = ""
   @Published private(set) var sharesImages = false
   @Published var budget = 40
@@ -70,7 +81,9 @@ struct Destination {
   @Published var voiceNotice: String?
   @Published private(set) var practice: VoiceCheck?
   @Published private(set) var practiceSeconds = 0
-  @Published var showingOptions = false
+  @Published var showingOptions = false {
+    didSet { if !showingOptions { cancelModelCheck() } }
+  }
   @Published var expanded = true
   @Published var dockTop = false
   @Published var review: ReviewCard?
@@ -146,7 +159,8 @@ struct Destination {
   var ready: Bool { phase != .disconnected && !connecting }
   var target: Choice? { choices.first { $0.id == selected } }
   var canStart: Bool {
-    phase == .disconnected && !connecting && !openingExample && practice == nil && link == nil
+    phase == .disconnected && !connecting && !openingExample && !checkingModel
+      && practice == nil && link == nil
       && readAccess && screenAccess && target != nil && setupProblem == nil
   }
   var timeLeft: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
@@ -244,6 +258,61 @@ struct Destination {
   func quit() {
     priority.unregisterSummon()
     disconnect()
+  }
+
+  private var profileURL: URL? {
+    Bundle.main.url(forResource: profile, withExtension: "toml", subdirectory: "Profiles")
+  }
+
+  func cancelModelCheck() {
+    sampleToken = UUID()
+    modelCheck?.cancel()
+    modelCheck = nil
+    if checkingModel { checkingModel = false }
+    if sampleResult != nil { sampleResult = nil }
+  }
+
+  /// This child has a single demo question and no desktop connection.
+  /// Consent here never carries into a session, even for the same model.
+  func testModel(consent: String? = nil) {
+    guard showingOptions, phase == .disconnected, !connecting, !openingExample, !checkingModel,
+      practice == nil, link == nil, !microphone, profile != "gemini", setupProblem == nil
+    else { return }
+    guard let executable = runtime, profileURL != nil || profile == "offline" else {
+      sampleResult = "The test runtime is missing. Rebuild Tandem."
+      return
+    }
+    let attempt = UUID()
+    sampleToken = attempt
+    let test = ModelCheck()
+    modelCheck = test
+    sampleResult = nil
+    checkingModel = true
+    do {
+      try test.run(
+        python: URL(fileURLWithPath: executable), profile: profileURL,
+        setup: setup, key: providerKey, consent: consent
+      ) { [weak self] outcome in
+        Task { @MainActor in
+          guard let self, self.sampleToken == attempt else { return }
+          self.checkingModel = false
+          self.modelCheck = nil
+          if let outcome {
+            self.sampleResult = "\(outcome.message)  ·  \(outcome.elapsed) ms"
+          } else {
+            self.sampleResult = "Couldn’t check this setup. Verify the provider settings."
+          }
+        }
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 55) { [weak self] in
+        guard let self, self.sampleToken == attempt, self.checkingModel else { return }
+        self.cancelModelCheck()
+        self.sampleResult = "No response. Check the model server before trying again."
+      }
+    } catch {
+      cancelModelCheck()
+      sampleResult = "Couldn’t start the check. Verify your model settings."
+    }
   }
 
   func checkAccess() {
@@ -394,8 +463,7 @@ struct Destination {
           }
         })
       link = pipe
-      let config = Bundle.main.url(
-        forResource: profile, withExtension: "toml", subdirectory: "Profiles")
+      let config = profileURL
       guard config != nil || profile == "offline" else { throw FlowError.unavailable }
       try pipe.run(
         python: URL(fileURLWithPath: executable), profile: config, setup: setup, key: providerKey)

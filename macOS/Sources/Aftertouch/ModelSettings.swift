@@ -4,10 +4,53 @@ import SwiftUI
 /// Model selection stays available before any window or microphone grant.
 struct ModelSettings: View {
   @ObservedObject var studio: Studio
+  @State private var reviewing: String?
   private var profile: String { studio.profile }
   private var asksKey: Bool {
     PlannerInfo.keyName(profile) != nil
       || (profile == "compatible" && studio.setup.endpoint.hasPrefix("https://"))
+  }
+
+  @ViewBuilder private var check: some View {
+    let destination = ModelCheck.destination(for: profile, setup: studio.setup)
+    if studio.checkingModel {
+      HStack {
+        ProgressView().controlSize(.small)
+        Text("Checking the sample. No window or mic connected.")
+        Spacer()
+        Button("Cancel", action: studio.cancelModelCheck)
+          .buttonStyle(ActionButton(compact: true))
+      }
+    } else if let destination, reviewing == destination {
+      VStack(alignment: .leading, spacing: 7) {
+        Text("Send one sample to this address?").fontWeight(.semibold)
+        Text(verbatim: destination).foregroundStyle(Color.honey)
+          .font(.system(.callout, design: .monospaced)).fixedSize(horizontal: false, vertical: true)
+        Text(
+          (ModelCheck.includesImage(for: profile, setup: studio.setup)
+            ? "An example image, slider labels and a question."
+            : "Example slider labels and a question.")
+            + " No desktop or voice data. Provider charges and retention policies may apply."
+        ).fixedSize(horizontal: false, vertical: true)
+        HStack {
+          Button("Cancel") { reviewing = nil }.buttonStyle(ActionButton(compact: true))
+          Button("Send sample") {
+            reviewing = nil
+            studio.testModel(consent: destination)
+          }.buttonStyle(ActionButton(tint: .honey, compact: true))
+        }
+      }
+    } else {
+      HStack(spacing: 10) {
+        Button("Try on a sample") {
+          if let destination { reviewing = destination } else { studio.testModel() }
+        }
+        .buttonStyle(ActionButton(tint: .sea, compact: true))
+        .accessibilityHint("Test the model with sample sliders without connecting a window.")
+        Text(studio.sampleResult ?? "Ask which slider makes colors pop. No desktop or voice data.")
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
   }
 
   var body: some View {
@@ -32,12 +75,14 @@ struct ModelSettings: View {
             .accessibilityLabel("Server address")
         }
       }
-      if profile == "compatible" || profile == "openrouter" {
+      if ["compatible", "openrouter", "chat-private"].contains(profile) {
         Picker("Output", selection: $studio.setup.format) {
           Text("Schema").tag("schema")
           Text("JSON").tag("json")
           Text("Prompt only").tag("prompt")
         }.pickerStyle(.segmented)
+          .help(
+            "Prefer Schema for structured output. Use JSON or Prompt only if the server needs it.")
       }
       if asksKey {
         LabeledContent("API key") {
@@ -66,11 +111,18 @@ struct ModelSettings: View {
         Label("Ready without an account or a model download.", systemImage: "checkmark.circle")
           .foregroundStyle(Color.sea)
       }
-      if profile != "offline" {
+      if profile != "gemini" && studio.setupProblem == nil {
+        check
+      }
+      if profile != "offline" && !studio.checkingModel {
         Button("Use local commands") { studio.profile = "offline" }
           .buttonStyle(ActionButton(compact: true))
       }
     }
     .textFieldStyle(.roundedBorder)
+    .onChange(of: profile) { _, _ in reviewing = nil }
+    .onChange(of: studio.setup) { _, _ in reviewing = nil }
+    .onChange(of: studio.providerKey) { _, _ in reviewing = nil }
+    .onDisappear { studio.cancelModelCheck() }
   }
 }

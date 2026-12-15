@@ -1,0 +1,241 @@
+"""A model check never needs a window, input permission, key log or a live session."""
+
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+import httpx
+import pytest
+
+from aftertouch.adapters.base import ModelError
+from aftertouch.adapters.vision import Vision
+from aftertouch.cli import main
+from aftertouch.config import Profile, Provider, load
+from aftertouch.probe import Status, check
+from aftertouch.types import Refused
+
+from .test_chat import ENDPOINT, LOOPBACK, reply
+
+
+def install(monkeypatch, handler, endpoint=ENDPOINT, images=False):
+    profile = load(Path("configs/compatible.toml")).configured(endpoint=endpoint, images=images)
+    client = Vision(
+        "chat",
+        "demo",
+        endpoint=endpoint,
+        labels_only=not images,
+        transport=httpx.MockTransport(handler),
+    )
+    monkeypatch.setattr(Provider, "create", lambda _: client)
+    return profile, client
+
+
+@pytest.mark.parametrize("endpoint", [ENDPOINT, LOOPBACK])
+@pytest.mark.parametrize("given", [None, "", "https://wrong.example.invalid/v1/chat/completions"])
+async def test_no_disclosure_even_for_a_loopback_relay(monkeypatch, given, endpoint):
+    profile, client = install(monkeypatch, lambda _: pytest.fail("Unexpected disclosure"), endpoint)
+    with pytest.raises(Refused, match="No sample sent"):
+        await check(profile, consent=given)
+    assert client.closed
+
+
+async def test_respects_local_only_even_with_an_address(monkeypatch):
+    profile, client = install(monkeypatch, lambda _: pytest.fail("Unexpected disclosure"))
+    with pytest.raises(Refused):
+        await check(Profile(planner=profile.planner), consent=ENDPOINT)
+    assert client.closed
+
+
+@pytest.mark.parametrize("images", [True, False])
+async def test_refuse_changed_disclosure_before_request(monkeypatch, images):
+    profile, client = install(
+        monkeypatch, lambda _: pytest.fail("Unexpected disclosure"), images=images
+    )
+    with pytest.raises(Refused, match="image setting changed"):
+        await check(profile, consent=ENDPOINT, expected_images=not images)
+    assert client.closed
+
+
+@pytest.mark.parametrize("images", [True, False])
+async def test_only_sample_sliders_and_no_reply_echo(monkeypatch, images):
+    sent = []
+
+    def provider(request):
+        sent.append(json.loads(request.content))
+        assert str(request.url) == ENDPOINT
+        assert "authorization" not in request.headers
+        return httpx.Response(
+            200,
+            json=reply(
+                {
+                    "op": "annotate",
+                    "target": "Saturation",
+                    "amount": 0,
+                    "text": "private provider output",
+                }
+            ),
+        )
+
+    profile, client = install(monkeypatch, provider, images=images)
+    report = await check(profile, consent=ENDPOINT)
+    assert client.closed and report.status == Status.MATCH
+    assert report.images == images and not report.public()["connected"]
+    assert "private provider output" not in str(report.public())
+    assert len(sent) == 1
+    message = sent[0]["messages"][-1]["content"]
+    assert ("data:image/jpeg" in str(message)) == images
+    assert all(
+        word in str(message)
+        for word in ("Warmth", "Saturation", "Exposure", "make the colors pop?")
+    )
+
+
+@pytest.mark.parametrize(
+    "proposal",
+    [
+        {"op": "click", "target": "Saturation"},
+        {"op": "adjust", "target": "Exposure", "amount": 1},
+        {"op": "adjust", "target": "Saturation", "amount": -1},
+        {"op": "adjust", "target": "Saturation", "amount": 20},
+        {"op": "annotate", "target": "Saturation", "point": [25, 25]},
+        {"op": "ask", "text": "Try a different provider."},
+    ],
+)
+async def test_valid_wire_format_can_still_miss_the_task(monkeypatch, proposal):
+    profile, _ = install(
+        monkeypatch,
+        lambda _: httpx.Response(200, json=reply({"target": "", "amount": 0, **proposal})),
+        images="point" in proposal,
+    )
+    assert (await check(profile, consent=ENDPOINT)).status == Status.OTHER
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (429, Status.RATE),
+        (302, Status.REFUSED),
+        (401, Status.KEY),
+        (403, Status.KEY),
+        (404, Status.MISSING),
+        (200, Status.FORMAT),
+        (503, Status.REFUSED),
+    ],
+)
+async def test_local_diagnostics_exclude_provider_secrets(monkeypatch, code, expected):
+    profile, client = install(
+        monkeypatch, lambda _: httpx.Response(code, text="private response body")
+    )
+    result = await check(profile, consent=ENDPOINT)
+    assert result.status == expected and client.closed
+    assert "private response" not in str(result.public())
+
+
+async def test_no_plugin_import_no_live_stream(monkeypatch):
+    monkeypatch.setattr(Provider, "create", lambda _: pytest.fail("Provider created"))
+    for vendor in ("plugin-untrusted", "gemini", "simulation"):
+        with pytest.raises(Refused):
+            await check(Profile(planner=Provider(adapter=vendor)))
+
+
+@pytest.mark.parametrize("issue", [httpx.ConnectError, httpx.ReadTimeout, ModelError])
+async def test_failure_is_sanitized(monkeypatch, issue):
+    def fail(_):
+        raise issue("private details")
+
+    profile, client = install(monkeypatch, fail)
+    result = await check(profile, consent=ENDPOINT)
+    assert (
+        result.status
+        == {
+            httpx.ConnectError: Status.UNREACHABLE,
+            httpx.ReadTimeout: Status.DEADLINE,
+            ModelError: Status.FORMAT,
+        }[issue]
+    )
+    assert client.closed and "private details" not in str(result.public())
+
+
+async def test_cancelling_closes_client_and_drops_output(monkeypatch):
+    entered = asyncio.Event()
+
+    async def delay(_):
+        entered.set()
+        await asyncio.Event().wait()
+
+    profile, client = install(monkeypatch, delay)
+    task = asyncio.create_task(check(profile, consent=ENDPOINT))
+    await asyncio.wait_for(entered.wait(), 1)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert client.closed
+
+
+def test_disconnected_cli(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["tandem", "check-model"])
+    main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "match" and not result["connected"] and not result["sample_image"]
+
+
+@pytest.mark.parametrize("mode", ["json", "prompt"])
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"choice":"raise Saturation"}',
+        '"raise Saturation"',
+        '{"choice":"not listed"}',
+        '{"choice":"raise Saturation","extra":true}',
+        '{"choice":"lower Warmth","choice":"raise Saturation"}',
+        '{"choice":["raise Saturation"]}',
+    ],
+)
+async def test_object_only_models_get_one_local_choice(mode, raw):
+    from aftertouch.probe import sample
+    from aftertouch.types import Op
+
+    def provider(request):
+        body = json.loads(request.content)
+        assert '"choice"' in body["messages"][0]["content"]
+        assert "lower Saturation" in body["messages"][0]["content"]
+        assert ("response_format" in body) == (mode == "json")
+        return httpx.Response(
+            200, json={"choices": [{"finish_reason": "stop", "message": {"content": raw}}]}
+        )
+
+    planner = Vision(
+        "chat",
+        "local-test",
+        labels_only=True,
+        socket="/unused",
+        transport=httpx.MockTransport(provider),
+        output=mode,
+    )
+    try:
+        if raw == '{"choice":"raise Saturation"}':
+            result = await planner.propose(sample())
+            assert (result.op, result.target, result.amount) == (Op.ADJUST, "Saturation", 1)
+        else:
+            with pytest.raises(ModelError):
+                await planner.propose(sample())
+    finally:
+        await planner.close()
+
+
+@pytest.mark.parametrize("mode", ["llama", "ollama"])
+async def test_registry_id_stays_in_the_body(mode):
+    alias = "owner/a-model:stable"
+    planner = Vision(mode, alias, **({"socket": "/unused"} if mode == "llama" else {}))
+    try:
+        from aftertouch.adapters.format import pack
+        from aftertouch.probe import sample
+
+        path, body = planner._request(pack(sample()))
+        assert alias not in path and body["model"] == alias
+    finally:
+        await planner.close()
+    for invalid in ["../folders", "a//b", "/absolute", "remote/cloud-model", "a b", "a?key"]:
+        with pytest.raises((ValueError, Refused)):
+            Vision(mode, invalid)

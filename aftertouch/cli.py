@@ -241,6 +241,20 @@ def main():
     )
     diag.add_argument("--config", type=Path)
     _model_flags(diag)
+    probe = commands.add_parser(
+        "check-model",
+        help="Ask a provider about sample sliders. No window or mic. Provider charges may apply.",
+    )
+    probe.add_argument("--config", type=Path)
+    probe.add_argument(
+        "--consent", help="Exact remote destination from doctor for this sample only"
+    )
+    probe.add_argument(
+        "--expect-sample",
+        choices=("labels", "image"),
+        help="Refuse the check if it would send different sample data than expected",
+    )
+    _model_flags(probe)
     commands.add_parser("schema", help="Print v1 control schemas")
     commands.add_parser("windows", help="List visible windows on the private lab display")
     for name in ("serve", "shell"):
@@ -264,6 +278,16 @@ def main():
     try:
         if args.name == "doctor":
             doctor(args)
+        if args.name == "check-model":
+            from .probe import Status, check
+
+            expected = None if args.expect_sample is None else args.expect_sample == "image"
+            result = asyncio.run(
+                check(_profile(args), consent=args.consent, expected_images=expected)
+            )
+            print(json.dumps(result.public(), separators=(",", ":")))
+            if result.status != Status.MATCH:
+                parser.exit(1)
         if args.name == "schema":
             print(
                 json.dumps(

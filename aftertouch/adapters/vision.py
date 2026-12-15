@@ -39,6 +39,14 @@ def _int(value):
     return value if type(value) is int and 0 <= value < 10**15 else None
 
 
+class ResponseStatus(ModelError):
+    """Only a numeric status for local diagnostics. Never preserve a response body."""
+
+    def __init__(self, status: int):
+        super().__init__("HTTP request refused")
+        self.status = status
+
+
 class Vision:
     def __init__(
         self,
@@ -62,7 +70,9 @@ class Vision:
         if mode not in PROTOCOLS and (endpoint or auth or output != "schema"):
             raise ValueError("Custom server options require a compatible profile")
         pattern = r"[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}"
-        if mode in PROTOCOLS:
+        if mode in PROTOCOLS or mode in ("llama", "ollama"):
+            # Local model registries commonly use owner/model:tag. This ID
+            # travels only as JSON and is never resolved as a path or URL.
             pattern = r"[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,179}"
         if not re.fullmatch(pattern, model) or ".." in model or "//" in model:
             raise ValueError("Provide a simple model name")
@@ -175,7 +185,7 @@ class Vision:
             "POST" if body else "GET", path, headers=headers, content=raw
         ) as result:
             if result.status_code != 200:
-                raise ModelError("HTTP request refused")
+                raise ResponseStatus(result.status_code)
             async for chunk in result.aiter_bytes(16384):
                 if len(data) + len(chunk) > MAX_RESPONSE:
                     raise ModelError("Response exceeds limit")
@@ -213,6 +223,12 @@ class Vision:
                 raise ModelError("Missing model or vision projector")
         self.ready = True
 
+    @property
+    def _wrap_choice(self) -> bool:
+        # JSON-object servers cannot return a bare quoted string. Preserve
+        # the exact same finite answer set inside a one-field envelope.
+        return self.protocol is not None and self.protocol.output in {"json", "prompt"}
+
     def _request(self, view: View, menu: Menu | None = None):
         directions = DIRECTIONS if self.mode == "responses" else LOCAL_DIRECTIONS
         if view.guided:
@@ -231,6 +247,12 @@ class Vision:
         system = {"role": "system", "content": menu.instruction if menu else prompt}
         if self.protocol:
             path = "/v1/chat/completions" if self.socket else self.protocol.destination
+            if menu and self._wrap_choice:
+                schema = menu.object_schema
+                system["content"] += (
+                    '\nWrap the chosen string as {"choice":"..."} using exactly one listed option.'
+                    " Return this JSON object only."
+                )
             body = self.protocol.request(self.model, view, system["content"], schema)
             if self.socket:
                 body.update(temperature=0, seed=1)
@@ -363,7 +385,7 @@ class Vision:
         if not isinstance(body, str):
             raise ModelError("Expected a single JSON proposal")
         if menu:
-            return menu.select(body), _int(inp), _int(out), wall
+            return menu.select(body, wrapped=self._wrap_choice), _int(inp), _int(out), wall
         if self.protocol or self.mode in ("llama", "ollama"):
             draft = strict_json(body)
             if (
@@ -436,7 +458,6 @@ class Vision:
                 elif (
                     self.capabilities.local
                     and self.labels_only
-                    and (not self.protocol or self.protocol.output == "schema")
                     and (menu := dials.guided_change(request)) is not None
                 ):
                     view = menu.view

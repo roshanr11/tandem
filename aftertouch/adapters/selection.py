@@ -23,9 +23,22 @@ class Menu(Generic[T]):
     def schema(self):
         return {"type": "string", "enum": list(self.choices)}
 
-    def select(self, raw: str) -> T:
+    @property
+    def object_schema(self):
+        return {
+            "type": "object",
+            "properties": {"choice": self.schema},
+            "required": ["choice"],
+            "additionalProperties": False,
+        }
+
+    def select(self, raw: str, *, wrapped: bool = False) -> T:
         try:
             answer = strict_json(raw)
+            if wrapped:
+                if not isinstance(answer, dict) or set(answer) != {"choice"}:
+                    raise ValueError
+                answer = answer["choice"]
             if not isinstance(answer, str) or answer not in self.choices:
                 raise ValueError
             return self.choices[answer]

@@ -41,6 +41,19 @@ public struct ModelSetup: Equatable {
         !model.contains("//"), !model.contains(".."), !model.lowercased().hasPrefix("sk-"),
         !model.lowercased().hasPrefix("ghp-")
       else { return "Enter a public model ID. Use the private field for a key." }
+      if id == "gemini",
+        model.range(of: #"^[a-z0-9.-]{3,100}\z"#, options: .regularExpression) == nil
+      {
+        return "Use a Gemini model ID without the models/ prefix."
+      }
+      if id == "responses",
+        model.count > 128 || model.contains("/")
+      {
+        return "Use the short model ID for this profile or choose Compatible server."
+      }
+      if PlannerInfo(id).remote == false && model.lowercased().contains("cloud") {
+        return "Choose an on-device model for this local connection."
+      }
     } else if id == "compatible" {
       return "Enter the model ID shown by your server."
     }
@@ -54,6 +67,8 @@ public struct ModelSetup: Equatable {
         let url = URL(string: endpoint), let host = url.host, !host.isEmpty,
         (1...65535).contains(url.port ?? 443)
       else { return "Use a full HTTPS or 127.0.0.1 Chat Completions URL without credentials." }
+      if url.port == 443 && url.scheme == "https" { return "Remove the default :443 port." }
+      if url.port == 80 && url.scheme == "http" { return "Choose a local port other than 80." }
       if !key.isEmpty && !endpoint.hasPrefix("https://") { return "A server key requires HTTPS." }
     }
     if !key.isEmpty {
@@ -73,7 +88,9 @@ public struct ModelSetup: Equatable {
       args += ["--endpoint", endpoint]
       if !key.isEmpty { args.append("--use-chat-key") }
     }
-    if id == "compatible" || id == "openrouter" { args += ["--output-format", format] }
+    if ["compatible", "openrouter", "chat-private"].contains(id) {
+      args += ["--output-format", format]
+    }
     if Self.imageChoice(id) { args.append(images ? "--include-images" : "--labels-only") }
     return args
   }

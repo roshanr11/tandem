@@ -68,6 +68,23 @@ final class ModelSetupTests: XCTestCase {
     XCTAssertFalse(try setup.arguments(for: "openrouter", key: secret).contains(setup.endpoint))
   }
 
+  func testProfileLimitsMatchTheChildBeforeStarting() throws {
+    var setup = ModelSetup()
+    setup.model = "vendor/model"
+    XCTAssertNil(setup.problem(for: "llama", key: ""))
+    XCTAssertNil(setup.problem(for: "ollama-labels", key: ""))
+    XCTAssertNotNil(setup.problem(for: "responses", key: ""))
+    XCTAssertNotNil(setup.problem(for: "gemini", key: ""))
+    XCTAssertNil(setup.problem(for: "compatible", key: ""))
+    setup.model = "private-cloud"
+    XCTAssertNotNil(setup.problem(for: "ollama", key: ""))
+    setup.model = "local"
+    setup.endpoint = "https://demo.invalid:443/v1/chat/completions"
+    XCTAssertNotNil(setup.problem(for: "compatible", key: ""))
+    setup.format = "schema"
+    XCTAssertTrue(try setup.arguments(for: "chat-private", key: "").contains("schema"))
+  }
+
   func testSettingsNeverConstructServerFlagsFromAnInstruction() throws {
     var setup = ModelSetup()
     for bad in ["--bad-arg", "id\nmore", "ghp-test", "sk-example", "a b"] {
