@@ -800,7 +800,7 @@ class Session:
         self._pending_restore = None
         if not pending or pending[2] != self.gate.epoch or self.gate.paused:
             return Outcome("held", "No current correction is available")
-        change, report, _ = pending
+        change, report, epoch = pending
         if report.cue is None or report.settled is None:
             return Outcome("held", "I couldn't reconstruct that value")
         if automatic and not (
@@ -813,11 +813,12 @@ class Session:
         if not min(change.before, change.after) <= chosen <= max(change.before, change.after):
             return Outcome("held", "I couldn't verify that sample against the gesture")
         try:
-            ticket = self.gate.begin(self.grant.surface, 1600)
+            ticket = self.gate.begin(self.grant.surface, 1600, expected_epoch=epoch)
             frame = await self.obs.fresh(after_ns=self.clock.now())
             c = same(frame, change.control)
             if (
-                not c
+                not change.belongs(frame)
+                or not c
                 or c.value != report.settled
                 or c.precision != change.after_precision
                 or self.clock.now() - ticket.expires_ns > 0
@@ -1618,10 +1619,10 @@ class Session:
                 return Outcome("verified", "That window is already selected", current.seq)
         self.actions._check(ticket)
         self.desktop.overlay.clear()
-        self.gate.configure(selected.surface, selected.control, False, previous=ticket)
+        local = self.gate.retarget(ticket, selected.surface, selected.control)
         self._grant = selected
         self.obs.select(selected.surface)
-        local = self.gate.begin(selected.surface, 2000)
+        self.actions._check(local)
         frame = await self.obs.fresh()
         self.gate.post(local, frame, None, Stroke(Kind.FOCUS))
         seen = await self.obs.until(lambda f: f.focused, self.gate.last_post_ns)

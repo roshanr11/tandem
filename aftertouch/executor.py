@@ -43,6 +43,9 @@ class Change:
     before: float
     after: float
     epoch: int
+    # Opaque local host binding, never given to the planner or trace.
+    state: str = field(kw_only=True, repr=False)
+    retired: bool = False
     restored: bool = False
     after_precision: tuple = (None, None)
     samples: dict[float, Control] = field(default_factory=dict, repr=False)
@@ -51,6 +54,9 @@ class Change:
     rendered: deque[tuple[int, float | str]] = field(
         default_factory=lambda: deque(maxlen=800), repr=False
     )
+
+    def belongs(self, frame: Frame) -> bool:
+        return not self.retired and frame.surface == self.surface and frame.state == self.state
 
     def readings(self, token=None):
         """Match transient tokens only to verified steps of this gesture.
@@ -218,6 +224,7 @@ class Executor:
         self.pace = pace
         self.deadline = 0
         self.max_deadline = 0
+        self._context: tuple[Surface, str] | None = None
         self._anchor: tuple | None = None
         self._selection_bound = False
         self._taught: Control | None = None
@@ -245,6 +252,7 @@ class Executor:
     def forget(self):
         self.moving = None
         self.history.clear()
+        self._context = None
         self.clear_referent()
         self.remember(None)
         self.expected = None
@@ -293,6 +301,22 @@ class Executor:
 
     def refresh(self, frame: Frame):
         """The cue can follow a stable OS element. An old input ticket cannot."""
+        context = (frame.surface, frame.state)
+        if self._context != context:
+            # Another document can expose the same slider at the same coordinates.
+            # Once a change of identity was observed, switching back is not proof
+            # of continuity. Only retire history on the affected surface.
+            for edit in self.history:
+                if edit.surface == frame.surface and edit.state != frame.state:
+                    edit.retired = True
+            if self.moving and not self.moving.belongs(frame):
+                self.moving.retired = True
+            if self._context is not None:
+                self.clear_referent()
+                self.remember(None)
+                if self.desktop.overlay.mark:
+                    self.desktop.overlay.clear()
+            self._context = context
         if self._anchor is not None:
             current = frame.find(self.last_target)
             if (
@@ -724,6 +748,8 @@ class Executor:
             )
 
         def verified(f: Frame):
+            if f.state != frame.state:
+                raise Refused("Document changed during the edit")
             observed = same(f, c)
             if not (
                 observed
@@ -790,6 +816,7 @@ class Executor:
             c.value,
             c.value,
             ticket.epoch,
+            state=frame.state,
             origin_ns=self.clock.now(),
             after_precision=c.precision,
         )
@@ -835,7 +862,8 @@ class Executor:
                 )
                 current = same(frame, c)
                 if (
-                    not current
+                    not change.belongs(frame)
+                    or not current
                     or current.value != change.after
                     or current.precision != change.after_precision
                 ):
@@ -946,9 +974,7 @@ class Executor:
             (
                 item
                 for item in reversed(self.history)
-                if not item.restored
-                and item.surface == frame.surface
-                and item.control.anchor == c.anchor
+                if not item.restored and item.belongs(frame) and item.control.anchor == c.anchor
             ),
             None,
         )
@@ -966,11 +992,11 @@ class Executor:
     async def settle(self, change: Change, cue_ns: int, brake_ns: int) -> Brake:
         """Only sample. No correction, no new input, no assumption of exact speech onset."""
         timeline = self.obs.timeline
-        at_cue = timeline.value_at(cue_ns, change.surface, change.key)
-        at_brake = timeline.value_at(brake_ns, change.surface, change.key)
+        at_cue = timeline.value_at(cue_ns, change.surface, change.key, state=change.state)
+        at_brake = timeline.value_at(brake_ns, change.surface, change.key, state=change.state)
 
         def extract(f: Frame):
-            return same(f, change.control) if f.surface == change.surface else None
+            return same(f, change.control) if change.belongs(f) else None
 
         # Give an already-posted event a bounded window to paint. Two independent
         # frames must agree. The most recent post may never have taken effect.
@@ -1048,6 +1074,7 @@ class Executor:
                     for s in timeline.samples
                     if cue_ns < s.ns <= cue_ns + 180 * MS
                     and s.surface == change.surface
+                    and s.state == change.state
                     and change.key in s.values
                 ),
                 None,

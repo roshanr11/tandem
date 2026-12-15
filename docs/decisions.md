@@ -177,3 +177,8 @@ The [local checks](../tests/test_review.py) now also cover inflections, plurals,
 ## When does a pause start?
 
 People need time to see an edit before asking for the next one. Starting the timer at dispatch made it possible for a slow app to spend nearly the entire interval drawing and answering. The local controller now waits after verifying the previous step, with time for changes in pace. Renewals, elapsed-time bounds, the observation freshness requirement and the stop gate are independent of that wait. On one task the median cost was about 93 ms end to end. [The timing study](testing.md#how-long-do-i-get-to-look) also found misses in both directions near a repaint. A control value is a sample. It cannot tell us exactly when a person decided to speak.
+## What survives switching windows?
+
+In a forced race, Cancel could arrive after choosing the second window and just before requesting a new ticket. A typing hold or changed native fence could also be lost. The gate now carries the original request across the switch with its original revision, fence and remaining lifetime, capped at two seconds. A correction checks its original epoch inside the same lock that issues its ticket. An already posted event can still arrive.
+
+A second document can reuse the same window, slider label, geometry and value. The host’s opaque state now binds the continuous edit, verification, handoff, correction and property history. An observed change retires the old binding even if the previous state returns. This only covers changes the host can observe. A host without a document or selection identifier cannot rule out an invisible substitution. See the [controlled interleavings](../tests/test_samples.py).

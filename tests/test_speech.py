@@ -512,7 +512,13 @@ async def test_old_or_recovered_cue_cannot_apply_automatic_correction():
             s.mic(True)
             cue = time.monotonic_ns()
             change = Change(
-                r.surface, original, 0, 4, s.gate.epoch, origin_ns=cue + (1 if stale else -1)
+                r.surface,
+                original,
+                0,
+                4,
+                s.gate.epoch,
+                state=r.state,
+                origin_ns=cue + (1 if stale else -1),
             )
             change.rendered.extend([(cue - 6 * MS, 2), (cue + MS, 2), (cue + 15 * MS, 4)])
             s.actions.moving = change

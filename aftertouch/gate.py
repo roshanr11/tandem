@@ -160,7 +160,7 @@ class Gate:
         *,
         previous: Ticket | None = None,
         expected_epoch: int | None = None,
-    ):
+    ) -> int:
         with self._lock:
             if expected_epoch is not None and self.epoch != expected_epoch:
                 raise Refused("Control changed during this request")
@@ -171,6 +171,22 @@ class Gate:
             self.active = surface
             self.enabled = enabled and surface is not None
             self.paused = paused or surface is None
+            return self.epoch
+
+    def retarget(self, previous: Ticket, surface: Surface, enabled: bool) -> Ticket:
+        """Carry one existing focus request across a local scope transition.
+
+        Do not begin a second command. Keep the old deadline, revision and
+        native fence. A brake after configure makes the returned ticket stale,
+        even if the host is still enabled and the cancellation did not pause.
+        """
+        epoch = self.configure(surface, enabled, False, previous=previous)
+        return replace(
+            previous,
+            surface=surface,
+            epoch=epoch,
+            expires_ns=min(previous.expires_ns, self.clock.now() + 2000 * MS),
+        )
 
     def relinquish(self) -> int:
         """Drop edit authority without clearing a concurrent stop or takeover."""

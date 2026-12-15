@@ -24,7 +24,7 @@ def recap(history: Iterable[Change], frame: Frame) -> tuple[str, Control | None,
     """Join only contiguous changes. Never claim credit for an intervening edit."""
     changes: dict[str, Span] = {}
     for edit in history:
-        if edit.surface != frame.surface or edit.before == edit.after:
+        if not edit.belongs(frame) or edit.before == edit.after:
             continue
         item = edit.control
         previous = changes.pop(item.name, None)

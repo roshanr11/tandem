@@ -302,3 +302,28 @@ def test_final_deadline_and_hold_survive_a_slow_reservation(gate):
     with pytest.raises(SpeechHold):
         g.post(t, replace(f, ns=g.clock.now()), None, Stroke(Kind.DOWN, (5, 5)))
     assert not g.host.messages and not g.held
+
+
+def test_scope_ticket_preserves_timing_and_revocation(gate):
+    g, frame, ticket = gate
+    other = replace(frame.surface, window="two")
+    g.clock.advance(0.94)
+    switched = g.retarget(ticket, other, True)
+    assert switched.expires_ns == ticket.expires_ns and switched.revision == ticket.revision
+    assert g.current(switched) and not g.current(ticket)
+    g.clock.advance(0.07)
+    assert not g.current(switched)
+    with pytest.raises(Refused):
+        g.retarget(switched, frame.surface, True)
+    assert g.active == other and not g.host.messages
+
+
+def test_long_scope_ticket_still_has_two_second_focus_bound(gate):
+    g, frame, _ = gate
+    ticket = g.begin(frame.surface, 15_000)
+    other = replace(frame.surface, window="two")
+    switched = g.retarget(ticket, other, True)
+    assert switched.expires_ns - g.clock.now() == 2_000_000_000
+    assert switched.fence == ticket.fence and g.current(switched)
+    g.host.fence += 1
+    assert not g.current(switched)

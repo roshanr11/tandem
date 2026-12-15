@@ -146,7 +146,7 @@ async def test_correction_requires_agreement_at_cue(next_value, accepted):
         original = r.items[0]
         r.replace(original, value=4)
         await s.connect([r.grant()])
-        change = Change(r.surface, original, 0, 4, s.gate.epoch)
+        change = Change(r.surface, original, 0, 4, s.gate.epoch, state=r.state)
         s.actions.moving = change
         s.actions.expected = 4
         s.actions.history.append(change)
@@ -320,7 +320,7 @@ async def test_disagreement_is_an_offer_even_with_disposable_correction(
         original = r.items[0]
         r.replace(original, value=settled)
         await s.connect([r.grant()])
-        change = Change(r.surface, original, 0, settled, s.gate.epoch)
+        change = Change(r.surface, original, 0, settled, s.gate.epoch, state=r.state)
         s.actions.moving = change
         s.actions.expected = settled
         s.actions.history.append(change)
@@ -536,7 +536,9 @@ async def test_unclear_speech_reports_overshoot_but_never_invents_a_correction(h
         s.mic(True)
         original = r.items[0]
         cue = time.monotonic_ns()
-        motion = Change(r.surface, original, 0, 5, s.gate.epoch, origin_ns=cue - 600 * MS)
+        motion = Change(
+            r.surface, original, 0, 5, s.gate.epoch, state=r.state, origin_ns=cue - 600 * MS
+        )
         r.replace(original, value=5)
         motion.rendered.extend([(cue - 3 * MS, 4), (cue + MS, 4), (cue + 9 * MS, 5)])
         s.actions.moving = motion

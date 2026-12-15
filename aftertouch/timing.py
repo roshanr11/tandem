@@ -200,10 +200,23 @@ class Timeline:
         self.prune()
         return True
 
-    def value_at(self, ns: int, surface: Surface, key: tuple[str, str], max_age_ms: int = 180):
+    def value_at(
+        self,
+        ns: int,
+        surface: Surface,
+        key: tuple[str, str],
+        max_age_ms: int = 180,
+        *,
+        state: str | None = None,
+    ):
         for s in reversed(self.samples):
             if s.ns <= ns:
-                if s.surface == surface and ns - s.ns <= max_age_ms * MS and key in s.values:
+                if (
+                    s.surface == surface
+                    and (state is None or s.state == state)
+                    and ns - s.ns <= max_age_ms * MS
+                    and key in s.values
+                ):
                     return s.values[key], s.ns, s.seq
                 break
         return None

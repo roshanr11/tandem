@@ -239,7 +239,7 @@ def test_preview_must_follow_every_verified_step_in_order(sequence):
     for _ in range(3):
         history.append(bind_hsl(fields(color))[-1])
         color = edited(color, 2, 1)
-    change = Change(rig.surface, history[0], 64, 66, 1)
+    change = Change(rig.surface, history[0], 64, 66, 1, state=rig.state)
     change.samples = {c.value: c for c in history}
     change.rendered.extend(
         (t, patch_token(history[int(index)]) if index != "x" else "unknown")
