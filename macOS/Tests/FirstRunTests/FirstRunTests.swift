@@ -12,10 +12,15 @@ import XCTest
 /// contributor's desktop. No grant prompts, simulated human input or captures
 /// of the display. Logs consist only of test milestones and permission flags.
 final class FirstRunTests: XCTestCase {
-  @MainActor func until(_ predicate: () -> Bool) async throws {
+  @MainActor @nonobjc func until(
+    line: UInt = #line, _ predicate: @escaping @MainActor () -> Bool
+  ) async throws {
     let end = ContinuousClock.now + .seconds(12)
     while !predicate() {
-      guard ContinuousClock.now < end else { throw FlowError.unavailable }
+      guard ContinuousClock.now < end else {
+        print("Mac check | deadline at test line \(line)")
+        throw FlowError.unavailable
+      }
       try await Task.sleep(for: .milliseconds(80))
     }
   }
