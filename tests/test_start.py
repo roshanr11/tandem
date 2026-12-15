@@ -92,3 +92,28 @@ def test_studio_services_receive_only_their_own_display_settings(monkeypatch, in
     assert outer.intersection(env) == (outer if interactive else set())
     assert env["LANG"] == env["LC_NUMERIC"] == "example"
     assert "AFTERTOUCH_LLAMA_SOCKET" not in app_environment()
+
+
+@pytest.mark.parametrize(
+    ("host", "expected"),
+    [
+        ((1280, 720), (1248, 648)),
+        ((1366, 768), (1334, 696)),
+        ((1440, 900), (1408, 828)),
+        ((2560, 1440), (1440, 900)),
+    ],
+)
+def test_practice_screen_leaves_room_for_title_and_panels(host, expected):
+    from lab.nested import screen_size
+
+    assert screen_size(*host) == expected
+
+
+@pytest.mark.parametrize(
+    ("host", "fixed"), [((1080, 1080), False), ((1920, 700), False), ((1280, 720), True)]
+)
+def test_practice_never_opens_with_the_stop_control_below_the_display(host, fixed):
+    from lab.nested import screen_size
+
+    with pytest.raises(SystemExit, match="keep Stop in view"):
+        screen_size(*host, fixed=fixed)

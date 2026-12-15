@@ -359,12 +359,16 @@ async def test_mid_utterance_reflow_at_live_transport(image):
         assert r["exact"] and r["document"]["actions"] == 1
 
 
+@pytest.mark.parametrize("laptop", [False, True])
 @pytest.mark.parametrize("options", [("--tour", "--clarify", "--topics"), ("--follow",)])
-async def test_guided_practice_verifies_the_reopened_image(options):
+async def test_guided_practice_verifies_the_reopened_image(options, laptop):
     import asyncio
     import sys
 
-    child = await asyncio.create_subprocess_exec(sys.executable, "-m", "lab.guide", *options)
+    wrapper = ["./scripts/isolated", "--laptop"] if laptop else []
+    child = await asyncio.create_subprocess_exec(
+        *wrapper, sys.executable, "-m", "lab.guide", *options
+    )
     try:
         assert await asyncio.wait_for(child.wait(), 32) == 0
     finally:
@@ -877,8 +881,9 @@ async def test_command_finder_reads_real_paths_only_on_request(monkeypatch):
         assert file.read_bytes() == original
 
 
+@pytest.mark.parametrize("laptop", [False, True])
 @pytest.mark.parametrize("keyboard", [False, True])
-async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard):
+async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard, laptop):
     import asyncio
     import json
     import shutil
@@ -888,7 +893,9 @@ async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard):
         pytest.skip("Install Gnumeric with ssconvert for the spreadsheet check")
     # Use another application process and its own Qt event loop. The
     # returned values are from a separately reopened disposable workbook.
+    wrapper = ["./scripts/isolated", "--laptop"] if laptop else []
     child = await asyncio.create_subprocess_exec(
+        *wrapper,
         sys.executable,
         "-m",
         "lab.sheet_check",
@@ -900,7 +907,13 @@ async def test_stock_gnumeric_keeps_its_cells_and_input_device(keyboard):
     try:
         out, _ = await asyncio.wait_for(child.communicate(), 40)
         assert child.returncode == 0
-        report = json.loads(out)
+        # The accessibility service can announce its startup on stdout
+        # when the subprocess also launches its own desktop bus.
+        report = json.loads(
+            out.removeprefix(
+                b"SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry\n"
+            )
+        )
         assert report["actions_by_tandem"] == 0
         assert report["topic_extra_requests"] == (None if keyboard else 0)
         assert report["cue"] == "Sum"

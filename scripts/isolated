@@ -19,5 +19,8 @@ size=1440x900
 if [[ "${1:-}" == "--wide" ]]; then
     size=2112x1188
     shift
+elif [[ "${1:-}" == "--laptop" ]]; then
+    size=1248x648
+    shift
 fi
 python3 -I scripts/reap xvfb-run -a -s "-screen 0 ${size}x24 -nolisten tcp -noreset" dbus-run-session -- "$@"

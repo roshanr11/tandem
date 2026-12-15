@@ -59,6 +59,8 @@ uv sync --locked --python 3.12 --extra lab --extra x11
 
 From a checkout, `./start --check --test` checks prerequisites for the headless lesson. `./start --test` prepares the locked environment and runs the picture exercise, including approval and a file check. For the desktop use `./start --check` and `./start` with Xephyr and a display. The launcher never runs a system package manager. On Linux it uses `.venv` in this checkout and retains extra packages already installed there.
 
+The private desktop defaults to 1440 × 900. Run `./scripts/offline ./scripts/isolated --laptop python -m lab.guide --topics --tour --clarify` to check a 1248 × 648 window, the size used on a 1280 × 720 display. The test checks the window positions and the actual Stop button throughout the exercise. The same flag works for `python -m lab.sheet_check --keyboard` with Gnumeric. These tests use an isolated X server. A desktop manager with larger panels can leave less usable space.
+
 For the interactive desktop, editor tests and voice paths add the following packages. Distribution versions matter. The grading lens targets Kdenlive 24.12.3, English Breeze Dark at 96 dpi. The print tests used Inkscape 1.4. For the optional public speech evaluation add `--extra corpus --extra recognition` to the sync command. Extra recognition dependencies are platform specific.
 
 ```sh

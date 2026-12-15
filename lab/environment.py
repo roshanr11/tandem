@@ -95,6 +95,24 @@ async def editor(
             yield Trial(path, audit, surface, seed)
 
 
+def verify_lesson_layout(panel, surface: Surface):
+    """Check the actual, laid-out widgets from the isolated test participant."""
+    from PySide6.QtCore import QRect
+
+    screen = panel.screen().availableGeometry()
+    editor = QRect(*surface.bounds.xywh)
+    bar = panel.frameGeometry()
+    if not screen.contains(editor) or not screen.contains(bar) or bar.intersects(editor):
+        raise AssertionError(
+            f"Lesson needs separate space for the editor and bar: {screen}, {editor}, {bar}"
+        )
+    if panel.active != "disconnected":
+        stop = panel.stop
+        area = QRect(stop.mapToGlobal(stop.rect().topLeft()), stop.size())
+        if not stop.isVisible() or not stop.isEnabled() or not bar.contains(area):
+            raise AssertionError("Stop or Resume is unavailable in the practice window")
+
+
 class Driver:
     """External participant. Operations here are never available to a planner."""
 

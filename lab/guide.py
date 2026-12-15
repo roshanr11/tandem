@@ -14,7 +14,14 @@ from pathlib import Path
 
 from aftertouch.config import Profile, load
 
-from .environment import Driver, editor, require_isolated, save_reopen, wait_until
+from .environment import (
+    Driver,
+    editor,
+    require_isolated,
+    save_reopen,
+    verify_lesson_layout,
+    wait_until,
+)
 from .score import verify
 from .studio import Desk, application
 
@@ -49,12 +56,14 @@ async def check(
 
     async def picture(name):
         await asyncio.sleep(0.08 + pace)
+        verify_lesson_layout(p, trial.surface)
         if capture:
             screen = app.primaryScreen().grabWindow(0)
             if not screen.save(str(capture / f"{name}.png")):
                 raise OSError("The practice desktop could not be recorded.")
 
     async def click(widget):
+        verify_lesson_layout(p, trial.surface)
         if not widget.isVisible() or not widget.isEnabled():
             raise ValueError("The required user action is unavailable.")
         pos = widget.mapToGlobal(widget.rect().center())

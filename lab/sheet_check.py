@@ -22,7 +22,7 @@ from aftertouch.config import load
 from aftertouch.policy import Grant
 from aftertouch.types import Role
 
-from .environment import Driver, app_environment, require_isolated, wait_until
+from .environment import Driver, app_environment, require_isolated, verify_lesson_layout, wait_until
 from .sheet import NAMESPACE, open_sheet
 from .studio import Desk, application
 
@@ -71,12 +71,14 @@ async def check(seed=429, capture: Path | None = None, *, keyboard=False):
         await asyncio.to_thread(capture.mkdir, mode=0o700, parents=True, exist_ok=False)
 
     async def snap(title):
+        verify_lesson_layout(p, trial.surface)
         if capture:
             await asyncio.sleep(0.13)
             if not app.primaryScreen().grabWindow(0).save(str(capture / (title + ".png"))):
                 raise OSError("Failed to save the isolated practice view.")
 
     async def click(widget):
+        verify_lesson_layout(p, trial.surface)
         assert widget.isVisible() and widget.isEnabled()
         point = widget.mapToGlobal(widget.rect().center())
         driver.click(point.x(), point.y())
@@ -154,6 +156,7 @@ async def check(seed=429, capture: Path | None = None, *, keyboard=False):
                     await wait_until(lambda: not p.guide_box.isVisible())
                     await click(p.stop)
                 await wait_until(lambda: p.active == "paused")
+                verify_lesson_layout(p, trial.surface)
                 assert not session.desktop.overlay.mark
                 if keyboard:
                     await wait_until(p.entry.hasFocus)

@@ -117,7 +117,16 @@ class Preview(QWidget):
 
 
 class Editor(QWidget):
-    def __init__(self, path: Path, seed: int, audit: Path | None, delayed: int = 0, labels=None):
+    def __init__(
+        self,
+        path: Path,
+        seed: int,
+        audit: Path | None,
+        delayed: int = 0,
+        labels=None,
+        *,
+        compact=False,
+    ):
         super().__init__()
         self.path = path
         self.audit = audit
@@ -128,7 +137,7 @@ class Editor(QWidget):
         self.sliders: dict[str, Scale] = {}
         self.numbers: dict[str, QLabel] = {}
         self.setWindowTitle(f"{path.stem} — Cove")
-        self.setMinimumSize(968, 612)
+        self.setMinimumSize(968, 380 if compact else 612)
         rng = random.Random(seed)
         self.resize(1170 + rng.randrange(0, 68), 690 + rng.randrange(0, 28))
         self.move(48 + rng.randrange(10, 58), 22 + rng.randrange(0, 26))
@@ -138,7 +147,7 @@ class Editor(QWidget):
         top = QFrame()
         top.setObjectName("strip")
         tools = QHBoxLayout(top)
-        tools.setContentsMargins(26, 13, 20, 13)
+        tools.setContentsMargins(26, 7 if compact else 13, 20, 7 if compact else 13)
         tools.setSpacing(10)
         tools.addWidget(label("◒  Cove", "wordmark"))
         tools.addSpacing(18)
@@ -168,12 +177,14 @@ class Editor(QWidget):
         panel.setObjectName("panel")
         panel.setFixedWidth(rng.randint(342, 384))
         opts = QVBoxLayout(panel)
-        opts.setContentsMargins(30, 28, 30, 26)
+        opts.setContentsMargins(*((24, 10, 24, 10) if compact else (30, 28, 30, 26)))
         opts.setSpacing(0)
         opts.addWidget(label("Adjustments", "title"))
-        opts.addSpacing(6)
-        opts.addWidget(label("Light & color", "subtle"))
-        opts.addSpacing(rng.randint(26, 42))
+        if not compact:
+            opts.addSpacing(6)
+            opts.addWidget(label("Light & color", "subtle"))
+        gap = rng.randint(26, 42)
+        opts.addSpacing(8 if compact else gap)
         captions = dict(zip(self.values, labels or self.values, strict=True))
         names = list(self.values)
         rng.shuffle(names)
@@ -185,7 +196,7 @@ class Editor(QWidget):
             self.numbers[name] = label("0", "number")
             row.addWidget(self.numbers[name])
             opts.addLayout(row)
-            opts.addSpacing(8)
+            opts.addSpacing(2 if compact else 8)
             slider = Scale(Qt.Orientation.Horizontal)
             slider.setAccessibleName(captions[name])
             slider.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -201,14 +212,18 @@ class Editor(QWidget):
             endpoints.addStretch()
             endpoints.addWidget(label(str(bound), "subtle"))
             opts.addLayout(endpoints)
-            opts.addSpacing(30)
+            opts.addSpacing(8 if compact else 30)
         opts.addStretch()
         reset = QPushButton("Reset adjustments")
         reset.clicked.connect(self.reset_values)
         opts.addWidget(reset)
         preview_col = QVBoxLayout()
-        preview_col.setContentsMargins(34, 24, 34, 19)
         self.preview = Preview()
+        if compact:
+            preview_col.setContentsMargins(22, 11, 22, 10)
+            self.preview.setMinimumSize(468, 234)
+        else:
+            preview_col.setContentsMargins(34, 24, 34, 19)
         self.preview.painted = (
             (lambda: self.log("paint", values=self.values)) if self.audit else None
         )
@@ -373,9 +388,15 @@ def main():
     app.setStyle("Fusion")
     app.setFont(QFont("Open Sans", 11))
     app.setStyleSheet(STYLE)
-    win = Editor(args.document, args.seed, args.audit, args.render_delay, args.labels)
+    area = app.primaryScreen().availableGeometry()
+    compact = args.staged and area.height() < 876
+    win = Editor(
+        args.document, args.seed, args.audit, args.render_delay, args.labels, compact=compact
+    )
     if args.staged:
-        win.setGeometry(108, 24, 1224, 646)
+        width = min(1224, area.width() - 32)
+        height = min(646, area.height() - 230)
+        win.setGeometry((area.width() - width) // 2, 12 if compact else 24, width, height)
     win.show()
     win.activateWindow()
     app.exec()

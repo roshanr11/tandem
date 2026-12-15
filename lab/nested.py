@@ -25,12 +25,54 @@ def authorize(path: Path, number: int, cookie: str):
     )
 
 
+def screen_size(width: int, height: int, *, fixed=False) -> tuple[int, int]:
+    """Reserve room for a host title bar and desktop panels."""
+    size = min(width - 32, 1440), min(height - 72, 900)
+    if fixed and size != (1440, 900):
+        raise SystemExit(
+            "This exercise needs a display of at least 1472 × 972 to keep Stop in view. "
+            "Try the picture with ./start or use ./start --test."
+        )
+    if size[0] < 1200 or size[1] < 648:
+        raise SystemExit(
+            "Tandem needs a display of at least 1232 × 720 to keep Stop in view. "
+            "Use a larger display or run ./start --test for a headless exercise."
+        )
+    return size
+
+
+def host_area() -> tuple[int, int]:
+    # Only query display dimensions. A single virtual root can span multiple
+    # monitors. Do not assume that the full root will be visible on one.
+    from Xlib import display, error
+
+    try:
+        with contextlib.closing(display.Display()) as parent:
+            root = parent.screen()
+            width, height = root.width_in_pixels, root.height_in_pixels
+            if parent.has_extension("XINERAMA"):
+                for screen in parent.xinerama_query_screens().screens:
+                    if screen.width and screen.height:
+                        width = min(width, screen.width)
+                        height = min(height, screen.height)
+            return width, height
+    except (
+        OSError,
+        error.DisplayError,
+        error.XError,
+        error.ConnectionClosedError,
+        error.XauthError,
+    ) as exc:
+        raise SystemExit("Cannot read the X11 display size. Try ./start --test.") from exc
+
+
 @contextlib.contextmanager
-def nested():
+def nested(*, fixed=False):
     if not os.getenv("DISPLAY") or any(
         not shutil.which(p) for p in ("Xephyr", "xauth", "dbus-run-session")
     ):
         raise SystemExit("Use an X11 or Xwayland desktop with xserver-xephyr, xauth and dbus-x11.")
+    width, height = screen_size(*host_area(), fixed=fixed)
     with tempfile.TemporaryDirectory(prefix="aftertouch-") as workspace:
         base = Path(workspace)
         path = base / "server"
@@ -50,7 +92,7 @@ def nested():
                         "-auth",
                         str(path),
                         "-screen",
-                        "1440x900x24",
+                        f"{width}x{height}x24",
                         "-dpi",
                         "96",
                         "-noreset",
@@ -103,7 +145,8 @@ def nested():
 
 
 if __name__ == "__main__":
-    with nested() as env:
+    fixed = any(arg in {"--clock", "--video", "--passage", "--inkscape"} for arg in sys.argv[1:])
+    with nested(fixed=fixed) as env:
         result = subprocess.run(
             [
                 sys.executable,

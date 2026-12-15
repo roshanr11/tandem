@@ -30,7 +30,7 @@ Use voice or text. Start offline. Bring your own model when you’re ready.</p>
 Start with the lighthouse. Try a warmer sunset, turn up the light and undo just the light. You can walk away without saving anything.
 
 * **Mac** · Get Xcode 16 or newer with command line tools, Git and [uv](https://docs.astral.sh/uv/). Open Xcode once to finish setup.
-* **Linux** · Get Git, uv and the [practice packages](docs/testing.md#install-on-linux), including Xephyr for a graphical desktop. On a headless machine use `./start --test` instead.
+* **Linux** · Get Git, uv and the [practice packages](docs/testing.md#install-on-linux), including Xephyr for a graphical desktop. The picture and spreadsheet fit a 1280 × 720 screen. On a headless machine use `./start --test` instead.
 
 ```sh
 git clone https://github.com/roshanr11/tandem.git

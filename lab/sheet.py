@@ -18,7 +18,7 @@ from pathlib import Path
 from Xlib import XK, X, display, error
 
 from aftertouch.desktop.x11 import windows
-from aftertouch.types import Refused, Route, Surface
+from aftertouch.types import Rect, Refused, Route, Surface
 
 from .environment import process, require_isolated, wait_until
 
@@ -82,7 +82,7 @@ def accepts_tools(profile, planner) -> bool:
     )
 
 
-def workbook(seed: int) -> bytes:
+def workbook(seed: int, *, compact=False) -> bytes:
     """Make a fixed, input-free example. Leave B8 selected for the person."""
     rng = random.Random(seed)
     root = ET.Element("gnm:Workbook", {"xmlns:gnm": NAMESPACE})
@@ -115,7 +115,9 @@ def workbook(seed: int) -> bytes:
             HAlign="GNM_HALIGN_CENTER",
             VAlign="GNM_VALIGN_CENTER",
         )
-        ET.SubElement(style, "gnm:Font", Unit=str(size), Bold=str(int(bold))).text = "DejaVu Sans"
+        ET.SubElement(
+            style, "gnm:Font", Unit=str(size - int(compact)), Bold=str(int(bold))
+        ).text = "DejaVu Sans"
 
     band(0, 0, "16263A", "FFEBBA", bold=True, size=13)
     band(1, 1, "214556", "FFFFFF", bold=True)
@@ -123,7 +125,7 @@ def workbook(seed: int) -> bytes:
         band(i, i, "EEF5F4" if i % 2 else "F9FBFB", "1C3743")
     band(7, 7, "C2EDE3", "123A37", bold=True)
     ET.SubElement(sheet, "gnm:Cols", DefaultSizePts="133")
-    ET.SubElement(sheet, "gnm:Rows", DefaultSizePts="25")
+    ET.SubElement(sheet, "gnm:Rows", DefaultSizePts="14" if compact else "25")
     selections = ET.SubElement(sheet, "gnm:Selections", CursorCol="1", CursorRow="7")
     ET.SubElement(selections, "gnm:Selection", startCol="1", startRow="7", endCol="1", endRow="7")
     cells = ET.SubElement(sheet, "gnm:Cells")
@@ -169,14 +171,22 @@ async def open_sheet(seed: int):
         raise Refused("Install Gnumeric to try the spreadsheet lesson.")
     with tempfile.TemporaryDirectory(prefix="tandem-orchard-") as root:
         file = Path(root) / "Market.gnumeric"
-        file.write_bytes(workbook(seed))
+        with closing(display.Display()) as conn:
+            screen = conn.screen()
+            width = min(1168, screen.width_in_pixels - 48)
+            height = min(548, screen.height_in_pixels - 230)
+            compact = height < 548
+            bounds = Rect(
+                (screen.width_in_pixels - width) // 2, 12 if compact else 18, width, height
+            )
+        file.write_bytes(workbook(seed, compact=compact))
         async with process("gnumeric", str(file), extra_env={"LC_ALL": "C.UTF-8"}) as initial:
             if initial.app != "Gnumeric" or initial.document != "Market.gnumeric - Gnumeric":
                 raise Refused("The practice spreadsheet didn’t open.")
             # Stage before granting anything. Keep room below for the bar.
             with closing(display.Display()) as conn:
                 window = conn.create_resource_object("window", int(initial.window))
-                window.configure(x=136, y=18, width=1168, height=548)
+                window.configure(x=bounds.x, y=bounds.y, width=bounds.w, height=bounds.h)
                 conn.sync()
 
                 def placed():
@@ -184,10 +194,7 @@ async def open_sheet(seed: int):
                     return (
                         len(items) == 1
                         and items[0].window == initial.window
-                        and items[0].bounds.x == 136
-                        and items[0].bounds.y == 18
-                        and items[0].bounds.w == 1168
-                        and items[0].bounds.h == 548
+                        and items[0].bounds == bounds
                     )
 
                 await wait_until(placed)

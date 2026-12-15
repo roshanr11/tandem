@@ -1,12 +1,14 @@
 # Five ways to try Tandem
 
-Start in teaching mode with the included pictures. On a Mac, try [a picture inside Tandem](../macOS/README.md#start-inside-tandem) without any desktop permissions. On Linux, [install the lab](testing.md#install-on-linux) for an isolated 1440 × 900 desktop.
+Start in teaching mode with the included pictures. On a Mac, try [a picture inside Tandem](../macOS/README.md#start-inside-tandem) without any desktop permissions. On Linux, [install the lab](testing.md#install-on-linux) for a private practice desktop. The picture and spreadsheet fit a 1280 × 720 display.
 
 ## 1. Rehearse before granting control
 
 On Mac, choose **Check voice** while disconnected. Check the phrases with the mic off. Only **Start listening** should ask for missing Microphone and Speech Recognition permissions. Use the five on-screen prompts, starting with “Tandem, show me saturation.” Changing a partial transcript should replace the line. “Disconnect” ends the check. There should be no desktop capture, planner or OS input in the rehearsal. The preview and cancel path has an [automated app test](testing.md#macos). Live recognition needs a hardware test.
 
 On Linux, after [installation](testing.md#install-on-linux) try `./scripts/offline ./demo` for an unattended regression test. To direct a real session yourself, launch `./start` in a graphical X11 or Xwayland desktop with Xephyr. Use **Connect** for teaching. Control and microphone start off. The IP filter also blocks loopback TCP.
+
+**On a small screen** the picture and spreadsheet adapt to the display. The launcher reserves 32 pixels across and 72 vertically for window edges and desktop panels. Leave enough room on each monitor for the practice window and its Stop button. If you have unusually large panels, move or hide them before granting control. The minimum display size is 1232 × 720. The other exercises use a fixed 1440 × 900 window and require 1472 × 972. Use `./start --test` for the picture check without a display.
 
 ## 2. Teach without touching the picture
 
