@@ -68,7 +68,7 @@ You don’t have to know what *saturation* means. Choose **Color intensity** and
 
 *Two moments in the [Mac picture lesson](macOS/README.md#start-inside-tandem), rendered by the app’s SwiftUI tests. Picking a topic only highlights a control.*
 
-[See a preview beside the original](macOS/README.md#compare-before-applying) · [Choose an earlier reading](docs/media/mac-readings.png) · [Rehearse Stop with no document connected](macOS/README.md#check-voice)
+[See a preview beside the original](macOS/README.md#compare-before-applying) · [Preview what you saw at “there”](macOS/README.md#compare-after-stopping) · [Rehearse Stop with no document connected](macOS/README.md#check-voice)
 
 <details>
 <summary><strong>Prefer speaking? Review one question with the mic off</strong></summary>
@@ -214,6 +214,8 @@ On supported moving controls, sound onset can hold the gesture locally before th
 **We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute the figures](docs/experiments.md#check-the-numbers)
 
 **Stop and cleanup are different events.** In a [64-trial Linux rerun](results/control/brake-refresh.json), the time from receiving an injected desktop intervention to blocking new task input was **1.58 ms at p95**. No stale task input was posted. All 32 drags needed a release, and 31 drops became visible after acknowledgment. Stop cannot recall an event already posted.
+
+**What if you change your mind?** We switched the recipient while an approval was open. In 40 of 80 trials we switched it back. Every old approval stayed invalid. A separate program checked the practice outbox. [See these and 160 other tests of intent](docs/experiments.md#what-if-i-change-my-mind).
 
 | Measurement | Median | p95 |
 | --- | ---: | ---: |

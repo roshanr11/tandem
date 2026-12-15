@@ -187,3 +187,43 @@ async def test_delayed_character_read_must_be_unambiguous(fault):
         assert not result.verified and not result.steps
         assert [stroke.text for _, stroke, _ in window.events] == ["A"]
         assert not any(e.kind == "effect" for e in session.trace.snapshot())
+
+
+@pytest.mark.parametrize("fault", ["none", "takeover", "reverted", "focus", "pixels", "always_old"])
+async def test_approved_mac_slider_waits_only_for_the_same_picture(fault):
+    """A returned frame can be too old to issue a write but young enough to plan."""
+    window = Window()
+    async with Session(window, Rules(), Settings(serial=True)) as s:
+        await s.connect([window.grant()])
+        assert (await s.command("Help me make the colors richer")).status == "guided"
+        token = s.step.edit.token
+        read = window.capture
+        calls = 0
+
+        def delayed(surface):
+            nonlocal calls
+            calls += 1
+            image = read(surface)
+            if calls <= 5 or fault == "always_old":
+                time.sleep(0.104)
+            if calls == 5:
+                if fault == "takeover":
+                    s.gate.brake("takeover")
+                if fault == "reverted":
+                    return replace(image, state="other state")
+                if fault == "focus":
+                    return replace(image, focused=False)
+                if fault == "pixels":
+                    return replace(image, digest="different picture")
+            return image
+
+        window.capture = delayed
+        result = await asyncio.wait_for(s.apply_step(token), 2.6)
+        assert calls >= 5
+        if fault == "none":
+            assert result.verified and window.items[0].value == 1
+            assert len(window.posted) == 1 and window.posted[0][1] < 200 * MS
+        else:
+            assert not result.verified and not window.posted
+        assert not (await s.apply_step(token)).verified
+        assert len(window.posted) == int(fault == "none")

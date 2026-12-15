@@ -1,0 +1,2918 @@
+{
+  "system": {
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "python": "3.12.14",
+    "cpu_max": "400000 100000"
+  },
+  "ip_filter": true,
+  "summary": {
+    "changed": {
+      "n": 10,
+      "exact": 10,
+      "time_ms": {
+        "n": 10,
+        "p50": 0.214
+      }
+    },
+    "reversed": {
+      "n": 10,
+      "exact": 10,
+      "time_ms": {
+        "n": 10,
+        "p50": 0.301
+      }
+    },
+    "single": {
+      "n": 10,
+      "exact": 10,
+      "time_ms": {
+        "n": 10,
+        "p50": 0.378
+      }
+    },
+    "two": {
+      "n": 10,
+      "exact": 10,
+      "time_ms": {
+        "n": 10,
+        "p50": 365.64
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 211,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 361.097,
+      "positions": {
+        "a": [
+          881,
+          313
+        ],
+        "b": [
+          276,
+          321
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 239.0,
+          "y": 194.0,
+          "destination": [
+            239.0,
+            194.0
+          ],
+          "origin": [
+            844.0,
+            186.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72452334345108
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 218.462816,
+      "speech_end_to_cue_ms": 22.879978,
+      "exact": true
+    },
+    {
+      "seed": 211,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.267301,
+      "positions": {
+        "a": [
+          881,
+          313
+        ],
+        "b": [
+          276,
+          321
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 186.0,
+          "destination": [
+            239.0,
+            194.0
+          ],
+          "origin": [
+            844.0,
+            186.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 211,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.19305,
+      "positions": {
+        "a": [
+          881,
+          313
+        ],
+        "b": [
+          276,
+          321
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 186.0,
+          "destination": [
+            239.0,
+            194.0
+          ],
+          "origin": [
+            844.0,
+            186.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72454018065042
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 240.586001,
+      "speech_end_to_cue_ms": 34.757947,
+      "exact": true
+    },
+    {
+      "seed": 211,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.250406,
+      "positions": {
+        "a": [
+          881,
+          313
+        ],
+        "b": [
+          276,
+          321
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 844.0,
+          "y": 186.0,
+          "destination": [
+            239.0,
+            194.0
+          ],
+          "origin": [
+            844.0,
+            186.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 212,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 369.721088,
+      "positions": {
+        "a": [
+          702,
+          432
+        ],
+        "b": [
+          233,
+          385
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 196.0,
+          "y": 258.0,
+          "destination": [
+            196.0,
+            258.0
+          ],
+          "origin": [
+            665.0,
+            305.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72455934036443
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 237.650699,
+      "speech_end_to_cue_ms": 32.163546,
+      "exact": true
+    },
+    {
+      "seed": 212,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.375764,
+      "positions": {
+        "a": [
+          702,
+          432
+        ],
+        "b": [
+          233,
+          385
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 665.0,
+          "y": 305.0,
+          "destination": [
+            196.0,
+            258.0
+          ],
+          "origin": [
+            665.0,
+            305.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 212,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.241768,
+      "positions": {
+        "a": [
+          702,
+          432
+        ],
+        "b": [
+          233,
+          385
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 665.0,
+          "y": 305.0,
+          "destination": [
+            196.0,
+            258.0
+          ],
+          "origin": [
+            665.0,
+            305.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72457618774513
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 243.065313,
+      "speech_end_to_cue_ms": 28.039176,
+      "exact": true
+    },
+    {
+      "seed": 212,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.240025,
+      "positions": {
+        "a": [
+          702,
+          432
+        ],
+        "b": [
+          233,
+          385
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 665.0,
+          "y": 305.0,
+          "destination": [
+            196.0,
+            258.0
+          ],
+          "origin": [
+            665.0,
+            305.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 213,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 354.287951,
+      "positions": {
+        "a": [
+          748,
+          324
+        ],
+        "b": [
+          170,
+          335
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 133.0,
+          "y": 207.0,
+          "destination": [
+            133.0,
+            207.0
+          ],
+          "origin": [
+            711.0,
+            197.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72459547638258
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 254.891545,
+      "speech_end_to_cue_ms": 59.070468,
+      "exact": true
+    },
+    {
+      "seed": 213,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.544507,
+      "positions": {
+        "a": [
+          748,
+          324
+        ],
+        "b": [
+          170,
+          335
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 711.0,
+          "y": 197.0,
+          "destination": [
+            133.0,
+            207.0
+          ],
+          "origin": [
+            711.0,
+            197.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 213,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.187405,
+      "positions": {
+        "a": [
+          748,
+          324
+        ],
+        "b": [
+          170,
+          335
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 711.0,
+          "y": 197.0,
+          "destination": [
+            133.0,
+            207.0
+          ],
+          "origin": [
+            711.0,
+            197.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72461263140565
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 222.538882,
+      "speech_end_to_cue_ms": 24.288579,
+      "exact": true
+    },
+    {
+      "seed": 213,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.291493,
+      "positions": {
+        "a": [
+          748,
+          324
+        ],
+        "b": [
+          170,
+          335
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 711.0,
+          "y": 197.0,
+          "destination": [
+            133.0,
+            207.0
+          ],
+          "origin": [
+            711.0,
+            197.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 214,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 416.007562,
+      "positions": {
+        "a": [
+          264,
+          416
+        ],
+        "b": [
+          782,
+          358
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 745.0,
+          "y": 231.0,
+          "destination": [
+            745.0,
+            231.0
+          ],
+          "origin": [
+            227.0,
+            289.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72463318669746
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 227.063092,
+      "speech_end_to_cue_ms": 25.985175,
+      "exact": true
+    },
+    {
+      "seed": 214,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.494993,
+      "positions": {
+        "a": [
+          264,
+          416
+        ],
+        "b": [
+          782,
+          358
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 227.0,
+          "y": 289.0,
+          "destination": [
+            745.0,
+            231.0
+          ],
+          "origin": [
+            227.0,
+            289.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 214,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.263612,
+      "positions": {
+        "a": [
+          264,
+          416
+        ],
+        "b": [
+          782,
+          358
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 227.0,
+          "y": 289.0,
+          "destination": [
+            745.0,
+            231.0
+          ],
+          "origin": [
+            227.0,
+            289.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72464980864062
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 227.946447,
+      "speech_end_to_cue_ms": 22.075925,
+      "exact": true
+    },
+    {
+      "seed": 214,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.221418,
+      "positions": {
+        "a": [
+          264,
+          416
+        ],
+        "b": [
+          782,
+          358
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 227.0,
+          "y": 289.0,
+          "destination": [
+            745.0,
+            231.0
+          ],
+          "origin": [
+            227.0,
+            289.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 215,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 331.990663,
+      "positions": {
+        "a": [
+          143,
+          391
+        ],
+        "b": [
+          776,
+          277
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 739.0,
+          "y": 150.0,
+          "destination": [
+            739.0,
+            150.0
+          ],
+          "origin": [
+            106.0,
+            264.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72467055054838
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 217.641474,
+      "speech_end_to_cue_ms": 23.792209,
+      "exact": true
+    },
+    {
+      "seed": 215,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.248099,
+      "positions": {
+        "a": [
+          143,
+          391
+        ],
+        "b": [
+          776,
+          277
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 106.0,
+          "y": 264.0,
+          "destination": [
+            739.0,
+            150.0
+          ],
+          "origin": [
+            106.0,
+            264.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 215,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.214527,
+      "positions": {
+        "a": [
+          143,
+          391
+        ],
+        "b": [
+          776,
+          277
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 106.0,
+          "y": 264.0,
+          "destination": [
+            739.0,
+            150.0
+          ],
+          "origin": [
+            106.0,
+            264.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72468661143878
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 244.589495,
+      "speech_end_to_cue_ms": 50.579589,
+      "exact": true
+    },
+    {
+      "seed": 215,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.390918,
+      "positions": {
+        "a": [
+          143,
+          391
+        ],
+        "b": [
+          776,
+          277
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 106.0,
+          "y": 264.0,
+          "destination": [
+            739.0,
+            150.0
+          ],
+          "origin": [
+            106.0,
+            264.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 216,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 344.924676,
+      "positions": {
+        "a": [
+          185,
+          394
+        ],
+        "b": [
+          739,
+          433
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 702.0,
+          "y": 306.0,
+          "destination": [
+            702.0,
+            306.0
+          ],
+          "origin": [
+            148.0,
+            267.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72470914388419
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 248.10417,
+      "speech_end_to_cue_ms": 30.826799,
+      "exact": true
+    },
+    {
+      "seed": 216,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.380002,
+      "positions": {
+        "a": [
+          185,
+          394
+        ],
+        "b": [
+          739,
+          433
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 148.0,
+          "y": 267.0,
+          "destination": [
+            702.0,
+            306.0
+          ],
+          "origin": [
+            148.0,
+            267.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 216,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.216035,
+      "positions": {
+        "a": [
+          185,
+          394
+        ],
+        "b": [
+          739,
+          433
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 148.0,
+          "y": 267.0,
+          "destination": [
+            702.0,
+            306.0
+          ],
+          "origin": [
+            148.0,
+            267.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72472540632525
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 241.708494,
+      "speech_end_to_cue_ms": 20.547995,
+      "exact": true
+    },
+    {
+      "seed": 216,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 2.108968,
+      "positions": {
+        "a": [
+          185,
+          394
+        ],
+        "b": [
+          739,
+          433
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 148.0,
+          "y": 267.0,
+          "destination": [
+            702.0,
+            306.0
+          ],
+          "origin": [
+            148.0,
+            267.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 217,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 364.252421,
+      "positions": {
+        "a": [
+          739,
+          316
+        ],
+        "b": [
+          205,
+          290
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 168.0,
+          "y": 163.0,
+          "destination": [
+            168.0,
+            163.0
+          ],
+          "origin": [
+            702.0,
+            189.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72474669781740
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 252.08703,
+      "speech_end_to_cue_ms": 27.617587,
+      "exact": true
+    },
+    {
+      "seed": 217,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 4.681948,
+      "positions": {
+        "a": [
+          739,
+          316
+        ],
+        "b": [
+          205,
+          290
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 702.0,
+          "y": 189.0,
+          "destination": [
+            168.0,
+            163.0
+          ],
+          "origin": [
+            702.0,
+            189.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 217,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.181305,
+      "positions": {
+        "a": [
+          739,
+          316
+        ],
+        "b": [
+          205,
+          290
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 702.0,
+          "y": 189.0,
+          "destination": [
+            168.0,
+            163.0
+          ],
+          "origin": [
+            702.0,
+            189.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72476300140538
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 238.754642,
+      "speech_end_to_cue_ms": 29.198079,
+      "exact": true
+    },
+    {
+      "seed": 217,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.355318,
+      "positions": {
+        "a": [
+          739,
+          316
+        ],
+        "b": [
+          205,
+          290
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 702.0,
+          "y": 189.0,
+          "destination": [
+            168.0,
+            163.0
+          ],
+          "origin": [
+            702.0,
+            189.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 218,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 396.512858,
+      "positions": {
+        "a": [
+          208,
+          277
+        ],
+        "b": [
+          719,
+          447
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 682.0,
+          "y": 320.0,
+          "destination": [
+            682.0,
+            320.0
+          ],
+          "origin": [
+            171.0,
+            150.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72478282128021
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 230.398326,
+      "speech_end_to_cue_ms": 28.153609,
+      "exact": true
+    },
+    {
+      "seed": 218,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.237588,
+      "positions": {
+        "a": [
+          208,
+          277
+        ],
+        "b": [
+          719,
+          447
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 171.0,
+          "y": 150.0,
+          "destination": [
+            682.0,
+            320.0
+          ],
+          "origin": [
+            171.0,
+            150.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 218,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.213312,
+      "positions": {
+        "a": [
+          208,
+          277
+        ],
+        "b": [
+          719,
+          447
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 171.0,
+          "y": 150.0,
+          "destination": [
+            682.0,
+            320.0
+          ],
+          "origin": [
+            171.0,
+            150.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72480205295072
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 259.444025,
+      "speech_end_to_cue_ms": 46.678305,
+      "exact": true
+    },
+    {
+      "seed": 218,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.311017,
+      "positions": {
+        "a": [
+          208,
+          277
+        ],
+        "b": [
+          719,
+          447
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 171.0,
+          "y": 150.0,
+          "destination": [
+            682.0,
+            320.0
+          ],
+          "origin": [
+            171.0,
+            150.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 219,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 367.027106,
+      "positions": {
+        "a": [
+          702,
+          336
+        ],
+        "b": [
+          219,
+          366
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 182.0,
+          "y": 238.0,
+          "destination": [
+            182.0,
+            238.0
+          ],
+          "origin": [
+            665.0,
+            209.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72482371676834
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 230.443944,
+      "speech_end_to_cue_ms": 27.74083,
+      "exact": true
+    },
+    {
+      "seed": 219,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.988075,
+      "positions": {
+        "a": [
+          702,
+          336
+        ],
+        "b": [
+          219,
+          366
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 665.0,
+          "y": 209.0,
+          "destination": [
+            182.0,
+            238.0
+          ],
+          "origin": [
+            665.0,
+            209.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 219,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.190366,
+      "positions": {
+        "a": [
+          702,
+          336
+        ],
+        "b": [
+          219,
+          366
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 665.0,
+          "y": 209.0,
+          "destination": [
+            182.0,
+            238.0
+          ],
+          "origin": [
+            665.0,
+            209.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72484244728873
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 253.733936,
+      "speech_end_to_cue_ms": 21.762076,
+      "exact": true
+    },
+    {
+      "seed": 219,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.459,
+      "positions": {
+        "a": [
+          702,
+          336
+        ],
+        "b": [
+          219,
+          366
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 665.0,
+          "y": 209.0,
+          "destination": [
+            182.0,
+            238.0
+          ],
+          "origin": [
+            665.0,
+            209.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 220,
+      "variant": "two",
+      "result": "verified",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 370.789372,
+      "positions": {
+        "a": [
+          191,
+          414
+        ],
+        "b": [
+          755,
+          368
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 13,
+      "document": {
+        "passed": true,
+        "checks": {
+          "exact_position": true,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": true,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 15,
+          "MouseButtonPress": 1,
+          "grab": 1,
+          "MouseButtonRelease": 1,
+          "place": 1
+        },
+        "final": {
+          "size": 0,
+          "arrived": true,
+          "guides": false,
+          "x": 718.0,
+          "y": 241.0,
+          "destination": [
+            718.0,
+            241.0
+          ],
+          "origin": [
+            154.0,
+            287.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72486173286145
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 216.708585,
+      "speech_end_to_cue_ms": 21.424784,
+      "exact": true
+    },
+    {
+      "seed": 220,
+      "variant": "single",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.330377,
+      "positions": {
+        "a": [
+          191,
+          414
+        ],
+        "b": [
+          755,
+          368
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 1,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 3
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 154.0,
+          "y": 287.0,
+          "destination": [
+            718.0,
+            241.0
+          ],
+          "origin": [
+            154.0,
+            287.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    },
+    {
+      "seed": 220,
+      "variant": "changed",
+      "result": "question",
+      "preview": "held",
+      "prepared_without_input": true,
+      "time_ms": 0.262666,
+      "positions": {
+        "a": [
+          191,
+          414
+        ],
+        "b": [
+          755,
+          368
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 4,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": false,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 6,
+          "MouseButtonPress": 1,
+          "size": 1,
+          "MouseButtonRelease": 1
+        },
+        "final": {
+          "size": 2,
+          "arrived": false,
+          "guides": false,
+          "x": 154.0,
+          "y": 287.0,
+          "destination": [
+            718.0,
+            241.0
+          ],
+          "origin": [
+            154.0,
+            287.0
+          ]
+        },
+        "changes": 1,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": 72487834616224
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 3,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "cue_ms": 220.171671,
+      "speech_end_to_cue_ms": 20.629743,
+      "exact": true
+    },
+    {
+      "seed": 220,
+      "variant": "reversed",
+      "result": "question",
+      "preview": "question",
+      "prepared_without_input": true,
+      "time_ms": 0.28545,
+      "positions": {
+        "a": [
+          191,
+          414
+        ],
+        "b": [
+          755,
+          368
+        ],
+        "c": [
+          512,
+          371
+        ]
+      },
+      "human": 2,
+      "agent": 1,
+      "document": {
+        "passed": false,
+        "checks": {
+          "exact_position": false,
+          "exact_size": true,
+          "guide_state": true,
+          "one_drop": false,
+          "one_menu": true,
+          "reveal": true,
+          "no_secondary": true,
+          "released": true
+        },
+        "counts": {
+          "open": 1,
+          "MouseMove": 4
+        },
+        "final": {
+          "size": 0,
+          "arrived": false,
+          "guides": false,
+          "x": 154.0,
+          "y": 287.0,
+          "destination": [
+            718.0,
+            241.0
+          ],
+          "origin": [
+            154.0,
+            287.0
+          ]
+        },
+        "changes": 0,
+        "reveal_ns": null,
+        "transition_ns": null,
+        "effect_ns": null
+      },
+      "passed": true,
+      "obsolete": 0,
+      "frames": 0,
+      "sent": 1,
+      "early_cues": 0,
+      "wrong_early": 0,
+      "prefetch": 0,
+      "reused": 0,
+      "exact": true
+    }
+  ]
+}

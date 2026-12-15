@@ -381,7 +381,7 @@ class Executor:
         ):
             raise Refused("The document changed while checking the control.")
 
-    async def _before_input(self, ticket: Ticket, frame: Frame) -> Frame:
+    async def _before_input(self, ticket: Ticket, frame: Frame, *, slider: bool = False) -> Frame:
         """Reserve time for native visibility and identity checks before queuing input.
 
         An observation can be fresh enough to plan with but leave almost no
@@ -395,6 +395,19 @@ class Executor:
         # an older sample just because the window server is busy.
         cutoff = min(ticket.expires_ns, self.clock.now() + 3 * 460 * MS)
         candidate = frame
+        # A stationary Mac slider can spend the last wait on a frame fit
+        # for input. The observer may discard several older images. Its
+        # scene counter includes every observed change, even a reversion.
+        stable = (
+            slider
+            and not self.continuous
+            and frame.mode == "mac"
+            and frame.focused
+            and frame.digest
+            and frame.capture_fence == ticket.fence
+            and self.obs.timeline.latest is frame
+        )
+        scene = self.obs.timeline.scene
         for attempt in range(4):
             self._check(ticket)
             if self.gate.suspended:
@@ -407,9 +420,15 @@ class Executor:
                     self.trace.add("preflight_refresh", ticket.epoch, frame=candidate.seq)
                 return candidate
             if attempt < 3:
-                candidate = await self.obs.fresh(
-                    after_ns=candidate.ns, timeout=(cutoff - now) / SECOND
-                )
+                timeout = (cutoff - now) / SECOND
+                if stable and attempt == 2:
+                    candidate = await self.obs.fresh(
+                        after_ns=candidate.ns, max_age_ms=88, timeout=timeout
+                    )
+                    if self.obs.timeline.scene != scene or candidate.digest != frame.digest:
+                        raise Refused("The picture changed while checking the control.")
+                else:
+                    candidate = await self.obs.fresh(after_ns=candidate.ns, timeout=timeout)
                 self._unchanged(frame, candidate)
         raise Refused("The window is updating slowly. Check the result before continuing.")
 
@@ -789,7 +808,7 @@ class Executor:
                         self.obs.worker, self.gate.post, ticket, frame, c, stroke
                     )
             else:
-                frame = await self._before_input(ticket, frame)
+                frame = await self._before_input(ticket, frame, slider=c.role == Role.SLIDER)
                 self.gate.post(ticket, frame, c, stroke)
         elif c.number:
             frame = await self._number(ticket, frame, c, value)

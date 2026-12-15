@@ -530,7 +530,11 @@ class Desk:
             return
         epoch = s.gate.epoch
         if signal != "resume" and not s.gate.paused:
-            await s.obs.fresh(after_ns=now)
+            # The typed cue precedes the X focus round trip. A frame from
+            # that interval can still show the bar as the active window.
+            # Wait for a capture started after focus returned, while keeping
+            # the original cue time for pointing and interruption semantics.
+            await s.obs.fresh(after_ns=s.clock.now())
         if generation != self.generation or epoch != s.gate.epoch:
             return
         answer = await s.command(text, cue_ns=now)

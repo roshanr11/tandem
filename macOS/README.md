@@ -51,6 +51,14 @@ In **Try it here** with picture edits enabled, type `Raise saturation slowly`. C
 
 The numbers are examples. A preview is available only for a recent reading within five steps of the current value in the built-in picture. If there’s no matching reading, the bar offers no comparison. Stop and Disconnect clear the choice.
 
+<p align="center">
+  <a href="../docs/media/mac-readings.png"><img src="../docs/media/mac-readings.png" width="48%" alt="Saturation stopped at 3. Preview 2, Use earlier 2 and Keep 3 are separate choices."></a>
+  &nbsp;
+  <a href="../docs/media/mac-reading-preview.png"><img src="../docs/media/mac-reading-preview.png" width="48%" alt="The picture previews Saturation 2. The live slider still reads 3, with Show current, Keep 3 and Stop available."></a>
+</p>
+
+*The [Mac test](Tests/FirstRunTests/PictureLessonTests.swift) switches views twice and checks the pixels and slider value before requesting one edit.*
+
 ### Compare before applying
 
 Try `Help me raise exposure by one` with picture edits enabled. Below, the left view shows the current picture. The right view previews a brighter version. Look at the sun and the cliff. If the highlights look washed out, choose **Show current** and **End guide**.
@@ -131,14 +139,7 @@ Choose **List windows** and select **Point Reyes — Cove**. Try teaching first.
 
 If the slider passed a value near “there”, look for **Which value looked right?** Choose **Use earlier** or **Use later** for a fresh, checked change to a value Tandem saw. **Keep** leaves the slider alone. The readings are estimates. There may be just one alternative, or no reliable reading. A manual change can dismiss the choice.
 
-<details>
-<summary>See a choice after a delayed stop in the built-in picture</summary>
-
-![Saturation is at 3 after a delayed cue. Tandem offers Earlier 2 or Keep 3. Stop and Disconnect remain visible.](../docs/media/mac-readings.png)
-
-[How the test works](../docs/testing.md#macos)
-
-</details>
+For a [visual comparison after stopping](#compare-after-stopping), try the built-in picture. External windows show the readings as numbers.
 
 Cove’s **File → Open Image** opens a JPEG or PNG in a new window. Changes stay in memory until you choose **Export PNG** to save a new sRGB PNG. Closing discards unsaved edits. Cove accepts up to 24 megapixels and 8192 pixels per side. Exports omit source metadata. Keep personal files out of testing.
 

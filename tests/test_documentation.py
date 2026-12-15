@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+import pytest
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,3 +77,49 @@ def test_charts_and_measurements_match_saved_trials():
         cwd=ROOT,
         timeout=12,
     )
+
+
+@pytest.mark.parametrize(
+    ("file", "function", "fault", "message"),
+    [
+        ("slider/paired4", "paired", "seed", "different seeds"),
+        ("slider/paired4", "paired", "timing", "Mismatched trial timing"),
+        ("slider/paired4", "paired", "verdict", "Inconsistent task verdict"),
+        ("control/grade-typed", "saved_video", "render", "Render digest differs"),
+        ("control/letters-1d9a67f", "decisions", "duplicate", "repeated scenario"),
+        ("control/letters-1d9a67f", "decisions", "tray", "Unexpected tray entry"),
+        ("control/letters-1d9a67f", "decisions", "state", "Document verdict"),
+        ("control/letters-1d9a67f", "decisions", "stale", "action verdict"),
+        ("control/pointing-1d9a67f", "decisions", "drop", "Unexpected drop"),
+        ("control/surfaces-1d9a67f", "decisions", "offline", "Missing network filter"),
+    ],
+)
+def test_evidence_checker_rejects_inconsistent_records(monkeypatch, file, function, fault, message):
+    from scripts import evidence
+
+    verify = getattr(evidence, function)
+    source = evidence.read(file)
+    rows = source.get("trials", [])
+    if fault == "seed":
+        source["seeds"][1] = source["seeds"][0]
+    elif fault == "timing":
+        next(r for r in rows if r["variant"] == "prepared")["delay_ms"] += 1
+    elif fault == "verdict":
+        rows[0]["exact"] = not rows[0]["exact"]
+    elif fault == "render":
+        source["rows"][0]["output"]["saved"] = "mismatched digest"
+    elif fault == "duplicate":
+        rows[-1] = rows[0]
+    elif fault == "tray":
+        next(r for r in rows if r["variant"] == "ax-reverted")["document"]["unwanted"] += 1
+    elif fault == "state":
+        rows[0]["document"]["checks"]["no_overwrite"] = False
+    elif fault == "stale":
+        rows[0]["obsolete"] += 1
+    elif fault == "drop":
+        next(r for r in rows if r["variant"] == "changed")["document"]["counts"]["place"] = 1
+    elif fault == "offline":
+        source["ip_filter"] = False
+    monkeypatch.setattr(evidence, "read", lambda _: source)
+    with pytest.raises(ValueError, match=message):
+        verify(file.split("/")[-1].split("-")[0] if function == "decisions" else file)

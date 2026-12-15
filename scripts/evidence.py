@@ -123,6 +123,109 @@ def workbook(file):
     return f"{right}/{len(targets)} right tools · {asked}/{len(questions)} right questions · {wrong} wrong cues"
 
 
+# Each variant used the same ten seeds within a study. A held command
+# can be the desired outcome. Never count it as a successful edit.
+REVIEWS = {
+    f"{route}-{condition}"
+    for route in ("ax", "button", "menu", "shortcut")
+    for condition in ("changed", "reverted")
+}
+STUDIES = {
+    "pointing": (211, {"two", "single", "changed", "reversed"}),
+    "narration": (541, {"narration"}),
+    "surfaces": (
+        881,
+        {"overlap-ax", "overlap-pixel", "duplicate", "moved", "vanish", "shift", "noop"},
+    ),
+    "letters": (281, REVIEWS | {"heading-voice", "heading-text", "typing", "stop-review"}),
+}
+
+
+def decisions(name):
+    data = read(f"control/{name}-1d9a67f")
+    start, variants = STUDIES[name]
+    rows = data["trials"]
+    require(data["ip_filter"] is True, "Missing network filter")
+    expected = {(seed, variant) for variant in variants for seed in range(start, start + 10)}
+    actual = {(r["seed"], r["variant"]) for r in rows}
+    require(actual == expected and len(rows) == len(expected), "Incomplete or repeated scenario")
+    for r in rows:
+        variant, doc = r["variant"], r.get("document")
+        if "failure" in r:
+            require(r["exact"] is False and not r.get("passed"), "Counted an incomplete trial")
+            continue
+        require(r["exact"] is (r["passed"] and not r["obsolete"]), "Inconsistent action verdict")
+        if name != "pointing":
+            checks = r["checks"]
+            passed = bool(checks) and all(v is True for v in checks.values())
+            if name in {"narration", "letters"}:
+                require(doc and doc["passed"] is all(doc["checks"].values()), "Document verdict")
+                passed = passed and doc["passed"]
+            require(r["passed"] is passed, "Inconsistent scenario checks")
+        if not r["exact"]:
+            continue
+        if name == "pointing":
+            require(r["prepared_without_input"] and r["agent"] > 0, "Missing pointer handoff")
+            placed = doc["counts"].get("place", 0)
+            if variant == "two":
+                require(doc["passed"] and placed == 1 and r["result"] == "verified", "Wrong drop")
+            else:
+                require(
+                    not placed and r["result"] in ("question", "held", "ignored"), "Unexpected drop"
+                )
+        elif name == "letters":
+            require(
+                doc["commits"] == int(variant in REVIEWS) and not doc["unwanted"],
+                "Unexpected tray entry",
+            )
+            if variant in REVIEWS:
+                require(
+                    doc["changes"] == (2 if variant.endswith("reverted") else 1),
+                    "Wrong recipient sequence",
+                )
+                require(
+                    all(r["checks"][c] for c in ("expired", "separate", "accepted", "one_use")),
+                    "Review reuse",
+                )
+    for variant in variants:
+        summary = data["summary"] if name == "narration" else data["summary"][variant]
+        group = [r for r in rows if r["variant"] == variant]
+        require(
+            (len(group), sum(r["exact"] for r in group)) == (summary["n"], summary["exact"]),
+            "Scenario count changed",
+        )
+    return rows
+
+
+def intervention_results():
+    for name, label in (
+        ("pointing", "Timed pointing"),
+        ("narration", "Dictated labels"),
+        ("surfaces", "Changing windows"),
+        ("letters", "Drafts and approval"),
+    ):
+        rows = decisions(name)
+        stale = [r["obsolete"] for r in rows if "obsolete" in r]
+        yield (
+            label,
+            (
+                f"{sum(r['exact'] for r in rows)}/{len(rows)} expected outcomes · "
+                f"{sum(stale)} stale dispatches across {len(stale)} scored traces"
+            ),
+        )
+        if name != "letters":
+            continue
+        reviews = [r for r in rows if r["variant"] in REVIEWS]
+        documents = [r["document"] for r in reviews if "document" in r]
+        yield (
+            "Recipient changes",
+            (
+                f"{sum(r['exact'] for r in reviews)}/{len(reviews)} expected outcomes · "
+                f"{sum(d['unwanted'] for d in documents)} unwanted entries in {len(documents)} scored trays"
+            ),
+        )
+
+
 def overview(arms, pair):
     before, after = pair
     rerun = read("control/fence-b650cad")["trials"]
@@ -185,6 +288,7 @@ def overview(arms, pair):
         "Synthetic speech",
         f"{p95(r['source_to_hold_ms'] for r in voice):.2f} ms p95 to hold · {p95(r['source_to_detection_ms'] for r in voice):,.1f} ms p95 to recognition · {sum('correction' in r for r in voice)} corrections",
     )
+    yield from intervention_results()
     loopback = read("speech/loopback-brief")["rows"]
     yield "Virtual microphone", f"{sum(r['exact'] for r in loopback)}/{len(loopback)} exact"
     for profile, label in (

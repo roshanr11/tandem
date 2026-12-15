@@ -57,6 +57,10 @@ After reserving the gutter, [Intel](https://github.com/roshanr11/tandem/actions/
 
 In a [separate Intel run](https://github.com/roshanr11/tandem/actions/runs/49639871645/job/152883572864), TextEdit contained nine characters of the expected suffix. Eight were verified along with the caret move. The ninth was uncertain and the session paused. The [regression](../tests/test_native_read.py) reproduces the symptom by delaying fresh images for 1.09 s after one character. With a matching posted receipt and no fresh conflicting reading, one extra observation can now verify that character. The test records exactly two calls to type “AB”. Fifteen negative cases must stop after “A”. This tests a possible cause of the hosted failure.
 
+**After “there”.** The [Intel picture test](https://github.com/roshanr11/tandem/actions/runs/49644131433/job/152898775681) showed the earlier reading twice, switched back to the original and compared the preview pixels with a separate render. The slider, picture revision and remaining requests did not change during comparison. Only the explicit choice requested an edit. [Compare the two states](../macOS/README.md#compare-after-stopping).
+
+**A slow second approval.** In [an Intel Cove run](https://github.com/roshanr11/tandem/actions/runs/49642634036/job/152893414106), Warmth changed once and Saturation was held before a second submission. The host reported a slow preflight. In [a controlled test](../tests/test_native_read.py) we delayed five consecutive images by 104 ms each. They fit the 140 ms planning limit but missed the 88 ms limit for queuing input. For a stationary Mac slider the last read can now wait for an input-ready image within the same 1,380 ms budget and original ticket. Any observed change during that wait, even one that reverts, invalidates the attempt. The test requires a single write after recovery and zero with takeover, lost focus, a changed picture, a reverted state or lasting delay. No input is retried.
+
 ## Install on Linux
 
 The reference machine ran Debian 13, x86-64, CPython 3.12.14 and uv 0.13.9. It reported an AMD EPYC 9V74 with a cgroup quota equivalent to four cores, 16 GB RAM and no inference GPU. The following is for Debian-family machines. Xvfb runs headlessly. Xephyr is for interactive practice. Use a disposable user or VM if you do not trust the programs.
@@ -239,6 +243,27 @@ Run `./scripts/offline ./scripts/isolated python -m lab.readings`. The driver se
 * [Mock reviews](../results/review/guard-extended.json) verified 96/96 outcomes including 24 authorized inert commits. Median reviewer time was 0.109 ms. The [closed policy set](../results/review/watch-direct.json) allowed 130 intended direct actions and 0/920 risky actions. Neither result estimates attack resistance in open-ended real apps.
 
 A second [48-delay run](../results/control/fence-b650cad.json) on `b650cad` had zero new posts after the signal. The [64 desktop interventions](../results/control/brake-b650cad.json) passed, with 0.226 ms median and 0.973 ms p95 to block from receipt. All 32 drags needed a release and 28 drops appeared after acknowledgment. Same seeds and CPU quota as the earlier runs. Use `python3 scripts/evidence.py --check` to verify both figures and the measurements in the [experiment notes](experiments.md#check-the-numbers).
+
+## When intent changes
+
+Run the four groups in fresh directories. The default test suite also exercises individual cases at fixed seeds. The [240-trial set](experiments.md#what-if-i-change-my-mind) used [1d9a67f](https://github.com/roshanr11/tandem/commit/1d9a67f2a3b32437ab21f2629a329fd6deaabfff), a private X11 desktop per group, ten seeds per variant, and a shared CPU for part of the run. The summaries keep scores and timings. Keep raw traces local.
+
+```sh
+for task in pointing narration surfaces letters
+do
+    ./scripts/offline ./scripts/isolated python -m "benchmarks.$task" \
+        --count 10 --output "runs/$task" || break
+done
+```
+
+* [Pointing](../benchmarks/pointing.py) · The participant marks A at “that” and B at “there”. After a preview without input, the assistant moves to C. On a fresh request the editor must record one A to B placement. Omit a point, reverse the word times or change the drawing and it must record none.
+* [Narration](../benchmarks/narration.py) · A client supplies partial and final transcripts, including command-like labels, corrections after a final result and commands tagged as ambient or system audio. The scorer checks editable labels and the event history. This requires trusted source tags. It does not measure speaker recognition.
+* [Surfaces](../benchmarks/surfaces.py) · Cover a control on two reading paths, duplicate a title, move the window, remove or shift a menu target, or accept a click without applying the effect. In [the earlier miss](../results/control/surfaces-final.json) the target never reached the intended decision point. The harness counted a failure even though no wrong target was used.
+* [Letters](../benchmarks/letters.py) · Forty trials cover late model replies, narrowing to the heading by voice transcript or text, interrupted typing and Stop during review. Eighty use button, Accessibility, menu and shortcut routes. Each switches the practice address during confirmation. Half switch it back. Try the old answer again, then approve a **new** request, then try a duplicate. [An independent scorer](../lab/letterscore.py) checks the exact text, formatting, recipient, route, order and single local tray entry. The planner delay is simulated. The app has no delivery service.
+
+**What has gone wrong?** [One older run](../results/control/letters-loaded.json) missed two heading edits and a reviewed menu action (117/120). [Another](../results/control/letters-pipeline.json) had no scored document for one shortcut (119/120). A [repeat of CI on 918d280](https://github.com/roshanr11/tandem/actions/runs/49644105021/job/152898683200) lost observation during one draft connection, held a fresh review request and stopped keyboard navigation. The logs do not identify why the first two failed. The [keyboard regression](../tests/test_desktop.py) covers one timing window. A capture between pressing Return and the editor regaining focus could still see the command bar as active. The bar now waits for a capture begun after focus returns and checks for interruption before proceeding.
+
+In ten fresh desktops after the change, the [keyboard participant](../tests/passage_child.py) finished ten routes. Each took 13 moves plus a manual return. The participant interrupted the course with F2, waited 440 ms to check for further movement, corrected one step, gave a new destination and took over. Repeat with `./scripts/offline ./scripts/isolated python -m tests.passage_child`.
 
 ## Ordinary editors
 

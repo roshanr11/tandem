@@ -610,6 +610,40 @@ async def test_mid_capture_color_change_never_mixes_two_states(tmp_path):
             reader.close()
 
 
+@pytest.mark.parametrize("interrupted", [False, True])
+async def test_command_waits_for_a_frame_after_focus_returns(interrupted):
+    from types import SimpleNamespace
+
+    from lab.studio import Desk
+
+    desk = Desk(None, passage=True)
+    desk.attached = True
+    gate = SimpleNamespace(epoch=8, paused=False)
+    calls = []
+
+    async def read(*, after_ns):
+        # Cue at 100. At 110 the bar still had focus. X confirmed the
+        # editor at 120. Only a later observation may inform a new command.
+        calls.append(("read", after_ns))
+        if interrupted:
+            gate.epoch += 1
+
+    async def command(text, *, cue_ns):
+        calls.append((text, cue_ns))
+        return SimpleNamespace(message="done")
+
+    desk.session = SimpleNamespace(
+        actions=SimpleNamespace(moving=False),
+        gate=gate,
+        clock=SimpleNamespace(now=lambda: 120),
+        obs=SimpleNamespace(fresh=read),
+        command=command,
+    )
+    desk.show_result = lambda result: calls.append(result.message)
+    await desk.submit("move left", desk.generation, 100)
+    assert calls == [("read", 120)] + ([] if interrupted else [("move left", 100), "done"])
+
+
 async def test_steer_grid_with_the_keyboard_bar():
     import asyncio
     import sys

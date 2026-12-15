@@ -2,7 +2,7 @@
 
 **If you say “stop” during a drag, the picture might still change.** We wanted to know exactly when that happens. So we put a second program on the desktop to watch the input, reopened the files and kept the trials that went wrong.
 
-[Stop](#what-happens-when-i-interrupt) · [Speed](#what-makes-a-cue-feel-immediate) · [Saved work](#did-it-save-the-right-thing) · [Voice](#what-if-i-pause-mid-sentence) · [Models](#when-should-the-guide-ask) · [Mac](#what-ran-on-a-mac) · [Reproduce](#check-the-numbers)
+[Stop](#what-happens-when-i-interrupt) · [Speed](#what-makes-a-cue-feel-immediate) · [Saved work](#did-it-save-the-right-thing) · [Intent](#what-if-i-change-my-mind) · [Voice](#what-if-i-pause-mid-sentence) · [Models](#when-should-the-guide-ask) · [Mac](#what-ran-on-a-mac) · [Reproduce](#check-the-numbers)
 
 These are development experiments. Linux tests use disposable desktops and scripted participants. We identify simulated timing, synthetic audio and hosted hardware separately. We haven’t measured usability with people who depend on accessible input.
 
@@ -49,6 +49,21 @@ A 180 ms pause started while the editor was still painting. Once there were just
 
 [Try a worksheet](try.md#total-a-column-in-gnumeric) · [Test real editors](testing.md#ordinary-editors) · [Inspect the video scorer](../lab/gradescore.py)
 
+## What if I change my mind?
+
+**Two recipients had the same name. Their addresses differed by one letter.** We changed the recipient while the confirmation was on screen. In half the trials we changed it back. Could the old confirmation still work?
+
+| We tried | Expected outcome | Observed on [1d9a67f](https://github.com/roshanr11/tandem/commit/1d9a67f2a3b32437ab21f2629a329fd6deaabfff) |
+| --- | --- | ---: |
+| “Move **that** **there**.” Then Tandem moved its own pointer. | 10 placements using the participant’s two points. No drop in 30 incomplete, reversed or changed cases. | [40/40](../results/control/pointing-1d9a67f.json) |
+| Dictate “Click Reset” as a diagram label. Mix in a command tagged as background speech. | The words stay editable text. Ignore the tagged command. Honor Stop. | [10/10](../results/control/narration-1d9a67f.json) |
+| Cover a control, move a window or leave a button unresponsive. | Refuse, recover or report uncertainty as appropriate. Never blindly repeat a click. | [70/70](../results/control/surfaces-1d9a67f.json) |
+| “Actually, just the heading.” Interrupt typing. Change the recipient. | Check the saved text, formatting and destination. Require a new approval even after a switch back. | [120/120](../results/control/letters-1d9a67f.json) |
+
+**All 80 recipient trials** inside that last row required fresh approval. A separate program found one entry in each inert outbox, always after that approval. Nothing went to a real person.
+
+These are scripted cases on private Linux desktops. Audio sources and word times were supplied. Earlier runs scored [117/120](../results/control/letters-loaded.json) on drafts and [69/70](../results/control/surfaces-final.json) on windows. A [separate CI run](https://github.com/roshanr11/tandem/actions/runs/49644105021/job/152898683200) missed two draft checks and a keyboard handoff. [Methods and failures](testing.md#when-intent-changes) · [Read the outbox scorer](../lab/letterscore.py)
+
 ## What if I pause mid-sentence?
 
 We split phrases like “Tandem, do not … resume now” at seven different gaps. In hands-free mode, [62 of 168 negations](../results/speech/split-before.json) could qualify for action. Requiring a fresh address after an unfinished negative phrase reduced that to [0 of 168](../results/speech/split-after.json). These are decoder decisions. The cost is real too. Only 19 of 56 intended adjustments qualified in either hands-free run.
@@ -79,6 +94,8 @@ We tuned on this workbook. Only 17 turns per model profile used inference. [All 
 ## What ran on a Mac?
 
 [Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49612318862/job/152784716811) and [Intel](https://github.com/roshanr11/tandem/actions/runs/49612318862/job/152784716903) ran real apps on hosted desktops. The checks include a disconnected voice preview, teaching, a disposable TextEdit insertion, an injected takeover, explicit resume and disconnect. The hosts already had permissions. Voice review uses a supplied transcript.
+
+The [picture lesson](../macOS/README.md#compare-after-stopping) tests a different question. Can you look back at the color you liked without changing the picture? The [Intel check](https://github.com/roshanr11/tandem/actions/runs/49644131433/job/152898775681) compared a preview at 2 with a separate render. The slider stayed at 3 until the user chose a change.
 
 A later [write failure](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540) left **one character** in TextEdit. Tandem disconnected. The gate now closes at the failing write itself. Other runs have lost a frame or let an edit expire during a busy layout. [Mac failures and fixes](testing.md#macos) · [Current CI](https://github.com/roshanr11/tandem/actions/workflows/ci.yml) · [Remaining hardware checks](../macOS/README.md#first-live-document)
 
@@ -124,6 +141,11 @@ python3 scripts/evidence.py
 | Kdenlive · Speech | 3/5 exact · 900 matching frames in exact trials |
 | Kdenlive · Speech follow-up | 5/5 exact · 1,500 matching frames in exact trials |
 | Synthetic speech | 20.61 ms p95 to hold · 1,088.1 ms p95 to recognition · 5 corrections |
+| Timed pointing | 40/40 expected outcomes · 0 stale dispatches across 40 scored traces |
+| Dictated labels | 10/10 expected outcomes · 0 stale dispatches across 10 scored traces |
+| Changing windows | 70/70 expected outcomes · 0 stale dispatches across 70 scored traces |
+| Drafts and approval | 120/120 expected outcomes · 0 stale dispatches across 120 scored traces |
+| Recipient changes | 80/80 expected outcomes · 0 unwanted entries in 80 scored trays |
 | Virtual microphone | 16/20 exact |
 | Gnumeric · Local rules | 22/30 right tools · 18/18 right questions · 0 wrong cues |
 | Gnumeric · Qwen 2B | 27/30 right tools · 18/18 right questions · 0 wrong cues |

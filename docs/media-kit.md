@@ -32,6 +32,18 @@ The lighthouse artwork illustrates the idea. The screens below show the software
 
 These images are separate states from the running SwiftUI tests on a hosted Mac. The [voice test](../macOS/Tests/FirstRunTests/QuestionFlowTests.swift) supplies a transcript. The [picture test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) checks an approved comparison against the rendered result.
 
+## A choice after “there”
+
+<p align="center">
+  <a href="media/mac-readings.png"><img src="media/mac-readings.png" width="48%" alt="Saturation stopped at 3. Preview 2, Use earlier 2 and Keep 3 are separate choices."></a>
+  &nbsp;
+  <a href="media/mac-reading-preview.png"><img src="media/mac-reading-preview.png" width="48%" alt="The picture previews Saturation 2. The live slider still reads 3, with Show current, Keep 3 and Stop available."></a>
+</p>
+
+*The [Mac test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) switches views twice and checks the pixels and slider value before requesting one edit.*
+
+These [two Mac views](../macOS/README.md#compare-after-stopping) come from the same session. The marker in the upper left shows when the user is looking at a copy. Compare the setting on the right, which stays at 3.
+
 ## A real spreadsheet, one hint
 
 [![The Gnumeric toolbar with a green cue around Sum.](media/sheet-sum.png)](media/sheet-sum.png)
