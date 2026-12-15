@@ -443,12 +443,43 @@ final class Inspection {
       && settable.boolValue
   }
 
-  private func bind(_ app: AXUIElement) throws -> (AXUIElement, String) {
+  /// The closure is bound to the same AX object and AXTitle on both reads.
+  /// Only a missing reply can use the extra read. A returned value (including
+  /// nil), a different attribute or an error during a write is final.
+  static func checkedTitle(
+    during observation: Interlock.TextObservation?,
+    validate: () throws -> Void, read: () throws -> String?
+  ) throws -> String? {
+    do { return try read() } catch let error as ReadFailure
+      where error.attribute == "AXTitle" && error.status == AXError.cannotComplete.rawValue
+    {
+      guard let observation else { throw error }
+      #if DEBUG
+        print("Mac check | busy title during character observation")
+      #endif
+      try validate()
+      let result = try observation.rereadBusyTitle(read)
+      try validate()
+      return result
+    }
+  }
+
+  private func title(_ element: AXUIElement, during check: Interlock.TextObservation?) throws
+    -> String?
+  {
+    try Self.checkedTitle(
+      during: check, validate: { try target.current() },
+      read: { try Self.attribute(element, "AXTitle", String.self) })
+  }
+
+  private func bind(_ app: AXUIElement, during check: Interlock.TextObservation?) throws -> (
+    AXUIElement, String
+  ) {
     try target.current()
     let roots = try Self.attribute(app, "AXWindows", [AXUIElement].self) ?? []
     guard roots.count <= 128 else { throw FlowError.unavailable }
     let candidates = try roots.filter {
-      guard try Self.attribute($0, "AXTitle", String.self) == target.title else { return false }
+      guard try title($0, during: check) == target.title else { return false }
       return try Self.shape($0) == target.bounds
     }
     guard candidates.count == 1, let window = candidates.first else {
@@ -476,7 +507,9 @@ final class Inspection {
     return "e\(next)"
   }
 
-  private func field(_ element: AXUIElement, role: String) throws -> Field? {
+  private func field(_ element: AXUIElement, role: String, during check: Interlock.TextObservation?)
+    throws -> Field?
+  {
     let map = [
       "AXSlider": "slider", "AXButton": "button", "AXTextArea": "text",
       "AXTextField": "text", "AXLink": "link", "AXMenuButton": "menu",
@@ -490,7 +523,7 @@ final class Inspection {
     // A popup's title can be the selected content rather than a stable
     // label. Use a description or a linked title for these controls.
     var label =
-      role == "AXPopUpButton" ? "" : try Self.attribute(element, "AXTitle", String.self) ?? ""
+      role == "AXPopUpButton" ? "" : try title(element, during: check) ?? ""
     if label.isEmpty {
       do {
         label = try Self.attribute(element, "AXDescription", String.self) ?? ""
@@ -567,10 +600,14 @@ final class Inspection {
     return result
   }
 
-  func inspect() throws -> Tree { try inspect(using: observationApp) }
+  func inspect(during check: Interlock.TextObservation? = nil) throws -> Tree {
+    try inspect(using: observationApp, during: check)
+  }
 
-  private func inspect(using app: AXUIElement) throws -> Tree {
-    let (window, path) = try bind(app)
+  private func inspect(using app: AXUIElement, during check: Interlock.TextObservation? = nil)
+    throws -> Tree
+  {
+    let (window, path) = try bind(app, during: check)
     let focus = try Self.attributes(app, ["AXFocusedWindow", "AXFrontmost"])
     let focused =
       focus["AXFrontmost"] as? Bool == true
@@ -594,7 +631,7 @@ final class Inspection {
       {
         throw FlowError.privateWindow
       }
-      if let visible = try field(node, role: role) {
+      if let visible = try field(node, role: role, during: check) {
         fields.append(visible)
         nodes[visible.ref] = node
       }

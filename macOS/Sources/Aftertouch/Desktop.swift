@@ -147,7 +147,12 @@ actor Desktop {
     guard let window = choice.window else { throw FlowError.refused }
     let initial = request.sequence == 1
     if initial { link.noteOpening(.reading) }
-    let before = try inspector.inspect()
+    // No observation allowance can cross into perform or an AX write.
+    let check = receipt.flatMap {
+      gate.firstTextObservation(
+        $0, window: request.window, sequence: request.sequence, fence: request.fence)
+    }
+    let before = try inspector.inspect(during: check)
     let config = SCStreamConfiguration()
     config.width = Int(choice.bounds.width) * choice.scale
     config.height = Int(choice.bounds.height) * choice.scale
@@ -165,7 +170,7 @@ actor Desktop {
     }
     async let compression = Self.encode(image)
     if initial { link.noteOpening(.checking) }
-    let after = try inspector.inspect()
+    let after = try inspector.inspect(during: check)
     guard CFEqual(before.window, after.window), before.document == after.document else {
       throw FlowError.stale
     }

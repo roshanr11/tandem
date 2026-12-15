@@ -52,19 +52,40 @@ In [one Intel run](https://github.com/roshanr11/tandem/actions/runs/49637923697/
 
 The revised [native gate](../macOS/Tests/BarCoreTests/BoundaryTests.swift) can report that exact non-delivery after the earlier character has posted. A new check can finish the remaining text once. We count 24 requests, 23 simulated writes and one declined call. The test peer’s text must match exactly. A second expiry, changed pixels, selection, caret, takeover or missing receipt prevents completion. The [protocol](protocol.md#native-route) still forbids a late call or a repeat of uncertain input.
 
+**Eleven characters appeared.** [Apple silicon on ba380d7](https://github.com/roshanr11/tandem/actions/runs/49675135012/job/153009397669) selected the window and taught successfully. An Accessibility title read then returned `cannotComplete` while verifying character eleven. TextEdit held the first 11 characters. Tandem had verified the caret and only ten characters. It disconnected. A failed first capture after a posted character now uses the same **Check the result** warning as an unanswered write. [Intel](https://github.com/roshanr11/tandem/actions/runs/49675135012/job/153009398082) verified all 23 and discarded the 14 injected late selection replies.
+
+The [host test](../macOS/Tests/FirstRunTests/FirstRunTests.swift) injects the same read error with an in-memory writer. Only the first observation carrying a successful post receipt can read the missing title a second time, on the same element. It still needs the ordinary checks. We require exactly 23 writes for recovery and exactly eleven with no receipt check, persistent failure, a different attribute, permission loss, Stop or a window change before or after that read. [Timing and identity tests](../macOS/Tests/BarCoreTests/TextObservationTests.swift) also interrupt the reader from inside the call.
+
+### Which window did I choose?
+
 **Can we isolate a refusal before the first input?** Both Macs [passed on `6c6d58e`](https://github.com/roshanr11/tandem/actions/runs/49667007600). On the [Apple silicon repeat](https://github.com/roshanr11/tandem/actions/runs/49668825930/job/152996837499), the new diagnostic said `busy` while TextEdit was still active. That narrowed it to timeout setup or a blocked Accessibility read. Zero submissions. It doesn’t establish which call failed.
 
 The [picker](../macOS/Sources/Aftertouch/FrontWindow.swift) now separates those cases. While **disconnected**, it pins the front window at the click and checks focus, document details and focus again. Only a busy read may repeat once across all three steps, with one visible normal window of that app, the same identity and bounds, and less than 400 ms elapsed. A reply at one second is too late. Nothing here can reconnect, grant access or issue input.
 
 The [portable tests](../macOS/Tests/BarCoreTests/FrontSelectionTests.swift) force timeouts at each step, move or replace the window, withdraw permission, cancel and advance the clock to each cutoff. The [host test](../macOS/Tests/FirstRunTests/FirstRunTests.swift) checks eight refusals before a real lookup. Separately, it holds a successful and a failed response across each of seven interruptions. All 14 must leave the new state alone. These delayed replies are injected. Only the stage and numeric status of an Accessibility failure can enter that diagnostic.
 
+**Test the test.** The [sequence check](../macOS/Tests/BarCoreTests/FrontSweepTests.swift) starts with one or two documents. It explores thirteen possible replies at each read until the first refusal or the third successful read. There is room for one additional busy read. Stop generating once the answer is known so unused replies don’t inflate the count. Of 434 distinct histories, 150 used a second read and 36 included cancellation. These categories can overlap.
+
+On Linux, we ran it against eleven temporary mutations of [FrontSelection.swift](../macOS/Sources/BarCore/FrontSelection.swift). Each compiled. Each failed the test.
+
+| Fault introduced | Detected |
+| --- | ---: |
+| Identify a window using only its process, number or bounds | 3/3 |
+| Accept equality at 400 or 1,000 ms | 2/2 |
+| Omit cancellation, omit the last check or ignore another open document during recovery | 3/3 |
+| Repeat after any error, allow a second retry or disallow all recovery | 3/3 |
+
+To see a failure, in a disposable copy change `elapsed() < .milliseconds(400)` to `elapsed() <= .milliseconds(400)` and run the last command. The case called `boundary` should expose an extra read.
+
 ```sh
 ./scripts/offline pytest -q tests/test_delayed_text.py
 swift test --package-path macOS --filter BoundaryTests.testConsecutiveCharacter
+swift test --package-path macOS --filter TextObservationTests
 swift test --package-path macOS --filter FrontSelectionTests
+swift test --package-path macOS --filter FrontSweepTests
 ```
 
-These two focused commands exercise the transport and the portable Swift gate. Only the hosted check opens TextEdit. Inspect a partial edit before continuing. Never repeat uncertain text.
+These focused commands exercise the transport, gate and picker with synthetic data. Only the hosted check opens TextEdit. Inspect a partial edit before continuing. Never repeat uncertain text.
 
 ### Native slider access
 

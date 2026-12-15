@@ -1207,7 +1207,9 @@ private final class SessionActivity {
               boundary = .capture(error as? FlowError)
             }
           #endif
-          if let busy = error as? Inspection.ReadFailure,
+          if gate.checkingInsertion(window: req.window, sequence: req.sequence, after: req.after) {
+            disconnect("Disconnected. Don’t repeat the whole request.", after: .insertion)
+          } else if let busy = error as? Inspection.ReadFailure,
             busy.status == AXError.cannotComplete.rawValue
           {
             disconnect("The app didn’t answer. Check for a partial edit before reconnecting.")

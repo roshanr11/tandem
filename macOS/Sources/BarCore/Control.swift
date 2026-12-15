@@ -110,12 +110,14 @@ public final class Interlock: @unchecked Sendable {
   private var serial = 0
   /// The last successful text call. Do not store a stroke or document.
   private struct TextCall {
-    let window, ref: String
-    let serial, frame, epoch, fence: Int
+    let receipt: InputReceipt
+    let ref: String
+    var firstObservation: Int?
 
     func precedes(_ next: Submission) -> Bool {
-      serial == next.serial - 1 && frame < next.frame && window == next.window
-        && epoch == next.epoch && fence == next.fence && ref == next.ref
+      receipt.serial == next.serial - 1 && receipt.frame < next.frame
+        && receipt.window == next.window
+        && receipt.epoch == next.epoch && receipt.fence == next.fence && ref == next.ref
     }
   }
   private var textCall: TextCall?
@@ -273,6 +275,63 @@ public final class Interlock: @unchecked Sendable {
     }
   }
 
+  /// Only the first capture carrying a successful character receipt can
+  /// re-read a busy AX title. This grants no input and stores no text.
+  public func firstTextObservation(
+    _ receipt: InputReceipt, window: String, sequence: Int, fence: Int
+  ) -> TextObservation? {
+    withLock {
+      guard let call = textCall, call.firstObservation == nil, call.receipt.serial == receipt.serial
+      else {
+        return nil
+      }
+      textCall?.firstObservation = sequence
+      guard window == receipt.window, sequence > receipt.frame, fence == receipt.fence,
+        stillObserving(receipt)
+      else { return nil }
+      return TextObservation { [weak self] in
+        guard let self else { return false }
+        return self.withLock { self.stillObserving(receipt) }
+      }
+    }
+  }
+
+  /// For the disconnect notice only. Even a revoked or delayed first
+  /// observation can leave part of the requested text in the document.
+  public func checkingInsertion(window: String, sequence: Int, after: Int) -> Bool {
+    withLock {
+      guard let call = textCall else { return false }
+      return call.receipt.serial == after && after == serial && call.receipt.window == window
+        && call.firstObservation == sequence
+    }
+  }
+
+  /// Caller holds the gate only for these comparisons, never for a read.
+  private func stillObserving(_ receipt: InputReceipt) -> Bool {
+    let time = now()
+    return !closed && armed && !held && !blocked && !revoked && motion == nil
+      && receipt.status == .posted && receipt == textCall?.receipt
+      && receipt.fence == counter && receipt.serial == serial && receipt.epoch == epoch
+      && time >= receipt.finished_ns && time - receipt.finished_ns < 400_000_000
+  }
+
+  /// Used synchronously on the desktop actor, shared by the two inspections
+  /// around one image. Never call from preflight or from a writer.
+  public final class TextObservation {
+    private let current: () -> Bool
+    private var used = false
+
+    fileprivate init(current: @escaping () -> Bool) { self.current = current }
+
+    public func rereadBusyTitle(_ read: () throws -> String?) throws -> String? {
+      guard !used, !Task.isCancelled, current() else { throw FlowError.stale }
+      used = true
+      let title = try read()
+      guard !Task.isCancelled, current() else { throw FlowError.stale }
+      return title
+    }
+  }
+
   @discardableResult public func commit(_ request: Submission, post: () throws -> Void) throws
     -> InputReceipt
   {
@@ -317,14 +376,9 @@ public final class Interlock: @unchecked Sendable {
         throw error
       }
       let finished = now()
-      if request.stroke.kind == "text" {
-        textCall = TextCall(
-          window: request.window, ref: request.ref, serial: request.serial,
-          frame: request.frame, epoch: request.epoch, fence: request.fence)
-      } else {
-        textCall = nil
-      }
-      return InputReceipt(request, .posted, start: time, finish: finished)
+      let receipt = InputReceipt(request, .posted, start: time, finish: finished)
+      textCall = request.stroke.kind == "text" ? TextCall(receipt: receipt, ref: request.ref) : nil
+      return receipt
     }
   }
 }

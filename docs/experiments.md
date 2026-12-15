@@ -165,6 +165,17 @@ The [picture lesson](../macOS/README.md#compare-after-stopping) tests a differen
 
 A later [write failure](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540) left **one character** in TextEdit. Tandem disconnected. The gate now closes at the failing write itself. Other runs have lost a frame or let an edit expire during a busy layout. On a [repeat of an identical revision](testing.md#how-far-did-textedit-get), one Mac stopped after 9 of 23 characters and the other stopped before selection. [Mac failures and fixes](testing.md#macos) · [Current CI](https://github.com/roshanr11/tandem/actions/workflows/ci.yml) · [Remaining hardware checks](../macOS/README.md#first-live-document)
 
+<details>
+<summary><strong>Would the tests catch a broken window picker?</strong></summary>
+
+A busy app, a different window at the same position, a reply after Cancel. We gave the Swift [picker](../macOS/Sources/BarCore/FrontSelection.swift) and a [separate prediction](../macOS/Tests/BarCoreTests/FrontSweepTests.swift) the same sequence of replies. They had to agree on **which reads happened**, even when both would eventually refuse.
+
+Of **434 distinct simulated sequences**, 46 produced a selection and 388 stopped. We tried eleven deliberately faulty versions in temporary copies. The test caught all eleven, including one that ignored cancellation and another that accepted a reply exactly at the time limit. This checks the rules we encoded. It says nothing about how frequently a real Mac will stall.
+
+[Run it and inspect the faults](testing.md#which-window-did-i-choose) · [A real window selected, then an insertion stopped at 11 characters](https://github.com/roshanr11/tandem/actions/runs/49675135012/job/153009397669)
+
+</details>
+
 ## Check the numbers
 
 From the repository root, use Python 3.10 or newer. The [checker](../scripts/evidence.py) reads committed results, matches trials by seed, checks saved outputs and regenerates all three charts in memory. It needs no packages, account, model, microphone or desktop access.

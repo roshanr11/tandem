@@ -434,6 +434,7 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(
       try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, field.content)
     print("Mac check | front-window teaching used only control details and no image payload")
+    try await delayedFrontReplies(quick)
 
     print("Mac check | testing read-only connection")
     let readOnly = try Inspection(choice: target, allowText: false).inspect()
@@ -532,7 +533,6 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(
       try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, expected)
     print("Mac check | one verified insertion, takeover callback, explicit resume, disconnect")
-    try await delayedFrontReplies(quick)
   }
 }
 
@@ -557,6 +557,85 @@ extension FirstRunTests {
 }
 
 extension FirstRunTests {
+  /// Test reads and an in-memory writer. The real disposable editor above
+  /// receives no injected AX fault and still has to verify every character.
+  func testBusyTitleAfterElevenCharactersDoesNotRepeatAWrite() throws {
+    let suffix = " — Jo, Inez, and Jules."
+    XCTAssertEqual(suffix.count, 23)
+    for fault in ["recover", "noCheck", "persistent", "other", "denied", "stop", "stale", "late"] {
+      let gate = Interlock(now: { 1 })
+      try gate.connect(windows: ["doc"], authority: .plainText)
+      gate.runtimeEpoch(1, blocked: false)
+      var written = ""
+      var titleReads = 0
+      var failedAt: Int?
+      for (index, character) in suffix.enumerated() {
+        let n = index + 1
+        let stroke = Stroke(kind: "text", text: String(character))
+        let command = Submission(
+          window: "doc", frame: n, serial: n, epoch: 1, fence: 0, expires: 100,
+          ref: "text", stroke: stroke)
+        let posted = try gate.commit(command) { written.append(character) }
+        let first = gate.firstTextObservation(posted, window: "doc", sequence: n + 1, fence: 0)
+        var validations = 0
+        do {
+          let title = try Inspection.checkedTitle(
+            during: fault == "noCheck" ? nil : first,
+            validate: {
+              validations += 1
+              if fault == "stale" || (fault == "late" && validations == 2) { throw FlowError.stale }
+            },
+            read: {
+              guard n == 11 else { return "Document" }
+              titleReads += 1
+              if titleReads == 1 || fault == "persistent" {
+                throw Inspection.ReadFailure(
+                  attribute: fault == "other" ? "AXValue" : "AXTitle",
+                  status: (fault == "denied" ? AXError.apiDisabled : AXError.cannotComplete)
+                    .rawValue)
+              }
+              if fault == "stop" { gate.invalidate() }
+              return "Document"
+            })
+          XCTAssertEqual(title, "Document")
+          XCTAssertEqual(written, String(suffix.prefix(n)))
+          if n == 11 { XCTAssertEqual(validations, 2) }
+        } catch {
+          failedAt = n
+          break
+        }
+      }
+      XCTAssertEqual(failedAt, fault == "recover" ? nil : 11, fault)
+      XCTAssertEqual(written, fault == "recover" ? suffix : String(suffix.prefix(11)), fault)
+      XCTAssertEqual(
+        titleReads, ["recover", "persistent", "stop", "late"].contains(fault) ? 2 : 1, fault)
+    }
+  }
+
+  func testReturnedTitleOrAbsenceNeverUsesASecondRead() throws {
+    let gate = Interlock(now: { 1 })
+    try gate.connect(windows: ["doc"], authority: .plainText)
+    gate.runtimeEpoch(1, blocked: false)
+    let posted = try gate.commit(
+      Submission(
+        window: "doc", frame: 1, serial: 1, epoch: 1, fence: 0, expires: 10,
+        ref: "text", stroke: Stroke(kind: "text", text: "x"))
+    ) {}
+    let first = try XCTUnwrap(
+      gate.firstTextObservation(posted, window: "doc", sequence: 2, fence: 0))
+    for answer: String? in [nil, "", "Different document"] {
+      var calls = 0
+      let value = try Inspection.checkedTitle(
+        during: first, validate: { XCTFail("No failure to validate") },
+        read: {
+          calls += 1
+          return answer
+        })
+      XCTAssertEqual(value, answer)
+      XCTAssertEqual(calls, 1)
+    }
+  }
+
   func testOnlyAnUninterruptedViewCanRepeatAnInitialBusyRead() {
     let busy = Inspection.ReadFailure(
       attribute: "AXWindows", status: AXError.cannotComplete.rawValue)
