@@ -1,5 +1,7 @@
 # Run the tests and interpret the results
 
+[**Inside the Tandem lab**](experiments.md) has the short version, illustrated comparisons and a dependency-free way to check the numbers.
+
 The committed [result sets](../results) are development measurements. They include unsuccessful trials, earlier implementations and injected faults. They are not one pooled benchmark. Use unique output directories for new runs. Account credentials, raw screens, model weights and microphone recordings are unnecessary.
 
 ## macOS
@@ -44,6 +46,12 @@ In the signed app exercise the test driver uses the standard Accessibility **inc
 The [first slider run](https://github.com/roshanr11/tandem/commit/f23ef49ed37551077a00eb9ec22ea479c150315d) still expected a single revision after twelve arrow presses. Each press had actually produced a revision. We fixed the assertions. On the [next run](https://github.com/roshanr11/tandem/actions/runs/49626894762), Intel passed all 117 tests. On Apple silicon, TextEdit passed but the in-app picture check took 97.705 seconds and lost an offer while the test was holding the renderer. The last observation had no outstanding preview and the picture was still at revision 12. We could not establish why it stalled. The delayed-render test now independently checks that stopping rejects a late result. The end-to-end check uses the normal renderer. Both still check the unchanged original. No expiry or input deadline was extended.
 
 On the [next Intel job](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540), both preview checks passed. The first TextEdit write after placing the caret failed at the OS call. An independent read found **one character** of the intended suffix already in the document. The session disconnected, and nothing was retried. A separate [gate test](../macOS/Tests/BarCoreTests/BoundaryTests.swift) demonstrated that a newer command *could* pass a failed gate if an explicit resume and new epoch intervened before the disconnect handler. That sequence was injected in the test. We did not observe it in TextEdit. A failure inside the write now permanently closes the gate in the same critical section. The app reports what to inspect.
+
+### Why the picture lesson stalled
+
+On [macOS 26](https://github.com/roshanr11/tandem/actions/runs/49637923697/job/152876579993) one test woke 39.4 seconds late. The main thread used 38.0 seconds of CPU. Nine window layouts came with 7,515 measurements of the scrollable content. The choice expired without input. On the [next run](https://github.com/roshanr11/tandem/actions/runs/49639871645/job/152883572180) the picture finished with 8,191 measurements. Its first preview took 26.2 seconds. The bar now reserves a constant width for scrolling and reports only the height the viewport can use. The lesson asserts fewer than 500 measurements across the whole session.
+
+These runs also lost the TextEdit window list before the first submission. The observation-side Accessibility app reference now allows 240 ms for a reply. The separate preflight reference still allows 40 ms and a write 32 ms. A slow reply cannot extend a frame's validity or an input deadline. The permission, focus, identity and interruption checks still apply.
 
 ## Install on Linux
 
@@ -223,6 +231,8 @@ Run `./scripts/offline ./scripts/isolated python -m lab.readings`. The driver se
 * [A fresh run](../results/control/brake-refresh.json) repeated all 64 loaded-desktop cases. No obsolete task input was posted. Receipt-to-block p95 was 1.576 ms and injection-to-block p95 was 2.55 ms. All 32 held drags needed release and 31 had effects visible after acknowledgment. The gate cannot recall a posted event.
 * Injecting a 68–124 ms preflight delay exposed a lock problem. [Before](../results/control/stop-before-check.json), 46/48 issued a post after the signal. [After](../results/control/stop-reserved.json), 0/48 did. Staging slow checks outside the final serialized decision brought p95 cutoff before a press from 119.45 to 0.063 ms. Cleanup acknowledgment during a drag could still take 119.92 ms.
 * [Mock reviews](../results/review/guard-extended.json) verified 96/96 outcomes including 24 authorized inert commits. Median reviewer time was 0.109 ms. The [closed policy set](../results/review/watch-direct.json) allowed 130 intended direct actions and 0/920 risky actions. Neither result estimates attack resistance in open-ended real apps.
+
+A second [48-delay run](../results/control/fence-b650cad.json) on `b650cad` had zero new posts after the signal. The [64 desktop interventions](../results/control/brake-b650cad.json) passed, with 0.226 ms median and 0.973 ms p95 to block from receipt. All 32 drags needed a release and 28 drops appeared after acknowledgment. Same seeds and CPU quota as the earlier runs. Use `python3 scripts/evidence.py --check` to verify both figures and the measurements in the [experiment notes](experiments.md#check-the-numbers).
 
 ## Ordinary editors
 

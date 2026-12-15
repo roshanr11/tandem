@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 704" width="1180" height="704" role="img" aria-labelledby="title desc">
+<title id="title">How soon did the first cue appear?</title>
+<desc id="desc">Each mark represents one trial. Medians use all trials, including failures. The horizontal position is elapsed time in milliseconds.</desc>
+<rect width="1180" height="704" rx="28" fill="#112237"/>
+<g font-family="Open Sans, Arial, sans-serif">
+<text x="42" y="58" font-size="34" fill="#f6f6f4" font-weight="700" text-anchor="start">How soon did the first cue appear?</text>
+<text x="42" y="100" font-size="22" fill="#b9c8d8" font-weight="500" text-anchor="start">Real editor input   /   Simulated planner and speech delays   /   20 paired trials per row</text>
+<text x="42" y="159" font-size="20" fill="#b9c8d8" font-weight="600" text-anchor="start">Strategy</text>
+<text x="990" y="159" font-size="20" fill="#b9c8d8" font-weight="600" text-anchor="end">Median</text>
+<text x="1136" y="159" font-size="20" fill="#b9c8d8" font-weight="600" text-anchor="end">Exact</text>
+<text x="277" y="159" font-size="18" fill="#b9c8d8" font-weight="500" text-anchor="middle">0</text>
+<path d="M277 176v440" stroke="#395069" stroke-dasharray="3 6"/>
+<text x="393" y="159" font-size="18" fill="#b9c8d8" font-weight="500" text-anchor="middle">100</text>
+<path d="M393 176v440" stroke="#395069" stroke-dasharray="3 6"/>
+<text x="509" y="159" font-size="18" fill="#b9c8d8" font-weight="500" text-anchor="middle">200</text>
+<path d="M509 176v440" stroke="#395069" stroke-dasharray="3 6"/>
+<text x="625" y="159" font-size="18" fill="#b9c8d8" font-weight="500" text-anchor="middle">300</text>
+<path d="M625 176v440" stroke="#395069" stroke-dasharray="3 6"/>
+<text x="741" y="159" font-size="18" fill="#b9c8d8" font-weight="500" text-anchor="middle">400</text>
+<path d="M741 176v440" stroke="#395069" stroke-dasharray="3 6"/>
+<text x="857" y="159" font-size="18" fill="#b9c8d8" font-weight="500" text-anchor="middle">500</text>
+<path d="M857 176v440" stroke="#395069" stroke-dasharray="3 6"/>
+<path d="M42 175H1137" stroke="#34516b"/>
+<text x="42" y="227" font-size="24" fill="#f6f6f4" font-weight="600" text-anchor="start">Serial</text>
+<text x="990" y="227" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="end">403 ms</text>
+<text x="1136" y="227" font-size="23" fill="#ffbd8d" font-weight="600" text-anchor="end">17/20</text>
+<circle cx="658.1" cy="219" r="5" fill="#81ead2"/>
+<circle cx="670.1" cy="219" r="5" fill="#81ead2"/>
+<circle cx="672.3" cy="207" r="5" fill="#81ead2"/>
+<circle cx="678.8" cy="231" r="5" fill="#81ead2"/>
+<path d="M686.5 219m-4 -4l8 8m-8 0l8 -8" fill="none" stroke="#ffbd8d" stroke-linecap="round" stroke-width="3"/>
+<circle cx="710.9" cy="219" r="5" fill="#81ead2"/>
+<circle cx="713.6" cy="207" r="5" fill="#81ead2"/>
+<circle cx="721.4" cy="231" r="5" fill="#81ead2"/>
+<circle cx="738.4" cy="219" r="5" fill="#81ead2"/>
+<circle cx="740.7" cy="207" r="5" fill="#81ead2"/>
+<circle cx="749.0" cy="231" r="5" fill="#81ead2"/>
+<circle cx="750.5" cy="219" r="5" fill="#81ead2"/>
+<path d="M753.6 207m-4 -4l8 8m-8 0l8 -8" fill="none" stroke="#ffbd8d" stroke-linecap="round" stroke-width="3"/>
+<circle cx="754.1" cy="195" r="5" fill="#81ead2"/>
+<path d="M756.3 243m-4 -4l8 8m-8 0l8 -8" fill="none" stroke="#ffbd8d" stroke-linecap="round" stroke-width="3"/>
+<circle cx="756.3" cy="183" r="5" fill="#81ead2"/>
+<circle cx="759.4" cy="255" r="5" fill="#81ead2"/>
+<circle cx="767.7" cy="219" r="5" fill="#81ead2"/>
+<circle cx="775.7" cy="207" r="5" fill="#81ead2"/>
+<circle cx="824.9" cy="219" r="5" fill="#81ead2"/>
+<path d="M42 263H1137" stroke="#34516b"/>
+<text x="42" y="315" font-size="24" fill="#f6f6f4" font-weight="600" text-anchor="start">Concurrent</text>
+<text x="990" y="315" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="end">348 ms</text>
+<text x="1136" y="315" font-size="23" fill="#81ead2" font-weight="600" text-anchor="end">20/20</text>
+<circle cx="612.7" cy="307" r="5" fill="#81ead2"/>
+<circle cx="621.3" cy="295" r="5" fill="#81ead2"/>
+<circle cx="628.9" cy="307" r="5" fill="#81ead2"/>
+<circle cx="630.3" cy="319" r="5" fill="#81ead2"/>
+<circle cx="639.9" cy="295" r="5" fill="#81ead2"/>
+<circle cx="651.5" cy="307" r="5" fill="#81ead2"/>
+<circle cx="662.3" cy="295" r="5" fill="#81ead2"/>
+<circle cx="667.5" cy="307" r="5" fill="#81ead2"/>
+<circle cx="668.8" cy="319" r="5" fill="#81ead2"/>
+<circle cx="678.4" cy="295" r="5" fill="#81ead2"/>
+<circle cx="683.2" cy="307" r="5" fill="#81ead2"/>
+<circle cx="684.1" cy="319" r="5" fill="#81ead2"/>
+<circle cx="696.0" cy="307" r="5" fill="#81ead2"/>
+<circle cx="698.7" cy="295" r="5" fill="#81ead2"/>
+<circle cx="699.0" cy="319" r="5" fill="#81ead2"/>
+<circle cx="700.8" cy="283" r="5" fill="#81ead2"/>
+<circle cx="701.3" cy="331" r="5" fill="#81ead2"/>
+<circle cx="705.4" cy="271" r="5" fill="#81ead2"/>
+<circle cx="711.2" cy="307" r="5" fill="#81ead2"/>
+<circle cx="743.0" cy="307" r="5" fill="#81ead2"/>
+<path d="M42 351H1137" stroke="#34516b"/>
+<text x="42" y="403" font-size="24" fill="#f6f6f4" font-weight="600" text-anchor="start">Early cue</text>
+<text x="990" y="403" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="end">119 ms</text>
+<text x="1136" y="403" font-size="23" fill="#ffbd8d" font-weight="600" text-anchor="end">19/20</text>
+<circle cx="347.5" cy="395" r="5" fill="#81ead2"/>
+<circle cx="356.1" cy="383" r="5" fill="#81ead2"/>
+<circle cx="361.0" cy="395" r="5" fill="#81ead2"/>
+<circle cx="362.5" cy="407" r="5" fill="#81ead2"/>
+<circle cx="368.6" cy="383" r="5" fill="#81ead2"/>
+<circle cx="376.4" cy="395" r="5" fill="#81ead2"/>
+<circle cx="399.3" cy="395" r="5" fill="#81ead2"/>
+<circle cx="399.4" cy="383" r="5" fill="#81ead2"/>
+<circle cx="405.4" cy="407" r="5" fill="#81ead2"/>
+<circle cx="414.2" cy="395" r="5" fill="#81ead2"/>
+<circle cx="414.9" cy="383" r="5" fill="#81ead2"/>
+<circle cx="425.0" cy="407" r="5" fill="#81ead2"/>
+<path d="M426.3 395m-4 -4l8 8m-8 0l8 -8" fill="none" stroke="#ffbd8d" stroke-linecap="round" stroke-width="3"/>
+<circle cx="427.3" cy="383" r="5" fill="#81ead2"/>
+<circle cx="427.4" cy="371" r="5" fill="#81ead2"/>
+<circle cx="431.3" cy="419" r="5" fill="#81ead2"/>
+<circle cx="431.7" cy="359" r="5" fill="#81ead2"/>
+<circle cx="444.6" cy="395" r="5" fill="#81ead2"/>
+<circle cx="447.2" cy="383" r="5" fill="#81ead2"/>
+<circle cx="450.2" cy="407" r="5" fill="#81ead2"/>
+<path d="M42 439H1137" stroke="#34516b"/>
+<text x="42" y="491" font-size="24" fill="#f6f6f4" font-weight="600" text-anchor="start">Prepared</text>
+<text x="990" y="491" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="end">113 ms</text>
+<text x="1136" y="491" font-size="23" fill="#81ead2" font-weight="600" text-anchor="end">20/20</text>
+<circle cx="343.4" cy="483" r="5" fill="#81ead2"/>
+<circle cx="352.4" cy="471" r="5" fill="#81ead2"/>
+<circle cx="362.6" cy="483" r="5" fill="#81ead2"/>
+<circle cx="365.3" cy="471" r="5" fill="#81ead2"/>
+<circle cx="370.9" cy="495" r="5" fill="#81ead2"/>
+<circle cx="371.4" cy="459" r="5" fill="#81ead2"/>
+<circle cx="377.0" cy="483" r="5" fill="#81ead2"/>
+<circle cx="398.1" cy="483" r="5" fill="#81ead2"/>
+<circle cx="398.5" cy="471" r="5" fill="#81ead2"/>
+<circle cx="407.4" cy="495" r="5" fill="#81ead2"/>
+<circle cx="409.1" cy="459" r="5" fill="#81ead2"/>
+<circle cx="414.4" cy="483" r="5" fill="#81ead2"/>
+<circle cx="422.8" cy="471" r="5" fill="#81ead2"/>
+<circle cx="425.8" cy="495" r="5" fill="#81ead2"/>
+<circle cx="425.9" cy="459" r="5" fill="#81ead2"/>
+<circle cx="426.9" cy="483" r="5" fill="#81ead2"/>
+<circle cx="432.9" cy="507" r="5" fill="#81ead2"/>
+<circle cx="435.0" cy="471" r="5" fill="#81ead2"/>
+<circle cx="446.9" cy="483" r="5" fill="#81ead2"/>
+<circle cx="448.6" cy="471" r="5" fill="#81ead2"/>
+<path d="M42 527H1137" stroke="#34516b"/>
+<text x="42" y="579" font-size="24" fill="#f6f6f4" font-weight="600" text-anchor="start">Pixel route</text>
+<text x="990" y="579" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="end">118 ms</text>
+<text x="1136" y="579" font-size="23" fill="#81ead2" font-weight="600" text-anchor="end">20/20</text>
+<circle cx="345.7" cy="571" r="5" fill="#81ead2"/>
+<circle cx="354.2" cy="559" r="5" fill="#81ead2"/>
+<circle cx="360.6" cy="571" r="5" fill="#81ead2"/>
+<circle cx="364.5" cy="583" r="5" fill="#81ead2"/>
+<circle cx="374.4" cy="571" r="5" fill="#81ead2"/>
+<circle cx="377.7" cy="559" r="5" fill="#81ead2"/>
+<circle cx="401.4" cy="571" r="5" fill="#81ead2"/>
+<circle cx="406.0" cy="559" r="5" fill="#81ead2"/>
+<circle cx="409.7" cy="583" r="5" fill="#81ead2"/>
+<circle cx="409.7" cy="547" r="5" fill="#81ead2"/>
+<circle cx="416.9" cy="571" r="5" fill="#81ead2"/>
+<circle cx="424.5" cy="559" r="5" fill="#81ead2"/>
+<circle cx="426.9" cy="583" r="5" fill="#81ead2"/>
+<circle cx="427.1" cy="547" r="5" fill="#81ead2"/>
+<circle cx="429.1" cy="571" r="5" fill="#81ead2"/>
+<circle cx="434.8" cy="595" r="5" fill="#81ead2"/>
+<circle cx="445.5" cy="571" r="5" fill="#81ead2"/>
+<circle cx="449.7" cy="559" r="5" fill="#81ead2"/>
+<circle cx="475.0" cy="571" r="5" fill="#81ead2"/>
+<circle cx="512.3" cy="571" r="5" fill="#81ead2"/>
+<path d="M42 615H1137" stroke="#34516b"/>
+<circle cx="49" cy="661" r="6" fill="#81ead2"/>
+<text x="68" y="668" font-size="21" fill="#f6f6f4" font-weight="500" text-anchor="start">Exact task</text>
+<path d="M223 655l12 12m-12 0l12 -12" stroke="#ffbd8d" stroke-linecap="round" stroke-width="3"/>
+<text x="250" y="668" font-size="21" fill="#f6f6f4" font-weight="500" text-anchor="start">Missed task</text>
+<text x="1136" y="668" font-size="21" fill="#b9c8d8" font-weight="500" text-anchor="end">Milliseconds from actionable words to first cue</text>
+</g></svg>

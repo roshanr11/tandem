@@ -1,0 +1,133 @@
+# Inside the Tandem lab
+
+**If you say “stop” during a drag, the picture might still change.** We wanted to know exactly when that happens. So we put a second program on the desktop to watch the input, reopened the files and kept the trials that went wrong.
+
+[Stop](#what-happens-when-i-interrupt) · [Speed](#what-makes-a-cue-feel-immediate) · [Saved work](#did-it-save-the-right-thing) · [Voice](#what-if-i-pause-mid-sentence) · [Models](#when-should-the-guide-ask) · [Mac](#what-ran-on-a-mac) · [Reproduce](#check-the-numbers)
+
+These are development experiments. Linux tests use disposable desktops and scripted participants. We identify simulated timing, synthetic audio and hosted hardware separately. We haven’t measured usability with people who depend on accessible input.
+
+## What happens when I interrupt?
+
+We delayed a final pixel check by 68–124 ms, then asked a second thread to stop the action while that check was still running. Half the trials began before a press. In the other half the pointer button was down.
+
+[![46 of 48 original trials posted task input after the stop signal. Under the same delays, the revision posted none.](media/stop.svg)](../results/control/stop-reserved.json)
+
+The slow check was holding a lock that Stop needed. Moving the check outside the final decision let Stop invalidate the pending work. Before a press, p95 time to block fell from **119.454 to 0.063 ms** on this deliberately stalled path. A button release could still take time.
+
+[Original 48](../results/control/stop-before-check.json) · [Revised 48](../results/control/stop-reserved.json) · [Inject the delay](../benchmarks/fence.py) · [Inspect the gate](../aftertouch/gate.py)
+
+**On a loaded desktop**, a second input source interrupted 32 slider moves and 32 drags. A planner reply arrived two seconds late. Across [64 attempts](../results/control/brake-refresh.json), the gate blocked new task input in **1.576 ms at p95** from receipt. No stale task input was posted. All 32 drags needed a release. **31 drops became visible after acknowledgment.** An event already posted can still take effect. Check the result before you resume.
+
+**We repeated both tests on [b650cad](https://github.com/roshanr11/tandem/commit/b650cad3fcc23d9059b499f522bf4cd3ea8aeaf2).** The [same 48 delays](../results/control/fence-b650cad.json) produced no new task input after the signal. The [64 desktop interruptions](../results/control/brake-b650cad.json) measured 0.973 ms at p95 from receipt to block and 2.043 ms from injection. All 32 drags needed releases. This time 28 drops appeared after acknowledgment. Timing varies with system load.
+
+## What makes a cue feel immediate?
+
+We played the same 20 scenarios through five strategies in shuffled order. The editor, input, capture and saved documents were real. A simulator supplied the planner and speech delays. An exact trial also had to preserve the value seen at the cue, survive an intervening edit and undo only the requested change.
+
+[![First cue in all 100 attempts. Serial 403 ms and 17 exact. Concurrent 348 ms and 20 exact. Early cue 119 ms and 19 exact. Prepared 113 ms and 20 exact. Pixel route 118 ms and 20 exact.](media/first-cue.svg)](../results/slider/paired4.json)
+
+Observing while the planner worked let the guide point sooner. With early cues and reuse of validated preparation, the first cue appeared earlier than the serial path in **20 of 20 pairs**, by a median **279 ms**. The prepared task still took **2.55 s** at the median. A quick hint and a finished edit are different milestones.
+
+The chart includes every attempt. The [original table](testing.md#compare-interaction-strategies) conditions latency on exact results. That’s why its serial median is 400 ms. [Trial records](../results/slider/paired4.json) · [Run the comparison](../benchmarks/trials.py)
+
+<details>
+<summary><strong>Can making a gesture slower improve control?</strong></summary>
+
+A 180 ms pause started while the editor was still painting. Once there were just **1.77 ms** between a confirmed step and the next input. Starting the pause after readback increased the shortest gap to **182 ms**. With a later cue, 45/48 saved values were exact. The person still needs a way to [choose an earlier reading](try.md#which-value-looked-right). [144 trials](../results/control/pace.json)
+
+</details>
+
+## Did it save the right thing?
+
+| App | What fooled us | What we checked next |
+| --- | --- | --- |
+| **Inkscape** | A rounded slider value could hide a one-channel color error. [14/20 exact](../results/control/inkscape-displayed.json). | Reading the linked RGBA value reached [20/20](../results/control/inkscape-linked.json), then [30/30 on new examples](../results/control/inkscape-final.json). The verifier checked the saved color and the rest of the drawing. |
+| **Kdenlive** | A compact panel shifted. Our reader saw 1.10 for a saved 1.15 even though [300 frames matched](../results/control/grade-compact.json). | Measuring both ends of the rail exposed more [preview failures](../results/control/grade-dial.json). Waiting for resize to finish gave [5/5 reopened projects and 1,500 matching frames](../results/control/grade-settled.json). |
+| **Gnumeric** | Finding ∑ still left a [total of zero](decisions.md#can-someone-finish-without-us) when no range was selected. | After disconnect, a separate driver entered the range. [Pointer and keyboard](../results/models/sheet.json) and [keyboard only](../results/models/sheet-keyboard.json) reopened with totals of **102** and **139**. Both preserved all 32 original cells. Tandem entered no formula. |
+
+[Try a worksheet](try.md#total-a-column-in-gnumeric) · [Test real editors](testing.md#ordinary-editors) · [Inspect the video scorer](../lab/gradescore.py)
+
+## What if I pause mid-sentence?
+
+We split phrases like “Tandem, do not … resume now” at seven different gaps. In hands-free mode, [62 of 168 negations](../results/speech/split-before.json) could qualify for action. Requiring a fresh address after an unfinished negative phrase reduced that to [0 of 168](../results/speech/split-after.json). These are decoder decisions. The cost is real too. Only 19 of 56 intended adjustments qualified in either hands-free run.
+
+| Audio path | Result | What it tells us |
+| --- | --- | --- |
+| [Paced synthetic speech](../results/speech/inkscape-lightness.json) | 20.61 ms to hold and 1.09 s to recognize at p95 | Sound onset can pause movement early. Five of 20 trials needed correction. This series allowed two-point color steps. |
+| [Virtual microphone](../results/speech/loopback-brief.json) | 16/20 exact | A real mic button, audio stack and recognizer processed generated voices and scripted answers. |
+| [Spoken video editing](../results/speech/grade-repaint.json) | 3/5 exact | Four files matched. One cue was ambiguous. A [same-seed follow-up](../results/speech/grade-followup.json) reached 5/5. |
+
+[Recognition methods and misses](testing.md#voice-checks) · [Try a disconnected check](../macOS/README.md#check-voice). Physical microphone, accent, background noise and switch performance remain open.
+
+## When should the guide ask?
+
+We typed **48 English requests** in Gnumeric. Thirty had one right tool. Eighteen needed a question. Built-in commands found 22 tools. Local Qwen3-VL 2B found 27. Both held back on all 18 ambiguous or unavailable tools. Smaller model profiles pointed to a wrong tool **10 and 16 times**. All profiles made zero edits.
+
+We tuned on this workbook. Only 17 turns per model profile used inference. [All five profiles](models.md#asking-for-help-in-a-real-spreadsheet) · [Earlier mistakes](../results/models/workbook-iterations.json) · [Different questions in unfamiliar software](models.md#finding-a-tool-in-unfamiliar-software)
+
+<details>
+<summary><strong>What if a model replies late, contradicts itself or proposes a risky action?</strong></summary>
+
+* In a [pointer study](../results/pointer/wayfinder.json), direct and accessibility routes each finished 24/24 tasks. All 24 Dexter CPU predictions missed the 100 ms cutoff. None was posted. Fresh direct attempts were scored separately.
+* [A closed policy set](../results/review/watch-direct.json) allowed 130 intended actions and zero of 920 risky ones. [Review tests](../results/review/guard-extended.json) use inert destinations. Neither measures attack resistance in arbitrary software.
+* [Provider tests](../tests/test_adapters.py) reject a valid-looking proposal inside an error or refusal. Hosted protocol tests use local stand-ins. No paid endpoint was needed.
+
+</details>
+
+## What ran on a Mac?
+
+[Apple silicon](https://github.com/roshanr11/tandem/actions/runs/49612318862/job/152784716811) and [Intel](https://github.com/roshanr11/tandem/actions/runs/49612318862/job/152784716903) ran real apps on hosted desktops. The checks include a disconnected voice preview, teaching, a disposable TextEdit insertion, an injected takeover, explicit resume and disconnect. The hosts already had permissions. Voice review uses a supplied transcript.
+
+A later [write failure](https://github.com/roshanr11/tandem/actions/runs/49629085925/job/152844889540) left **one character** in TextEdit. Tandem disconnected. The gate now closes at the failing write itself. Other runs have lost a frame or let an edit expire during a busy layout. [Mac failures and fixes](testing.md#macos) · [Current CI](https://github.com/roshanr11/tandem/actions/workflows/ci.yml) · [Remaining hardware checks](../macOS/README.md#first-live-document)
+
+## Check the numbers
+
+From the repository root, use Python 3.10 or newer. The [checker](../scripts/evidence.py) reads committed results, matches trials by seed, checks saved outputs and regenerates both charts in memory. It needs no packages, account, model, microphone or desktop access.
+
+```sh
+python3 scripts/evidence.py --check
+python3 scripts/evidence.py
+```
+
+<details>
+<summary><strong>Show the calculated measurements</strong></summary>
+
+<!-- begin evidence -->
+
+| Experiment | From the saved trials |
+| --- | --- |
+| Original slow check | 46/48 posted after signal · 119.454 ms p95 to block before a press |
+| Revised slow check | 0/48 posted after signal · 0.063 ms p95 to block before a press |
+| b650cad slow check | 0/48 posted after signal · 0.071 ms p95 to block before a press |
+| Prior · Desktop interventions | 0 stale posts in 64 trials · 1.576 ms p95 from receipt to block |
+| Prior · Drag cleanup | 32 releases · 31 drops visible after acknowledgment |
+| b650cad · Desktop interventions | 0 stale posts in 64 trials · 0.973 ms p95 from receipt to block |
+| b650cad · Drag cleanup | 32 releases · 28 drops visible after acknowledgment |
+| Prepared vs serial | 20/20 earlier first cues · 279.2 ms median paired difference |
+| Serial | 17/20 exact · 403.3 ms median first cue across all attempts |
+| Concurrent | 20/20 exact · 348.1 ms median first cue across all attempts |
+| Early cue | 19/20 exact · 118.6 ms median first cue across all attempts |
+| Prepared | 20/20 exact · 113.2 ms median first cue across all attempts |
+| Pixel route | 20/20 exact · 117.5 ms median first cue across all attempts |
+| Inkscape · Rounded reading | 14/20 exact |
+| Inkscape · Linked color | 20/20 exact |
+| Inkscape · New examples | 30/30 exact |
+| Kdenlive · Typed | 5/5 exact · 1,500 matching frames in exact trials |
+| Kdenlive · Speech | 3/5 exact · 900 matching frames in exact trials |
+| Kdenlive · Speech follow-up | 5/5 exact · 1,500 matching frames in exact trials |
+| Synthetic speech | 20.61 ms p95 to hold · 1,088.1 ms p95 to recognition · 5 corrections |
+| Virtual microphone | 16/20 exact |
+| Gnumeric · Local rules | 22/30 right tools · 18/18 right questions · 0 wrong cues |
+| Gnumeric · Qwen 2B | 27/30 right tools · 18/18 right questions · 0 wrong cues |
+| Gnumeric · Qwen 0.5B | 24/30 right tools · 11/18 right questions · 10 wrong cues |
+| Gnumeric · Smol 0.5B | 22/30 right tools · 9/18 right questions · 16 wrong cues |
+| Gnumeric · pointer and keyboard | 32 original cells intact · reopened total 102 · 0 Tandem edits |
+| Gnumeric · keyboard | 32 original cells intact · reopened total 139 · 0 Tandem edits |
+
+<!-- end evidence -->
+
+</details>
+
+For live runs, start with [Linux setup](testing.md#install-on-linux) and `./start --test`. Follow the [reproduction commands](testing.md#compare-interaction-strategies) in new output directories. Results vary by host and version. p95 uses the nearest rank. These studies have different tasks and inputs, so there’s no overall score.
+
+[Try Tandem](../README.md#quickstart) · [All results](../results) · [Read the decisions](decisions.md) · [Report a confusing moment](https://github.com/roshanr11/tandem/issues/new?template=interaction.yml)

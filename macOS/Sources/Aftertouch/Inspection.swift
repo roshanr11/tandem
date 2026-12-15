@@ -291,11 +291,12 @@ final class Inspection {
     text =
       !choice.builtIn && !choice.labelsOnly && allowText && Self.textApps.contains(choice.bundle)
     // Two references to the same process. The AX timeout belongs to the
-    // local object. A slow window list may use the same allowance as the
-    // front-window picker. Never lend that time to input preparation.
+    // local object. TextEdit can take more than 120 ms to reply to
+    // AXWindows after activation. Only the observation-side app handle
+    // gets this allowance. A late observation cannot authorize input.
     observationApp = AXUIElementCreateApplication(choice.pid)
     preflightApp = AXUIElementCreateApplication(choice.pid)
-    AXUIElementSetMessagingTimeout(observationApp, 0.12)
+    AXUIElementSetMessagingTimeout(observationApp, 0.24)
     AXUIElementSetMessagingTimeout(preflightApp, 0.04)
   }
 

@@ -854,6 +854,7 @@ struct Bar: View {
   /// The real panel supplies the visible height of its current display.
   /// Measure the unconstrained column, never the scroll view's default
   /// preferred size. Stop and Disconnect stay outside the scrolling region.
+  private var panelWidth: CGFloat { studio.large ? 680 : 582 }
   private var tight: Bool { (studio.panelHeight ?? 800) < 270 }
   private var inset: CGFloat { tight ? 10 : 17 }
   private var gap: CGFloat { tight ? 8 : 12 }
@@ -870,15 +871,20 @@ struct Bar: View {
         let fixed = 2 * inset + gap + headerHeight + (studio.ready ? gap + footerHeight : 0)
         let room = max(48, (limit - fixed).rounded(.down))
         ScrollView(.vertical) {
+          // Keep the proposed width independent of the measured height.
+          // Otherwise the scroller changes line breaks and photo height,
+          // which changes the scroller again during the same layout pass.
           middle
-            .padding(.trailing, middleHeight > room ? 9 : 0)
+            .frame(width: panelWidth - 34 - 16, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) {
-              $0.size.height.rounded(.up)
-            } action: {
+              min(room, $0.size.height.rounded(.up))
+            } action: { height in
               #if DEBUG
                 studio.viewportMeasurements += 1
               #endif
-              middleHeight = $0
+              guard height > 0, height != middleHeight else { return }
+              middleHeight = height
             }
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -904,7 +910,7 @@ struct Bar: View {
       .foregroundStyle(.white)
       .tint(Color.sea)
       .padding(.horizontal, 17).padding(.vertical, inset)
-      .frame(width: studio.large ? 680 : 582, alignment: .leading)
+      .frame(width: panelWidth, alignment: .leading)
       .fixedSize(horizontal: false, vertical: true)
       .background(
         strong ? Color.black : Color.slate,

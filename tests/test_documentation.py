@@ -1,6 +1,8 @@
 """Keep the first-run paths, evidence and screenshots navigable from a checkout."""
 
 import re
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -65,3 +67,12 @@ def test_public_feedback_links_lead_to_forms_with_privacy_guidance():
             intro = form.split("  - type: input")[0]
             assert "public" in intro and "tandem/security/policy" in intro
             assert "screenshots" in intro and "recordings" in intro
+
+
+def test_charts_and_measurements_match_saved_trials():
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/evidence.py"), "--check"],
+        check=True,
+        cwd=ROOT,
+        timeout=12,
+    )

@@ -1,0 +1,384 @@
+"""Recompute the illustrated experiments from committed trial data, with no dependencies."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import statistics
+from collections import Counter
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+ROUTES = {
+    "serial": "Serial",
+    "concurrent": "Concurrent",
+    "early": "Early cue",
+    "prepared": "Prepared",
+    "pixel": "Pixel route",
+}
+
+
+def read(name):
+    return json.loads((ROOT / "results" / (name + ".json")).read_text(encoding="utf-8"))
+
+
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def p95(values):
+    numbers = sorted(values)
+    require(len(numbers) >= 20, "Not enough observations for p95")
+    return numbers[math.ceil(0.95 * len(numbers)) - 1]
+
+
+def paired():
+    source = read("slider/paired4")
+    seeds = source["seeds"]
+    require(len(set(seeds)) == len(seeds) == 20, "Expected 20 different seeds")
+    arms = {key: {} for key in ROUTES}
+    for row in source["trials"]:
+        arm = arms[row["variant"]]
+        seed = row["seed"]
+        require(seed in seeds and seed not in arm, "Missing or duplicate pairing")
+        require(row["provider"] == "simulation", "Unexpected planner")
+        require(0 <= row["cue_ms"] <= 500, "Point outside the chart")
+        arm[seed] = row
+    for key, arm in arms.items():
+        require(set(arm) == set(seeds), f"Incomplete {key} arm")
+        exact = [r for r in arm.values() if r["exact"]]
+        summary = source["summary"][key]
+        require(len(exact) == summary["exact"], f"Exact count changed in {key}")
+        # The original benchmark reported latency only for exact completions.
+        old = round(statistics.median(r["cue_ms"] for r in exact), 3)
+        require(old == summary["cue_ms"]["p50"], f"Original median mismatch in {key}")
+    return arms
+
+
+def stalled():
+    pair = []
+    for file in ("stop-before-check", "stop-reserved"):
+        data = read("control/" + file)
+        rows = sorted(data["trials"], key=lambda row: (row["variant"], row["seed"]))
+        require(Counter(row["variant"] for row in rows) == {"before": 24, "held": 24}, file)
+        require(len({(r["variant"], r["seed"]) for r in rows}) == len(rows), "Repeated stop probe")
+        pair.append(rows)
+    for left, right in zip(*pair, strict=True):
+        require(
+            all(left[k] == right[k] for k in ("variant", "seed", "stall_ms")), "Unpaired stop test"
+        )
+    return pair
+
+
+def saved_video(file):
+    rows = read(file)["rows"]
+    total = 0
+    for row in rows:
+        if row["exact"]:
+            out = row["output"]
+            require(out["values"] == out["expected"], "Saved settings differ")
+            require(row["opened"] == out["expected"]["saturation"], "Reopened setting differs")
+            require(out["complete"] and out["saved"] == out["intended"], "Render digest differs")
+            total += out["matches"]
+    return f"{sum(r['exact'] for r in rows)}/{len(rows)} exact · {total:,} matching frames in exact trials"
+
+
+def workbook(file):
+    data = read("models/workbook")
+    rows = []
+    for run in data["runs"]:
+        for score in run["scores"]:
+            if score["profile"] == file:
+                require(score["dispatches"] == 0, "Unexpected workbook dispatch")
+                rows.extend(score["cases"])
+    targets = [r for r in rows if r["expected"]]
+    questions = [r for r in rows if not r["expected"]]
+    right = sum(r["cue"] == r["expected"] for r in targets)
+    asked = sum(r["result"] == "asked" and not r["cue"] for r in questions)
+    wrong = sum(bool(r["cue"]) and r["cue"] != r["expected"] for r in rows)
+    summary = data["summary"][file]
+    require(
+        (right, asked, wrong) == (summary["match"], summary["asked"], summary.get("wrong_cue", 0)),
+        file,
+    )
+    return f"{right}/{len(targets)} right tools · {asked}/{len(questions)} right questions · {wrong} wrong cues"
+
+
+def overview(arms, pair):
+    before, after = pair
+    rerun = read("control/fence-b650cad")["trials"]
+    require(
+        sorted((x["seed"], x["variant"], x["stall_ms"]) for x in after)
+        == sorted((x["seed"], x["variant"], x["stall_ms"]) for x in rerun),
+        "Mismatched delay set",
+    )
+    for tag, rows in (("Original", before), ("Revised", after), ("b650cad", rerun)):
+        press = [r["blocked_ms"] for r in rows if r["variant"] == "before"]
+        yield (
+            f"{tag} slow check",
+            f"{sum(r['posted_after_signal'] > 0 for r in rows)}/{len(rows)} posted after signal · {p95(press):.3f} ms p95 to block before a press",
+        )
+    for label, run in (("Prior", "brake-refresh"), ("b650cad", "brake-b650cad")):
+        braking = read("control/" + run)["trials"]
+        drags = [r for r in braking if r["mode"] == "drag"]
+        require(all(r["passed"] and all(r["checks"].values()) for r in braking), "Incomplete stop")
+        yield (
+            label + " · Desktop interventions",
+            f"{sum(r['old_posts'] for r in braking)} stale posts in {len(braking)} trials · {p95(r['blocked_ms'] for r in braking):.3f} ms p95 from receipt to block",
+        )
+        yield (
+            label + " · Drag cleanup",
+            f"{sum(r['cleanup'] for r in drags)} releases · {sum(r['effects_after_ack'] for r in drags)} drops visible after acknowledgment",
+        )
+    prepared = arms["prepared"]
+    delta = [r["cue_ms"] - prepared[k]["cue_ms"] for k, r in arms["serial"].items()]
+    yield (
+        "Prepared vs serial",
+        f"{sum(v > 0 for v in delta)}/{len(delta)} earlier first cues · {statistics.median(delta):.1f} ms median paired difference",
+    )
+    for key, rows in arms.items():
+        yield (
+            ROUTES[key],
+            f"{sum(r['exact'] for r in rows.values())}/{len(rows)} exact · {statistics.median(r['cue_ms'] for r in rows.values()):.1f} ms median first cue across all attempts",
+        )
+    for experiment, label in (
+        ("displayed", "Rounded reading"),
+        ("linked", "Linked color"),
+        ("final", "New examples"),
+    ):
+        rows = read("control/inkscape-" + experiment)["trials"]
+        exact = [r for r in rows if r["exact"]]
+        for row in exact:
+            doc = row["document"]
+            require(
+                doc["saved"] == doc["expected"][-1] and all(doc["checks"].values()),
+                "Color mismatch",
+            )
+        yield "Inkscape · " + label, f"{len(exact)}/{len(rows)} exact"
+    yield "Kdenlive · Typed", saved_video("control/grade-typed")
+    yield "Kdenlive · Speech", saved_video("speech/grade-repaint")
+    yield "Kdenlive · Speech follow-up", saved_video("speech/grade-followup")
+    voice = read("speech/inkscape-lightness")["trials"]
+    yield (
+        "Synthetic speech",
+        f"{p95(r['source_to_hold_ms'] for r in voice):.2f} ms p95 to hold · {p95(r['source_to_detection_ms'] for r in voice):,.1f} ms p95 to recognition · {sum('correction' in r for r in voice)} corrections",
+    )
+    loopback = read("speech/loopback-brief")["rows"]
+    yield "Virtual microphone", f"{sum(r['exact'] for r in loopback)}/{len(loopback)} exact"
+    for profile, label in (
+        ("offline", "Local rules"),
+        ("llama-labels", "Qwen 2B"),
+        ("qwen05-general", "Qwen 0.5B"),
+        ("smol500-general", "Smol 0.5B"),
+    ):
+        yield "Gnumeric · " + label, workbook(profile + ".toml")
+    for file in ("sheet", "sheet-keyboard"):
+        sheet = read("models/" + file)
+        require(
+            sheet["reopened"] == sheet["expected"] and sheet["actions_by_tandem"] == 0,
+            "Unexpected sheet change",
+        )
+        yield (
+            "Gnumeric · " + sheet["interaction"],
+            f"{sheet['original_cells_unchanged']} original cells intact · reopened total {sheet['reopened']} · 0 Tandem edits",
+        )
+
+
+INK = "#f6f6f4"
+PEARL = "#b9c8d8"
+SEA = "#81ead2"
+GOLD = "#ffbd8d"
+
+
+def label(x, y, copy, size=21, color=INK, weight=500, align="start"):
+    return (
+        f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" font-weight="{weight}" '
+        f'text-anchor="{align}">{escape(str(copy))}</text>'
+    )
+
+
+def figure(title, desc, height, items):
+    return "\n".join(
+        [
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 {height}" width="1180" height="{height}" role="img" aria-labelledby="title desc">',
+            f'<title id="title">{escape(title)}</title>',
+            f'<desc id="desc">{escape(desc)}</desc>',
+            f'<rect width="1180" height="{height}" rx="28" fill="#112237"/>',
+            '<g font-family="Open Sans, Arial, sans-serif">',
+            *items,
+            "</g></svg>\n",
+        ]
+    )
+
+
+def stop_plot(pair):
+    heading = "Did a new input go out after the stop signal?"
+    annotations = [
+        label(42, 56, heading, 33, weight=700),
+        label(
+            42,
+            95,
+            "Same 48 delays on each side. Each mark is one attempt during a slow pixel check.",
+            22,
+            PEARL,
+        ),
+    ]
+    counts = []
+    for i, rows in enumerate(pair):
+        x = 32 + i * 566
+        count = sum(r["posted_after_signal"] > 0 for r in rows)
+        counts.append(count)
+        annotations += [
+            f'<rect x="{x}" y="124" width="550" height="202" rx="20" fill="#1d344b"/>',
+            label(x + 28, 170, ("Original", "Revised")[i], 23, weight=600),
+            label(x + 25, 247, f"{count} / {len(rows)}", 54, (GOLD, SEA)[i], 700),
+            label(x + 28, 289, "posted input", 22, PEARL),
+        ]
+        for j, r in enumerate(rows):
+            cx = x + 247 + 24 * (j % 12)
+            cy = 180 + 30 * (j // 12)
+            if r["posted_after_signal"]:
+                annotations.append(
+                    f'<rect x="{cx - 8}" y="{cy - 8}" width="16" height="16" rx="3" fill="{GOLD}"/>'
+                )
+            else:
+                annotations.append(
+                    f'<circle cx="{cx}" cy="{cy}" r="7" fill="none" stroke="{SEA}" stroke-width="3"/>'
+                )
+    annotations += [
+        f'<rect x="44" y="356" width="16" height="16" rx="3" fill="{GOLD}"/>',
+        label(73, 372, "Input posted", 20),
+        f'<circle cx="258" cy="364" r="7" fill="none" stroke="{SEA}" stroke-width="3"/>',
+        label(279, 372, "No new input", 20),
+        label(1137, 372, "24 before a press   ·   24 during a drag", 20, PEARL, align="end"),
+    ]
+    return figure(
+        heading,
+        f"Original {counts[0]} of 48. Revised {counts[1]} of 48. Injected delays, not microphone timing.",
+        402,
+        annotations,
+    )
+
+
+def stack_points(rows):
+    """Separate close marks vertically without moving their time on the x axis."""
+    drawn = []
+    for row in sorted(rows.values(), key=lambda r: r["cue_ms"]):
+        x = round(277 + row["cue_ms"] * 1.16, 1)
+        for dy in (0, -12, 12, -24, 24, -36, 36):
+            if all((x - u) ** 2 + (dy - v) ** 2 >= 12**2 for u, v in drawn):
+                drawn.append((x, dy))
+                yield row, x, dy
+                break
+        else:
+            raise ValueError("Crowded plot. Adjust the chart before publishing.")
+
+
+def cue_plot(arms):
+    title = "How soon did the first cue appear?"
+    items = [
+        label(42, 58, title, 34, weight=700),
+        label(
+            42,
+            100,
+            "Real editor input   /   Simulated planner and speech delays   /   20 paired trials per row",
+            22,
+            PEARL,
+        ),
+        label(42, 159, "Strategy", 20, PEARL, 600),
+        label(990, 159, "Median", 20, PEARL, 600, "end"),
+        label(1136, 159, "Exact", 20, PEARL, 600, "end"),
+    ]
+    for ms in range(0, 501, 100):
+        x = 277 + int(ms * 1.16 + 0.5)
+        items += [
+            label(x, 159, ms, 18, PEARL, align="middle"),
+            f'<path d="M{x} 176v440" stroke="#395069" stroke-dasharray="3 6"/>',
+        ]
+    for i, (key, label_text) in enumerate(ROUTES.items()):
+        rows = arms[key]
+        y = 219 + 88 * i
+        median = statistics.median(r["cue_ms"] for r in rows.values())
+        n = sum(r["exact"] for r in rows.values())
+        items += [
+            f'<path d="M42 {y - 44}H1137" stroke="#34516b"/>',
+            label(42, y + 8, label_text, 24, INK, 600),
+            label(990, y + 8, f"{median:.0f} ms", 23, INK, 600, "end"),
+            label(1136, y + 8, f"{n}/{len(rows)}", 23, SEA if n == len(rows) else GOLD, 600, "end"),
+        ]
+        for row, x, dy in stack_points(rows):
+            if row["exact"]:
+                items.append(f'<circle cx="{x:.1f}" cy="{y + dy}" r="5" fill="{SEA}"/>')
+            else:
+                items.append(
+                    f'<path d="M{x:.1f} {y + dy}m-4 -4l8 8m-8 0l8 -8" fill="none" stroke="{GOLD}" stroke-linecap="round" stroke-width="3"/>'
+                )
+    items += [
+        '<path d="M42 615H1137" stroke="#34516b"/>',
+        f'<circle cx="49" cy="661" r="6" fill="{SEA}"/>',
+        label(68, 668, "Exact task", 21),
+        f'<path d="M223 655l12 12m-12 0l12 -12" stroke="{GOLD}" stroke-linecap="round" stroke-width="3"/>',
+        label(250, 668, "Missed task", 21),
+        label(1136, 668, "Milliseconds from actionable words to first cue", 21, PEARL, align="end"),
+    ]
+    return figure(
+        title,
+        "Each mark represents one trial. Medians use all trials, including failures. The horizontal position is elapsed time in milliseconds.",
+        704,
+        items,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--write",
+        action="store_true",
+        help="Regenerate both charts and the table inside the experiment notes",
+    )
+    mode.add_argument(
+        "--check", action="store_true", help="Fail if either chart or the table is stale"
+    )
+    args = parser.parse_args()
+    arms = paired()
+    pair = stalled()
+    rows = list(overview(arms, pair))
+    table = "\n".join(
+        [
+            "| Experiment | From the saved trials |",
+            "| --- | --- |",
+            *(f"| {k} | {v} |" for k, v in rows),
+        ]
+    )
+    if not args.write and not args.check:
+        print(table)
+        return
+    page = DOCS / "experiments.md"
+    first, sep, rest = page.read_text(encoding="utf-8").partition("<!-- begin evidence -->")
+    _, end, last = rest.partition("<!-- end evidence -->")
+    require(
+        sep and end and sep not in rest and end not in last,
+        "Evidence markers missing or duplicated",
+    )
+    artifacts = {
+        page: first + sep + "\n\n" + table + "\n\n" + end + last,
+        DOCS / "media/stop.svg": stop_plot(pair),
+        DOCS / "media/first-cue.svg": cue_plot(arms),
+    }
+    for path, content in artifacts.items():
+        if args.write:
+            path.write_text(content, encoding="utf-8")
+        elif content != path.read_text(encoding="utf-8"):
+            raise SystemExit(f"{path.name} is out of date. Check the inputs before using --write.")
+    print(
+        f"{len(rows)} measurements and 2 figures {'regenerated' if args.write else 'checked'} from saved trials."
+    )
+
+
+if __name__ == "__main__":
+    main()

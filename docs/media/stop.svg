@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 402" width="1180" height="402" role="img" aria-labelledby="title desc">
+<title id="title">Did a new input go out after the stop signal?</title>
+<desc id="desc">Original 46 of 48. Revised 0 of 48. Injected delays, not microphone timing.</desc>
+<rect width="1180" height="402" rx="28" fill="#112237"/>
+<g font-family="Open Sans, Arial, sans-serif">
+<text x="42" y="56" font-size="33" fill="#f6f6f4" font-weight="700" text-anchor="start">Did a new input go out after the stop signal?</text>
+<text x="42" y="95" font-size="22" fill="#b9c8d8" font-weight="500" text-anchor="start">Same 48 delays on each side. Each mark is one attempt during a slow pixel check.</text>
+<rect x="32" y="124" width="550" height="202" rx="20" fill="#1d344b"/>
+<text x="60" y="170" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="start">Original</text>
+<text x="57" y="247" font-size="54" fill="#ffbd8d" font-weight="700" text-anchor="start">46 / 48</text>
+<text x="60" y="289" font-size="22" fill="#b9c8d8" font-weight="500" text-anchor="start">posted input</text>
+<circle cx="279" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<rect x="295" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="319" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="343" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="367" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="391" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="415" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="439" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="463" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="487" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="511" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="535" y="172" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="271" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="295" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="319" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="343" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="367" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="391" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="415" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="439" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="463" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="487" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="511" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="535" y="202" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="271" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="295" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="319" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="343" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="367" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="391" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="415" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="439" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="463" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="487" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="511" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="535" y="232" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="271" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="295" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="319" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="343" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="367" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="391" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<circle cx="423" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<rect x="439" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="463" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="487" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="511" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="535" y="262" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<rect x="598" y="124" width="550" height="202" rx="20" fill="#1d344b"/>
+<text x="626" y="170" font-size="23" fill="#f6f6f4" font-weight="600" text-anchor="start">Revised</text>
+<text x="623" y="247" font-size="54" fill="#81ead2" font-weight="700" text-anchor="start">0 / 48</text>
+<text x="626" y="289" font-size="22" fill="#b9c8d8" font-weight="500" text-anchor="start">posted input</text>
+<circle cx="845" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="869" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="893" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="917" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="941" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="965" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="989" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1013" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1037" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1061" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1085" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1109" cy="180" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="845" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="869" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="893" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="917" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="941" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="965" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="989" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1013" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1037" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1061" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1085" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1109" cy="210" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="845" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="869" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="893" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="917" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="941" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="965" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="989" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1013" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1037" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1061" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1085" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1109" cy="240" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="845" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="869" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="893" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="917" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="941" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="965" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="989" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1013" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1037" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1061" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1085" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<circle cx="1109" cy="270" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<rect x="44" y="356" width="16" height="16" rx="3" fill="#ffbd8d"/>
+<text x="73" y="372" font-size="20" fill="#f6f6f4" font-weight="500" text-anchor="start">Input posted</text>
+<circle cx="258" cy="364" r="7" fill="none" stroke="#81ead2" stroke-width="3"/>
+<text x="279" y="372" font-size="20" fill="#f6f6f4" font-weight="500" text-anchor="start">No new input</text>
+<text x="1137" y="372" font-size="20" fill="#b9c8d8" font-weight="500" text-anchor="end">24 before a press   ·   24 during a drag</text>
+</g></svg>

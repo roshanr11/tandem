@@ -11,7 +11,7 @@ Use voice or text. Start offline. Bring your own model when you’re ready.</p>
   <a href="#keep-the-color-undo-the-light">Watch 33 seconds</a> &nbsp; · &nbsp;
   <a href="#model-support">Choose a model</a> &nbsp; · &nbsp;
   <a href="docs/compare.md">Compare projects</a> &nbsp; · &nbsp;
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="docs/experiments.md"><strong>Inside the lab</strong></a>
 </p>
 
 > **Source alpha** for [macOS 14+](macOS/README.md) and the [Linux practice desktop](docs/try.md). The first picture needs no account, model download, microphone or permission to control other apps.
@@ -24,6 +24,8 @@ Use voice or text. Start offline. Bring your own model when you’re ready.</p>
 </picture>
 
 *Cove on Linux, driven by a keyboard and mouse test. Two separate approvals. The test [reopened the picture and checked the pixels](results/models/guide-take.json). [Still image](docs/media/guide.png) · [Try it yourself](docs/try.md#make-two-decisions-one-at-a-time)*
+
+[**Inside the lab →**](docs/experiments.md) We interrupted 64 gestures, reopened 30 drawings and compared 1,500 rendered video frames. See which edits survived, where the guide guessed wrong and how to check the numbers yourself.
 
 ## Quickstart
 
@@ -206,6 +208,10 @@ On supported moving controls, sound onset can hold the gesture locally before th
 [Architecture](docs/architecture.md) · [Wire protocol](docs/protocol.md) · [Python example](examples/session.py) · [Write an independent evaluator](docs/peer.md)
 
 ## What we measured
+
+[![Delayed pixel checks. 46 of 48 originally posted task input after a stop signal. After the fix, none did.](docs/media/stop.svg)](docs/experiments.md#what-happens-when-i-interrupt)
+
+**We found a bug by making the desktop slower.** While a pixel check held a lock, Stop could get stuck behind it. We moved that check outside the final decision and replayed the same 48 delays. [Read the experiment and its rerun](docs/experiments.md) · [Recompute the figures](docs/experiments.md#check-the-numbers)
 
 **Stop and cleanup are different events.** In a [64-trial Linux rerun](results/control/brake-refresh.json), the time from receiving an injected desktop intervention to blocking new task input was **1.58 ms at p95**. No stale task input was posted. All 32 drags needed a release, and 31 drops became visible after acknowledgment. Stop cannot recall an event already posted.
 

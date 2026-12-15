@@ -112,6 +112,9 @@ extension FirstRunTests {
       print("Mac check | lesson elapsed \(began.duration(to: .now))")
       report(studio)
       #if DEBUG
+        // A full lesson needs tens of measurements. Regressions on
+        // macOS 26 produced over 7,500 and blocked the main thread.
+        XCTAssertLessThan(studio.viewportMeasurements, 500)
         print(
           "Mac check | layouts \(panels.layoutCount) | longest \(panels.longestLayout) | height measurements \(studio.viewportMeasurements) | track updates \(studio.trackUpdates)"
         )
