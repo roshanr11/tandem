@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 
+from .. import guidance as goals
 from .. import steering
 from ..types import Op, Proposal, Refused, Role
 from .base import Request
@@ -114,21 +115,28 @@ def guided_change(request: Request) -> Menu[Proposal] | None:
     if not request.guided or steering.content(request.instruction) is not None:
         return None
     words = steering.clause(request.instruction)
+    # “Make it play faster” describes a change of speed even if there
+    # happens to be a button marked Play in the same window.
+    known = goals.corroborate(words, request.frame)
     if (
         steering.SHOW.search(words)
         or steering.NEGATE.search(words)
         or steering.UNDO.search(words)
         or steering.HANDOFF.search(words)
-        or not re.search(
-            r"\b(make|adjust|turn|bring|raise|increase|decrease|reduce|lower|boost|darken|brighten|warm|cool|more|less)\b",
-            words,
+        or (
+            not known
+            and not re.search(
+                r"\b(make|adjust|turn|bring|raise|increase|decrease|reduce|lower|boost|darken|brighten|warm|cool|more|less)\b",
+                words,
+            )
         )
     ):
         return None
     if any(
         c.enabled
         and (
-            c.role == Role.TEXT or (c.role != Role.SLIDER and c.name and c.name.casefold() in words)
+            c.role == Role.TEXT
+            or (not known and c.role != Role.SLIDER and c.name and c.name.casefold() in words)
         )
         for c in request.frame.controls
     ):

@@ -52,6 +52,30 @@ _GUIDED = (
     (r"quieter|turn down the sound", ("volume", "gain"), -1),
     (r"bigger|larger", ("size", "font size", "zoom"), 1),
     (r"smaller", ("size", "font size", "zoom"), -1),
+    (
+        r"(?:play|playback|animation|video|song|it) (?:a (?:little|bit) )?faster|speed (?:it )?up",
+        ("speed", "playback speed", "rate", "tempo"),
+        1,
+    ),
+    (
+        r"(?:play|playback|animation|video|song|it) (?:a (?:little|bit) )?slower|slow (?:it )?down",
+        ("speed", "playback speed", "rate", "tempo"),
+        -1,
+    ),
+    (
+        r"(?:add|increase|more)(?: some| extra)? space between (?:the )?lines|space (?:the )?lines out",
+        ("line spacing", "line height", "leading"),
+        1,
+    ),
+    (
+        r"(?:less|reduce|decrease) space between (?:the )?lines|lines closer together",
+        ("line spacing", "line height", "leading"),
+        -1,
+    ),
+    (r"more transparent|less opaque", ("opacity", "alpha"), -1),
+    (r"less transparent|more opaque", ("opacity", "alpha"), 1),
+    (r"zoom in", ("zoom", "magnification"), 1),
+    (r"zoom out", ("zoom", "magnification"), -1),
 )
 
 
@@ -65,20 +89,53 @@ def slider_hints(words: str, frame: Frame) -> list[tuple[Control, int]]:
     ]
 
 
+def corroborate(words: str, frame: Frame) -> tuple[Control, int] | None:
+    """Require a single matching direction before even offering a slider edit.
+
+    An explicit directive can refer to any slider. When the name is absent,
+    require an independently understood effect. Unknown goals can still be
+    explained or annotated. A weak model guess never becomes a local offer.
+    """
+    if (
+        s.NEGATE.search(words)
+        or s.SHOW.search(words)
+        or s.UNDO.search(words)
+        or s.HANDOFF.search(words)
+        or re.search(r"\b(not|except|avoid|unless|either|or|but|until|leave|keep|and)\b", words)
+        or re.search(r"(?:\b(?:to|at)\s+|[-+])(?:\d|one\b|two\b|three\b|four\b|five\b)", words)
+    ):
+        return None
+    names = s.slider_names(words, frame)
+    if len(names) > 1:
+        return None
+    if names and s.slider_directive(words, names[0], restoring=False):
+        target = frame.find(names[0], Role.SLIDER)
+        up, down = bool(s.UP.search(words)), bool(s.DOWN.search(words))
+        if target and target.enabled and up != down:
+            return target, 1 if up else -1
+    matches = slider_hints(words, frame)
+    if len(matches) != 1 or names and names != [matches[0][0].name]:
+        return None
+    return matches[0]
+
+
 def mismatch(text: str, p: Proposal, c: Control | None, frame: Frame) -> bool:
     """Local knowledge can veto a contradictory cue. Never auto-correct it."""
-    if not c or c.role != Role.SLIDER or s.content(text) is not None:
+    if s.content(text) is not None:
         return False
     words = s.clause(text)
+    if s.NEGATE.search(s.normal(text)) or re.search(r"\b(not|avoid)\b", words):
+        return p.op != Op.ASK
+    if not c or c.role != Role.SLIDER:
+        return False
+    if p.op == Op.ADJUST:
+        match = corroborate(words, frame)
+        return not match or c != match[0] or p.amount * match[1] <= 0
     named = s.slider_names(words, frame)
     if named:
         return named != [c.name]
     matches = slider_hints(words, frame)
-    return bool(matches) and (
-        len(matches) != 1
-        or c != matches[0][0]
-        or (p.op == Op.ADJUST and p.amount * matches[0][1] <= 0)
-    )
+    return bool(matches) and (len(matches) != 1 or c != matches[0][0])
 
 
 def is_guide(text: str) -> bool:
@@ -238,14 +295,10 @@ def make_edit(
             return None
         # A model must not reverse a literal direction or quietly resize a step.
         words = s.clause(guide.current)
-        names = s.slider_names(words, frame)
+        match = corroborate(words, frame)
         amount = s.amount_in(words)
-        if (
-            (names and names != [c.name])
-            or (s.UP.search(words) and p.amount < 0)
-            or (s.DOWN.search(words) and p.amount > 0)
-            or (amount is not None and abs(p.amount) != amount)
-        ):
+        expected = c.step if amount is None else amount
+        if not match or c != match[0] or p.amount != match[1] * expected:
             return None
         value = c.value + p.amount
         before, after = f"{c.value:g}", f"{value:g}"

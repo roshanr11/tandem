@@ -1904,7 +1904,10 @@ class Session:
         if conflict:
             target = None
             usable = False
-            advice, model = "I couldn't match that change. Which visible slider do you mean?", False
+            advice, model = (
+                "I couldn't match that change. Which control and direction do you want?",
+                False,
+            )
         else:
             advice, model = guidance.advice(proposal, target)
         if target:

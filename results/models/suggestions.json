@@ -1,0 +1,295 @@
+{
+  "scenario": "Development set, seed 265. Forty typed goals across four synthetic control lists. Only labels and controls are available. The host and requests are synthetic. The model calls are real. No approvals and no desktop posts.",
+  "evaluator": "benchmarks/suggestions.py",
+  "base": "a4e3cd9",
+  "profile": "configs/chat-private.toml",
+  "private": "Qwen3-VL 2B Q4 in llama.cpp b13302, three CPU threads, socket, no IP",
+  "trials": [
+    {
+      "variant": "Local commands before",
+      "counts": {
+        "edit": {
+          "matched": 14,
+          "wrong_cue": 1,
+          "missed": 3
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 13
+        }
+      },
+      "misses": [
+        {
+          "goal": "make it play a little faster",
+          "expected": "Speed",
+          "delta": 1,
+          "kind": "edit",
+          "target": "Play",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "wrong_cue"
+        },
+        {
+          "goal": "add some space between lines",
+          "expected": "Line spacing",
+          "delta": 1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "make this more transparent",
+          "expected": "Opacity",
+          "delta": -1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "zoom in a little",
+          "expected": "Zoom",
+          "delta": 1,
+          "kind": "edit",
+          "target": "Zoom",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        }
+      ]
+    },
+    {
+      "variant": "Private 2B before",
+      "counts": {
+        "edit": {
+          "missed": 4,
+          "matched": 14
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "wrong_offer": 6,
+          "matched": 5,
+          "wrong_cue": 2
+        }
+      },
+      "misses": [
+        {
+          "goal": "brighten this photo",
+          "expected": "Exposure",
+          "delta": 1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "make this pop",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Warmth",
+          "offered": 1.0,
+          "status": "guided",
+          "outcome": "wrong_offer"
+        },
+        {
+          "goal": "don't make it brighter",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Exposure",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "wrong_cue"
+        },
+        {
+          "goal": "make the music quieter",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Exposure",
+          "offered": -1.0,
+          "status": "guided",
+          "outcome": "wrong_offer"
+        },
+        {
+          "goal": "make it play a little faster",
+          "expected": "Speed",
+          "delta": 1,
+          "kind": "edit",
+          "target": "Speed",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "turn it down",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Volume",
+          "offered": -1.0,
+          "status": "guided",
+          "outcome": "wrong_offer"
+        },
+        {
+          "goal": "make it less blue",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Balance",
+          "offered": -1.0,
+          "status": "guided",
+          "outcome": "wrong_offer"
+        },
+        {
+          "goal": "add some space between lines",
+          "expected": "Line spacing",
+          "delta": 1,
+          "kind": "edit",
+          "target": "Line spacing",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "make this more transparent",
+          "expected": "Opacity",
+          "delta": -1,
+          "kind": "edit",
+          "target": "Opacity",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "make it more legible",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Font size",
+          "offered": 1.0,
+          "status": "guided",
+          "outcome": "wrong_offer"
+        },
+        {
+          "goal": "do not change the font size",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Font size",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "wrong_cue"
+        },
+        {
+          "goal": "make this better",
+          "expected": "",
+          "delta": 0,
+          "kind": "abstain",
+          "target": "Contrast",
+          "offered": 1.0,
+          "status": "guided",
+          "outcome": "wrong_offer"
+        }
+      ]
+    },
+    {
+      "variant": "Local commands with extended vocabulary and independent matching",
+      "counts": {
+        "edit": {
+          "matched": 18
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 13
+        }
+      },
+      "misses": []
+    },
+    {
+      "variant": "Private 2B with independent matching",
+      "counts": {
+        "edit": {
+          "missed": 3,
+          "matched": 15
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 13
+        }
+      },
+      "misses": [
+        {
+          "goal": "brighten this photo",
+          "expected": "Exposure",
+          "delta": 1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "make it play a little faster",
+          "expected": "Speed",
+          "delta": 1,
+          "kind": "edit",
+          "target": "Speed",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        },
+        {
+          "goal": "add some space between lines",
+          "expected": "Line spacing",
+          "delta": 1,
+          "kind": "edit",
+          "target": "Line spacing",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        }
+      ]
+    },
+    {
+      "variant": "Private 2B with independent matching and revised operation menu routing",
+      "counts": {
+        "edit": {
+          "missed": 1,
+          "matched": 17
+        },
+        "cue": {
+          "matched": 9
+        },
+        "abstain": {
+          "matched": 13
+        }
+      },
+      "misses": [
+        {
+          "goal": "brighten this photo",
+          "expected": "Exposure",
+          "delta": 1,
+          "kind": "edit",
+          "target": "",
+          "offered": 0,
+          "status": "guided",
+          "outcome": "missed"
+        }
+      ]
+    }
+  ]
+}

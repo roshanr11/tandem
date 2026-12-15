@@ -389,3 +389,54 @@ async def test_advanced_step_ignores_unrelated_previous_edit():
         assert planner.seen[-1].instruction == "make the light brighter"
         assert not planner.seen[-1].last_change and not planner.seen[-1].history
         assert s.step.edit and s.step.edit.label == "Exposure  0 → 1"
+
+
+@pytest.mark.parametrize(
+    "goal,name,direction",
+    [
+        ("make this better", "Contrast", 1),
+        ("make the film shorter", "Zoom", -1),
+        ("make the music quieter", "Exposure", -1),
+        ("turn it down", "Volume", -1),
+        ("make the sky warmer and brighter", "Warmth", 1),
+        ("make it more transparent", "Opacity", 1),
+        ("zoom out", "Zoom", 1),
+        ("don't increase speed", "Speed", 1),
+        ("not brighter", "Exposure", 1),
+        ("make the sound louder", "Volume", 5),
+        ("move the brightness to 3", "Brightness", 3),
+        ("raise exposure by -1", "Exposure", 1),
+        ("make the caption more legible", "Font size", 1),
+        ("lower the temperature unless I say stop", "Temperature", -1),
+    ],
+)
+async def test_ambiguous_or_unrelated_goals_never_offer_a_model_guess(goal, name, direction):
+    r = Rig()
+    r.items = (replace(r.items[0], name=name),)
+    planner = Fixed(Proposal(op=Op.ADJUST, target=name, amount=direction))
+    async with Session(r, planner) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me " + goal)
+        assert not s.step or not s.step.edit
+        assert not r.events
+
+
+@pytest.mark.parametrize("op", [Op.ADJUST, Op.ANNOTATE])
+async def test_a_negated_request_never_leaves_a_misleading_hint(op):
+    r = Rig()
+    planner = Fixed(Proposal(op=op, target="Exposure", amount=1 if op == Op.ADJUST else 0))
+    async with Session(r, planner) as s:
+        await s.connect([r.grant()])
+        await s.command("Help me avoid changing exposure")
+        assert s.step and not s.step.edit and not r.overlay.mark and not r.events
+
+
+async def test_guide_control_matrix_under_local_commands():
+    from benchmarks.suggestions import run
+
+    summary = await run(Profile(), 19)
+    assert summary["results"] == {
+        "edit": {"matched": 18},
+        "cue": {"matched": 9},
+        "abstain": {"matched": 13},
+    }

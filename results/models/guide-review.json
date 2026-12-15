@@ -59,7 +59,7 @@
       "verified_both": 4
     }
   ],
-  "notes": "One fixed request, variable control placement and illustration. The waits are test driver polling intervals, not end-to-end latency measurements. Trials 1601 and 1602 used fresh placements. The later host veto for conflicting suggestions was tested separately.",
+  "notes": "One fixed request with varying control placement and illustration. The waits are test driver polling intervals. Trials 1601 and 1602 used fresh placements. Trials 1603 to 1608 ran after adding the host's veto for contradictory suggestions.",
   "runs": [
     {
       "seed": 51,
@@ -263,6 +263,210 @@
         744.2
       ],
       "elapsed_s": 4.818,
+      "passed": true
+    },
+    {
+      "seed": 1603,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 2,
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        1749.76,
+        439.08
+      ],
+      "elapsed_s": 5.209,
+      "passed": true
+    },
+    {
+      "seed": 1604,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 2,
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        612.5,
+        418.27
+      ],
+      "elapsed_s": 3.622,
+      "passed": true
+    },
+    {
+      "seed": 1605,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 2,
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        568.74,
+        480.38
+      ],
+      "elapsed_s": 3.566,
+      "passed": true
+    },
+    {
+      "seed": 1606,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 2,
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        628.74,
+        521.84
+      ],
+      "elapsed_s": 3.839,
+      "passed": true
+    },
+    {
+      "seed": 1607,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 2,
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        571.92,
+        445.38
+      ],
+      "elapsed_s": 3.488,
+      "passed": true
+    },
+    {
+      "seed": 1608,
+      "request": "make it warmer then bring out the colors",
+      "input": "private X11 keyboard and mouse",
+      "profile": "chat",
+      "model": "qwen3-vl-2b",
+      "requests": 2,
+      "approved": [
+        "Warmth",
+        "Saturation"
+      ],
+      "checks": {
+        "properties": true,
+        "image": true,
+        "saved": true,
+        "reopened": true,
+        "no_global_undo": true,
+        "no_secondary": true,
+        "only_reviewed_edits": true,
+        "painted": true,
+        "disconnected": true
+      },
+      "settings": {
+        "Saturation": 1,
+        "Exposure": 0,
+        "Warmth": 1
+      },
+      "observed_wait_ms": [
+        585.44,
+        496.04
+      ],
+      "elapsed_s": 3.602,
       "passed": true
     }
   ]

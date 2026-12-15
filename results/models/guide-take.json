@@ -1,0 +1,34 @@
+{
+  "seed": 48,
+  "request": "make it warmer then bring out the colors",
+  "input": "private X11 keyboard and mouse",
+  "profile": "rules",
+  "model": "",
+  "requests": 2,
+  "approved": [
+    "Warmth",
+    "Saturation"
+  ],
+  "checks": {
+    "properties": true,
+    "image": true,
+    "saved": true,
+    "reopened": true,
+    "no_global_undo": true,
+    "no_secondary": true,
+    "only_reviewed_edits": true,
+    "painted": true,
+    "disconnected": true
+  },
+  "settings": {
+    "Saturation": 1,
+    "Exposure": 0,
+    "Warmth": 1
+  },
+  "observed_wait_ms": [
+    109.37,
+    18.66
+  ],
+  "elapsed_s": 19.265,
+  "passed": true
+}

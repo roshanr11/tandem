@@ -43,6 +43,19 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
         if not widget.isVisible() or not widget.isEnabled():
             raise ValueError("The required user action is unavailable.")
         pos = widget.mapToGlobal(widget.rect().center())
+        if pace:
+            # Keep the external test pointer visible between decisions.
+            # Use the same private X11 device as for the actual click.
+            start = d.d.screen().root.query_pointer()
+            for i in range(1, 17):
+                t = i / 16
+                f = t * t * (3 - 2 * t)
+                d.move(
+                    round(start.root_x + f * (pos.x() - start.root_x)),
+                    round(start.root_y + f * (pos.y() - start.root_y)),
+                )
+                await asyncio.sleep(1 / 50)
+            await asyncio.sleep(0.14)
         d.click(pos.x(), pos.y())
         await asyncio.sleep(0.05)
 
@@ -54,10 +67,16 @@ async def check(profile: Profile, seed=48, capture: Path | None = None, pace=0.0
                 await task
             p = desk.panel
             await wait_until(p.delegate.hasFocus)
+            if pace:
+                await asyncio.sleep(pace)
             await click(p.delegate)
             await wait_until(lambda: desk.attached and p.active == "teaching")
+            if pace:
+                await asyncio.sleep(pace)
             await click(p.delegate)
             await wait_until(lambda: p.active == "ready")
+            if pace:
+                await asyncio.sleep(pace / 2)
             await click(p.guide)
             await wait_until(lambda: p.guide.isChecked() and p.entry.hasFocus())
             for ch in REQUEST:

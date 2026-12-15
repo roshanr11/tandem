@@ -6,6 +6,8 @@ to a trusted session controller. Visible labels always use plain text.
 
 from __future__ import annotations
 
+from html import escape
+
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QAccessible,
@@ -488,7 +490,7 @@ class Panel(QWidget):
         self.step_count.setText(f"Step {number} of {total}" if total else f"Step {number}")
         advice = ("Model suggestion · " if data["from_model"] else "") + data["advice"]
         self.advice.setAccessibleName(advice)
-        self.advice.setToolTip(advice)
+        self.advice.setToolTip(escape(advice) if "<" in advice else advice)
         self.advice.setText(advice)
         # Keep the local edit label whole or decline to offer a button.
         edit = data["edit"]
@@ -522,13 +524,13 @@ class Panel(QWidget):
             #scope{{color:{PAPER};}}
             #guideBox{{background:#203538; border:1px solid {SEA if strong else "#375356"}; border-radius:12px;}}
             #count, #change{{color:{SEA};font-weight:700;}}
-            QPushButton:checked{{background:{HONEY};color:#192328;border-color:{HONEY};}}
             #reply{{color:{SEA if not strong else PAPER};font-size:{15 + scale * 2}px;font-weight:600;}}
             QPushButton{{border-radius:10px;border:1px solid {"#ECECEC" if strong else "#4C535E"};
                          padding:0 15px; min-height:{42 + scale * 4}px; font-weight:600;
                          background:#2F353F;color:{PAPER};}}
             QPushButton[small=true]{{min-height:28px; border-radius:7px; padding:0 10px;}}
             QPushButton:hover{{background:#424C55;}}
+            QPushButton:checked, QPushButton:checked:hover{{background:{HONEY};color:#192328;border-color:{HONEY};}}
             QPushButton:disabled{{color:#A5B0BB;background:#232933;border-color:#343C47;}}
             QPushButton[tone="stop"]{{background:{CORAL};color:#321B1B;border-color:#FFAEA4;font-weight:700;}}
             QPushButton[tone="sea"]{{background:{SEA};color:#0F2723;border-color:#A5F2E0;font-weight:700;}}
@@ -662,7 +664,7 @@ class Panel(QWidget):
                 text, Qt.TextElideMode.ElideRight, max(370, self.detail.width() - 5)
             )
         )
-        self.detail.setToolTip(text)
+        self.detail.setToolTip(escape(text) if "<" in text else text)
         self.detail.setAccessibleName(text)
         self.last_note = text
 

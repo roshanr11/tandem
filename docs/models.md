@@ -104,7 +104,7 @@ JPEG trials were accessibility-assisted. The model had both modalities and could
 
 ### Why a small model gets a shorter menu
 
-A [separate guided trial](../results/models/guide-review.json) asked “make it warmer then bring out the colors”. Real mouse and keyboard events operated the control bar. An external participant accepted a suggestion only if its name and exact value change matched the task. It saved, reopened and checked the pixels and settings. The first prompt produced two acceptable edits in 0/4 layouts. A short slider menu improved that to 3/4. On the miss it proposed Warmth again. Sorting names independently of screen position brought the same layouts to 4/4 plus two new passes. One sentence and one editor cannot establish general accuracy.
+A [separate guided trial](../results/models/guide-review.json) asked “make it warmer then bring out the colors”. Real mouse and keyboard events operated the control bar. An external participant accepted a suggestion only if its name and exact value change matched the task. It saved, reopened and checked the pixels and settings. The first prompt produced two acceptable edits in 0/4 layouts. A short slider menu improved that to 3/4. On the miss it proposed Warmth again. Sorting names independently of screen position brought the same layouts to 4/4. Eight more runs on new placements also passed. One sentence and one editor cannot establish general accuracy.
 
 For supported label-only local planners, a guided change can use this short menu. Other tasks receive the general proposal format. Known contradictory control names or directions can cause a handoff. Explicit clauses get independent context. Open-ended tasks carry up to four previous suggestions. No model can accept an edit.
 
@@ -142,6 +142,25 @@ The [experimental profiles](../benchmarks/profiles) use `--weights smol256`, `--
 ```
 
 Comparing selection before and after adding examples using unrelated controls, [2B with labels](../results/models/qwen2b-examples.json) finished 5/5 with a median 523 ms round trip per model call. [SmolVLM 256M](../results/models/smol256-examples.json) finished 0/5, [SmolVLM2 500M](../results/models/smol500-examples.json) 0/5 and [Qwen2.5 0.5B](../results/models/qwen05-examples.json) 1/5. Faster invalid decisions do not help someone finish an edit. These results reflect this particular prompt, quantization and protocol only.
+
+### When the model should ask
+
+We also tested [40 requests](../benchmarks/suggestions.py) against four synthetic control lists for pictures, audio, typography and view controls. We ran real model inference with networking blocked. There was no desktop or approval. Scoring requires a matching control **and** the requested delta for an edit, a matching cue for a pointing request, and no cue or edit for underspecified or unrelated requests.
+
+| Configuration | Edits matched | Cues matched | Appropriately withheld |
+| --- | ---: | ---: | ---: |
+| Local commands, initial | 14/18 | 9/9 | 13/13 |
+| Private Qwen 2B, initial | 14/18 | 9/9 | 5/13 |
+| Local commands with revised interpretation | 18/18 | 9/9 | 13/13 |
+| Private Qwen 2B with independent direction checks | 15/18 | 9/9 | 13/13 |
+| Same with shorter menus on recognized effects | 17/18 | 9/9 | 13/13 |
+
+“Make the music quieter” initially offered to lower Exposure. A separate local interpretation must now identify the same slider and direction before offering an edit. The final model still missed “brighten this photo”. This is the [development set used for iteration](../results/models/suggestions.json). A perfect row here cannot establish how the system handles new requests.
+
+```sh
+./scripts/offline python -m benchmarks.suggestions
+./scripts/offline ./scripts/llama -- python -m benchmarks.suggestions --config configs/chat-private.toml
+```
 
 ## Explicit remote tests
 
