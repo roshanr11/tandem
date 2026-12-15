@@ -43,6 +43,15 @@ jobs:
           UV_PYTHON: "3.12"
           TANDEM_TEXTEDIT_CHECK: "1"
           TANDEM_UI_CHECK: "1"
+      - name: Cross-compile both apps for Apple silicon
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          swift build --package-path macOS -c release --arch arm64 --product Tandem
+          swift build --package-path macOS -c release --arch arm64 --product Cove
+          bin="$(swift build --package-path macOS -c release --arch arm64 --show-bin-path)"
+          for product in Tandem Cove; do
+            lipo "$bin/$product" -verify_arch arm64
+          done
       - name: Inspect isolated example views
         uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'push'
