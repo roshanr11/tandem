@@ -167,22 +167,48 @@ def inspect_preview(before, colored, raised, restored, opened):
     )
 
 
-def dial(driver, surface):
-    """Read the end of the blue fill on the calibrated lab display, independently
-    of the harness's field and thumb reader. Calibrated separately for the two layouts.
-    """
-    r = surface.bounds
-    # X server's sampled pixels, not the editor's property or task telemetry.
-    left, width = {1410: (251, 611), 2048: (448, 681)}[r.w]
-    strip = photograph(driver, Rect(r.x + left, r.y + 176, width, 1))
-    line = np.asarray(strip)[0]
-    matches = np.flatnonzero((line[:, 2] > 138) & (line[:, 1] > 106) & (line[:, 0] < 88))
-    if not len(matches) or matches[0] > 1 or np.any(np.diff(matches) > 1):
+# Keep the independent witness on the one calibrated row. Dock edges can
+# shift slightly after a fresh launch, even in an identically sized window.
+_MARGIN = 24
+
+
+def _fill_value(line, nominal):
+    """Score the lengths of both painted runs, independent of the field reader."""
+    if line.shape != (nominal + 2 * _MARGIN, 3):
         return None
-    steps = round((int(matches[-1]) + 2) * 100 / (width - 14))
-    if not 1 <= steps < 99:
+    blue = np.flatnonzero(np.all(line == (53, 132, 174), axis=1))
+    gray = np.flatnonzero(np.all(line == (62, 65, 68), axis=1))
+    if not len(blue) or not len(gray):
+        return None
+    left, right = int(blue[0]), int(gray[-1]) + 1
+    width = right - left
+    if (
+        left == 0
+        or right == len(line)
+        or abs(left - _MARGIN) > 16
+        or abs(right - nominal - _MARGIN) > 16
+        or abs(width - nominal) > 16
+        or len(blue) != blue[-1] + 1 - left
+        or len(gray) != right - gray[0]
+        or gray[0] - blue[-1] - 1 != 19
+    ):
+        return None
+    # Breeze at 96 dpi has 14 pixels of dead travel and a 1–2 pixel
+    # anti-aliased edge. Reject readings between the 100 possible notches.
+    travel = width - 14
+    fill = len(blue) + 1.5
+    steps = round(fill * 100 / travel)
+    if not 1 <= steps < 99 or abs(fill - steps * travel / 100) > 1.25:
         return None
     return steps / 20
+
+
+def dial(driver, surface):
+    """Sample one row of the private display without consulting task telemetry."""
+    r = surface.bounds
+    left, width = {1410: (251, 611), 2048: (448, 681)}[r.w]
+    strip = photograph(driver, Rect(r.x + left - _MARGIN, r.y + 176, width + 2 * _MARGIN, 1))
+    return _fill_value(np.asarray(strip)[0], width)
 
 
 def sample(surface, done, history):

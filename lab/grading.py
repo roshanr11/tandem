@@ -98,6 +98,10 @@ async def drag(driver, start, end):
         for i in range(1, 17):
             await asyncio.sleep(0.035)
             driver.move(*(a + round((b - a) * i / 16) for a, b in zip(start, end, strict=True)))
+        # This is the participant arranging a disposable workspace before
+        # connection. Let Qt resize the splitter at the last point before
+        # releasing it. A missing final move used to shift the rail by 6 px.
+        await asyncio.sleep(0.12)
     finally:
         xtest.fake_input(driver.d, X.ButtonRelease, 1)
         driver.d.sync()

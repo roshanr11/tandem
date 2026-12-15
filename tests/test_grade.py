@@ -120,3 +120,46 @@ def test_only_practice_title_strips_a_dirty_marker():
         changed.replace(" *", "*"),
     ):
         assert document_title("kdenlive", title) == title
+
+
+@pytest.mark.parametrize(
+    "nominal,left,blue,gray,expected",
+    [
+        # Measured solid fill lengths before and after reopening the same clip.
+        (611, 251, 129, 457, 1.10),
+        (611, 246, 128, 456, 1.10),
+        (611, 246, 134, 450, 1.15),
+        (611, 246, 169, 415, 1.45),
+        (611, 246, 99, 485, 0.85),
+        (681, 448, 132, 530, 1.00),
+        (681, 448, 139, 523, 1.05),
+    ],
+)
+def test_dial_measures_visible_rail_after_reopening(nominal, left, blue, gray, expected):
+    from lab.gradescore import _fill_value
+
+    line = np.zeros((nominal + 48, 3), dtype=np.uint8)
+    offset = 24 + left - {611: 251, 681: 448}[nominal]
+    line[offset : offset + blue] = BLUE
+    end = offset + blue + 19
+    line[end : end + gray] = NEUTRAL
+    assert _fill_value(line, nominal) == expected
+
+
+def test_dial_rejects_ambiguous_or_interrupted_pixels():
+    from lab.gradescore import _fill_value
+
+    line = np.zeros((611 + 48, 3), dtype=np.uint8)
+    assert _fill_value(line, 611) is None
+    line[24:153] = BLUE
+    line[172:629] = NEUTRAL
+    assert _fill_value(line, 611) == 1.10
+    for i in [10, 51, 151, 174, 254, 621, 641]:
+        broken = line.copy()
+        broken[i] = BLUE if i in (10, 641) else (0, 0, 0)
+        assert _fill_value(broken, 611) is None
+    for corrupt in [line[1:], np.roll(line, -18, axis=0), np.roll(line, 20, axis=0)]:
+        assert _fill_value(corrupt, 611) is None
+    line[153:155] = BLUE
+    line[172:174] = 0
+    assert _fill_value(line, 611) is None
