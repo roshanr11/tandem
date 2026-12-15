@@ -144,6 +144,14 @@ When you are unsure where to start, select **Guide** (Shift Command G) and type 
 
 Disconnect first and open **Settings → Model**. Choose a provider, verify its address and check the sharing options. Prefer labels where available. Enter a key only in the private field for one session. Changing the provider or address clears a typed key. For fixed providers, a matching [environment variable](../docs/models.md#bring-your-own-model) can also be supplied at launch. Finder may omit these. Tandem does not load `.env` files. The Mac mic uses Apple’s on-device recognizer.
 
+### Find your model
+
+If you already run a server, you don’t need to memorize its model names. With **Ollama**, **llama.cpp**, **Private Chat Completions** or a [supported loopback URL](../docs/models.md#list-models-on-this-computer), choose **List models**. Select an entry under **Choose model** or type an ID. **Refresh** leaves your choice intact, even while you type. Listing does not download weights, send an example or select the first name.
+
+Choose **Try on a sample** to check the selected setup with an imaginary set of sliders. The active provider can receive that example. Review any sharing prompt before sending. If no list is available, check the server or choose **Use local commands** to try the picture right away.
+
+### Run a private model
+
 Optional local setup from the checkout, after building the app, with a compatible Unix-socket build of llama.cpp installed. For example, Homebrew provides `brew install llama.cpp`. See [tested versions](../docs/models.md) before comparing results.
 
 ```sh

@@ -45,6 +45,24 @@ The same startup options work with `check-model`, `serve` and `shell`. `--output
 
 Keep keys out of commands, profiles and screenshots. No automatic fallback to another endpoint. See [security](../SECURITY.md) before authorizing any server, including a relay on your own machine.
 
+### List models on this computer
+
+On Mac, **Settings → Model → List models** asks one selected local server for model IDs. **Choose model** fills the ID field. Typing still works, even during a refresh. No choice starts a session. The command line has the same three paths. Run the one for your server.
+
+```sh
+tandem list-models private
+tandem list-models ollama
+tandem list-models compatible --endpoint http://127.0.0.1:1234/v1/chat/completions
+```
+
+* **Private** reads `/v1/models` over the same owner-only socket used by the bundled llama.cpp and private chat profiles. Set `AFTERTOUCH_LLAMA_SOCKET` to override `~/.local/share/aftertouch/local.sock`.
+* **Ollama** asks `127.0.0.1:11434` for `/api/status`. Cloud use must be disabled before reading `/api/tags`. The adapter checks again before inference, including an alias check.
+* **Compatible** accepts only the exact loopback URL shape above on ports 1024 through 65535. It reads `/v1/models` at that address. A loopback service can relay data elsewhere. Using the model still needs the normal sharing decision. Enter IDs for HTTPS, custom paths or authenticated servers manually.
+
+The list is capped at 16 distinct short IDs and filters out some unsafe-looking entries. The source can name a model that is unloaded, remote or unsuitable. There is no automatic download, selection, credential, redirect, network scan or inference in this operation. A returned name proves only what the server advertised. Test a sample before sharing a window.
+
+On Linux we checked the Swift client through its Python child against an IP-blocked llama.cpp server and a separate Ollama with cloud disabled. It listed `qwen3-vl-2b` and `qwen3-vl:4b-instruct` respectively. [Lookup tests](../tests/test_catalog.py) cover malformed replies, aliases, cookie and redirect refusal and the Unix socket. [The chooser tests](../macOS/Tests/BarCoreTests/ModelListTests.swift) also reject a stale menu selection.
+
 ### Try it before sharing a window
 
 In **Settings → Model**, choose **Try on a sample**. Tandem asks which of three imaginary sliders could make colors pop. A match means the planner identified Saturation or proposed one step in the right direction. A server can speak the right protocol and still miss. The check never opens a desktop session, listens, or applies a proposal.

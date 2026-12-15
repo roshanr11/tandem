@@ -6,7 +6,6 @@ import asyncio
 import json
 import os
 import re
-import stat
 import time
 from collections import deque
 from dataclasses import dataclass
@@ -29,6 +28,7 @@ from .format import (
     guide_schema,
     pack,
 )
+from .local import check_socket
 from .selection import Menu, classification
 
 MAX_RESPONSE = 1024 * 1024
@@ -162,29 +162,11 @@ class Vision:
             limits=httpx.Limits(max_connections=2, max_keepalive_connections=1),
         )
 
-    def _check_socket(self):
-        if self.mock or not self.socket or self.mode not in ("llama", "chat"):
-            return
-        p = self.socket
-        try:
-            meta = p.lstat()
-            parent = p.parent.stat()
-        except OSError as exc:
-            raise ModelError(
-                "Start the local model server first", issue=ModelIssue.UNREACHABLE
-            ) from exc
-        if (
-            not stat.S_ISSOCK(meta.st_mode)
-            or meta.st_uid != os.getuid()
-            or parent.st_uid != os.getuid()
-            or parent.st_mode & 0o077
-        ):
-            raise ModelError("Use a private directory for the local socket", issue=ModelIssue.SETUP)
-
     async def _json(self, path: str, body=None):
         if self.closed:
             raise ModelError("Adapter closed")
-        self._check_socket()
+        if not self.mock and self.socket and self.mode in ("llama", "chat"):
+            check_socket(self.socket)
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if self.protocol:
             headers.update(self.protocol.headers(self.mock))

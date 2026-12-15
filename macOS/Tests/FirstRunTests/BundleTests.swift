@@ -121,7 +121,16 @@ extension FirstRunTests {
     XCTAssertEqual(studio.phase, .disconnected)
     studio.testModel()
     studio.profile = "compatible"
+    studio.setup.model = "my-choice"
     try await Task.sleep(for: .milliseconds(300))
+    XCTAssertEqual(studio.setup.model, "my-choice")
+    XCTAssertNotNil(studio.modelSource)
+    studio.setup.endpoint = "https://other.invalid/v1/chat/completions"
+    XCTAssertNil(studio.modelSource)
+    studio.listModels()
+    XCTAssertNil(studio.models.pending)
+    XCTAssertNil(studio.models.result)
+    XCTAssertEqual(studio.setup.model, "my-choice")
     XCTAssertNil(studio.sampleResult)
     XCTAssertFalse(studio.checkingModel)
     XCTAssertTrue(studio.sharingScope.isEmpty)

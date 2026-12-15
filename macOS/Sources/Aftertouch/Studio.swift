@@ -50,6 +50,7 @@ struct Destination {
     didSet {
       if profile != oldValue {
         cancelModelCheck()
+        clearModels()
         setup = ModelSetup()
         if profile == "chat-private" { setup.format = "schema" }
         if target?.labelsOnly == true {
@@ -63,7 +64,10 @@ struct Destination {
   @Published var setup = ModelSetup() {
     didSet {
       if setup != oldValue { cancelModelCheck() }
-      if setup.endpoint != oldValue.endpoint { providerKey = "" }
+      if setup.endpoint != oldValue.endpoint {
+        clearModels()
+        providerKey = ""
+      }
     }
   }
   @Published var providerKey = "" {
@@ -72,6 +76,8 @@ struct Destination {
   @Published private(set) var checkingModel = false
   @Published private(set) var sampleResult: String?
   private var modelCheck: ModelCheck?
+  @Published private(set) var models = ModelList()
+  private var modelLookup: ModelLookup?
   private var sampleToken = UUID()
   @Published private(set) var modelID = ""
   @Published private(set) var sharesImages = false
@@ -99,7 +105,10 @@ struct Destination {
   @Published private(set) var practiceSeconds = 0
   @Published var showingOptions = false {
     didSet {
-      if !showingOptions { cancelModelCheck() }
+      if !showingOptions {
+        cancelModelCheck()
+        clearModels()
+      }
       if showingOptions { discardQuestion() }
       if showingOptions && loadingPicture { cancelPicture() }
       if showingOptions && lesson != nil && gate.active { stop() }
@@ -394,6 +403,53 @@ struct Destination {
     Bundle.main.url(forResource: profile, withExtension: "toml", subdirectory: "Profiles")
   }
 
+  var modelSource: ModelSource? {
+    guard showingOptions, phase == .disconnected, !connecting, !openingExample, link == nil,
+      practice == nil, !microphone, providerKey.isEmpty
+    else { return nil }
+    return ModelSource(profile: profile, setup: setup)
+  }
+
+  func clearModels() {
+    modelLookup?.cancel()
+    modelLookup = nil
+    if models.pending != nil || models.completed != nil { models = ModelList() }
+  }
+
+  func listModels() {
+    guard let source = modelSource, !checkingModel, models.pending == nil else { return }
+    let request = models.begin(source)
+    guard let runtime else {
+      models.finish(request, nil)
+      return
+    }
+    let query = ModelLookup()
+    modelLookup = query
+    do {
+      try query.run(python: URL(fileURLWithPath: runtime), source: source) { [weak self] choices in
+        Task { @MainActor in
+          guard let self, self.models.pending == request, self.modelSource == source else { return }
+          self.modelLookup = nil
+          self.models.finish(request, choices)
+        }
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in
+        guard let self, self.models.pending == request else { return }
+        self.modelLookup?.cancel()
+        self.modelLookup = nil
+        self.models.finish(request, nil)
+      }
+    } catch {
+      modelLookup = nil
+      models.finish(request, nil)
+    }
+  }
+
+  func chooseModel(_ name: String, from request: ModelList.Request) {
+    guard let value = models.selected(name, from: request, current: modelSource) else { return }
+    setup.model = value
+  }
+
   func cancelModelCheck() {
     sampleToken = UUID()
     modelCheck?.cancel()
@@ -406,7 +462,8 @@ struct Destination {
   /// Consent here never carries into a session, even for the same model.
   func testModel(consent: String? = nil) {
     guard showingOptions, phase == .disconnected, !connecting, !openingExample, !checkingModel,
-      practice == nil, link == nil, !microphone, profile != "gemini", setupProblem == nil
+      practice == nil, link == nil, !microphone, models.pending == nil, profile != "gemini",
+      setupProblem == nil
     else { return }
     guard let executable = runtime, profileURL != nil || profile == "offline" else {
       sampleResult = "The test runtime is missing. Rebuild Tandem."

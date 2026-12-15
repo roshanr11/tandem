@@ -11,6 +11,54 @@ struct ModelSettings: View {
       || (profile == "compatible" && studio.setup.endpoint.hasPrefix("https://"))
   }
 
+  @ViewBuilder private func localModels(_ source: ModelSource) -> some View {
+    let list = studio.models
+    VStack(alignment: .leading, spacing: 7) {
+      HStack(spacing: 9) {
+        if let request = list.completed, request.source == source,
+          let choices = list.result, !choices.names.isEmpty
+        {
+          Menu("Choose model") {
+            ForEach(choices.names, id: \.self) { name in
+              Button {
+                studio.chooseModel(name, from: request)
+              } label: {
+                if name == studio.setup.model {
+                  Label(name, systemImage: "checkmark")
+                } else {
+                  Text(verbatim: name)
+                }
+              }
+            }
+          }
+          .fixedSize()
+          .accessibilityIdentifier("models.choose")
+        }
+        if list.pending != nil {
+          ProgressView().controlSize(.small)
+          Text("Looking for models…")
+          Button("Cancel", action: studio.clearModels).buttonStyle(ActionButton(compact: true))
+        } else {
+          Button(list.completed == nil ? "List models" : "Refresh") {
+            reviewing = nil
+            studio.listModels()
+          }
+          .buttonStyle(ActionButton(compact: true))
+          .disabled(studio.checkingModel)
+          .accessibilityIdentifier("models.list")
+          .accessibilityHint("Get model IDs from \(source.address). No sample is sent.")
+          Text(verbatim: source.address)
+            .foregroundStyle(Color.white.opacity(0.78))
+        }
+      }
+      if list.pending == nil {
+        Text(list.result?.message ?? "Read model IDs only. Your selection stays as you left it.")
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("models.result")
+      }
+    }
+  }
+
   @ViewBuilder private var check: some View {
     let destination = ModelCheck.destination(for: profile, setup: studio.setup)
     if studio.checkingModel {
@@ -77,6 +125,9 @@ struct ModelSettings: View {
             .accessibilityLabel("Server address")
         }
       }
+      if let source = studio.modelSource {
+        localModels(source)
+      }
       if ["compatible", "openrouter", "chat-private"].contains(profile) {
         Picker("Output", selection: $studio.setup.format) {
           Text("Schema").tag("schema")
@@ -113,7 +164,7 @@ struct ModelSettings: View {
         Label("Ready without an account or a model download.", systemImage: "checkmark.circle")
           .foregroundStyle(Color.sea)
       }
-      if profile != "gemini" && studio.setupProblem == nil {
+      if profile != "gemini" && studio.setupProblem == nil && studio.models.pending == nil {
         check
       }
       if profile != "offline" && !studio.checkingModel {
@@ -125,6 +176,9 @@ struct ModelSettings: View {
     .onChange(of: profile) { _, _ in reviewing = nil }
     .onChange(of: studio.setup) { _, _ in reviewing = nil }
     .onChange(of: studio.providerKey) { _, _ in reviewing = nil }
-    .onDisappear { studio.cancelModelCheck() }
+    .onDisappear {
+      studio.cancelModelCheck()
+      studio.clearModels()
+    }
   }
 }

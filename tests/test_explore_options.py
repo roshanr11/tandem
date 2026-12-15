@@ -135,18 +135,19 @@ async def test_stop_during_the_second_read_prevents_a_late_cue(monkeypatch):
     async with Session(host, Rules()) as s:
         await s.connect([host.grant()])
         menu = await ask(s)
-        original = s._tour_read
+        original = s.obs.fresh
         calls = 0
 
-        async def interrupt(now):
+        async def interrupt(*, after_ns, **kwargs):
             nonlocal calls
             calls += 1
-            frame = await original(now)
+            assert after_ns > 0
+            frame = await original(after_ns=after_ns, **kwargs)
             if calls == 2:
                 s.brake_now("stop")
             return frame
 
-        monkeypatch.setattr(s, "_tour_read", interrupt)
+        monkeypatch.setattr(s.obs, "fresh", interrupt)
         await s.show_option(menu["id"], 2)
         await asyncio.sleep(0)
         assert calls == 2 and s.gate.paused and not host.events and not host.overlay.mark

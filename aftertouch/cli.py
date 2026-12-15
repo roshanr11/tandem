@@ -292,6 +292,13 @@ def main():
     )
     diag.add_argument("--config", type=Path)
     _model_flags(diag)
+    listing = commands.add_parser(
+        "list-models", help="List model IDs from one local server without inference or credentials"
+    )
+    listing.add_argument("source", choices=("private", "ollama", "compatible"))
+    listing.add_argument(
+        "--endpoint", default="", help="Loopback Chat Completions URL for compatible"
+    )
     probe = commands.add_parser(
         "check-model",
         help="Ask a provider about sample sliders. No window or mic. Provider charges may apply.",
@@ -338,6 +345,14 @@ def main():
     try:
         if args.name == "doctor":
             doctor(args)
+        if args.name == "list-models":
+            from .catalog import list_models
+
+            catalog = asyncio.run(list_models(args.source, args.endpoint))
+            print(json.dumps(asdict(catalog), separators=(",", ":")))
+            if catalog.status != "ready":
+                parser.exit(1)
+            return
         if args.name == "check-model":
             from .probe import Status, check
 

@@ -29,11 +29,11 @@ Here’s how that difference plays out. You have a picture open. You like the li
 
 Tandem’s main tradeoff is coverage. The Mac host supports a narrow set of verifiable edits. It can withhold a step even when a person could easily make the change. A name, pixel match or successful provider call does not prove that a document changed. **Stop blocks future task input. A posted event can still take effect.** Inspect the result before resuming.
 
-**For voice control**, consider how long you can comfortably hold a switch. Freefall’s Mac push-to-talk can keep the microphone closed between clips. Its on-device option needs a separate speech model download. Tandem can listen while you watch a change and offers a [disconnected rehearsal](../macOS/README.md#check-voice). While listening, nearby speech can interrupt or be mistaken for a command. Keep the dedicated stop control within reach.
+**For voice control**, consider how long you can comfortably hold a switch. Freefall’s Mac push-to-talk can keep the microphone closed between clips. Its on-device option needs a separate speech model download. Tandem offers [one question with an editable review](../macOS/README.md#ask-by-voice-and-review-the-words) without holding a key. It can also listen while you watch a change and offers a [disconnected rehearsal](../macOS/README.md#check-voice). While listening, nearby speech can interrupt or be mistaken for a command. Keep the dedicated stop control within reach.
 
 ## What the comparison establishes
 
-Reviewed on 15 December 2026 against [Freefall at 7709dd5](https://github.com/walidboulanouar/freefall/tree/7709dd5c5a5d68bbaaaa2611b922a22fd5af9868) and [Opensky at c7f018d](https://github.com/saadkamal/opensky/tree/c7f018d4268166dc1564f22382d44ef410f1755a). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
+Reviewed on 15 December 2026 against [Freefall at 7709dd5](https://github.com/walidboulanouar/freefall/tree/7709dd5c5a5d68bbaaaa2611b922a22fd5af9868) and [Opensky at 2f0d121](https://github.com/saadkamal/opensky/tree/2f0d12155c8b5ed442ad71f7cefec4b8a6e5a366). These are published features and defaults. Versions and platform support change. Follow each project’s installation and security guidance.
 
 We have no equivalent end-to-end speed, safety or user preference study across the three. A time to first token, a time to first visible hint and a time to verified completion measure different things. Tandem publishes its [own measurements and misses](testing.md) and a [contract for independent evaluations](peer.md).
 

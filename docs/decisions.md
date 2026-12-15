@@ -280,3 +280,9 @@ A native teaching question can wait up to 2.7 seconds for a current observation,
 ## A question has its own microphone control
 
 An always-open microphone can be useful when a person is watching a change. A hold-to-talk gesture can be difficult to sustain. **Ask by voice** is a third choice. Open one interval, speak without the name and check the words with the microphone off. No recognition callback can press **Ask**. A new session, intervention, window change or rejected interval retires the question. An edit such as “make it warmer” becomes a request for guidance. This design adds an explicit review action. It lets someone fix a single misheard word without repeating the sentence or starting a new instruction.
+
+## Never change models during refresh
+
+[Opensky PR 57](https://github.com/saadkamal/opensky/pull/57) describes a refresh replacing a chosen Ollama model with a saved or first entry. We separated server suggestions from Tandem’s model ID. A user can still pick a visible choice while a request runs. Once the new list arrives an old menu action expires. A newly typed ID stays put. A missing model is an error to resolve, never a reason to use another destination.
+
+[Freefall issue 423](https://github.com/walidboulanouar/freefall/issues/423) mentions friction during setup and a Gemini problem. It provides no reproduction. A local sample can at least separate connection and formatting problems from a missing screen permission. Our Gemini Live path does not have a sample check. [Opensky PR 54](https://github.com/saadkamal/opensky/pull/54) reports smaller payloads by skipping identical images within a mock turn. A planner that has retained the preceding picture can benefit. A newly selected model may have no such history. A missing image must also never stand in for a fresh observation of a live control.

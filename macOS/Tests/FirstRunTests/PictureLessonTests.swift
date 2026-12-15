@@ -188,7 +188,9 @@ extension FirstRunTests {
     for step in 1...12 {
       heat.keyDown(with: arrow)
       XCTAssertEqual(lesson.value(.warmth), step)
+      XCTAssertEqual(lesson.revision, UInt64(step))
     }
+    let manualRevisions = lesson.revision
     print("Mac check | 12 arrow presses in the picture moved Warmth one unit each")
     try await until { studio.guide?.reading.contains("0 to 12") == true && lesson.complete }
     try checkImage(Grade(warmth: 12))
@@ -208,12 +210,12 @@ extension FirstRunTests {
     try await until { studio.guide?.edit == "Saturation  0 → 1" && studio.phase == .ready }
     let preview = try XCTUnwrap(studio.guide)
     try await Task.sleep(for: .milliseconds(250))
-    XCTAssertEqual(lesson.revision, 1)
+    XCTAssertEqual(lesson.revision, manualRevisions)
     #if DEBUG
       try await until { releasePreview != nil && lesson.previewMessage != nil }
       XCTAssertNil(lesson.comparison)
       XCTAssertFalse(lesson.showingPreview)
-      XCTAssertEqual(lesson.revision, 1)
+      XCTAssertEqual(lesson.revision, manualRevisions)
       lesson.beforeComparison = nil
       releasePreview?.resume()
       releasePreview = nil
@@ -226,7 +228,7 @@ extension FirstRunTests {
     studio.comparePicture(proof)
     XCTAssertTrue(lesson.showingPreview)
     try checkImage(Grade(warmth: 12))
-    XCTAssertEqual(lesson.revision, 1)
+    XCTAssertEqual(lesson.revision, manualRevisions)
     XCTAssertEqual(studio.guide, preview)
     let expectedProof = NSImage(
       cgImage: try sample.render(Grade(saturation: 1, warmth: 12)), size: .zero)
@@ -244,7 +246,7 @@ extension FirstRunTests {
     studio.comparePicture(proof)
     XCTAssertFalse(lesson.showingPreview)
     try checkImage(Grade(saturation: 1, warmth: 12))
-    XCTAssertEqual(lesson.revision, 2)
+    XCTAssertEqual(lesson.revision, manualRevisions + 1)
     studio.applyStep(preview)
     studio.advanceGuide("next step")
     try await until { studio.guide == nil && studio.detail.hasPrefix("End of the guide") }
