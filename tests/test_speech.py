@@ -149,6 +149,73 @@ def quiet_input(s, feed=lambda *_: None):
     return voice
 
 
+@pytest.mark.parametrize("trigger", ["input_failure", "disconnect"])
+async def test_pending_edit_is_revoked_before_microphone_close_returns(trigger):
+    """Hold the writer in preflight until the device is inside close()."""
+    import asyncio
+    import threading
+
+    from aftertouch.adapters.rules import Rules
+    from aftertouch.gate import Block, Blocked, Kind, Stroke
+    from aftertouch.session import Session
+
+    from .rig import Rig
+
+    checking = threading.Event()
+    closing = threading.Event()
+    done = threading.Event()
+
+    class SlowClose(Device):
+        finished_in_close = False
+
+        def close(self):
+            closing.set()
+            self.finished_in_close = done.wait(2)
+            super().close()
+
+    def preflight(_):
+        checking.set()
+        assert closing.wait(2), "Device never reached cleanup"
+
+    # No wall-clock expiry can mask a missing interruption.
+    clock = VirtualClock(1234 * MS)
+    rig = Rig(clock=clock)
+    async with Session(rig, Rules(), clock=clock) as session:
+        await session.connect([rig.grant()])
+        voice = quiet_input(session)
+        voice.packet_timeout = 5
+        await voice.start(stream_factory=SlowClose)
+        device = voice.device
+        ticket = session.gate.begin(rig.surface, 200)
+        frame = rig.capture(rig.surface)
+        session.gate.post(ticket, frame, frame.controls[0], Stroke(Kind.SET, value=1))
+        assert len(rig.events) == 1
+
+        frame = rig.capture(rig.surface)
+        rig.before = preflight
+
+        def pending():
+            try:
+                with pytest.raises(Blocked) as error:
+                    session.gate.post(ticket, frame, frame.controls[0], Stroke(Kind.SET, value=2))
+                assert error.value.code == Block.REVISION
+            finally:
+                done.set()
+
+        worker = asyncio.create_task(asyncio.to_thread(pending))
+        try:
+            assert await asyncio.to_thread(checking.wait, 2)
+            if trigger == "disconnect":
+                await session.disconnect()
+            else:
+                device.callback(b"", 0, None, True)
+        finally:
+            await worker
+        assert device.finished_in_close and device.closed == 1
+        assert session.muted and session.gate.paused
+        assert len(rig.events) == 1 and rig.items[0].value == 1
+
+
 async def test_silence_is_a_working_microphone_until_the_callbacks_end():
     import asyncio
 

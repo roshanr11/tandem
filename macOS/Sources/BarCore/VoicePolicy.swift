@@ -53,6 +53,16 @@ public enum SpeechResult: Equatable {
 public enum VoiceProblem: Error, Equatable {
   case language, speechAccess, microphoneAccess, device, noInput, lostInput, stalled, recognition
 
+  /// Failure during listening revokes pending input before device cleanup.
+  /// Permission and startup errors use a separate setup path.
+  package func endListening(
+    gate: Interlock?, stop: () -> Void, notify: (VoiceProblem) -> Void
+  ) {
+    gate?.invalidate()
+    stop()
+    notify(self)
+  }
+
   public var message: String {
     switch self {
     case .language: return "On-device US English recognition is unavailable. Type an instruction."

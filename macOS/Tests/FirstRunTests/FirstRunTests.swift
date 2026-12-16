@@ -138,9 +138,27 @@ final class FirstRunTests: XCTestCase {
     }
   }
 
-  /// Return the verified read-only choice through a deliberately suspended
-  /// lookup. No extra AX selections, grants, connections or edits.
-  @MainActor @nonobjc func delayedFrontReplies(_ choice: Choice) async throws {
+  /// Use this process as the opaque placeholder in fourteen simulated
+  /// replies. No AX reads, window selection, live connections or edits.
+  @MainActor func testDelayedFrontRepliesAfterCancellation() async throws {
+    let env = ProcessInfo.processInfo.environment
+    guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
+      env["RUNNER_OS"] == "macOS", env["TANDEM_TEXTEDIT_CHECK"] == "1",
+      AXIsProcessTrusted()
+    else { throw XCTSkip("Needs an existing Accessibility grant on a disposable Mac") }
+    let pid = ProcessInfo.processInfo.processIdentifier
+    let choice = Choice(
+      window: nil, front: AXUIElementCreateApplication(pid), number: 71, pid: pid,
+      app: "Example", title: "Practice", bundle: "example.invalid", display: 1, scale: 1,
+      bounds: CGRect(x: 100, y: 80, width: 700, height: 480))
+    let control = Studio(runtime: "/unused")
+    defer { control.quit() }
+    control.chooseFrontWindow { { choice } }
+    try await until { !control.pickingFront }
+    XCTAssertEqual(control.target?.selectionID, choice.selectionID)
+    XCTAssertFalse(control.ready || control.connecting || control.plainText)
+    XCTAssertTrue(control.sharingScope.isEmpty)
+    control.disconnect()
     for change in 0..<7 {
       for fail in [false, true] {
         let isolated = Studio(runtime: "/unused")
@@ -462,15 +480,26 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(
       try inspection.inspect().fields.first(where: { $0.ref == field.ref })?.content, field.content)
     print("Mac check | front-window teaching used only control details and no image payload")
-    try await delayedFrontReplies(quick)
 
-    print("Mac check | testing read-only connection")
-    let readOnly = try Inspection(choice: target, allowText: false).inspect()
+    // Record each boundary before deferred UI cleanup can mask a thrown
+    // error in XCTest. Never record labels, content, titles, or paths.
+    print("Mac check | starting independent TextEdit privacy read")
+    let readOnly: Tree
+    do {
+      readOnly = try Inspection(choice: target, allowText: false).inspect()
+    } catch let failure as Inspection.ReadFailure {
+      print("Mac check | privacy read \(failure.attribute) | status \(failure.status)")
+      throw failure
+    } catch let failure as FlowError {
+      print("Mac check | privacy read rejected \(failure)")
+      throw failure
+    }
     let shownField = try XCTUnwrap(readOnly.fields.first { $0.role == "text" && $0.focused })
     XCTAssertTrue(shownField.enabled)
     XCTAssertNil(shownField.content)
     XCTAssertNil(shownField.caret)
     XCTAssertNil(shownField.selection)
+    print("Mac check | privacy read complete, checking permission states")
     selectWindow()
     studio.screenAccess = false
     XCTAssertFalse(studio.canStart)
@@ -479,6 +508,7 @@ final class FirstRunTests: XCTestCase {
     XCTAssertFalse(studio.canStart)
     studio.checkAccess()
     XCTAssertTrue(studio.canStart)
+    print("Mac check | starting read-only connection")
     studio.connect()
     try await until { studio.ready && studio.teaching }
     print("Mac check | teaching connected")

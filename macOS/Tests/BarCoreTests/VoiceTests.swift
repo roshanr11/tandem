@@ -3,6 +3,64 @@ import XCTest
 @testable import BarCore
 
 final class VoiceTests: XCTestCase {
+  func testListeningFailureBlocksPendingInputWhileAudioCloses() throws {
+    let inputs: [(Authority, Stroke)] = [
+      (.slider, Stroke(kind: "set", value: 1)),
+      (.plainText, Stroke(kind: "text", text: "Z")),
+      (.plainText, Stroke(kind: "key", keys: ["cmd", "down"])),
+      (.focus, Stroke(kind: "focus")),
+    ]
+    for issue: VoiceProblem in [.lostInput, .stalled, .device, .recognition] {
+      for (grant, stroke) in inputs {
+        let label = "\(issue) during \(stroke.kind)"
+        // Keep the clock fixed so expiry cannot make an unsafe order pass.
+        let gate = Interlock(now: { 100 })
+        try gate.connect(windows: ["practice"], authority: grant)
+        gate.runtimeEpoch(2, blocked: false)
+        func request(_ serial: Int) -> Submission {
+          Submission(
+            window: "practice", frame: serial, serial: serial, epoch: 2, fence: gate.fence,
+            expires: 110, ref: "selected", stroke: stroke)
+        }
+        var initial = 0
+        try gate.commit(request(1)) { initial += 1 }
+        XCTAssertEqual(initial, 1, label)
+        let queued = request(2)
+        let closing = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+          defer { finished.signal() }
+          guard closing.wait(timeout: .now() + 2) == .success else {
+            return XCTFail("Cleanup never started. \(label)")
+          }
+          do {
+            try gate.commit(queued) { XCTFail("Writer entered. \(label)") }
+            XCTFail("Pending input accepted. \(label)")
+          } catch FlowError.stale {} catch { XCTFail("Unexpected refusal. \(label)") }
+        }
+        var closed = false
+        var reports: [VoiceProblem] = []
+        issue.endListening(
+          gate: gate,
+          stop: {
+            // Closing waits on the attempted write, never on a guessed sleep.
+            closing.signal()
+            XCTAssertEqual(finished.wait(timeout: .now() + 2), .success, label)
+            closed = true
+          },
+          notify: {
+            XCTAssertTrue(closed, label)
+            reports.append($0)
+          })
+        XCTAssertTrue(gate.paused, label)
+        XCTAssertEqual(reports, [issue], label)
+        gate.resume()
+        gate.runtimeEpoch(3, blocked: false)
+        XCTAssertThrowsError(try gate.commit(queued) { XCTFail(label) })
+      }
+    }
+  }
+
   func testNegativeSurvivesPausesRevisionsAndEvenAnOldAddress() {
     for fragment in ["Tandem, don’t", "Tandem, never", "Wait", "no", "do not", "without"] {
       var window = VoiceWindow()

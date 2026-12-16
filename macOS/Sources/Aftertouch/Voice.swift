@@ -232,10 +232,7 @@ private final class Feed: @unchecked Sendable {
   }
 
   private func fail(_ issue: VoiceProblem) {
-    // Teardown can take time. Revoke pending native submissions first.
-    gate?.invalidate()
-    stop()
-    onFailure?(issue)
+    issue.endListening(gate: gate, stop: stop) { onFailure?($0) }
   }
 
   private func begin() throws {

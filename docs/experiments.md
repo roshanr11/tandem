@@ -35,6 +35,22 @@ No interrupted trial requested an edit. Cove recorded no slider changes in those
 
 </details>
 
+<details>
+<summary><strong>If the mic stops working, can a queued edit slip through?</strong></summary>
+
+We made a fake microphone wait for a pending write **before** it could finish closing. We froze the clock so the write couldn't just expire. In every case we first proved that the writer could accept an input.
+
+| During cleanup | Writer entered | With two steps deliberately reversed |
+| --- | ---: | ---: |
+| Swift · four audio failures × four kinds of input | 0/16 | 16/16 |
+| Python · interrupted audio or disconnect | 0/2 | 2/2 |
+
+The right column comes from temporary broken copies. The tests caught every change in order. These are checks of the local gate with in-memory writers. A microphone may still take time to close, and a posted event can still appear.
+
+[Repeat the experiment](testing.md#when-a-microphone-stalls) · [Swift](../macOS/Tests/BarCoreTests/VoiceTests.swift) · [Python](../tests/test_speech.py)
+
+</details>
+
 ## What was on the picture when I said “there”?
 
 **You want to keep the color you just saw. Which number should the file contain?** In this recorded failure, the editor updated a slider and then drew a new preview. The simulated cue arrived between those events.

@@ -91,6 +91,8 @@ swift test --package-path macOS --filter FrontSweepTests
 
 These focused commands exercise the transport, gate and picker with synthetic data. Only the hosted check opens TextEdit. Inspect a partial edit before continuing. Never repeat uncertain text.
 
+**Where did the read-only session stop?** [Both Macs](https://github.com/roshanr11/tandem/actions/runs/49678838469) completed the flow at `2ac7785`. On the [Apple silicon repeat](https://github.com/roshanr11/tandem/actions/runs/49680087941/job/153026744290), the control-name lesson passed. XCTest then reported `InvalidTransition` before the next teaching connection was confirmed. The last report showed zero submissions. It did not identify the failing read. We separated the simulated replies from the live test and added markers around the independent privacy check, permission states and connection. These preserve the original assertions and time limits. A passing rerun cannot tell us what caused the failure.
+
 ### Native slider access
 
 In the signed app exercise the test driver uses the standard Accessibility **increment** and **decrement** actions on Warmth. The only acceptable readings are 0 → 1 → 0. The in-process [picture test](../macOS/Tests/FirstRunTests/PictureLessonTests.swift) delivers twelve arrow events directly to the displayed control, checks each unit and renders the result. It also tries a detached slider after disconnect. No key events go to the desktop. These checks do not exercise a physical switch.
@@ -317,6 +319,22 @@ Run `./scripts/offline ./scripts/isolated python -m lab.readings`. The driver se
 * [Mock reviews](../results/review/guard-extended.json) verified 96/96 outcomes including 24 authorized inert commits. Median reviewer time was 0.109 ms. The [closed policy set](../results/review/watch-direct.json) allowed 130 intended direct actions and 0/920 risky actions. Neither result estimates attack resistance in open-ended real apps.
 
 A second [48-delay run](../results/control/fence-b650cad.json) on `b650cad` had zero new posts after the signal. The [64 desktop interventions](../results/control/brake-b650cad.json) passed, with 0.226 ms median and 0.973 ms p95 to block from receipt. All 32 drags needed a release and 28 drops appeared after acknowledgment. Same seeds and CPU quota as the earlier runs. Use `python3 scripts/evidence.py --check` to verify all three figures and the measurements in the [experiment notes](experiments.md#check-the-numbers).
+
+### When a microphone stalls
+
+A [Freefall change](https://github.com/walidboulanouar/freefall/commit/3353e6265c6103ae8f437257df86f4077e17bda8) put Stop ahead of push-to-talk cleanup. That suggested a question for Tandem. Once the listener detects failure, can a pending edit reach the writer while the device closes?
+
+```sh
+swift test --package-path macOS --filter VoiceTests.testListeningFailureBlocksPendingInputWhileAudioCloses
+./scripts/offline pytest -q tests/test_speech.py -k revoked_before_microphone
+```
+
+Both tests post one authorized input into memory. A second input reaches its final check **during** cleanup. The simulated clock stays fixed. A two-second wall-clock timeout fails the test if the two threads can't make progress.
+
+* [Swift](../macOS/Tests/BarCoreTests/VoiceTests.swift) pairs a lost stream, stalled recognition, a device failure and a recognition error with a slider, a character, a caret command and a focus request. It checks that the notice follows cleanup and that Resume cannot authorize the old input.
+* [Python](../tests/test_speech.py) holds a slider change inside preflight. An interrupted input callback or a disconnect must invalidate the pending ticket before the fake stream closes. We check the gate’s reason and the original slider value.
+
+**Check the test in a disposable copy.** In [`endListening`](../macOS/Sources/BarCore/VoicePolicy.swift), put `stop()` before `gate?.invalidate()` and run only the focused Swift test. All 16 combinations should report `Writer entered`. For the Python negative controls we deferred the host interrupt until after the close callback, then separately released the microphone before closing the gate in `_shutdown`. Each change failed its corresponding case. Discard those copies. No real microphone, editor input or OS permission is involved.
 
 ## When intent changes
 
